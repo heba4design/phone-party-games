@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>تنس الحركة</title>
+<style>
+  html, body { margin: 0; min-height: 100%; background: radial-gradient(circle at 50% 0%, #17504c, #0a1f1e 70%); color: #fff;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px; box-sizing: border-box; }
+  h1 { margin: 0; text-align: center; font-size: 30px; }
+  p { margin: 0 0 6px; text-align: center; opacity: .75; }
+  a { display: flex; align-items: center; gap: 14px; text-decoration: none; border-radius: 20px; padding: 20px; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+  a .i { font-size: 40px; } a b { display: block; font-size: 24px; } a span { font-size: 14px; opacity: .85; }
+  .r1 { background: #ff6fa5; color: #3d0019; } .r2 { background: #74c0fc; color: #062a4a; } .cam { background: #ffe27a; color: #3a2c00; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎾 تنس الحركة</h1>
+  <p>وش دور هذا الجوال؟</p>
+  <a class="r1" href="racket.html"><span class="i">🏸</span><div><b>مضرب اللاعبة 1</b><span>تمسكينه بيدك وتأرجحينه (اللون الوردي)</span></div></a>
+  <a class="r2" href="racket.html?p=2"><span class="i">🏸</span><div><b>مضرب اللاعبة 2</b><span>للعب لاعبتين (اللون الأزرق)</span></div></a>
+  <a class="cam" href="tcam.html"><span class="i">📷</span><div><b>كاميرا</b><span>يتسنّد قدامكم، والكاميرا الخلفية تتابعكم وتقرّب على كل وحدة</span></div></a>
+</main>
+<script>window.NET_ROLE = "phone";</script>
+<script src="net.js"></script>
+<script>
+// follow the TV to another game
+let ownGameAt = performance.now();
+const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1", maze: "tilt.html?auto=1", tennis: "tpick.html", whack: "hammer.html?auto=1" };
+new EventSource("/events").onmessage = e => {
+  let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+  if (m.from !== "screen" || m.t !== "game") return;
+  if (m.game === "tennis") ownGameAt = performance.now();
+  else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) location.href = GAME_PAGE[m.game];
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+// "How to hold the phone" panel for each game's setup screen: an animated picture and three short lines.
+// Usage: <script src="guide.js"></script> then holdGuide("archery" | "directions" | "runner" | "maze" | "tennis" | "whack").
+// It is added as one more column on the left of the setup box (#setup .box).
+(function () {
+  "use strict";
+  const CSS = `
+  .hg { background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03)); border: 1px solid rgba(255,255,255,.14);
+    border-radius: 20px; padding: 16px 16px 14px; color: #fff; font-family: "Segoe UI", Tahoma, system-ui, sans-serif; direction: rtl;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35); align-self: start; }
+  .hg h3 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .hg .sub { font-size: 12.5px; opacity: .7; margin-bottom: 8px; }
+  .hg .stage { height: 190px; border-radius: 14px; background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.1), rgba(0,0,0,.25));
+    position: relative; overflow: hidden; perspective: 600px; margin-bottom: 10px; }
+  .hg ul { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.6; }
+  .hg li { display: flex; gap: 8px; margin-bottom: 6px; align-items: flex-start; }
+  .hg li b { color: var(--hgc, #ffd43b); }
+  .hg li .n { flex: none; width: 20px; height: 20px; border-radius: 50%; background: var(--hgc, #ffd43b); color: #1a1030;
+    font-weight: 900; font-size: 12px; display: flex; align-items: center; justify-content: center; margin-top: 2px; }
+  .hg .ph { position: absolute; width: 46px; height: 86px; border-radius: 10px; background: #1b1b24; border: 3px solid #e9e9f2;
+    box-shadow: 0 6px 18px rgba(0,0,0,.5); box-sizing: border-box; }
+  .hg .ph::before { content: ""; position: absolute; top: 4px; left: 50%; width: 12px; height: 3px; margin-left: -6px; border-radius: 3px; background: #e9e9f2; opacity: .6; }
+  .hg .ph .scr { position: absolute; inset: 9px 4px 6px; border-radius: 4px; background: linear-gradient(160deg, #3b2c7a, #1d1440); overflow: hidden; }
+  .hg .tv { position: absolute; width: 70px; height: 46px; border: 3px solid #e9e9f2; border-radius: 6px; background: #12101f; }
+  .hg .tv::after { content: ""; position: absolute; bottom: -9px; left: 50%; width: 22px; height: 6px; margin-left: -11px; background: #e9e9f2; border-radius: 0 0 4px 4px; }
+  .hg .lbl { position: absolute; font-size: 11px; font-weight: 800; opacity: .85; white-space: nowrap; }
+  .hg .arr { position: absolute; font-size: 24px; font-weight: 900; color: var(--hgc, #ffd43b); text-shadow: 0 0 10px var(--hgc, #ffd43b); }
+  /* archery: aim like a laser, hold the red button */
+  @keyframes hgAim { 0%,100% { transform: rotate(-90deg) translateY(0) rotateZ(0deg); } 25% { transform: rotate(-96deg); } 50% { transform: rotate(-86deg); } 75% { transform: rotate(-92deg); } }
+  @keyframes hgLaser { 0%,100% { transform: rotate(0deg); } 25% { transform: rotate(-6deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } }
+  @keyframes hgPress { 0%,40% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,60,60,.8); } 60%,85% { transform: scale(.85); box-shadow: 0 0 0 10px rgba(255,60,60,0); } 100% { transform: scale(1); } }
+  /* directions: a quick flick each way, then back to the middle */
+  @keyframes hgFlick { 0%,8% { transform: translate(0,0); } 12% { transform: translate(0,-38px); } 20%,28% { transform: translate(0,0); }
+    32% { transform: translate(48px,0); } 40%,48% { transform: translate(0,0); } 52% { transform: translate(0,38px); } 60%,68% { transform: translate(0,0); }
+    72% { transform: translate(-48px,0); } 80%,100% { transform: translate(0,0); } }
+  @keyframes hgFlickArrow { 0%,8% { content: "⬆"; opacity: 1; } 20% { opacity: 0; } 28% { content: "➡"; opacity: 1; } 40% { opacity: 0; } 48% { content: "⬇"; opacity: 1; } 60% { opacity: 0; } 68% { content: "⬅"; opacity: 1; } 80%,100% { opacity: 0; } }
+  /* runner: steer like a wheel, thumb on jump */
+  @keyframes hgSteer { 0%,100% { transform: rotate(0deg); } 20%,35% { transform: rotate(-24deg); } 55%,70% { transform: rotate(24deg); } }
+  @keyframes hgLane { 0%,100% { left: 50%; } 20%,35% { left: 22%; } 55%,70% { left: 78%; } }
+  @keyframes hgJump { 0%,80%,100% { transform: scale(1); } 88% { transform: scale(.75); } }
+  /* maze: a flat tray, tilt it and the ball rolls */
+  @keyframes hgTray { 0%,100% { transform: rotateX(50deg) rotateY(0deg); } 20% { transform: rotateX(38deg) rotateY(0deg); } 40% { transform: rotateX(50deg) rotateY(16deg); }
+    60% { transform: rotateX(62deg) rotateY(0deg); } 80% { transform: rotateX(50deg) rotateY(-16deg); } }
+  @keyframes hgBall { 0%,100% { left: 50%; top: 50%; } 20% { left: 50%; top: 18%; } 40% { left: 82%; top: 50%; } 60% { left: 50%; top: 82%; } 80% { left: 18%; top: 50%; } }
+  /* tennis: swing the phone like a racket */
+  /* whack: tilt over the hole, then a quick jab down */
+  @keyframes hgWhack { 0%,100% { transform: rotateX(50deg) translate(0,0); } 25% { transform: rotateX(50deg) translate(-30px,0); } 32% { transform: rotateX(50deg) translate(-30px,22px); } 38%,60% { transform: rotateX(50deg) translate(-30px,0); }
+    70% { transform: rotateX(50deg) translate(30px,-6px); } 76% { transform: rotateX(50deg) translate(30px,16px); } 82% { transform: rotateX(50deg) translate(30px,-6px); } }
+  @keyframes hgMole { 0%,20%,40%,62%,82%,100% { transform: translateY(14px); } 26%,31% { transform: translateY(0); } 70%,75% { transform: translateY(0); } }
+  @keyframes hgSwing { 0%,100% { transform: rotate(-70deg); } 45% { transform: rotate(-70deg); } 62% { transform: rotate(60deg); } 75% { transform: rotate(60deg); } }
+  `;
+  const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
+
+  const phone = (x, y, extra, inner) => `<div class="ph" style="left:${x}px;top:${y}px;${extra || ""}"><div class="scr">${inner || ""}</div></div>`;
+  const GUIDES = {
+    archery: {
+      icon: "🏹", color: "#ffb347", sub: "الجوال هو القوس: أعلاه يصوّب مثل الليزر",
+      art: `<div class="tv" style="left:22px;top:60px"><div style="position:absolute;inset:8px 22px;border-radius:50%;background:radial-gradient(circle,#ffd43b 22%,#ff6b6b 23% 45%,#4dabf7 46% 70%,#fff 71%)"></div></div>
+        <div class="lbl" style="left:28px;top:122px">التلفزيون</div>
+        <div style="position:absolute;left:96px;top:83px;width:110px;height:2px;transform-origin:right center;background:repeating-linear-gradient(90deg,#ff4d6d 0 6px,transparent 6px 10px);animation:hgLaser 3s ease-in-out infinite"></div>
+        <div style="position:absolute;left:200px;top:40px;width:46px;height:86px;transform-origin:50% 50%;animation:hgAim 3s ease-in-out infinite">${phone(0, 0, "", '<div style="position:absolute;left:50%;top:55%;width:24px;height:24px;margin:-12px;border-radius:50%;background:#ff3c3c;animation:hgPress 2.4s infinite"></div>')}</div>
+        <div class="lbl" style="left:186px;top:150px">أعلى الجوال ← للشاشة</div>`,
+      steps: ["امسكي الجوال بالطول و<b>وجّهي أعلاه للشاشة</b> كأنه ليزر.", "حرّكي معصمك <b>بهدوء</b> عشان تحرّكين علامة التصويب.", "<b>اضغطي الزر الأحمر مطوّلاً</b> للشد، وأفلتيه عشان تطلقين."],
+    },
+    directions: {
+      icon: "🧭", color: "#c084fc", sub: "حركة سريعة وقصيرة، وبعدها ارجعي للوسط",
+      art: `<div style="position:absolute;left:50%;top:50%;width:46px;height:86px;margin:-43px 0 0 -23px;animation:hgFlick 4s ease-in-out infinite">${phone(0, 0)}</div>
+        <div class="arr" style="left:50%;top:6px;transform:translateX(-50%)">⬆</div><div class="arr" style="left:50%;bottom:4px;transform:translateX(-50%)">⬇</div>
+        <div class="arr" style="right:18px;top:50%;transform:translateY(-50%)">➡</div><div class="arr" style="left:18px;top:50%;transform:translateY(-50%)">⬅</div>`,
+      steps: ["امسكي الجوال بالطول و<b>أعلاه للشاشة</b>.", "لما يطلع سهم: <b>حرّكي الجوال بسرعة</b> باتجاهه (مثل نفضة صغيرة).", "<b>ارجعي للوسط</b> قبل الحركة اللي بعدها. فيه زر «توسيط» لو انحرفت."],
+    },
+    runner: {
+      icon: "🏃", color: "#ff4fa3", sub: "مثل مقود السيارة: ميّلي يمين ويسار",
+      art: `<div style="position:absolute;left:16px;right:16px;bottom:14px;height:26px;display:flex;gap:4px">
+          <div style="flex:1;border-radius:6px;background:rgba(255,255,255,.08)"></div><div style="flex:1;border-radius:6px;background:rgba(255,255,255,.08)"></div><div style="flex:1;border-radius:6px;background:rgba(255,255,255,.08)"></div></div>
+        <div style="position:absolute;bottom:18px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#ff4fa3;box-shadow:0 0 12px #ff4fa3;animation:hgLane 4s ease-in-out infinite"></div>
+        <div style="position:absolute;left:50%;top:22px;width:46px;height:86px;margin-left:-23px;transform-origin:50% 90%;animation:hgSteer 4s ease-in-out infinite">${phone(0, 0, "", '<div style="position:absolute;left:50%;bottom:6px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#ff4fa3;animation:hgJump 1.6s infinite;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:900">قفز</div>')}</div>`,
+      steps: ["امسكي الجوال <b>بالطول وقدامك</b> بالإيدين.", "<b>ميّليه يمين ويسار</b> مثل المقود عشان تنتقلين بين الممرات.", "<b>اضغطي «قفز»</b> بإبهامك فوق الحواجز الصفراء."],
+    },
+    maze: {
+      icon: "🌀", color: "#3bc9db", sub: "الجوال صينية مسطحة والكرة تتدحرج عليها",
+      art: `<div style="position:absolute;left:50%;top:50%;width:84px;height:130px;margin:-65px 0 0 -42px;transform-style:preserve-3d;animation:hgTray 6s ease-in-out infinite">
+          <div class="ph" style="left:0;top:0;width:84px;height:130px;border-radius:14px"><div class="scr" style="background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(59,201,219,.5) 18px 20px),repeating-linear-gradient(0deg,transparent 0 22px,rgba(59,201,219,.5) 22px 24px),#13233a">
+            <div style="position:absolute;width:14px;height:14px;margin:-7px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#3bc9db);box-shadow:0 0 8px #3bc9db;animation:hgBall 6s ease-in-out infinite"></div></div></div></div>`,
+      steps: ["امسكي الجوال <b>مسطّح والشاشة لفوق</b> مثل الصينية.", "<b>ميّليه لقدام ولورا ويمين ويسار</b>، والكرة تتدحرج بنفس الاتجاه.", "ميلان خفيف يعني بطيء، وميلان أكثر يعني أسرع. «توسيط» يصفّر الوضعية."],
+    },
+    whack: {
+      icon: "🔨", color: "#ff922b", sub: "الجوال مطرقتك: ميّليه للحفرة ودقّيه لتحت",
+      art: `<div style="position:absolute;left:50%;top:22px;width:150px;height:44px;margin-left:-75px;display:flex;justify-content:space-around">
+          <div style="width:40px;height:30px;border-radius:50%;background:#2a1709;position:relative;overflow:hidden"><div style="position:absolute;left:10px;top:4px;width:20px;height:24px;border-radius:10px 10px 4px 4px;background:#a47148;animation:hgMole 4s infinite"></div></div>
+          <div style="width:40px;height:30px;border-radius:50%;background:#2a1709;position:relative;overflow:hidden"><div style="position:absolute;left:10px;top:4px;width:20px;height:24px;border-radius:10px 10px 4px 4px;background:#ffe066;animation:hgMole 4s 1.8s infinite"></div></div></div>
+        <div style="position:absolute;left:50%;top:78px;width:84px;height:100px;margin-left:-42px;animation:hgWhack 4s ease-in-out infinite">
+          <div class="ph" style="left:0;top:0;width:84px;height:100px;border-radius:14px"><div class="scr" style="background:#2c5a17;font-size:30px;text-align:center;line-height:84px">🔨</div></div></div>`,
+      steps: ["امسكي الجوال <b>مسطّح والشاشة لفوق</b>.", "<b>ميّليه</b> عشان تحرّكين مطرقتك فوق الحفرة اللي طلع منها المخلوق.", "<b>دقّي الجوال لتحت بسرعة</b> عشان تضربين — أو <b>اضغطي الحفرة</b> في شاشة جوالك. أول وحدة تضرب تاخذ النقطة!"],
+    },
+    tennis: {
+      icon: "🎾", color: "#3ddc84", sub: "جوال مضرب في يدك + جوال كاميرا مسنود قدامك",
+      art: `<div style="position:absolute;left:40px;top:30px;width:46px;height:86px;transform-origin:50% 100%;animation:hgSwing 2.4s cubic-bezier(.5,0,.3,1) infinite">${phone(0, 0)}</div>
+        <div class="lbl" style="left:30px;top:150px">المضرب بيدك</div>
+        <div style="position:absolute;right:46px;top:44px">${phone(0, 0, "transform:rotate(90deg)", '<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#3ddc84 0 5px,transparent 6px)"></div>')}</div>
+        <div style="position:absolute;right:66px;top:110px;width:6px;height:44px;background:#e9e9f2;border-radius:3px"></div>
+        <div class="lbl" style="right:22px;top:160px">الكاميرا الخلفية تشوفكم</div>`,
+      steps: ["<b>جوال المضرب</b>: امسكيه من تحت مثل يد المضرب، وأرجحيه عشان تضربين.", "<b>جوال الكاميرا</b>: سنديه على بعد 2 إلى 3 متر، و<b>الكاميرا الخلفية</b> تكون مقابلتكم.", "لاعبتين: الكاميرا تقسم الصورة نصين وتقرّب على كل وحدة لحالها."],
+    },
+  };
+
+  // cols: the box's own column template (e.g. "270px 1fr"); the guide's column is added after it.
+  window.holdGuide = function (kind, cols) {
+    const g = GUIDES[kind]; if (!g) return;
+    const box = document.querySelector("#setup .box"); if (!box) return;
+    const el = document.createElement("div");
+    el.className = "hg"; el.style.setProperty("--hgc", g.color);
+    el.innerHTML = `<h3>📱 طريقة مسك الجوال</h3><div class="sub">${g.icon} ${g.sub}</div><div class="stage">${g.art}</div>` +
+      "<ul>" + g.steps.map((s, i) => `<li><span class="n">${i + 1}</span><span>${s}</span></li>`).join("") + "</ul>";
+    box.appendChild(el);
+    // one more column on the left (the box is right-to-left, so the last column is the leftmost)
+    const fit = () => {
+      if (innerWidth > 1150) {
+        box.style.gridTemplateColumns = (cols || "260px 1fr") + " 280px";
+        box.style.maxWidth = "1400px"; el.style.display = "";
+      } else { box.style.gridTemplateColumns = ""; box.style.maxWidth = ""; }
+    };
+    fit(); addEventListener("resize", fit);
+  };
+})();

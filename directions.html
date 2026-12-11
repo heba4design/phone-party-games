@@ -175,7 +175,7 @@
       <div class="hint" style="text-align:center">امسك الجوال وأعلاه موجه للشاشة وحرّكه بسرعة</div>
     </div>
     <div>
-      <h1>🧭 لعبة الاتجاهات</h1>
+      <h1>🧭 لعبة الاتجاهات<span style="display:inline-block;vertical-align:middle;font-size:15px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;margin-inline-start:10px">👥 من 1 لين 6 لاعبين</span></h1>
       <div class="modes" id="modes"></div>
       <div id="opts"></div>
       <div id="players"></div>
@@ -728,7 +728,7 @@ addEventListener("keydown", e => { if ((e.key === "p" || e.key === "P" || e.key 
 
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
-  const url = info.url;
+  const url = info.url.replace("phone.html", "dirs.html");
   $("url").textContent = url;
   if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
   else $("qr").textContent = "اكتبي العنوان التالي في متصفح الجوال";
@@ -798,5 +798,7 @@ function frame() {
 }
 buildOpts(); renderDom(); requestAnimationFrame(frame);
 </script>
+<script src="guide.js"></script>
+<script>holdGuide("directions", "260px 1fr");</script>
 </body>
 </html>

@@ -19,10 +19,14 @@
   a.game .ic { font-size: 74px; line-height: 1; }
   a.game b { font-size: 30px; }
   a.game span { font-size: 15px; opacity: .9; line-height: 1.7; }
+  a.game .np { position: absolute; top: 18px; left: 18px; background: rgba(0,0,0,.3); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; }
   a.game .play { margin-top: auto; align-self: flex-start; background: rgba(0,0,0,.25); padding: 10px 22px; border-radius: 12px; font-weight: 800; font-size: 17px; }
   .archery { background: linear-gradient(150deg, #ff9f43, #c2410c); }
   .directions { background: linear-gradient(150deg, #a855f7, #4c1d95); }
   .runner { background: linear-gradient(150deg, #ff4fa3, #6b0f6e); }
+  .maze { background: linear-gradient(150deg, #22b8cf, #0b3d6b); }
+  .tennis { background: linear-gradient(150deg, #37b24d, #0b4d2c); }
+  .whack { background: linear-gradient(150deg, #ff922b, #9c3d0a); }
   .side { text-align: center; }
   #qr { background: #fff; border-radius: 10px; width: 260px; height: 260px; overflow: hidden; margin: 0 auto;
     display: flex; align-items: center; justify-content: center; color: #333; font-size: 13px; }
@@ -40,18 +44,39 @@
     <div class="sub">الشاشة هنا، وجوالاتكم هي أدوات التحكم. اختاروا لعبة:</div>
     <div class="games">
       <a class="game archery" href="screen.html">
+        <div class="np">👥 من 1 لين 6 لاعبين</div>
         <div class="ic">🏹</div><b>رماية الأسهم</b>
-        <span>صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق. أهداف ثابتة ومتحركة ودوائر ذهبية.</span>
+        <span>صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق. أهداف متحركة ودوائر ذهبية.</span>
         <div class="play">العب ←</div>
       </a>
       <a class="game directions" href="directions.html">
+        <div class="np">👥 من 1 لين 6 لاعبين</div>
         <div class="ic">🧭</div><b>لعبة الاتجاهات</b>
         <span>يطلع سهم، حرّكوا الجوال بسرعة باتجاهه. الصح يزيد، الغلط ينقص. فيه فحص للجوالات.</span>
         <div class="play">العب ←</div>
       </a>
       <a class="game runner" href="runner.html">
+        <div class="np">👥 من 1 لين 4 لاعبين</div>
         <div class="ic">🏃</div><b>سباق النيون</b>
         <span>ركض بلا نهاية على طريق نيون. ميّلوا الجوال بين الممرات عشان تتفادون الجدران، واضغطوا قفز فوق الحواجز.</span>
+        <div class="play">العب ←</div>
+      </a>
+      <a class="game maze" href="maze.html">
+        <div class="np">👥 من 1 لين 8 لاعبين</div>
+        <div class="ic">🌀</div><b>سباق المتاهة</b>
+        <span>ميّلوا الجوال عشان تدحرجون كرتكم، وأول واحد يوصل للبوابة يفوز. متاهة جديدة بشكل مختلف كل طور، من سهلة لين ضخمة.</span>
+        <div class="play">العب ←</div>
+      </a>
+      <a class="game tennis" href="tennis.html">
+        <div class="np">👥 لاعبة أو لاعبتين</div>
+        <div class="ic">🎾</div><b>تنس الحركة</b>
+        <span>جوال مضرب بيدك وجوال كاميرا يتابع جسمك ويقرّب عليك. لاعبة وحدة ضد الكمبيوتر أو لاعبتين ضد بعض.</span>
+        <div class="play">العب ←</div>
+      </a>
+      <a class="game whack" href="whack.html">
+        <div class="np">👥 من 1 لين 8 لاعبين</div>
+        <div class="ic">🔨</div><b>ضربة المطرقة</b>
+        <span>مخلوقات تطلع فجأة من الحفر، ميّلوا الجوال ودقّوه لتحت — أول واحد يضرب ياخذ النقطة. ذهب وقنابل وثلج وملك عملاق.</span>
         <div class="play">العب ←</div>
       </a>
     </div>
@@ -74,7 +99,7 @@ send({ t: "game", game: "home" });
 // count the phones that are around
 const seen = new Map();
 new EventSource("/events").onmessage = e => {
-  try { const m = JSON.parse(e.data); if (m.id && (m.from === "bow" || m.from === "dirs" || m.from === "run" || m.from === "lobby")) seen.set(m.id, [performance.now(), m.name]); } catch (_) {}
+  try { const m = JSON.parse(e.data); if (m.id && (m.from === "bow" || m.from === "dirs" || m.from === "run" || m.from === "tilt" || m.from === "hammer" || m.from === "lobby")) seen.set(m.id, [performance.now(), m.name]); } catch (_) {}
 };
 setInterval(() => {
   const now = performance.now(), names = [...seen.values()].filter(v => now - v[0] < 5000).map(v => v[1]).filter(Boolean);

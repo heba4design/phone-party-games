@@ -73,7 +73,7 @@
   <div class="box">
     <div><div id="qr">جارٍ التحميل…</div><div id="url"></div></div>
     <div>
-      <h1>🏃 سباق النيون</h1>
+      <h1>🏃 سباق النيون<span style="display:inline-block;vertical-align:middle;font-size:15px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;margin-inline-start:10px">👥 من 1 لين 4 لاعبين</span></h1>
       <ol>
         <li>كل لاعب يمسح الرمز بجواله ويمسكه بالطول قدامه.</li>
         <li><b>ميّل الجوال يمين ويسار</b> عشان تنتقل بين الممرات وتتفادى الجدران 🧱.</li>
@@ -521,7 +521,7 @@ addEventListener("keydown", e => { if ((e.key === "p" || e.key === "P" || e.key 
 
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
-  const url = info.url;
+  const url = info.url.replace("phone.html", "run.html");
   $("url").textContent = url;
   if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
   else $("qr").textContent = "اكتبي العنوان التالي في متصفح الجوال";
@@ -573,5 +573,7 @@ function frame() {
 }
 buildOpts(); renderDom(); requestAnimationFrame(frame);
 </script>
+<script src="guide.js"></script>
+<script>holdGuide("runner", "260px 1fr");</script>
 </body>
 </html>

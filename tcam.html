@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>كاميرا التنس</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  #top { position: fixed; top: 0; left: 0; right: 0; padding: 12px; text-align: center; font-size: 16px;
+    background: linear-gradient(rgba(0, 0, 0, .75), transparent); pointer-events: none; }
+  #turn { position: fixed; left: 8%; right: 8%; top: 38%; padding: 22px 14px; display: none; align-items: center;
+    justify-content: center; text-align: center; font-size: 24px; font-weight: 800; border-radius: 18px;
+    background: rgba(255, 226, 122, .95); color: #3a2c00; z-index: 3; }
+  #bottom { position: fixed; bottom: 0; left: 0; right: 0; padding: 12px; display: flex; gap: 8px; flex-wrap: wrap;
+    justify-content: center; background: linear-gradient(transparent, rgba(0, 0, 0, .75)); }
+  button { font: inherit; border: 0; border-radius: 12px; padding: 11px 16px; font-size: 15px; cursor: pointer;
+    background: rgba(255, 255, 255, .2); color: #fff; }
+  #start { background: #3ddc84; color: #06281a; font-weight: 700; font-size: 22px; padding: 20px 34px; }
+  .live { display: none; }
+  #lens { position: fixed; bottom: 66px; left: 0; right: 0; text-align: center; font-size: 12px; opacity: .75; text-shadow: 0 1px 4px #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<video id="v" playsinline muted autoplay></video>
+<canvas id="c"></canvas>
+<div id="top">سنّدي الجوال على بعد 2 إلى 3 متر، والكاميرا الخلفية مقابلتكم</div>
+<div id="turn"></div>
+<div id="lens"></div>
+<div id="bottom">
+  <button id="start">تشغيل الكاميرا</button>
+  <button id="flip" class="live">🔄 العدسة</button>
+  <button id="swap" class="live">⇄ تبديل اللاعبتين</button>
+  <button id="zoomBtn" class="live">🔍 الزوم: تلقائي</button>
+</div>
+
+<script>window.NET_ROLE = "phone";</script>
+<script src="net.js"></script>
+<script type="module">
+const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+// "full" reads bodies more precisely (far away, side-on, arms crossing); phones too slow for it fall back to "lite"
+const MODEL_FULL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task";
+const MODEL_LITE = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const video = $("v"), cv = $("c"), g = cv.getContext("2d");
+const COL = { 1: "#ff6fa5", 2: "#74c0fc" }, NAME = { 1: "اللاعبة 1", 2: "اللاعبة 2" };
+const JOINTS = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
+const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
+let landmarker = null, stream = null, facing = "environment", lastVideoT = -1, lastDetect = 0, lastSend = 0, busy = false, running = false;
+let pvGap = 66, gameMode = null, zoomOn = true, mirror = false, pvAt = -1e9, pvSent = 0, pvBusy = false;
+const pvCanvas = document.createElement("canvas");
+const det = document.createElement("canvas"), dg = det.getContext("2d");   // small copy the body model reads
+// while the TV (or a racket) shows the preview: a small picture of exactly what this screen shows,
+// up to ~15 a second (the next one leaves as soon as the last one has arrived), so it looks live
+function sendPreview(now) {
+  if (now - pvAt > 2500 || now - pvSent < pvGap || pvBusy || !cv.width) return;
+  pvSent = now; pvBusy = true;
+  const w = 320, h = Math.round(w * cv.height / cv.width);
+  if (pvCanvas.width !== w || pvCanvas.height !== h) { pvCanvas.width = w; pvCanvas.height = h; }
+  pvCanvas.getContext("2d").drawImage(cv, 0, 0, w, h);
+  const img = pvCanvas.toDataURL("image/jpeg", 0.5);
+  // when the Wi-Fi is busy the preview slows down by itself, so the player's moves always get through first
+  fetch("/send", { method: "POST", body: JSON.stringify({ from: "camera", t: "frame", img }) }).catch(() => {}).finally(() => {
+    pvBusy = false; pvGap = clamp((performance.now() - now) * 1.5, 66, 500);
+  });
+}
+const status = t => { $("top").textContent = t; };
+
+// ------------------------------------------------------------ network
+function send(obj) {
+  if (busy) return;
+  busy = true; obj.from = "camera";
+  const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 700);
+  fetch("/send", { method: "POST", body: JSON.stringify(obj), signal: ac.signal }).catch(() => {})
+    .finally(() => { clearTimeout(timer); busy = false; });
+}
+let ownGameAt = performance.now();
+const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1", maze: "tilt.html?auto=1", tennis: "tpick.html", whack: "hammer.html?auto=1" };
+new EventSource("/events").onmessage = e => {
+  let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+  if (m.t === "preview" && (m.from === "screen" || m.from === "racket")) { pvAt = performance.now(); return; }   // a racket can ask directly
+  if (m.from !== "screen") return;
+  if (m.t === "game") {
+    if (m.game === "tennis") ownGameAt = performance.now();
+    else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) location.href = GAME_PAGE[m.game];
+  } else if (m.t === "mode") gameMode = m.mode;
+  else if (m.t === "preview") pvAt = performance.now();
+  else if (m.t === "swung") setTimeout(() => racketEvidence(m.p === 2 ? 2 : 1), 220);
+};
+
+// ------------------------------------------------------------ camera
+let cams = [], camIdx = -1;
+async function openCamera(deviceId) {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+  // high resolution so the digital zoom on each player stays sharp
+  // 1280 wide is sharp enough for the zoom and light enough to draw every frame on any phone
+  const base = { width: { ideal: 1280 }, height: { ideal: 960 }, frameRate: { ideal: 30 } };
+  stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+    video: deviceId ? Object.assign({ deviceId: { exact: deviceId } }, base) : Object.assign({ facingMode: { ideal: facing } }, base) });
+  video.srcObject = stream; await video.play();
+  const track = stream.getVideoTracks()[0], set = track.getSettings ? track.getSettings() : {};
+  try {   // widest angle the lens offers: the zoom is done in software, on each player
+    const cap = track.getCapabilities ? track.getCapabilities() : {};
+    if (cap.zoom && cap.zoom.min < (set.zoom || 1)) await track.applyConstraints({ advanced: [{ zoom: cap.zoom.min }] });
+  } catch (_) {}
+  const label = track.label || "";
+  mirror = set.facingMode ? set.facingMode === "user" : /front|user|أمام/i.test(label);
+  try {
+    cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput");
+    camIdx = cams.findIndex(d => d.deviceId === set.deviceId);
+  } catch (_) { cams = []; }
+  $("lens").textContent = (mirror ? "الكاميرا الأمامية" : "الكاميرا الخلفية") + (cams.length > 1 ? " · عدسة " + (camIdx + 1) + " من " + cams.length : "") +
+    " · " + video.videoWidth + "×" + video.videoHeight;
+}
+
+// ------------------------------------------------------------ tracking
+// Each person keeps an identity (1 or 2) from frame to frame. A detection is matched to a track by
+// where the track was heading, how big it looks, and the colours of its clothes; when the two stand
+// close together, position says little and the clothes decide. The racket phone settles who is who:
+// whoever's wrist whipped fast just when racket N swung is player N.
+const small = document.createElement("canvas"); small.width = 96; small.height = 72;
+const sg = small.getContext("2d", { willReadFrequently: true });
+let pix = null;
+let tracks = [];          // one per person: position, speed, clothes, smoothed joints, racket hand
+// One-Euro filter: holds still when you stand still, follows at once when you move fast
+// (no shiver at rest, no lag on a quick step)
+function euro(minCut, beta) {
+  let x = null, dx = 0, t = 0;
+  const a = (c, dt) => { const r = 2 * Math.PI * c * dt; return r / (r + 1); };
+  return (v, now) => {
+    if (x === null) { x = v; t = now; return v; }
+    const dt = Math.max(0.001, (now - t) / 1000); t = now;
+    dx += a(1.0, dt) * ((v - x) / dt - dx);
+    x += a(minCut + beta * Math.abs(dx), dt) * (v - x);
+    return x;
+  };
+}
+function smoothJoints(t, lm, now) {
+  if (!t.flt) t.flt = lm.map(() => [euro(1.2, 7), euro(1.2, 7)]);
+  t.sl = lm.map((p, i) => ({ x: t.flt[i][0](p.x, now), y: t.flt[i][1](p.y, now), visibility: p.visibility }));
+}
+function signature(lm) {
+  if (!pix) return null;
+  const patch = (x0, y0, x1, y1) => {
+    let r = 0, gg = 0, b = 0, n = 0;
+    const X0 = clamp(Math.floor(Math.min(x0, x1) * 96), 0, 95), X1 = clamp(Math.ceil(Math.max(x0, x1) * 96), 0, 95);
+    const Y0 = clamp(Math.floor(Math.min(y0, y1) * 72), 0, 71), Y1 = clamp(Math.ceil(Math.max(y0, y1) * 72), 0, 71);
+    for (let y = Y0; y <= Y1; y++) for (let x = X0; x <= X1; x++) { const i = (y * 96 + x) * 4; r += pix[i]; gg += pix[i + 1]; b += pix[i + 2]; n++; }
+    if (!n) return [0.33, 0.33, 0.5];
+    const s = r + gg + b + 1;
+    return [r / s, gg / s, s / n / 765];          // colour (independent of lighting) + brightness
+  };
+  const sx = (lm[11].x + lm[12].x) / 2, shw = Math.abs(lm[11].x - lm[12].x) * 0.35 + 0.005;
+  const sy = (lm[11].y + lm[12].y) / 2, hy = lm[23] && lm[24] ? (lm[23].y + lm[24].y) / 2 : sy + 0.15;
+  const top = patch(sx - shw, sy + (hy - sy) * 0.15, sx + shw, sy + (hy - sy) * 0.8);
+  const ky = lm[25] && lm[26] ? (lm[25].y + lm[26].y) / 2 : hy + 0.12;
+  const leg = patch(sx - shw * 0.8, hy + (ky - hy) * 0.1, sx + shw * 0.8, hy + (ky - hy) * 0.8);
+  return top.concat(leg);
+}
+const sigDist = (a, b) => {
+  if (!a || !b) return 0.3;
+  let d = 0; for (let i = 0; i < 6; i++) d += (a[i] - b[i]) ** 2 * (i % 3 === 2 ? 1 : 6);
+  return Math.sqrt(d);
+};
+const CORE = [0, 11, 12, 23, 24, 25, 26, 27, 28];     // head, shoulders, hips, knees, ankles: not the swinging arms
+function describe(lm, OW, OH) {
+  const vis = i => lm[i].visibility === undefined || lm[i].visibility > 0.4;
+  let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+  for (let i = 0; i < lm.length; i++) if (lm[i].visibility === undefined || lm[i].visibility > 0.3) {
+    x0 = Math.min(x0, lm[i].x); x1 = Math.max(x1, lm[i].x); y0 = Math.min(y0, lm[i].y); y1 = Math.max(y1, lm[i].y);
+  }
+  // how clearly the body is seen: the shoulders must be clear; the hips may be hidden by the other player or the frame
+  const vv = i => lm[i].visibility ?? 1;
+  const q = (vv(11) + vv(12)) / 2 * 0.7 + Math.max(vv(23), vv(24), vv(0)) * 0.3;
+  const shw = Math.hypot((lm[11].x - lm[12].x) * OW, (lm[11].y - lm[12].y) * OH) / OH;
+  // a size that stays the same whatever the pose: torso length (shoulders to hips) barely changes when
+  // you lunge, raise the racket, turn sideways or leave the picture with your feet
+  const hipsOk = vv(23) > 0.4 && vv(24) > 0.4;
+  const torso = hipsOk ? Math.hypot(((lm[11].x + lm[12].x) - (lm[23].x + lm[24].x)) / 2 * OW, ((lm[11].y + lm[12].y) - (lm[23].y + lm[24].y)) / 2 * OH) / OH : 0;
+  const body = Math.max(torso, shw * 1.15);
+  return { lm, vis, q, body, cx: (lm[11].x + lm[12].x) / 2, cy: (lm[11].y + lm[12].y) / 2, size: Math.max(shw, (y1 - y0) * 0.22),
+    box: [clamp(x0, 0, 1), clamp(y0, 0, 1), clamp(x1, 0, 1), clamp(y1, 0, 1)], sig: signature(lm) };
+}
+// how badly detection d fits track t: distance from where she was heading, change of size, other clothes
+function posCost(t, d, dt) {
+  const px = t.cx + t.vx * dt, py = t.cy + t.vy * dt;
+  return Math.hypot(d.cx - px, (d.cy - py) * 0.5) / Math.max(t.body * 0.75, 0.03);   // in body sizes, so it means the same near and far
+}
+function cost(t, d, dt, close) {
+  const sz = Math.abs(Math.log(d.body / Math.max(t.body, 0.005)));
+  // nobody grows or shrinks by half in a blink: a much bigger or smaller body is someone else
+  const jump = sz > 0.45 + dt ? 15 : 0;
+  return posCost(t, d, dt) * (close ? 0.25 : 1) + sigDist(t.sig, d.sig) * (close ? 14 : 5) + sz * 1.5 + jump;
+}
+const GATE = 14, MISS = 8;      // a detection costing more than GATE is not this player; leaving a player unseen costs MISS
+function newTrack(id, d, now) {
+  const t = { id, cx: d.cx, cy: d.cy, vx: 0, vy: 0, size: d.size, body: d.body, sig: d.sig, seen: now, born: now, wr: [], prevW: null,
+    conf: false, mis: 0, flash: 0, hv: { L: 0, R: 0 }, hand: null, handFlash: 0, flt: null, sl: null };
+  tracks.push(t); return t;
+}
+function update(t, d, now, close) {
+  const dt = Math.max(0.016, (now - t.seen) / 1000);
+  t.vx = lerp(t.vx, (d.cx - t.cx) / dt, 0.3); t.vy = lerp(t.vy, (d.cy - t.cy) / dt, 0.3);
+  t.cx = d.cx; t.cy = d.cy; t.size = lerp(t.size, d.size, 0.3); t.body = lerp(t.body, d.body, 0.25); t.seen = now; t.d = d;
+  smoothJoints(t, d.lm, now);
+  // learn the clothes slowly, and only when nobody stands close enough to be confused with
+  if (d.sig && !close) t.sig = t.sig ? t.sig.map((v, i) => lerp(v, d.sig[i], 0.06)) : d.sig;
+  // speed of each wrist, in shoulder widths per second (the racket arm whips much faster than anything else)
+  const lm = d.lm, sw = Math.max(d.size, 0.02), W = [lm[15], lm[16]];
+  if (t.prevW) {
+    const sp = [0, 0];
+    for (let k = 0; k < 2; k++) if ((W[k].visibility ?? 1) > 0.3) sp[k] = Math.hypot(W[k].x - t.prevW[k].x, W[k].y - t.prevW[k].y) / sw / dt;
+    t.wr.push([now, Math.max(sp[0], sp[1]), sp[0], sp[1]]);      // [time, fastest, her left wrist, her right wrist]
+    while (t.wr.length && now - t.wr[0][0] > 1500) t.wr.shift();
+  }
+  t.prevW = W.map(w => ({ x: w.x, y: w.y }));
+}
+let swapVotes = 0;
+function assign(dets, now) {
+  tracks = tracks.filter(t => now - t.seen < 10000);
+  // only real players: clearly seen and big enough; nearest (biggest) first, so people walking behind are left out
+  dets = dets.filter(d => d.q > 0.45 && d.body > 0.03).sort((a, b) => b.body - a.body);
+  if (!dets.length) return;
+  const dtOf = t => Math.min(0.6, (now - t.seen) / 1000);
+  const closeOf = (a, b) => !!(a && b) && Math.abs(a.cx - b.cx) < Math.max(a.size, b.size) * 1.6;
+  if (!tracks.length) {
+    // first sight: the person on the right of the camera's picture is player 1 (as the court expects);
+    // the racket fixes it within a swing or two if that's wrong
+    const two = dets.slice(0, 2), close = closeOf(two[0], two[1]);
+    two.sort((a, b) => b.cx - a.cx).forEach((d, i) => update(newTrack(i + 1, d, now), d, now, close));
+    return;
+  }
+  if (tracks.length === 1) {
+    const t = tracks[0], cs = dets.map(d => cost(t, d, dtOf(t), false));
+    const bi = cs.indexOf(Math.min(...cs)), mine = dets[bi], rest = dets.filter((_, i) => i !== bi);
+    const free = t.id === 1 ? 2 : 1;
+    if (!rest.length && posCost(t, mine, dtOf(t)) > 4 && cs[bi] > GATE && now - t.seen < 1500) {
+      if (mine.body > t.body * 0.6) update(newTrack(free, mine, now), mine, now, false);   // a second player, not a small figure behind
+      return;
+    }
+    const close = closeOf(mine, rest[0]);
+    update(t, mine, now, close);
+    // a second player: someone of about the same size (not a small figure far behind)
+    if (rest.length && rest[0].body > mine.body * 0.6) update(newTrack(free, rest[0], now), rest[0], now, close);
+    return;
+  }
+  const [t1, t2] = tracks;
+  // every way of giving the detections to the two players (or leaving one unseen); the cheapest wins.
+  // A detection beyond the gate is never given to a player: passers-by and false shapes are left out.
+  const opts = [];
+  for (let i = -1; i < dets.length; i++) for (let j = -1; j < dets.length; j++) {
+    if (i >= 0 && i === j) continue;
+    const close = i >= 0 && j >= 0 && closeOf(dets[i], dets[j]);
+    const c1 = i < 0 ? MISS : cost(t1, dets[i], dtOf(t1), close), c2 = j < 0 ? MISS : cost(t2, dets[j], dtOf(t2), close);
+    if ((i >= 0 && c1 > GATE) || (j >= 0 && c2 > GATE)) continue;
+    const p = (i < 0 ? MISS : posCost(t1, dets[i], dtOf(t1))) + (j < 0 ? MISS : posCost(t2, dets[j], dtOf(t2)));
+    opts.push({ i, j, c: c1 + c2, p, close });
+  }
+  if (!opts.length) return;
+  const best = opts.reduce((a, b) => (b.c < a.c ? b : a));
+  const bestPos = opts.filter(o => (o.i < 0) === (best.i < 0) && (o.j < 0) === (best.j < 0)).reduce((a, b) => (b.p < a.p ? b : a));
+  // the clothes may overrule where each one was heading only when they keep saying so for a few frames
+  // (2 when the two stand close together, 4 when apart): one bad frame never swaps the players
+  let pick = best;
+  if (bestPos.i !== best.i || bestPos.j !== best.j) {
+    swapVotes++;
+    if (swapVotes < (best.close ? 2 : 4)) pick = bestPos;
+  } else swapVotes = 0;
+  if (pick.i >= 0) update(t1, dets[pick.i], now, pick.close);
+  if (pick.j >= 0) update(t2, dets[pick.j], now, pick.close);
+}
+// The racket phone of player p just swung: the arm that whipped at that moment belongs to player p,
+// and which of her wrists whipped tells her racket hand (right- or left-handed).
+function voteHand(t, now) {
+  const win = t.wr.filter(w => now - w[0] < 900);
+  if (!win.length) return;
+  const L = Math.max(...win.map(w => w[2])), R = Math.max(...win.map(w => w[3]));
+  if (Math.max(L, R) < 2.5) return;
+  if (R > L * 1.35) t.hv.R = Math.min(8, t.hv.R + 1);
+  else if (L > R * 1.35) t.hv.L = Math.min(8, t.hv.L + 1);
+  else return;
+  const lead = t.hv.R - t.hv.L, was = t.hand;
+  if (!t.hand && Math.abs(lead) >= 2) t.hand = lead > 0 ? "R" : "L";
+  else if (t.hand === "R" && lead <= -3) t.hand = "L";
+  else if (t.hand === "L" && lead >= 3) t.hand = "R";
+  if (t.hand !== was) t.handFlash = now;
+}
+function racketEvidence(p) {
+  const now = performance.now();
+  const peaks = tracks.filter(t => now - t.seen < 600).map(t => [t, Math.max(0, ...t.wr.filter(w => now - w[0] < 900).map(w => w[1]))]);
+  if (!peaks.length) return;
+  peaks.sort((x, y) => y[1] - x[1]);
+  const [top, sp] = peaks[0], second = peaks[1] ? peaks[1][1] : 0;
+  if (sp < 2.5 || (peaks.length > 1 && sp < second * 1.5)) return;      // not clear whose arm it was
+  if (top.id === p) { top.mis = 0; if (!top.conf) { top.conf = true; top.flash = now; } voteHand(top, now); return; }
+  top.mis++;
+  if (top.mis >= 2 || (!top.conf && top.mis >= 1 && peaks.length > 1 && sp > second * 2.5)) {
+    const other = tracks.find(t => t !== top);
+    if (other) other.id = top.id;
+    top.id = p; top.mis = 0; top.conf = true; top.flash = now;
+    if (other) { other.conf = false; other.flash = now; }
+    voteHand(top, now);
+  }
+}
+$("swap").onclick = () => { for (const t of tracks) { t.id = t.id === 1 ? 2 : 1; t.flash = performance.now(); } };
+$("zoomBtn").onclick = () => { zoomOn = !zoomOn; $("zoomBtn").textContent = "🔍 الزوم: " + (zoomOn ? "تلقائي" : "مطفي"); };
+
+// ------------------------------------------------------------ the body payload for the court (same as before)
+function payload(lm, OW, OH) {
+  const vis = i => lm[i].visibility === undefined || lm[i].visibility > 0.4;
+  if (!(vis(11) && vis(12))) return null;
+  const shX = (lm[11].x + lm[12].x) / 2, shY = (lm[11].y + lm[12].y) / 2;
+  const wpx = Math.hypot((lm[11].x - lm[12].x) * OW, (lm[11].y - lm[12].y) * OH);
+  let x = shX, s = 0, ox = shX * OW, oy = shY * OH, unit = wpx * 1.5, shift = 1;
+  if (vis(23) && vis(24)) {
+    const hpX = (lm[23].x + lm[24].x) / 2, hpY = (lm[23].y + lm[24].y) / 2;
+    x = (shX + hpX) / 2;
+    const tpx = Math.hypot((hpX - shX) * OW, (hpY - shY) * OH);
+    s = tpx / OH; ox = hpX * OW; oy = hpY * OH; unit = Math.max(tpx, wpx * 0.9); shift = 0;
+  }
+  const j = [];
+  for (const i of JOINTS) {
+    if (!vis(i) || unit < 4) { j.push(null, null); continue; }
+    j.push(Math.round((lm[i].x * OW - ox) / unit * 100), Math.round(((lm[i].y * OH - oy) / unit - shift) * 100));
+  }
+  const seg = (a, b) => Math.hypot((lm[a].x - lm[b].x) * OW, (lm[a].y - lm[b].y) * OH);
+  let size = wpx / 0.67;
+  if (s) size = Math.max(size, s * OH);
+  if (vis(13)) size = Math.max(size, seg(11, 13) / 0.58);
+  if (vis(14)) size = Math.max(size, seg(12, 14) / 0.58);
+  if (vis(0)) size = Math.max(size, Math.hypot(lm[0].x * OW - shX * OW, lm[0].y * OH - shY * OH) / 0.47);
+  return { x: +x.toFixed(4), s: +(size / OH).toFixed(4), w: +(wpx / OH).toFixed(4), j };
+}
+
+// ------------------------------------------------------------ drawing: one zoomed view, or two side by side
+function views(W, H) {
+  const duo = gameMode === "duo" || (gameMode !== "solo" && tracks.length > 1);
+  if (!duo) return [{ id: 1, x: 0, y: 0, w: W, h: H }];
+  return W >= H ? [{ id: 1, x: W / 2, y: 0, w: W / 2, h: H }, { id: 2, x: 0, y: 0, w: W / 2, h: H }]   // 1 on the right, as in the picture
+    : [{ id: 1, x: 0, y: 0, w: W, h: H / 2 }, { id: 2, x: 0, y: H / 2, w: W, h: H / 2 }];
+}
+function targetCrop(t, aspect, OW, OH, now) {
+  // frames the player's whole body with room around it, at the view's shape. It follows the body's core
+  // (head, shoulders, hips, legs), so a swinging arm or racket never jerks the picture around.
+  let cw, ch, cx, cy;
+  const lm = zoomOn && t && t.sl;
+  if (!lm) { cw = OW; ch = OH; cx = OW / 2; cy = OH / 2; }
+  else {
+    const v = i => (lm[i].visibility ?? 1) > 0.35;
+    let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+    for (const i of CORE) if (v(i)) { x0 = Math.min(x0, lm[i].x); x1 = Math.max(x1, lm[i].x); y0 = Math.min(y0, lm[i].y); y1 = Math.max(y1, lm[i].y); }
+    const shX = (lm[11].x + lm[12].x) / 2, shY = (lm[11].y + lm[12].y) / 2;
+    const hips = v(23) && v(24), hpX = hips ? (lm[23].x + lm[24].x) / 2 : shX, hpY = hips ? (lm[23].y + lm[24].y) / 2 : shY + 0.12;
+    const torso = Math.max(Math.hypot((hpX - shX) * OW, (hpY - shY) * OH), Math.abs(lm[11].x - lm[12].x) * OW * 1.3, 8);
+    // a standing person is about 3.4 torso lengths tall, even when the feet leave the picture
+    const top = Math.min(y0 * OH, shY * OH - torso * 0.8);
+    const bodyH = Math.max((y1 - y0) * OH, torso * 3.4);
+    const bodyW = Math.max((x1 - x0) * OW, torso * 2.2);              // arms' reach, so the racket stays in
+    cx = (shX + hpX) / 2 * OW; cy = top + bodyH * 0.5;
+    // look a little ahead of the move, like a camera operator
+    cx += clamp(t.vx, -1.2, 1.2) * 0.12 * OW; cy += clamp(t.vy, -1, 1) * 0.05 * OH;
+    // room for the racket on her racket-hand side
+    if (t.hand && v(t.hand === "L" ? 15 : 16)) cx += ((t.hand === "L" ? lm[15].x : lm[16].x) * OW - cx) * 0.12;
+    ch = Math.max(bodyH * 1.32, bodyW * 1.3 / aspect, OH * 0.3); cw = ch * aspect;
+    // out of sight for a moment: widen slowly, so she is found again without a jump
+    const gone = (now - t.seen) / 1000;
+    if (gone > 0.5) { const w = clamp((gone - 0.5) / 1.8, 0, 1); cw = lerp(cw, OW, w); ch = cw / aspect; cx = lerp(cx, OW / 2, w * 0.6); cy = lerp(cy, OH / 2, w * 0.6); }
+  }
+  if (cw > OW) { cw = OW; ch = cw / aspect; }
+  if (ch > OH) { ch = OH; cw = ch * aspect; }
+  cx = clamp(cx, cw / 2, OW - cw / 2); cy = clamp(cy, ch / 2, OH - ch / 2);
+  return { cx, cy, cw };
+}
+// critically damped spring: reaches the target as fast as possible without ever overshooting or jerking
+function spring(c, k, target, w, dt) {
+  const x = c[k], v = c["v" + k] || 0, f = 1 + 2 * dt * w, hoo = dt * w * w, det = 1 / (f + dt * hoo);
+  c[k] = (f * x + dt * v + dt * hoo * target) * det;
+  c["v" + k] = (v + hoo * (target - x)) * det;
+}
+// The virtual camera operator of one view: a small dead zone (breathing and swaying don't move the
+// picture at all), then smooth acceleration towards the player; zooming is calmer than panning.
+function steer(c, tgt, aspect, OW, OH, dt) {
+  const dzx = c.cw * 0.05, dzy = c.cw / aspect * 0.05;
+  const ex = tgt.cx - c.ax, ey = tgt.cy - c.ay;
+  if (Math.abs(ex) > dzx) c.ax += ex - Math.sign(ex) * dzx;
+  if (Math.abs(ey) > dzy) c.ay += ey - Math.sign(ey) * dzy;
+  const r = tgt.cw / c.aw;
+  if (r > 1.06) c.aw = tgt.cw / 1.06; else if (r < 1 / 1.1) c.aw = tgt.cw * 1.1;
+  spring(c, "cx", c.ax, 6, dt); spring(c, "cy", c.ay, 6, dt); spring(c, "cw", c.aw, 3.4, dt);
+  c.cw = clamp(c.cw, 40, Math.min(OW, OH * aspect));
+  const ch = c.cw / aspect;
+  c.cx = clamp(c.cx, c.cw / 2, OW - c.cw / 2); c.cy = clamp(c.cy, ch / 2, OH - ch / 2);
+}
+let lastDraw = performance.now();
+function draw(now) {
+  const DPR = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight;
+  if (cv.width !== W * DPR || cv.height !== H * DPR) { cv.width = W * DPR; cv.height = H * DPR; }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = "#000"; g.fillRect(0, 0, W, H);
+  const OW = video.videoWidth, OH = video.videoHeight;
+  if (!OW) return;
+  const dt = Math.min(0.1, (now - lastDraw) / 1000); lastDraw = now;
+  for (const v of views(W, H)) {
+    const t = tracks.find(q => q.id === v.id && now - q.seen < 2500), aspect = v.w / v.h;
+    const tgt = targetCrop(t, aspect, OW, OH, now);
+    const key = "crop" + v.id + (views(W, H).length);
+    let c = draw[key];
+    if (!c || Math.abs(c.aspect - aspect) > 0.01) {
+      const f = targetCrop(null, aspect, OW, OH, now);
+      c = draw[key] = { aspect, cx: f.cx, cy: f.cy, cw: f.cw, ax: f.cx, ay: f.cy, aw: f.cw };
+    }
+    steer(c, tgt, aspect, OW, OH, dt);
+    const cw = c.cw, ch = cw / aspect, sx = c.cx - cw / 2, sy = c.cy - ch / 2;
+    g.save(); g.beginPath(); g.rect(v.x, v.y, v.w, v.h); g.clip();
+    if (mirror) { g.translate(v.x * 2 + v.w, 0); g.scale(-1, 1); }
+    g.drawImage(video, sx, sy, cw, ch, v.x, v.y, v.w, v.h);
+    const toX = x => v.x + (x * OW - sx) / cw * v.w, toY = y => v.y + (y * OH - sy) / ch * v.h;
+    for (const q of tracks) {
+      if (!q.d || now - q.seen > 300) continue;
+      const lm = q.sl || q.d.lm, col = COL[q.id], mine = q.id === v.id;
+      g.globalAlpha = mine ? 0.95 : 0.35; g.strokeStyle = g.fillStyle = col; g.lineWidth = mine ? 5 : 3; g.lineCap = "round";
+      for (const [a, b] of BONES) {
+        if ((lm[a].visibility ?? 1) < 0.4 || (lm[b].visibility ?? 1) < 0.4) continue;
+        g.beginPath(); g.moveTo(toX(lm[a].x), toY(lm[a].y)); g.lineTo(toX(lm[b].x), toY(lm[b].y)); g.stroke();
+      }
+      for (const i of JOINTS) if ((lm[i].visibility ?? 1) >= 0.4) { g.beginPath(); g.arc(toX(lm[i].x), toY(lm[i].y), mine ? 6 : 4, 0, 7); g.fill(); }
+      g.globalAlpha = 1;
+    }
+    g.restore();
+    // frame and name tag in the player's colour
+    const col = COL[v.id];
+    g.strokeStyle = col; g.lineWidth = 5; g.strokeRect(v.x + 2.5, v.y + 2.5, v.w - 5, v.h - 5);
+    const lbl = NAME[v.id] + (t ? (t.conf ? " ✓ 🎾" : "") + (t.hand ? (t.hand === "L" ? " · يسرى" : " · يمنى") : "") : " — غير ظاهرة");
+    g.font = "800 18px Segoe UI, Tahoma"; g.direction = "rtl"; g.textAlign = "center";
+    const tw = g.measureText(lbl).width + 26;
+    g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(v.x + v.w / 2 - tw / 2, v.y + 52, tw, 32, 16) : g.rect(v.x + v.w / 2 - tw / 2, v.y + 52, tw, 32); g.fill();
+    g.fillStyle = "#111"; g.fillText(lbl, v.x + v.w / 2, v.y + 74);
+    if (t && now - t.flash < 1500) {
+      g.globalAlpha = 1 - (now - t.flash) / 1500; g.fillStyle = col; g.font = "900 30px Segoe UI, Tahoma";
+      g.fillText("عرفتك من المضرب 🎾", v.x + v.w / 2, v.y + v.h / 2); g.globalAlpha = 1;
+    } else if (t && now - t.handFlash < 1800) {
+      g.globalAlpha = 1 - (now - t.handFlash) / 1800; g.fillStyle = col; g.font = "900 28px Segoe UI, Tahoma";
+      g.fillText(t.hand === "L" ? "المضرب في يدك اليسرى ✋" : "المضرب في يدك اليمنى ✋", v.x + v.w / 2, v.y + v.h / 2); g.globalAlpha = 1;
+    }
+  }
+  // a small overview of the whole picture, so you can see both of you and the colours
+  const mw = Math.min(150, W * 0.28), mh = mw * OH / OW, mx = 10, my = H - mh - 72;
+  g.globalAlpha = 0.85;
+  g.save(); if (mirror) { g.translate(mx * 2 + mw, 0); g.scale(-1, 1); }
+  g.drawImage(video, mx, my, mw, mh);
+  for (const q of tracks) if (q.d && now - q.seen < 300) {
+    const [x0, y0, x1, y1] = q.d.box; g.strokeStyle = COL[q.id]; g.lineWidth = 2;
+    g.strokeRect(mx + x0 * mw, my + y0 * mh, (x1 - x0) * mw, (y1 - y0) * mh);
+  }
+  g.restore(); g.globalAlpha = 1; g.strokeStyle = "#fff"; g.lineWidth = 1; g.strokeRect(mx, my, mw, mh);
+}
+
+// ------------------------------------------------------------ main loop
+let makeLm = null, modelName = "", detMs = 0, detN = 0, switching = false;
+// the precise model only stays if this phone runs it quickly; otherwise reading the body would hold up
+// the picture and it would stutter. The lighter model then takes over, without stopping.
+function watchSpeed(ms) {
+  detMs = detN ? lerp(detMs, ms, 0.1) : ms; detN++;
+  if (modelName === "full" && !switching && detN > 30 && detMs > 30) {
+    switching = true;
+    makeLm(MODEL_LITE, "GPU").catch(() => makeLm(MODEL_LITE, "CPU")).then(lm => {
+      const old = landmarker; landmarker = lm; modelName = "lite"; detN = 0;
+      try { old.close(); } catch (_) {}
+    }).catch(() => {}).finally(() => { switching = false; });
+  }
+}
+async function start() {
+  $("start").disabled = true;
+  try {
+    status("جارٍ فتح الكاميرا الخلفية…");
+    await openCamera();
+    status("جارٍ تحميل نموذج التعرف على الجسم (يحتاج إنترنت أول مرة)…");
+    const { PoseLandmarker, FilesetResolver } = await import(MP + "/vision_bundle.mjs");
+    const files = await FilesetResolver.forVisionTasks(MP + "/wasm");
+    // up to 3 people, so a passer-by never takes a player's place: the tracker keeps only the two players
+    makeLm = (model, delegate) => PoseLandmarker.createFromOptions(files, {
+      baseOptions: { modelAssetPath: model, delegate }, runningMode: "VIDEO", numPoses: 3,
+      minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
+    try { landmarker = await makeLm(MODEL_FULL, "GPU"); modelName = "full"; }
+    catch (_) { try { landmarker = await makeLm(MODEL_LITE, "GPU"); } catch (__) { landmarker = await makeLm(MODEL_LITE, "CPU"); } modelName = "lite"; }
+  } catch (err) {
+    status("تعذر التشغيل: " + (err && err.message ? err.message : err));
+    $("start").disabled = false; return;
+  }
+  $("start").style.display = "none"; document.querySelectorAll(".live").forEach(b => { b.style.display = "block"; });
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
+  setInterval(() => send({ t: "hello" }), 1500);
+  running = true; requestAnimationFrame(loop);
+}
+function loop(now) {
+  if (!running) return;
+  requestAnimationFrame(loop);
+  draw(performance.now()); sendPreview(performance.now());
+  if (video.readyState < 2 || video.currentTime === lastVideoT) return;
+  // body recognition is the heavy part: run it on a small copy of the picture, at most ~20 times a second,
+  // so the zoomed view is drawn on every frame and never waits for it
+  const t0 = performance.now();
+  // a slow phone reads the body less often, so the picture itself always stays smooth
+  if (t0 - lastDetect < clamp(detMs * 2.2, 48, 110)) return;
+  lastVideoT = video.currentTime; lastDetect = t0;
+  const OW = video.videoWidth, OH = video.videoHeight;
+  const dw = 512, dh = Math.round(dw * OH / OW);
+  if (det.width !== dw || det.height !== dh) { det.width = dw; det.height = dh; }
+  dg.drawImage(video, 0, 0, dw, dh);
+  let res;
+  try { res = landmarker.detectForVideo(det, t0); } catch (_) { return; }
+  watchSpeed(performance.now() - t0);
+  const t = performance.now();
+  const wide = OW > OH, wrong = gameMode && (gameMode === "duo") !== wide;
+  $("turn").style.display = wrong ? "flex" : "none";
+  if (wrong) $("turn").textContent = gameMode === "duo" ? "لاعبتان: أديري الجوال بالعرض ↻" : "لاعبة واحدة: أديري الجوال بالطول ↻";
+  sg.drawImage(det, 0, 0, 96, 72); try { pix = sg.getImageData(0, 0, 96, 72).data; } catch (_) { pix = null; }
+  const dets = (res.landmarks || []).filter(lm => (lm[11].visibility ?? 1) > 0.4 && (lm[12].visibility ?? 1) > 0.4).map(lm => describe(lm, OW, OH));
+  if (dets.length) assign(dets, t);
+  const P = [];
+  for (const tr of tracks) {
+    if (tr.seen !== t) continue;
+    if (gameMode === "solo" && tr.id !== 1) continue;      // one player: only the racket holder drives the court
+    const q = payload(tr.sl || tr.d.lm, OW, OH);
+    if (q) { q.id = tr.id; if (tr.hand) q.h = tr.hand; P.push(q); }
+  }
+  if (!P.length) {
+    status(tracks.length ? "ما أشوف أحد — قفوا قدام الكاميرا" : "قفوا قدام الكاميرا الخلفية، الجسم كامل");
+    if (t - lastSend > 500) { lastSend = t; send({ t: "pose", ok: false }); }
+    return;
+  }
+  status(P.length > 1 ? "أشوف اللاعبتين 🩷💙 — أرجحوا المضارب عشان أتأكد مين مين" : gameMode === "duo" ? "أشوف لاعبة وحدة بس" : "أشوفك — تحركي يمين ويسار وقدام وورا");
+  if (t - lastSend > 45) { lastSend = t; send({ t: "pose", ok: true, P }); }
+}
+$("start").onclick = start;
+$("flip").onclick = async () => {
+  try {
+    if (cams.length > 1) await openCamera(cams[(camIdx + 1) % cams.length].deviceId);
+    else { facing = facing === "user" ? "environment" : "user"; await openCamera(); }
+    tracks = []; for (const k in draw) if (k.startsWith("crop")) delete draw[k];
+  } catch (err) { status("تعذر فتح هذه العدسة"); try { await openCamera(); } catch (_) {} }
+};
+// for testing without a camera: feed made-up people and pixels
+window.__cam = { assign, racketEvidence, describe, draw, targetCrop, steer, payload, video, sendPreview, tracks: () => tracks, setMode: m => { gameMode = m; }, setPix: p => { pix = p; } };
+</script>
+</body>
+</html>

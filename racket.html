@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>المضرب</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0d2b2a; color: #fff; overflow: hidden;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
+    touch-action: manipulation; transition: background .25s; }
+  body.hit { background: #2f9e44; transition: none; }
+  body.miss { background: #7a2e2e; transition: none; }
+  main { height: 100%; display: flex; flex-direction: column; padding: 14px 16px 16px; box-sizing: border-box; gap: 12px; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  h1 { margin: 0; font-size: 20px; }
+  #ready { display: none; background: #3ddc84; color: #06281a; font-size: 26px; font-weight: 900; padding: 22px; border-radius: 18px; }
+  #ready.on { background: #ffd43b; color: #3a2c00; }
+  #more { background: rgba(255,255,255,.06); border-radius: 14px; padding: 10px 12px; font-size: 14px; }
+  #more summary { cursor: pointer; font-weight: 700; opacity: .85; padding: 2px 0; }
+  #more[open] summary { margin-bottom: 10px; }
+  #more .row { margin-bottom: 8px; }
+  #more .row > span { min-width: 64px; opacity: .8; }
+  #status { text-align: center; font-size: 15px; opacity: .8; min-height: 22px; }
+  button { font: inherit; border: 0; border-radius: 18px; cursor: pointer; }
+  #start { background: #3ddc84; color: #06281a; font-size: 26px; font-weight: 700; padding: 30px; margin: auto 0; }
+  #play { display: none; flex: 1; flex-direction: column; gap: 12px; min-height: 0; }
+  #bar { height: 22px; background: rgba(255, 255, 255, .12); border-radius: 11px; overflow: hidden; }
+  #fill { height: 100%; width: 0; background: linear-gradient(90deg, #3ddc84, #ffe27a, #ff6b6b);
+    transition: width .5s ease-out; }
+  #shot { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .08); border-radius: 18px; text-align: center; min-height: 0; }
+  #shotName { font-size: 34px; font-weight: 800; }
+  #shotHint { font-size: 14px; opacity: .7; margin-top: 8px; line-height: 1.7; padding: 0 12px; }
+  .row { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+  .row button { flex: 1; padding: 11px 4px; background: rgba(255, 255, 255, .1); color: #fff; border-radius: 10px; font-size: 14px; }
+  .row button.on { background: #ffe27a; color: #3a2c00; font-weight: 700; }
+  #tap { padding: 16px; background: rgba(255, 255, 255, .14); color: #fff; font-size: 17px; }
+
+  #pvBtn { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 10px; padding: 7px 12px; font-size: 14px; cursor: pointer; }
+  #pv { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.85); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #fff; font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  #pv img { max-width: 92vw; max-height: 74vh; border-radius: 12px; border: 3px solid #ffe27a; background: #111; min-width: 240px; min-height: 160px; }
+  #pv .t { font-size: 15px; opacity: .85; text-align: center; padding: 0 16px; }
+  #pv button { background: #ffe27a; color: #3a2c00; border: 0; border-radius: 12px; padding: 12px 26px; font-size: 18px; font-weight: 800; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="pv"><div class="t" id="pvT">جارٍ طلب الصورة من جوال الكاميرا…</div><img id="pvImg" alt=""><button id="pvClose">تمام، إغلاق</button></div>
+<main>
+  <header><h1>المضرب</h1><button id="pvBtn">📷 معاينة الكاميرا</button></header>
+  <div id="status">اضغطي للبدء ثم اسمحي بقراءة الحركة</div>
+  <button id="start">ابدئي</button>
+  <div id="play">
+    <div id="bar"><div id="fill"></div></div>
+    <div id="shot">
+      <div id="shotName">جاهز</div>
+      <div id="shotHint">أمسكي الجوال كمقبض المضرب وأعلاه هو رأس المضرب<br>
+        لفوق: توب سبين أو لوب · لتحت: سلايس أو ساقطة · بقوة على كرة عالية: ساحقة</div>
+    </div>
+    <button id="ready">جاهزة؟ اضغطي هنا</button>
+    <div class="row" id="ctl">
+      <button id="pause">⏸ إيقاف مؤقت</button>
+      <button id="menu">القائمة</button>
+    </div>
+    <details id="more">
+      <summary>⚙️ إعدادات إضافية</summary>
+      <div class="row">
+        <span>الحساسية</span>
+        <button data-th="800">منخفضة</button>
+        <button data-th="520" class="on">متوسطة</button>
+        <button data-th="340">عالية</button>
+      </div>
+      <div class="row">
+        <span>يد المضرب</span>
+        <button data-hand="auto">تلقائي</button>
+        <button data-hand="R">اليمنى</button>
+        <button data-hand="L">اليسرى</button>
+      </div>
+      <div class="row">
+        <span>المكان</span>
+        <button data-cal="far">أنا في أبعد مكان</button>
+        <button data-cal="near">أنا في أقرب مكان</button>
+      </div>
+      <div class="row">
+        <button id="center">وجّهي الجوال للشاشة ثم اضغطي: توسيط</button>
+      </div>
+    </details>
+  </div>
+</main>
+<script>window.NET_ROLE = "phone";</script>
+<script src="net.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrap = d => ((d + 540) % 360) - 180;
+const RAD = Math.PI / 180;
+// Swing speed (deg/s) that counts as 100%: a firm, full arm swing of a phone turns at about 1500°/s
+// (phone gyros top out near 2000). Fixed for everyone, so the same swing always gives the same power.
+const full = 1500;
+try { localStorage.removeItem("fullSwing"); } catch (_) {}
+let threshold = 520, tracking = false, peak = 0, tStart = 0, lastSwing = -1e9, lastPeak = 0, gotMotion = false;
+let upgrade = false;
+const recent = [];          // last 3 readings, averaged to drop sensor spikes
+
+// ---- orientation: which way the top of the phone (the "racket") points
+let yaw0 = null, yawAbs = 0, cur = { yaw: 0, el: 0, roll: 0, x: 0, z: 0 };
+const hist = [];            // recent { t, x, z } of the pointing direction
+let lastO = 0, oBusy = false;
+
+// Which player this racket belongs to: /racket is player 1, /racket?p=2 is player 2.
+const PLAYER = new URLSearchParams(location.search).get("p") === "2" ? 2 : 1;
+let ownGameAt = performance.now(), pvLast = 0, pvDecoding = false;
+document.getElementById("pvBtn").onclick = () => {
+  document.getElementById("pv").style.display = "flex"; pvLast = 0; post({ t: "preview" });
+  if (!window.__pvES) {           // its own listener, so the preview works before «ابدئي» too
+    window.__pvES = new EventSource("/events");
+    window.__pvES.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+      if (m.t !== "frame" || (m.from !== "screen" && m.from !== "camera") || typeof m.img !== "string" || !m.img.startsWith("data:image/")) return;
+      if (pvDecoding) return;          // still showing the last one: skip, never fall behind
+      pvDecoding = true;
+      const im = document.getElementById("pvImg");
+      im.onload = im.onerror = () => { pvDecoding = false; };
+      if (document.getElementById("pv").style.display !== "flex") return;
+      document.getElementById("pvImg").src = m.img; pvLast = performance.now();
+      document.getElementById("pvT").textContent = "هذا اللي تشوفه الكاميرا الحين";
+    };
+  }
+  document.getElementById("pvT").textContent = "جارٍ طلب الصورة من جوال الكاميرا…";
+};
+document.getElementById("pvClose").onclick = () => { document.getElementById("pv").style.display = "none"; };
+setInterval(() => {
+  if (document.getElementById("pv").style.display !== "flex") return;
+  post({ t: "preview" });
+  if (performance.now() - pvLast > 3500) document.getElementById("pvT").textContent = "ما وصلت صورة — تأكدي إن جوال الكاميرا شغّال وشاشة التنس مفتوحة";
+}, 1000);
+const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1", maze: "tilt.html?auto=1", tennis: "tpick.html", whack: "hammer.html?auto=1" };
+document.querySelector("h1").textContent = PLAYER === 2 ? "المضرب — اللاعبة 2" : "المضرب — اللاعبة 1";
+// racket hand: "auto" lets the camera find it from your swings; right / left fixes it
+let hand = localStorage.getItem("racketHand") || "auto";
+function post(obj) {
+  obj.from = "racket"; obj.p = PLAYER; obj.hand = hand;
+  return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {});
+}
+
+function onOrient(e) {
+  if (e.alpha == null || e.beta == null) return;
+  const a = e.alpha * RAD, b = e.beta * RAD;
+  // unit vector of the phone's long axis in the world (x east, y north, z up)
+  const vx = -Math.sin(a) * Math.cos(b), vy = Math.cos(a) * Math.cos(b), vz = Math.sin(b);
+  const el = Math.asin(clamp(vz, -1, 1)) / RAD;
+  if (Math.hypot(vx, vy) > 0.25) yawAbs = Math.atan2(-vx, vy) / RAD;   // undefined when pointing straight up
+  if (yaw0 == null) yaw0 = yawAbs;
+  const yaw = wrap(yawAbs - yaw0);
+  if (Math.abs(el) < 55) yaw0 = wrap(yaw0 + yaw * 0.0006);  // slow self-centring
+  cur = { yaw, el, roll: e.gamma || 0, x: -Math.sin(yaw * RAD) * Math.cos(el * RAD), z: vz };
+  const now = performance.now();
+  hist.push({ t: now, x: cur.x, z: cur.z });
+  while (hist.length && now - hist[0].t > 700) hist.shift();
+  if (now - lastO > 40 && !oBusy) {
+    lastO = now; oBusy = true;
+    post({ t: "o", yaw: Math.round(yaw), el: Math.round(el), roll: Math.round(cur.roll) }).finally(() => { oBusy = false; });
+  }
+}
+
+// The path of the whole swing: where the racket pointed just before the swing began (from) against
+// where it points now. vert > 0 = swung upward, < 0 = downward; lat > 0 = to the right, < 0 = left.
+function swingDirection(from) {
+  let old = hist[0];
+  for (const h of hist) { if (h.t <= from) old = h; else break; }
+  if (!old) return { lat: 0, vert: 0 };
+  return { lat: +(cur.x - old.x).toFixed(2), vert: +(cur.z - old.z).toFixed(2) };
+}
+function dirWords(d) {
+  const v = d.vert > 0.3 ? "لفوق ↑" : d.vert < -0.3 ? "لتحت ↓" : "مستوية →";
+  const l = d.lat > 0.12 ? " · يمين" : d.lat < -0.12 ? " · يسار" : "";
+  return v + l;
+}
+
+function swing(power, manual, up, speed, from) {
+  const d = manual ? { lat: 0, vert: 0 } : swingDirection(from || performance.now() - 170);
+  const msg = { t: "swing", power: +power.toFixed(2), lat: d.lat, vert: d.vert };
+  if (up) msg.up = 1;       // a stronger reading right after a weaker one: same swing, corrected
+  post(msg);
+  $("fill").style.transition = "none"; $("fill").style.width = Math.round(power * 100) + "%";
+  $("status").textContent = "قوة الأرجحة: " + Math.round(power * 100) + "% · " + dirWords(d) + (speed ? " · سرعة " + Math.round(speed) : "");
+  requestAnimationFrame(() => { $("fill").style.transition = ""; setTimeout(() => $("fill").style.width = "0", 900); });
+}
+
+function onMotion(e) {
+  const r = e.rotationRate;
+  let m = 0;
+  if (r && r.alpha != null) {
+    m = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);          // degrees per second
+  } else if (e.acceleration && e.acceleration.x != null) {
+    m = Math.hypot(e.acceleration.x, e.acceleration.y, e.acceleration.z) * 25;
+  } else if (e.accelerationIncludingGravity && e.accelerationIncludingGravity.x != null) {
+    const a = e.accelerationIncludingGravity;
+    m = Math.abs(Math.hypot(a.x, a.y, a.z) - 9.8) * 25;
+  } else return;
+  if (!gotMotion) { gotMotion = true; $("status").textContent = "جاهز — أرجحي الجوال"; }
+  const now = performance.now();
+  recent.push(m); if (recent.length > 3) recent.shift();
+  m = recent.reduce((a, b) => a + b, 0) / recent.length;
+  if (!tracking) {
+    // Within 450 ms of a swing only a clearly stronger movement counts: that is the real swing
+    // arriving after its backswing, and it replaces the weaker reading.
+    const again = now - lastSwing < 450;
+    if (m > threshold && (!again || m > lastPeak * 1.25)) { tracking = true; upgrade = again; peak = m; tStart = now; }
+  } else {
+    peak = Math.max(peak, m);
+    // Follow the swing until it is clearly past its fastest point (or 320 ms): that peak is the power.
+    const past = now - tStart;
+    if ((past >= 70 && m < peak * 0.65) || past >= 320) {
+      tracking = false; lastSwing = now; lastPeak = peak;
+      if (setupShown && performance.now() - lastState < 4000) return;                 // on the menu, swings only wake the sensors up
+      swing(clamp((peak - threshold) / (full - threshold), 0.05, 1), false, upgrade, peak, tStart - 60);
+    }
+  }
+}
+
+function flash(cls, name) {
+  $("shotName").textContent = name;
+  document.body.classList.add(cls);
+  setTimeout(() => document.body.classList.remove(cls), 160);
+}
+
+async function start() {
+  try {
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      const res = await DeviceMotionEvent.requestPermission();   // iPhone asks here
+      if (res !== "granted") { $("status").textContent = "لم يُسمح بقراءة الحركة. أعيدي تحميل الصفحة ثم اسمحي."; return; }
+    }
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      await DeviceOrientationEvent.requestPermission();
+    }
+  } catch (err) { $("status").textContent = "تعذر طلب الإذن: " + err.message; return; }
+  addEventListener("devicemotion", onMotion);
+  addEventListener("deviceorientation", onOrient);
+  $("start").style.display = "none"; $("play").style.display = "flex";
+  $("status").textContent = "بانتظار الحساسات…";
+  setTimeout(() => { if (!gotMotion) $("status").textContent = "لا توجد بيانات حركة من هذا الجوال — أعيدي تحميل الصفحة واسمحي بقراءة الحركة"; }, 2500);
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
+  post({ t: "hello" }); setInterval(() => post({ t: "hello" }), 1500);
+  const es = new EventSource("/events");
+  es.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.t === "frame") return;
+    if (m.from !== "screen") return;
+    if (m.t === "game") {
+      if (m.game === "tennis") ownGameAt = performance.now();
+      else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) location.href = GAME_PAGE[m.game];
+      return;
+    }
+    if (m.t === "state") {
+      lastState = performance.now();
+      const was = setupShown;
+      setupShown = !!m.setup;
+      ready = !!(m.ready && m.ready[PLAYER]);
+      if (setupShown && m.count) $("status").textContent = "تبدأ المباراة بعد " + m.count + "…";
+      else if (setupShown && !was) $("status").textContent = "اضغطي «جاهزة» لما تكونين مستعدة";
+      else if (!setupShown && was) $("status").textContent = "يلا! أرجحي الجوال";
+      paintReady(); return;
+    }
+    if (m.to && m.to !== PLAYER) return;
+    if (m.t === "paused") {
+      $("pause").textContent = m.on ? "▶ متابعة" : "⏸ إيقاف مؤقت";
+      $("pause").classList.toggle("on", !!m.on);
+      $("status").textContent = m.on ? "اللعبة متوقفة مؤقتاً" : "جاهز — أرجحي الجوال";
+    } else if (m.t === "cal") {
+      $("status").textContent = m.msg || "";
+      const b = document.querySelector('[data-cal="' + m.which + '"]');
+      if (b) b.classList.toggle("on", !!m.ok);
+      if (navigator.vibrate) navigator.vibrate(m.ok ? 60 : [40, 60, 40]);
+    } else if (m.t === "hit") {
+      flash(m.net ? "miss" : "hit", m.net ? "في الشبكة!" : m.name || "ضربة!");
+      if (m.net) $("status").textContent = m.net;
+      if (navigator.vibrate) navigator.vibrate(Math.round(40 + (m.power || 0.5) * 140));
+    } else if (m.t === "miss") {
+      flash("miss", "لم تصلي للكرة");
+    }
+  };
+}
+
+$("start").onclick = start;
+// Stand at the farthest / nearest spot of your room and press: the screen measures you there.
+document.querySelectorAll("[data-cal]").forEach(b => b.onclick = () => {
+  $("status").textContent = "جارٍ القياس… اثبتي لحظة";
+  post({ t: "cal", which: b.dataset.cal });
+});
+$("pause").onclick = () => post({ t: "pause" });
+function paintHand() { document.querySelectorAll("[data-hand]").forEach(x => x.classList.toggle("on", x.dataset.hand === hand)); }
+document.querySelectorAll("[data-hand]").forEach(b => b.onclick = () => {
+  hand = b.dataset.hand; try { localStorage.setItem("racketHand", hand); } catch (_) {}
+  paintHand(); post({ t: "hello" });
+  $("status").textContent = hand === "auto" ? "الكاميرا بتعرف يدك من أول ضربتين" : hand === "L" ? "المضرب في يدك اليسرى" : "المضرب في يدك اليمنى";
+});
+paintHand();
+$("menu").onclick = () => post({ t: "menu" });
+// Ready: when every racket the mode needs says ready, the TV starts the match by itself.
+let ready = false, setupShown = false, lastState = 0;
+function paintReady() {
+  const show = setupShown && performance.now() - lastState < 4000;
+  $("ready").style.display = show ? "block" : "none";
+  $("ready").classList.toggle("on", ready);
+  $("ready").textContent = ready ? "جاهزة ✔ — اضغطي للإلغاء" : "جاهزة؟ اضغطي هنا";
+  $("ctl").style.display = show ? "none" : "flex";
+}
+$("ready").onclick = () => {
+  ready = !ready; post({ t: "ready", on: ready }); paintReady();
+  if (navigator.vibrate) navigator.vibrate(30);
+};
+setInterval(paintReady, 1000);
+$("center").onclick =() => { yaw0 = yawAbs; $("status").textContent = "تم التوسيط"; };
+document.querySelectorAll("[data-th]").forEach(b => b.onclick = () => {
+  threshold = +b.dataset.th;
+  document.querySelectorAll("[data-th]").forEach(x => x.classList.toggle("on", x === b));
+});
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && gotMotion && navigator.wakeLock) {
+    try { await navigator.wakeLock.request("screen"); } catch (_) {}
+  }
+});
+</script>
+</body>
+</html>

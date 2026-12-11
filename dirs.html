@@ -77,7 +77,7 @@ let flipV = localStorage.getItem("dirFlipV") === "1", flipH = localStorage.getIt
 const SENS = [["منخفضة", 420], ["متوسطة", 260], ["عالية", 160]];   // turning speed (deg/s) that counts as a move
 let sensIdx = +(localStorage.getItem("dirSens") || 1);
 let gameMode = "classic", ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1" };
+const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1", maze: "tilt.html?auto=1", tennis: "tpick.html", whack: "hammer.html?auto=1" };
 const MODE_HINT = {
   classic: "➡️ حرّكي الجوال باتجاه السهم",
   reverse: "🔄 عكسي: حرّكي عكس السهم!",
@@ -138,6 +138,12 @@ function pointAt(t) { let old = hist[0]; for (const h of hist) { if (h.t <= t) o
 // ---------------------------------------------------------------- a quick flick = one direction
 let tracking = false, peak = 0, tStart = 0, lastMove = -1e9;
 const recent = [];
+// Telling a move from the way back: after a move, "home" is the spot that move started from. The next
+// flick that brings the phone back towards that spot is the way back and does not count (however long
+// you held the phone out). As a second guard, a flick straight against the last move within 1.5 s is
+// also the way back.
+let home = null, lastAng = null, lastCounted = -1e9;
+const homeReset = () => { home = null; lastAng = null; };
 function onMotion(e) {
   const r = e.rotationRate;
   if (!r || r.alpha == null) return;
@@ -157,10 +163,21 @@ function onMotion(e) {
       if (!from) return;
       let dx = cur.x - from.x, dz = cur.z - from.z;
       if (Math.hypot(dx, dz) < 0.12) { status("حركة غير واضحة — حرّكي أعلى الجوال أكثر"); return; }
-      move(Math.atan2(dz, dx) / RAD, "motion", peak);
+      const ang = Math.atan2(dz, dx) / RAD;
+      let backAlready = false;     // the phone already came back slowly: this is a fresh move
+      if (home) {
+        const dStart = Math.hypot(from.x - home.x, from.z - home.z), dEnd = Math.hypot(cur.x - home.x, cur.z - home.z);
+        if (dStart > 0.1 && dEnd < dStart * 0.6) { home = null; lastAng = null; backHome(); return; }
+        backAlready = dStart <= 0.1;
+      }
+      if (!home && !backAlready && lastAng !== null && now - lastCounted < 1500 && Math.abs(wrap(ang - lastAng)) > 130) { home = null; lastAng = null; backHome(); return; }
+      home = { x: from.x, z: from.z }; lastAng = ang; lastCounted = now;
+      move(ang, "motion", peak);
     }
   }
 }
+
+function backHome() { $("big").style.opacity = ".45"; setTimeout(() => { $("big").style.opacity = ""; }, 150); }
 
 // finger swipe (always works, and the only way on phones without motion sensors)
 let sw = null;
@@ -229,7 +246,7 @@ function listen() {
       if ("flipV" in m) { flipV = m.flipV ? !flipV : flipV; localStorage.setItem("dirFlipV", flipV ? "1" : "0"); }
       if ("flipH" in m) { flipH = m.flipH ? !flipH : flipH; localStorage.setItem("dirFlipH", flipH ? "1" : "0"); }
       status("تم تصحيح الاتجاهات ✔"); buzz([30, 30, 30]);
-    } else if (m.t === "recenter") { yaw0 = yawAbs; }
+    } else if (m.t === "recenter") { yaw0 = yawAbs; homeReset(); }
     else if (m.t === "kicked") { status("تم إخراجك — اضغطي «جاهز» للرجوع"); mine = null; }
   };
 }
@@ -267,7 +284,7 @@ async function enter() {
 }
 $("enter").onclick = enter;
 $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
-$("center").onclick = () => { yaw0 = yawAbs; status("تم التوسيط ✔ — خلي أعلى الجوال موجه للشاشة"); };
+$("center").onclick = () => { yaw0 = yawAbs; homeReset(); status("تم التوسيط ✔ — خلي أعلى الجوال موجه للشاشة"); };
 const paintSens = () => { $("sens").textContent = "الحساسية: " + SENS[sensIdx][0]; };
 $("sens").onclick = () => { sensIdx = (sensIdx + 1) % SENS.length; localStorage.setItem("dirSens", sensIdx); paintSens(); };
 const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };

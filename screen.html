@@ -120,7 +120,7 @@
       <div id="url"></div>
     </div>
     <div>
-      <h1>🏹 رماية الأسهم</h1>
+      <h1>🏹 رماية الأسهم<span style="display:inline-block;vertical-align:middle;font-size:15px;font-weight:700;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 12px;margin-inline-start:10px">👥 من 1 لين 6 لاعبين</span></h1>
       <ol>
         <li>كل الجوالات والتلفزيون متصلة بالإنترنت.</li>
         <li>كل لاعب يمسح الرمز بجواله.</li>
@@ -155,7 +155,7 @@ const MAX_PLAYERS = 6;
 
 // ------------------------------------------------------------------ options
 const OPTS = [
-  { k: "target", label: "الهدف", items: [["fixed", "ثابت"], ["move", "متحرك"], ["fast", "سريع ومتعرّج"], ["pop", "يظهر ويختفي"], ["multi", "دوائر متحركة + ذهبية ✨"]] },
+  { k: "target", label: "الهدف", items: [["move", "متحرك"], ["fast", "سريع ومتعرّج"], ["pop", "يظهر ويختفي"], ["multi", "دوائر متحركة + ذهبية ✨"]] },
   { k: "goal", label: "التحدي", items: [["time", "على الوقت"], ["points", "أول من يوصل"], ["arrows", "عدد أسهم"]] },
   { k: "time", label: "المدة", items: [[45, "45 ثانية"], [60, "دقيقة"], [90, "دقيقة ونص"], [120, "دقيقتين"]], show: o => o.goal === "time" },
   { k: "points", label: "يوصل", items: [[50, "50 نقطة"], [100, "100 نقطة"], [200, "200 نقطة"]], show: o => o.goal === "points" },
@@ -164,10 +164,11 @@ const OPTS = [
   { k: "reload", label: "بين الأسهم", items: [[0.6, "سريع"], [1.5, "ثانية ونص"], [3, "3 ثواني"], [5, "5 ثواني"]] },
   { k: "wind", label: "الرياح", items: [[0, "بدون"], [1, "خفيفة"], [2, "قوية"]] },
 ];
-const DEFAULTS = { target: "fixed", goal: "time", time: 60, points: 100, arrows: 10, dist: "mid", wind: 0, aim: "phone", reload: 1.5 };
+const DEFAULTS = { target: "move", goal: "time", time: 60, points: 100, arrows: 10, dist: "mid", wind: 0, aim: "phone", reload: 1.5 };
 let opts = Object.assign({}, DEFAULTS);
 try { Object.assign(opts, JSON.parse(localStorage.getItem("archeryOpts") || "{}")); } catch (_) {}
 opts.aim = "phone";   // the camera option was removed: aiming is always with the phone
+if (opts.target === "fixed") opts.target = "move";   // the fixed target was removed
 
 function buildOpts() {
   $("opts").innerHTML = "";
@@ -711,7 +712,7 @@ addEventListener("keydown", e => {
 // QR code for the phones
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي. اتصلي بالشبكة ثم أعيدي تشغيل اللعبة."; return; }
-  const url = info.url;
+  const url = info.url.replace("phone.html", "bow.html");
   $("url").textContent = url;
   if (window.qrcode) {
     const q = qrcode(0, "M"); q.addData(url); q.make();
@@ -913,5 +914,7 @@ function drawCross(x, y, p, pull, reloading) {
 
 buildOpts(); layout(); renderDom(); requestAnimationFrame(frame);
 </script>
+<script src="guide.js"></script>
+<script>holdGuide("archery", "270px 1fr");</script>
 </body>
 </html>
