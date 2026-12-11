@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>الاتجاهات</title>
+<style>
+  :root { --c: #c084fc; }
+  html, body { margin: 0; height: 100%; background: #14112b; color: #fff; overflow: hidden;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; touch-action: none; transition: background .25s; }
+  body.ok { background: #1f6b3a; transition: none; }
+  body.bad { background: #7a1f2e; transition: none; }
+  button { font: inherit; border: 0; border-radius: 14px; cursor: pointer; color: #fff; }
+  main { height: 100%; display: flex; flex-direction: column; padding: 14px; box-sizing: border-box; gap: 10px; }
+  #join { margin: auto 0; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  #join h1 { margin: 0; font-size: 30px; }
+  #join p { margin: 0; opacity: .75; font-size: 15px; line-height: 1.6; }
+  #name { font: inherit; font-size: 24px; padding: 16px; border-radius: 14px; border: 2px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.08); color: #fff; text-align: center; outline: none; }
+  #enter { background: #c084fc; color: #2a0a4a; font-size: 26px; font-weight: 800; padding: 24px; }
+  #play { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
+  #top { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border-radius: 14px;
+    padding: 10px 14px; border-inline-start: 8px solid var(--c); }
+  #me { font-size: 20px; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #score { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--c); }
+  #status { text-align: center; font-size: 15px; min-height: 21px; opacity: .85; }
+  #area { flex: 1; border-radius: 24px; background: rgba(255,255,255,.06); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; position: relative; min-height: 0; }
+  #big { font-size: min(46vw, 34vh); line-height: 1; font-weight: 900; display: inline-block; transition: transform .12s; }
+  #hint { font-size: 15px; opacity: .75; padding: 0 16px; line-height: 1.6; }
+  #ready { display: none; background: #3ddc84; color: #06281a; font-size: 28px; font-weight: 900; padding: 26px; }
+  #ready.on { background: #ffd43b; color: #3a2c00; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <div id="join">
+    <h1>🧭 لعبة الاتجاهات</h1>
+    <p>اكتبي اسمك عشان يطلع على الشاشة</p>
+    <input id="name" maxlength="14" placeholder="اسمك" autocomplete="off">
+    <button id="enter">ادخلي اللعبة</button>
+  </div>
+  <div id="play">
+    <div id="top"><div id="me">…</div><div id="score">0</div></div>
+    <div id="status">جارٍ الاتصال بالشاشة…</div>
+    <div id="area">
+      <div id="big">🧭</div>
+      <div id="hint">امسكي الجوال وأعلاه موجه للشاشة، وحرّكيه بسرعة في الاتجاه اللي يطلع على الشاشة<br>(أو اسحبي بإصبعك هنا)</div>
+    </div>
+    <button id="ready">جاهز؟</button>
+    <div class="row">
+      <button id="center">🎯 توسيط</button>
+      <button id="sens">الحساسية: متوسطة</button>
+      <button id="mute" style="flex:0 0 52px">🔊</button>
+    </div>
+  </div>
+</main>
+<script>window.NET_ROLE = "phone";</script>
+<script src="net.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrap = d => ((d + 540) % 360) - 180;
+const RAD = Math.PI / 180;
+const ARROWS = { right: "➡", left: "⬅", up: "⬆", down: "⬇", ur: "↗", ul: "↖", dr: "↘", dl: "↙" };
+const ANG = { right: 0, ur: 45, up: 90, ul: 135, left: 180, dl: -135, down: -90, dr: -45 };
+
+let id = localStorage.getItem("archerId");
+if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
+let myName = localStorage.getItem("archerName") || "";
+$("name").value = myName;
+let flipV = localStorage.getItem("dirFlipV") === "1", flipH = localStorage.getItem("dirFlipH") === "1";
+const SENS = [["منخفضة", 420], ["متوسطة", 260], ["عالية", 160]];   // turning speed (deg/s) that counts as a move
+let sensIdx = +(localStorage.getItem("dirSens") || 1);
+let gameMode = "classic", ownGameAt = performance.now();
+const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1" };
+const MODE_HINT = {
+  classic: "➡️ حرّكي الجوال باتجاه السهم",
+  reverse: "🔄 عكسي: حرّكي عكس السهم!",
+  traffic: "🚦 أخضر: تحرّكي · أحمر: اثبتي لا تتحركين",
+  memory: "🧠 احفظي السلسلة، وبعدين أعيديها بالترتيب",
+  chaos: "🌀 فوضى: برتقالي = عكس · أحمر = اثبتي · أخضر = باتجاهه",
+};
+let phase = "setup", ready = false, mine = null, lastScreen = 0, dirCount = 4, gotMotion = false, gotOrient = false;
+
+function post(obj) {
+  obj.from = "dirs"; obj.id = id;
+  return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- sound + vibration
+let AC = null, muted = localStorage.getItem("archerMute") === "1";
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } }
+  if (AC.state === "suspended") AC.resume();
+}
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
+function tone(f0, f1, dur, type, vol, delay = 0) {
+  if (!AC || muted) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function whoosh() {
+  if (!AC || muted) return;
+  const n = Math.floor(AC.sampleRate * 0.25), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = buf; f.type = "bandpass"; f.Q.value = 2; g.gain.value = 0.35;
+  f.frequency.setValueAtTime(600, AC.currentTime); f.frequency.exponentialRampToValueAtTime(2400, AC.currentTime + 0.25);
+  s.connect(f).connect(g).connect(AC.destination); s.start();
+}
+
+// ---------------------------------------------------------------- where the top of the phone points
+let yaw0 = null, yawAbs = 0, cur = { x: 0, z: 0 };
+const hist = [];
+function onOrient(e) {
+  if (e.alpha == null || e.beta == null) return;
+  gotOrient = true;
+  const a = e.alpha * RAD, b = e.beta * RAD;
+  const vx = -Math.sin(a) * Math.cos(b), vy = Math.cos(a) * Math.cos(b), vz = Math.sin(b);
+  const el = Math.asin(clamp(vz, -1, 1)) / RAD;
+  if (Math.hypot(vx, vy) > 0.25) yawAbs = Math.atan2(-vx, vy) / RAD;
+  if (yaw0 == null) yaw0 = yawAbs;
+  const yaw = wrap(yawAbs - yaw0);
+  cur = { x: -Math.sin(yaw * RAD) * Math.cos(el * RAD), z: vz };
+  const now = performance.now();
+  hist.push({ t: now, x: cur.x, z: cur.z });
+  while (hist.length && now - hist[0].t > 800) hist.shift();
+}
+function pointAt(t) { let old = hist[0]; for (const h of hist) { if (h.t <= t) old = h; else break; } return old; }
+
+// ---------------------------------------------------------------- a quick flick = one direction
+let tracking = false, peak = 0, tStart = 0, lastMove = -1e9;
+const recent = [];
+function onMotion(e) {
+  const r = e.rotationRate;
+  if (!r || r.alpha == null) return;
+  if (!gotMotion) { gotMotion = true; status(); }
+  let m = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
+  recent.push(m); if (recent.length > 3) recent.shift();
+  m = recent.reduce((a, b) => a + b, 0) / recent.length;
+  const now = performance.now(), th = SENS[sensIdx][1];
+  if (!tracking) {
+    if (m > th && now - lastMove > 320) { tracking = true; peak = m; tStart = now; }
+  } else {
+    peak = Math.max(peak, m);
+    const past = now - tStart;
+    if ((past >= 60 && m < peak * 0.45) || past >= 380) {
+      tracking = false; lastMove = now;
+      const from = pointAt(tStart - 90);
+      if (!from) return;
+      let dx = cur.x - from.x, dz = cur.z - from.z;
+      if (Math.hypot(dx, dz) < 0.12) { status("حركة غير واضحة — حرّكي أعلى الجوال أكثر"); return; }
+      move(Math.atan2(dz, dx) / RAD, "motion", peak);
+    }
+  }
+}
+
+// finger swipe (always works, and the only way on phones without motion sensors)
+let sw = null;
+$("area").addEventListener("pointerdown", e => { audio(); sw = [e.clientX, e.clientY, performance.now()]; });
+$("area").addEventListener("pointerup", e => {
+  if (!sw) return;
+  const dx = e.clientX - sw[0], dy = -(e.clientY - sw[1]); sw = null;
+  if (Math.hypot(dx, dy) < 40) return;
+  move(Math.atan2(dy, dx) / RAD, "swipe", 0, true);
+});
+
+function quantize(ang) {
+  if (dirCount === 8) {
+    let best = "right", bd = 999;
+    for (const [k, a] of Object.entries(ANG)) { const d = Math.abs(wrap(ang - a)); if (d < bd) { bd = d; best = k; } }
+    return best;
+  }
+  const a = wrap(ang);
+  return a > -45 && a <= 45 ? "right" : a > 45 && a <= 135 ? "up" : a < -45 && a >= -135 ? "down" : "left";
+}
+function move(ang, how, speed, noFlip) {
+  if (!noFlip) { if (flipH) ang = 180 - ang; if (flipV) ang = -ang; }
+  ang = wrap(ang);
+  const d = quantize(ang);
+  post({ t: "move", ang: Math.round(ang), how, speed: Math.round(speed || 0) });
+  $("big").textContent = ARROWS[d];
+  $("big").style.transform = "scale(1.15)"; setTimeout(() => $("big").style.transform = "", 120);
+  whoosh(); buzz(25);
+}
+
+// ---------------------------------------------------------------- screen messages
+function flash(cls) { document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), 200); }
+function listen() {
+  const es = new EventSource("/events");
+  es.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.from !== "screen") return;
+    lastScreen = performance.now();
+    // Follow the computer to another game only when it really moved: the home page never pulls a phone out,
+    // and while this game's screen is still talking (another screen left open somewhere) the phone stays.
+    if (m.t === "game") {
+      if (m.game === "directions") ownGameAt = performance.now();
+      else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) { location.href = GAME_PAGE[m.game]; return; }
+      return;
+    }
+    if (m.to && m.to !== id) return;
+    if (m.t === "roster" && m.game === "directions") {
+      const before = phase; phase = m.phase; dirCount = m.dirs || 4; gameMode = m.mode || "classic";
+      mine = (m.players || []).find(p => p.id === id) || null;
+      if (mine) {
+        document.documentElement.style.setProperty("--c", mine.color);
+        $("me").textContent = mine.name; $("score").textContent = mine.score;
+        if (phase !== "play" && typeof mine.ready === "boolean") ready = mine.ready;
+      } else $("me").textContent = myName + " (بانتظار الشاشة)";
+      if (before !== phase) paintReady();
+      paintReady(); status();
+    } else if (m.t === "result") {
+      if (m.ok) { flash("ok"); tone(880, 1320, 0.12, "triangle", 0.3); buzz(50); status("صح! +" + m.pts); }
+      else { flash("bad"); tone(220, 110, 0.25, "sawtooth", 0.2); buzz([60, 40, 60]); status(m.timeout ? "تأخرتي! " + m.pts : "غلط! " + m.pts); }
+    } else if (m.t === "check") {
+      $("big").textContent = m.dir ? ARROWS[m.dir] : "✔";
+      status(m.dir ? "فحص: حرّكي الجوال بهذا الاتجاه" : (m.msg || "انتهى الفحص"));
+    } else if (m.t === "ping") {
+      post({ t: "pong", n: m.n, motion: gotMotion, orient: gotOrient });
+    } else if (m.t === "fix") {
+      if ("flipV" in m) { flipV = m.flipV ? !flipV : flipV; localStorage.setItem("dirFlipV", flipV ? "1" : "0"); }
+      if ("flipH" in m) { flipH = m.flipH ? !flipH : flipH; localStorage.setItem("dirFlipH", flipH ? "1" : "0"); }
+      status("تم تصحيح الاتجاهات ✔"); buzz([30, 30, 30]);
+    } else if (m.t === "recenter") { yaw0 = yawAbs; }
+    else if (m.t === "kicked") { status("تم إخراجك — اضغطي «جاهز» للرجوع"); mine = null; }
+  };
+}
+function paintReady() {
+  const show = phase === "setup" || phase === "over";
+  $("ready").style.display = show ? "block" : "none";
+  $("ready").classList.toggle("on", ready);
+  $("ready").textContent = ready ? "جاهزة ✔ ننتظر الباقين" : "جاهز؟ اضغطي هنا";
+}
+$("ready").onclick = () => { audio(); ready = !ready; post({ t: "ready", on: ready, rejoin: true, name: myName }); buzz(30); paintReady(); };
+
+function status(text) {
+  if (text) { $("status").textContent = text; return; }
+  if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
+  if (!gotMotion) { $("status").textContent = "ما تصلنا حركة الجوال — اسحبي بإصبعك على المربع"; return; }
+  $("status").textContent = phase === "play" ? MODE_HINT[gameMode] || MODE_HINT.classic : "حرّكي الجوال لتجربة الاتجاهات";
+}
+
+async function enter() {
+  audio(); tone(523, 784, 0.15, "triangle", 0.2);
+  myName = ($("name").value || "").trim().slice(0, 14) || "لاعب";
+  localStorage.setItem("archerName", myName);
+  try {
+    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") await DeviceMotionEvent.requestPermission();
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") await DeviceOrientationEvent.requestPermission();
+  } catch (_) {}
+  addEventListener("devicemotion", onMotion);
+  addEventListener("deviceorientation", onOrient);
+  $("join").style.display = "none"; $("play").style.display = "flex";
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
+  post({ t: "hello", name: myName, rejoin: true });
+  setInterval(() => post({ t: "hello", name: myName }), 1500);
+  setInterval(() => status(), 1000);
+  listen(); paintReady();
+}
+$("enter").onclick = enter;
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
+$("center").onclick = () => { yaw0 = yawAbs; status("تم التوسيط ✔ — خلي أعلى الجوال موجه للشاشة"); };
+const paintSens = () => { $("sens").textContent = "الحساسية: " + SENS[sensIdx][0]; };
+$("sens").onclick = () => { sensIdx = (sensIdx + 1) % SENS.length; localStorage.setItem("dirSens", sensIdx); paintSens(); };
+const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
+$("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
+paintSens(); paintMute();
+// Sent here by the screen when the game changed: on phones that need no permission tap, go straight in.
+if (new URLSearchParams(location.search).get("auto") && myName &&
+    !(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")) enter();
+</script>
+</body>
+</html>

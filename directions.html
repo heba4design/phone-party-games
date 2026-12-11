@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لعبة الاتجاهات — الشاشة</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; color: #fff; background: #07051a;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+  #bg { z-index: 0; } #fx { z-index: 4; }
+  .panel { background: linear-gradient(180deg, rgba(40, 30, 80, .9), rgba(16, 12, 34, .9));
+    border: 1px solid rgba(192, 132, 252, .35); box-shadow: 0 8px 30px rgba(0, 0, 0, .45); border-radius: 16px; }
+  #topBar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 28px; text-align: center; z-index: 3; }
+  #modeLine { font-size: 13px; opacity: .8; }
+  #bigLine { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; color: #c084fc; }
+  #bigLine.low { color: #ff6b6b; animation: beat .5s infinite; }
+  @keyframes beat { 50% { transform: scale(1.15); } }
+  #modeBadge { position: fixed; top: 16px; right: 16px; z-index: 3; padding: 8px 16px; font-size: 18px; font-weight: 800; display: none; }
+  #lanes { position: fixed; inset: 104px 16px 56px; display: flex; gap: 16px; justify-content: center; align-items: stretch; z-index: 1; }
+  .lane { flex: 1; max-width: 340px; border-radius: 26px; position: relative; display: flex; flex-direction: column; align-items: center;
+    padding: 14px 10px; gap: 6px; background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border: 2px solid rgba(255,255,255,.08); box-shadow: 0 0 0 0 var(--col); backdrop-filter: blur(3px);
+    transition: box-shadow .3s, border-color .3s; }
+  .lane::before { content: ""; position: absolute; inset: 0 0 auto; height: 8px; border-radius: 26px 26px 0 0; background: var(--col); }
+  .lane.hot { border-color: var(--col); box-shadow: 0 0 34px -4px var(--col); }
+  .lane.fire { animation: fireGlow .5s infinite alternate; }
+  @keyframes fireGlow { from { box-shadow: 0 0 30px -2px #ff922b; } to { box-shadow: 0 0 60px 4px #ffd43b; } }
+  .lane.hurry .ring { animation: hurry .35s infinite alternate; }
+  @keyframes hurry { to { filter: drop-shadow(0 0 18px #ff4d6d); } }
+  .lane.off { opacity: .35; filter: grayscale(.7); }
+  .hdr { display: flex; align-items: center; gap: 8px; max-width: 100%; }
+  .crown { font-size: 28px; display: none; animation: bob 1s ease-in-out infinite; }
+  .lane.lead .crown { display: block; }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(-8deg); } }
+  .nm { font-size: 22px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mult { font-size: 15px; font-weight: 900; padding: 2px 9px; border-radius: 999px; background: #ffd43b; color: #3a2c00; display: none; }
+  .mult.on { display: block; animation: pop .3s; }
+  @keyframes pop { 0% { transform: scale(.3); } 70% { transform: scale(1.3); } }
+  .sc { font-size: 50px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 20px var(--col); }
+  .st { font-size: 14px; opacity: .85; min-height: 20px; }
+  .stage { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
+  .ring { width: min(25vw, 44vh, 290px); aspect-ratio: 1; border-radius: 50%; display: flex; padding: 12px; box-sizing: border-box; position: relative;
+    background: conic-gradient(var(--rc, var(--col)) calc(var(--p, 1) * 1turn), rgba(255, 255, 255, .07) 0); }
+  .ring .in { flex: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; overflow: visible;
+    background: radial-gradient(circle at 50% 35%, #2c2460, #120e2a 70%); box-shadow: inset 0 0 40px rgba(0,0,0,.6); }
+  .arrow { font-size: min(14vw, 25vh, 165px); font-weight: 900; line-height: 1; display: inline-block; position: relative;
+    text-shadow: 0 0 24px rgba(255,255,255,.55); will-change: transform; }
+  .arrow.rev { color: #ff9f43; text-shadow: 0 0 26px #ff9f43; }
+  .arrow.stop { color: #ff4d6d; text-shadow: 0 0 26px #ff4d6d; }
+  .arrow.go { color: #69db7c; text-shadow: 0 0 26px #69db7c; }
+  .arrow.q { color: #c084fc; text-shadow: 0 0 26px #c084fc; }
+  .tag { position: absolute; bottom: 14%; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5px; }
+  .ghost { position: absolute; pointer-events: none; }
+  .dots { display: flex; gap: 7px; min-height: 16px; }
+  .dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.15); }
+  .dots i.on { background: var(--col); box-shadow: 0 0 10px var(--col); }
+  .dots i.cur { outline: 2px solid #fff; }
+  .pop small { display: block; font-size: 19px; font-weight: 800; }
+  .pop { position: absolute; top: 24%; left: 0; right: 0; text-align: center; font-size: 38px; font-weight: 900; z-index: 2;
+    pointer-events: none; text-shadow: 0 3px 14px rgba(0, 0, 0, .8); opacity: 0; }
+  #msg { position: fixed; left: 50%; top: 45%; transform: translate(-50%, -50%); font-size: 110px; font-weight: 900; z-index: 6;
+    text-align: center; text-shadow: 0 0 40px #c084fc, 0 4px 22px rgba(0, 0, 0, .8); pointer-events: none; width: 90%; }
+  #msg small { display: block; font-size: 26px; font-weight: 700; margin-top: 8px; text-shadow: 0 2px 10px #000; }
+  #msg.zoom { animation: zoom .9s ease-out; }
+  @keyframes zoom { 0% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); } }
+  #pauseBtn { position: fixed; bottom: 12px; right: 14px; background: rgba(14, 10, 28, .85); color: #fff; display: none; z-index: 3;
+    border: 0; border-radius: 10px; padding: 8px 14px; font-size: 13px; }
+  .overlay { position: fixed; inset: 0; background: rgba(8, 6, 20, .86); display: none; align-items: center; justify-content: center; z-index: 5; overflow: auto; backdrop-filter: blur(4px); }
+  .overlay.show { display: flex; }
+  #setup .box { max-width: 1040px; width: calc(100% - 40px); display: grid; grid-template-columns: 260px 1fr; gap: 30px; align-items: start; padding: 20px 0; }
+  #qr { background: #fff; border-radius: 8px; width: 260px; height: 260px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; color: #333; font-size: 13px; text-align: center; }
+  #qr svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
+  #url { direction: ltr; text-align: center; font-family: Consolas, monospace; font-size: 16px; margin-top: 10px; color: #c084fc; word-break: break-all; }
+  h1 { margin: 0 0 8px; font-size: 34px; }
+  .modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+  .mode { border: 2px solid transparent; border-radius: 14px; padding: 10px 6px; text-align: center; background: rgba(255,255,255,.07); color: #fff; }
+  .mode .e { font-size: 30px; display: block; }
+  .mode b { display: block; font-size: 15px; margin: 2px 0; }
+  .mode span { font-size: 11.5px; opacity: .75; line-height: 1.4; display: block; }
+  .mode.on { border-color: #c084fc; background: rgba(192,132,252,.22); transform: translateY(-3px); }
+  .pick { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14px; }
+  .pick > span:first-child { width: 64px; opacity: .7; flex: none; }
+  .pick button { font-size: 14px; border: 0; border-radius: 9px; padding: 7px 13px; margin-inline-end: 5px; margin-bottom: 3px; background: rgba(255, 255, 255, .1); color: #fff; }
+  .pick button.on { background: #c084fc; color: #2a0a4a; font-weight: 700; }
+  #players { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; min-height: 38px; align-items: center; }
+  .pchip { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .08); border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 15px; border-inline-start: 6px solid; }
+  .pchip .st { font-size: 12px; opacity: .75; min-height: 0; }
+  .pchip .st.ok { color: #69db7c; opacity: 1; font-weight: 700; }
+  .pchip .x { background: none; border: 0; color: #fff; opacity: .5; font-size: 16px; padding: 0 4px; }
+  .empty { opacity: .6; font-size: 14px; }
+  .btns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button.go { background: linear-gradient(135deg, #c084fc, #7c3aed); color: #fff; border: 0; border-radius: 12px; padding: 13px 36px; font-size: 21px; font-weight: 800; box-shadow: 0 6px 20px rgba(124,58,237,.5); }
+  button.alt { background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-size: 15px; }
+  .hint { font-size: 13px; opacity: .7; line-height: 1.7; margin-top: 10px; }
+  #setupMsg { color: #ff8787; font-size: 14px; min-height: 20px; margin-top: 8px; }
+  .obox { text-align: center; min-width: 420px; padding: 26px 34px; max-width: calc(100% - 40px); box-sizing: border-box; }
+  #winner { font-size: 48px; font-weight: 900; margin: 6px 0 16px; animation: pop .6s; }
+  .rank { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); margin-bottom: 7px; font-size: 19px; text-align: start; }
+  .rank .md { width: 34px; font-size: 24px; text-align: center; }
+  .rank .nm { flex: 1; font-weight: 700; font-size: 19px; }
+  .rank .st { font-size: 13px; opacity: .7; }
+  .rank .sc { font-size: 26px; font-weight: 900; min-width: 50px; text-align: center; }
+  .obox .btns { justify-content: center; margin-top: 18px; }
+  #checkArrow { font-size: 110px; font-weight: 900; min-height: 130px; line-height: 1.2; }
+  #checkSay { font-size: 20px; margin-bottom: 16px; min-height: 28px; }
+  #cards { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .card { width: 230px; background: rgba(255, 255, 255, .06); border-radius: 14px; padding: 12px; border-top: 6px solid; text-align: start; }
+  .card .nm { font-size: 18px; margin-bottom: 6px; }
+  .card .ln { font-size: 13px; opacity: .85; line-height: 1.8; }
+  .card .dirs { display: flex; gap: 6px; margin: 8px 0; }
+  .card .dirs span { flex: 1; text-align: center; padding: 6px 0; border-radius: 8px; background: rgba(255, 255, 255, .08); font-size: 20px; }
+  .card .dirs span.ok { background: #2b8a3e; } .card .dirs span.bad { background: #c92a2a; }
+  .card .vd { font-size: 14px; font-weight: 700; min-height: 20px; }
+  .card .live { font-size: 30px; height: 36px; text-align: center; }
+  #homeBtn { position: fixed; top: 14px; left: 14px; z-index: 6; background: rgba(14, 10, 28, .85); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-size: 14px; }
+  @media (max-width: 860px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } .modes { grid-template-columns: repeat(3, 1fr); } }
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<button id="homeBtn">🏠 الرئيسية</button>
+<div id="topBar" class="panel" style="display:none"><div id="modeLine"></div><div id="bigLine"></div></div>
+<div id="modeBadge" class="panel"></div>
+<div id="lanes"></div>
+<canvas id="fx"></canvas>
+<div id="msg"></div>
+<button id="pauseBtn">⏸ إيقاف مؤقت (P)</button>
+
+<div id="pause" class="overlay">
+  <div class="obox panel">
+    <h1>إيقاف مؤقت</h1>
+    <div class="btns">
+      <button class="go" id="pResume">متابعة</button>
+      <button class="alt" id="pRestart">إعادة الجولة</button>
+      <button class="alt" id="pMenu">القائمة</button>
+    </div>
+  </div>
+</div>
+
+<div id="over" class="overlay">
+  <div class="obox panel">
+    <div style="opacity:.7">انتهى التحدي</div>
+    <div id="winner"></div>
+    <div id="ranks"></div>
+    <div class="btns">
+      <button class="go" id="again">العبوا مرة ثانية</button>
+      <button class="alt" id="toMenu">القائمة والمودات</button>
+    </div>
+    <div class="hint">أو كل اللاعبين يضغطون «جاهز» في جوالاتهم</div>
+  </div>
+</div>
+
+<div id="check" class="overlay">
+  <div class="obox panel" style="min-width:min(900px, 92vw)">
+    <h1>🔧 فحص الجوالات</h1>
+    <div class="hint" style="margin:0 0 8px">جرّبوا تحريك الجوالات — كل حركة تطلع تحت اسم صاحبها. بعدها اضغطوا «ابدأ الفحص» وحرّكوا بالاتجاه اللي يطلع.</div>
+    <div id="checkArrow"></div>
+    <div id="checkSay"></div>
+    <div id="cards"></div>
+    <div class="btns" style="justify-content:center">
+      <button class="go" id="checkGo">ابدأ الفحص</button>
+      <button class="alt" id="checkBack">رجوع</button>
+    </div>
+  </div>
+</div>
+
+<div id="setup" class="overlay show">
+  <div class="box">
+    <div>
+      <div id="qr">جارٍ التحميل…</div>
+      <div id="url"></div>
+      <div class="hint" style="text-align:center">امسك الجوال وأعلاه موجه للشاشة وحرّكه بسرعة</div>
+    </div>
+    <div>
+      <h1>🧭 لعبة الاتجاهات</h1>
+      <div class="modes" id="modes"></div>
+      <div id="opts"></div>
+      <div id="players"></div>
+      <div class="btns">
+        <button class="go" id="go">ابدأوا</button>
+        <button class="alt" id="checkBtn">🔧 فحص الجوالات</button>
+      </div>
+      <div id="setupMsg"></div>
+      <div class="hint">الصح يزيد (والأسرع ياخذ أكثر) · الغلط ينقص · التأخير ينقص · كل ما طالت سلسلتك الصح زاد المضاعف ×1.5 ×2 ×3<br>
+        تبدأ الجولة تلقائياً لما كل اللاعبين يضغطون «جاهز» في جوالاتهم.</div>
+    </div>
+  </div>
+</div>
+
+<script>window.NET_ROLE = "screen";</script>
+<script src="net.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const wrap = d => ((d + 540) % 360) - 180;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const COLORS = ["#ff6b6b", "#4dabf7", "#ffd43b", "#51cf66", "#cc5de8", "#ff922b"];
+const ARROWS = { right: "➡", left: "⬅", up: "⬆", down: "⬇", ur: "↗", ul: "↖", dr: "↘", dl: "↙" };
+const ANG = { right: 0, ur: 45, up: 90, ul: 135, left: 180, dl: -135, down: -90, dr: -45 };
+const OPP = { right: "left", left: "right", up: "down", down: "up", ur: "dl", dl: "ur", ul: "dr", dr: "ul" };
+const VEC = d => [Math.cos(ANG[d] * Math.PI / 180), -Math.sin(ANG[d] * Math.PI / 180)];   // screen x,y
+
+// ------------------------------------------------------------------ modes + options
+const MODES = [
+  { k: "classic", e: "➡️", name: "كلاسيك", desc: "حرّك باتجاه السهم" },
+  { k: "reverse", e: "🔄", name: "عكسي", desc: "حرّك عكس السهم!" },
+  { k: "traffic", e: "🚦", name: "إشارة", desc: "أخضر تحرّك · أحمر لا تتحرك" },
+  { k: "memory", e: "🧠", name: "ذاكرة", desc: "احفظ السلسلة وأعدها" },
+  { k: "chaos", e: "🌀", name: "فوضى", desc: "كل شي مخلوط" },
+];
+const OPTS = [
+  { k: "goal", label: "التحدي", items: [["time", "على الوقت"], ["points", "أول من يوصل"]] },
+  { k: "time", label: "المدة", items: [[30, "30 ثانية"], [60, "دقيقة"], [90, "دقيقة ونص"]], show: o => o.goal === "time" },
+  { k: "points", label: "يوصل", items: [[150, "150"], [300, "300"], [500, "500"]], show: o => o.goal === "points" },
+  { k: "speed", label: "السرعة", items: [["slow", "بطيء"], ["mid", "متوسط"], ["fast", "سريع"], ["ramp", "يتسارع 🔥"]] },
+  { k: "dirs", label: "الاتجاهات", items: [[4, "4 (فوق تحت يمين يسار)"], [8, "8 (مع المائل)"]] },
+];
+const DEFAULTS = { mode: "classic", goal: "time", time: 60, points: 300, speed: "mid", dirs: 4 };
+let opts = Object.assign({}, DEFAULTS);
+try { Object.assign(opts, JSON.parse(localStorage.getItem("dirOpts") || "{}")); } catch (_) {}
+const saveOpts = () => localStorage.setItem("dirOpts", JSON.stringify(opts));
+function buildOpts() {
+  $("modes").innerHTML = MODES.map(m => '<button class="mode' + (opts.mode === m.k ? " on" : "") + '" data-mode="' + m.k + '"><span class="e">' +
+    m.e + "</span><b>" + m.name + "</b><span>" + m.desc + "</span></button>").join("");
+  $("opts").innerHTML = "";
+  for (const o of OPTS) {
+    if (o.show && !o.show(opts)) continue;
+    const row = document.createElement("div"); row.className = "pick";
+    row.innerHTML = "<span>" + o.label + "</span><span></span>";
+    for (const [v, t] of o.items) {
+      const b = document.createElement("button"); b.textContent = t;
+      if (opts[o.k] === v) b.className = "on";
+      b.onclick = () => { opts[o.k] = v; saveOpts(); buildOpts(); refresh(); };
+      row.lastChild.appendChild(b);
+    }
+    $("opts").appendChild(row);
+  }
+}
+$("modes").addEventListener("click", e => { const b = e.target.closest("[data-mode]"); if (b) { opts.mode = b.dataset.mode; saveOpts(); buildOpts(); refresh(); } });
+const modeInfo = () => MODES.find(m => m.k === opts.mode) || MODES[0];
+function limitFor(p) {
+  const base = opts.speed === "ramp" ? Math.max(0.8, 2.4 - p.right * 0.05) : { slow: 2.6, mid: 1.75, fast: 1.15 }[opts.speed];
+  return base + (opts.mode === "reverse" || opts.mode === "chaos" ? 0.25 : 0);   // thinking "the opposite" takes a moment
+}
+const multOf = s => s >= 20 ? 3 : s >= 10 ? 2 : s >= 5 ? 1.5 : 1;
+
+// ------------------------------------------------------------------ sound
+let AC = null;
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } } if (AC.state === "suspended") AC.resume(); }
+function tone(f0, f1, dur, type, vol, delay = 0) {
+  if (!AC) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568];
+const sfx = {
+  ok: s => tone(SCALE[Math.min(s, SCALE.length - 1)], SCALE[Math.min(s, SCALE.length - 1)] * 1.5, 0.12, "triangle", 0.12),   // rises with the streak
+  bad: () => { tone(200, 110, 0.2, "sawtooth", 0.08); tone(150, 90, 0.25, "square", 0.05, 0.03); },
+  tick: () => tone(880, 880, 0.09, "sine", 0.18),
+  go: () => { tone(660, 1320, 0.25, "square", 0.08); tone(990, 1980, 0.3, "triangle", 0.08, 0.05); },
+  level: () => [784, 988, 1175, 1568].forEach((f, i) => tone(f, f, 0.18, "square", 0.06, i * 0.07)),
+  show: () => tone(1046, 1046, 0.08, "sine", 0.1),
+  end: () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.24, "triangle", 0.18, i * 0.13)),
+};
+addEventListener("pointerdown", audio); addEventListener("keydown", audio);
+
+// ------------------------------------------------------------------ background: warp stars + drifting colour clouds
+const bg = $("bg"), bctx = bg.getContext("2d"), fx = $("fx"), fctx = fx.getContext("2d");
+let W = 0, H = 0, DPR = 1, energy = 0, hue = 260;
+const stars = [], blobs = [];
+function resize() {
+  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  for (const c of [bg, fx]) { c.width = W * DPR; c.height = H * DPR; }
+}
+addEventListener("resize", resize); resize();
+for (let i = 0; i < 220; i++) stars.push({ a: Math.random() * 7, r: Math.random() * 0.9 + 0.02, z: Math.random() });
+for (let i = 0; i < 5; i++) blobs.push({ x: Math.random(), y: Math.random(), r: 0.25 + Math.random() * 0.25, s: Math.random() * 6, h: i * 50 });
+function drawBg(dt, t) {
+  energy = Math.max(0, energy - dt * 0.6);
+  hue = (hue + dt * (6 + energy * 40)) % 360;
+  const b = bctx; b.setTransform(DPR, 0, 0, DPR, 0, 0);
+  b.fillStyle = "hsl(" + hue + ",60%," + (6 + energy * 6) + "%)"; b.fillRect(0, 0, W, H);
+  b.globalCompositeOperation = "lighter";
+  for (const o of blobs) {
+    const x = (o.x + Math.sin(t * 0.07 + o.s) * 0.2) * W, y = (o.y + Math.cos(t * 0.05 + o.s) * 0.2) * H, r = o.r * Math.max(W, H);
+    const g = b.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, "hsla(" + ((hue + o.h) % 360) + ",80%,55%," + (0.12 + energy * 0.12) + ")"); g.addColorStop(1, "hsla(0,0%,0%,0)");
+    b.fillStyle = g; b.fillRect(0, 0, W, H);
+  }
+  const cx = W / 2, cy = H * 0.5, speed = 0.08 + energy * 0.9 + (phase === "play" ? 0.12 : 0);
+  for (const s of stars) {
+    s.z += dt * speed * (0.3 + s.z);
+    if (s.z > 1.2) { s.z = 0.02; s.a = Math.random() * 7; }
+    const d = s.z * s.z * Math.max(W, H) * 0.7, x = cx + Math.cos(s.a) * d, y = cy + Math.sin(s.a) * d;
+    const len = 2 + speed * 40 * s.z;
+    b.strokeStyle = "hsla(" + ((hue + 60) % 360) + ",90%,85%," + Math.min(1, s.z * 1.4) + ")"; b.lineWidth = 1 + s.z * 2;
+    b.beginPath(); b.moveTo(x, y); b.lineTo(x - Math.cos(s.a) * len, y - Math.sin(s.a) * len); b.stroke();
+  }
+  b.globalCompositeOperation = "source-over";
+}
+
+// ------------------------------------------------------------------ effects layer: bursts, shockwaves, streak flames
+const parts = [], waves = [];
+function burst(x, y, color, n = 36, power = 1, dir) {
+  for (let i = 0; i < n; i++) {
+    let a = Math.random() * Math.PI * 2, s = (180 + Math.random() * 420) * power;
+    if (dir) { a = Math.atan2(dir[1], dir[0]) + (Math.random() - 0.5) * 1.1; s *= 1.3; }
+    parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 0.6 + Math.random() * 0.6, max: 1.2, c: Math.random() < 0.3 ? "#fff" : color, r: 2 + Math.random() * 4, g: 300 });
+  }
+}
+function wave(x, y, color, size = 1) { waves.push({ x, y, c: color, t: 0, size }); }
+function flame(x, y, w) {
+  parts.push({ x: x + (Math.random() - 0.5) * w, y, vx: (Math.random() - 0.5) * 40, vy: -120 - Math.random() * 160, life: 0.7, max: 0.7,
+    c: Math.random() < 0.5 ? "#ffd43b" : "#ff6b00", r: 4 + Math.random() * 6, g: -60 });
+}
+function drawFx(dt) {
+  const f = fctx; f.setTransform(DPR, 0, 0, DPR, 0, 0); f.clearRect(0, 0, W, H);
+  f.globalCompositeOperation = "lighter";
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.life -= dt; if (p.life <= 0) { parts.splice(i, 1); continue; }
+    p.vy += p.g * dt; p.vx *= 0.985; p.x += p.vx * dt; p.y += p.vy * dt;
+    f.globalAlpha = clamp(p.life / p.max, 0, 1); f.fillStyle = p.c;
+    f.beginPath(); f.arc(p.x, p.y, p.r * (0.4 + p.life / p.max), 0, 7); f.fill();
+  }
+  for (let i = waves.length - 1; i >= 0; i--) {
+    const w = waves[i]; w.t += dt; if (w.t > 0.6) { waves.splice(i, 1); continue; }
+    f.globalAlpha = 1 - w.t / 0.6; f.strokeStyle = w.c; f.lineWidth = 8 * (1 - w.t / 0.6);
+    f.beginPath(); f.arc(w.x, w.y, 40 + w.t * 420 * w.size, 0, 7); f.stroke();
+  }
+  f.globalAlpha = 1; f.globalCompositeOperation = "source-over";
+}
+function shake(px = 10) {
+  document.body.animate([{ transform: "translate(0,0)" }, { transform: `translate(${px}px,${-px / 2}px)` }, { transform: `translate(${-px}px,${px / 2}px)` },
+    { transform: `translate(${px / 2}px,${px / 3}px)` }, { transform: "translate(0,0)" }], { duration: 260 });
+}
+
+// ------------------------------------------------------------------ state
+const players = new Map();
+let phase = "setup", paused = false, gt = 0, endAt = 0, countdownEnd = 0, seq = [];
+function makeSeq() {
+  const keys = opts.dirs === 8 ? Object.keys(ANG) : ["up", "down", "left", "right"];
+  seq = [];
+  for (let i = 0; i < 800; i++) {
+    let d; do { d = keys[Math.floor(Math.random() * keys.length)]; } while (d === (seq[i - 1] || {}).d);
+    const r = Math.random(), prevStop = (seq[i - 1] || {}).k === "stop";
+    let k = "go";
+    if (opts.mode === "reverse") k = "rev";
+    else if (opts.mode === "traffic") k = r < 0.3 && !prevStop ? "stop" : "go";
+    else if (opts.mode === "chaos") k = r < 0.2 && !prevStop ? "stop" : r < 0.55 ? "rev" : "go";
+    seq.push({ d, k });
+  }
+}
+// what the player must do for an item: a direction, or null for "don't move"
+const wanted = it => it.k === "stop" ? null : it.k === "rev" ? OPP[it.d] : it.d;
+function addPlayer(id, name) {
+  if (players.has(id)) return players.get(id);
+  if (players.size >= 6) return null;
+  const used = new Set([...players.values()].map(p => p.slot));
+  let slot = 0; while (used.has(slot)) slot++;
+  const p = { id, name: name || "لاعب", slot, color: COLORS[slot], score: 0, shownScore: 0, right: 0, wrong: 0, late: 0, streak: 0, best: 0,
+    i: 0, t0: 0, lock: 0, seen: performance.now(), ready: false, check: {}, live: "", ping: null, motion: null, key: "", mem: null };
+  players.set(id, p);
+  buildLanes(); refresh();
+  return p;
+}
+const ordered = () => [...players.values()].sort((a, b) => a.slot - b.slot);
+const online = p => performance.now() - p.seen < 5000;
+function quantize(ang, n) {
+  if (n === 8) { let best = "right", bd = 999; for (const [k, a] of Object.entries(ANG)) { const d = Math.abs(wrap(ang - a)); if (d < bd) { bd = d; best = k; } } return best; }
+  const a = wrap(ang);
+  return a > -45 && a <= 45 ? "right" : a > 45 && a <= 135 ? "up" : a < -45 && a >= -135 ? "down" : "left";
+}
+
+// ------------------------------------------------------------------ lanes
+function buildLanes() {
+  $("lanes").innerHTML = ordered().map(p =>
+    '<div class="lane" id="L' + esc(p.id) + '" style="--col:' + p.color + '">' +
+    '<div class="hdr"><span class="crown">👑</span><div class="nm">' + esc(p.name) + '</div><div class="mult"></div></div>' +
+    '<div class="sc">' + p.score + '</div><div class="st"></div>' +
+    '<div class="stage"><div class="ring"><div class="in"><div class="arrow">•</div><div class="tag"></div></div></div></div>' +
+    '<div class="dots"></div><div class="pop"></div></div>').join("");
+  for (const p of players.values()) p.key = "";
+}
+const lane = p => document.getElementById("L" + p.id);
+function centerOf(p) {
+  const L = lane(p); if (!L) return [W / 2, H / 2];
+  const r = L.querySelector(".ring").getBoundingClientRect();
+  return [r.left + r.width / 2, r.top + r.height / 2];
+}
+// number on its own left-to-right line, words underneath (mixed on one line the numbers come out reversed)
+function popText(p, num, color, big, words) {
+  const L = lane(p); if (!L) return;
+  const el = L.querySelector(".pop"); el.style.color = color;
+  el.innerHTML = '<bdi dir="ltr">' + esc(num) + "</bdi>" + (words ? "<small>" + esc(words) + "</small>" : "");
+  el.animate([{ opacity: 0, transform: "translateY(10px) scale(.5)" }, { opacity: 1, transform: "translateY(-10px) scale(" + (big ? 1.4 : 1.1) + ")", offset: 0.2 },
+    { opacity: 0, transform: "translateY(-70px) scale(1)" }], { duration: 900, easing: "ease-out" });
+}
+// the shown arrow flies off where the player moved, leaving the ring empty for the next one
+function flyOut(p, dir, ok) {
+  const L = lane(p); if (!L) return;
+  const a = L.querySelector(".arrow"), g = a.cloneNode(true);
+  g.classList.add("ghost"); a.parentNode.appendChild(g); a.style.opacity = 0;
+  if (ok) {
+    const [vx, vy] = VEC(dir);
+    g.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: `translate(${vx * 420}px,${vy * 420}px) scale(1.6)`, opacity: 0 }],
+      { duration: 380, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => g.remove();
+  } else {
+    g.style.color = "#ff4d6d";
+    g.animate([{ transform: "translateX(0) rotate(0)" }, { transform: "translateX(-18px) rotate(-10deg)" }, { transform: "translateX(16px) rotate(8deg)" },
+      { transform: "translateX(-10px) rotate(-4deg)" }, { transform: "translateY(60px) rotate(25deg) scale(.6)", opacity: 0 }], { duration: 450 }).onfinish = () => g.remove();
+    L.animate([{ transform: "translateX(0)" }, { transform: "translateX(-12px)" }, { transform: "translateX(12px)" }, { transform: "translateX(0)" }], { duration: 260 });
+  }
+}
+// put a new item in the ring with an entrance animation
+function showItem(p, it, extraTag) {
+  const L = lane(p); if (!L) return;
+  const a = L.querySelector(".arrow"), tag = L.querySelector(".tag");
+  a.style.opacity = 1;
+  a.className = "arrow" + (it ? (it.k === "rev" ? " rev" : it.k === "stop" ? " stop" : opts.mode === "traffic" || (opts.mode === "chaos" && it.k === "go") ? " go" : "") : " q");
+  a.textContent = it ? ARROWS[it.d] : "؟";
+  tag.textContent = extraTag != null ? extraTag : it ? (it.k === "rev" ? "🔄 عكس!" : it.k === "stop" ? "✋ لا تتحرك!" : "") : "";
+  tag.style.color = it && it.k === "stop" ? "#ff4d6d" : "#ff9f43";
+  const [vx, vy] = it ? VEC(it.d) : [0, 1];
+  a.animate([{ transform: `translate(${-vx * 120}px,${-vy * 120}px) scale(.2) rotate(${it ? -40 : 0}deg)`, opacity: 0 },
+    { transform: "translate(0,0) scale(1.15)", opacity: 1, offset: 0.7 }, { transform: "translate(0,0) scale(1)" }], { duration: 260, easing: "ease-out" });
+}
+
+// ------------------------------------------------------------------ scoring
+function award(p, base, label) {
+  const m = multOf(p.streak), pts = Math.round(base * m);
+  p.score += pts;
+  const [x, y] = centerOf(p);
+  popText(p, "+" + pts, m > 1 ? "#ffd43b" : "#69db7c", m > 1, (m > 1 ? "×" + m + " " : "") + (label || ""));
+  energy = Math.min(1.5, energy + 0.25);
+  if (p.streak > 0 && p.streak % 10 === 0) {
+    sfx.level(); shake(8); wave(x, y, "#ffd43b", 1.6); burst(x, y, "#ffd43b", 70, 1.3);
+    msgFlash("🔥 " + p.name + " " + p.streak + " ورا بعض!", p.color);
+  }
+  send({ t: "result", to: p.id, ok: true, pts: "+" + pts + (label ? " " + label : "") });
+  return pts;
+}
+function penalize(p, pts, why, timeout) {
+  p.score += pts; p.streak = 0;
+  const [x, y] = centerOf(p);
+  popText(p, String(pts), "#ff8787", false, why);
+  burst(x, y, "#ff4d6d", 18, 0.6); sfx.bad();
+  send({ t: "result", to: p.id, ok: false, timeout: !!timeout, pts });
+}
+function msgFlash(text, color) {
+  const m = $("msg"); m.innerHTML = "<small style='font-size:44px;color:" + color + "'>" + esc(text) + "</small>";
+  m.classList.remove("zoom"); void m.offsetWidth; m.classList.add("zoom");
+  clearTimeout(msgTimer); msgTimer = setTimeout(() => m.innerHTML = "", 1300);
+}
+
+// ------------------------------------------------------------------ answers (normal modes)
+function answer(p, ang) {
+  if (phase !== "play" || paused || gt < p.lock) return;
+  if (opts.mode === "memory") return memAnswer(p, ang);
+  const it = seq[p.i], want = wanted(it), got = quantize(ang, opts.dirs);
+  const [x, y] = centerOf(p);
+  if (want && got === want) {
+    p.right++; p.streak++; p.best = Math.max(p.best, p.streak);
+    const quick = clamp(1 - (gt - p.t0) / limitFor(p), 0, 1);
+    award(p, 10 + Math.round(quick * 10) + (it.k === "rev" ? 3 : 0));
+    flyOut(p, got, true); burst(x, y, p.color, 34, 1, VEC(got)); wave(x, y, p.color);
+    sfx.ok(p.streak);
+  } else {
+    p.wrong++;
+    flyOut(p, got, false);
+    penalize(p, -8, it.k === "stop" ? "قلنا لا تتحرك!" : "✗ " + ARROWS[got]);
+  }
+  next(p);
+  checkGoal();
+}
+function next(p) { p.i++; p.lock = gt + 0.22; p.t0 = gt + 0.22; }
+function timeCheck(p) {
+  if (opts.mode === "memory") return memTime(p);
+  if (gt < p.t0) return;
+  const it = seq[p.i];
+  if (it.k === "stop") {
+    if (gt - p.t0 > limitFor(p) * 0.85) {          // held still: that was right
+      p.right++; p.streak++; p.best = Math.max(p.best, p.streak);
+      award(p, 12, "✋ ثبتّ!");
+      const [x, y] = centerOf(p); wave(x, y, "#69db7c"); sfx.ok(p.streak);
+      const L = lane(p); if (L) L.querySelector(".arrow").style.opacity = 0;
+      next(p); checkGoal();
+    }
+    return;
+  }
+  if (gt - p.t0 > limitFor(p)) {
+    p.late++; flyOut(p, it.d, false);
+    penalize(p, -5, "تأخرت", true);
+    next(p);
+  }
+}
+
+// ------------------------------------------------------------------ memory mode
+// Each player gets a chain of arrows shown one by one, then repeats it from memory. Longer chains, more points.
+const SHOW_STEP = 0.6;
+function memNew(p, len) {
+  p.mem = { len, start: p.i, pos: 0, showFrom: gt + 0.3, showTo: gt + 0.3 + len * SHOW_STEP + 0.2, last: -1, inputAt: 0 };
+  p.i += len;
+}
+function memAnswer(p, ang) {
+  const m = p.mem; if (!m || gt < m.showTo) return;
+  const want = seq[m.start + m.pos].d, got = quantize(ang, opts.dirs);
+  const [x, y] = centerOf(p);
+  if (got === want) {
+    m.pos++; m.inputAt = gt; p.right++; p.streak++; p.best = Math.max(p.best, p.streak);
+    sfx.ok(m.pos); burst(x, y, p.color, 18, 0.8, VEC(got));
+    showItem(p, { d: got, k: "go" }, m.pos + " / " + m.len);
+    if (m.pos >= m.len) {
+      award(p, 8 * m.len, "سلسلة كاملة!");
+      wave(x, y, "#ffd43b", 1.3); burst(x, y, "#ffd43b", 50, 1.1);
+      memNew(p, Math.min(m.len + 1, 8)); p.lock = gt + 0.5;
+    } else send({ t: "result", to: p.id, ok: true, pts: m.pos + "/" + m.len });
+  } else {
+    p.wrong++; flyOut(p, got, false);
+    penalize(p, -8, "السلسلة غلط");
+    memNew(p, Math.max(3, m.len - 1)); p.lock = gt + 0.5;
+  }
+  checkGoal();
+}
+function memTime(p) {
+  const m = p.mem; if (!m) return;
+  if (gt >= m.showTo && gt - Math.max(m.showTo, m.inputAt) > limitFor(p) * 1.6 + 0.6) {
+    p.late++; penalize(p, -5, "تأخرت", true);
+    memNew(p, Math.max(3, m.len - 1));
+  }
+}
+function memRender(p, L) {
+  const m = p.mem; if (!m) return;
+  const dots = L.querySelector(".dots");
+  let html = "";
+  if (gt < m.showTo) {
+    const k = Math.floor((gt - m.showFrom) / SHOW_STEP);
+    if (k >= 0 && k < m.len && k !== m.last) { m.last = k; showItem(p, seq[m.start + k], "احفظ 👀"); sfx.show(); }
+    for (let i = 0; i < m.len; i++) html += '<i class="' + (i <= k ? "on" : "") + (i === k ? " cur" : "") + '"></i>';
+    L.querySelector(".ring").style.setProperty("--p", 1);
+  } else {
+    if (m.last !== "input") { m.last = "input"; showItem(p, null, "دورك! " + m.len + " حركات"); }
+    for (let i = 0; i < m.len; i++) html += '<i class="' + (i < m.pos ? "on" : "") + (i === m.pos ? " cur" : "") + '"></i>';
+    L.querySelector(".ring").style.setProperty("--p", clamp(1 - (gt - Math.max(m.showTo, m.inputAt)) / (limitFor(p) * 1.6 + 0.6), 0, 1));
+  }
+  if (dots.__h !== html) { dots.__h = html; dots.innerHTML = html; }
+}
+
+// ------------------------------------------------------------------ flow
+function startRound() {
+  if (!players.size) { $("setupMsg").textContent = "ما فيه لاعبين — امسحوا الرمز بالجوالات"; return; }
+  $("setupMsg").textContent = ""; audio();
+  makeSeq();
+  for (const p of players.values()) Object.assign(p, { score: 0, shownScore: 0, right: 0, wrong: 0, late: 0, streak: 0, best: 0, i: 0, t0: 0, lock: 0, ready: false, key: "", mem: null });
+  gt = 0; endAt = opts.goal === "time" ? opts.time : 0;
+  buildLanes();
+  phase = "countdown"; paused = false; countdownEnd = performance.now() + 3200; lastSec = -1;
+  showOverlay(null); refresh();
+}
+function endRound() {
+  if (phase !== "play") return;
+  phase = "over";
+  for (const p of players.values()) p.ready = false;
+  const list = ordered().sort((a, b) => b.score - a.score || b.best - a.best);
+  const top = list[0], tie = list.length > 1 && list[1].score === top.score;
+  $("winner").innerHTML = tie ? "تعادل! 🤝" : "🏆 " + esc(top.name);
+  $("winner").style.color = tie ? "#fff" : top.color;
+  const medals = ["🥇", "🥈", "🥉"];
+  $("ranks").innerHTML = list.map((p, i) => {
+    const tot = p.right + p.wrong + p.late;
+    return '<div class="rank" style="border-inline-start:6px solid ' + p.color + '"><span class="md">' + (medals[i] || i + 1) +
+      '</span><span class="nm">' + esc(p.name) + '<div class="st">صح ' + p.right + " · غلط " + p.wrong + " · تأخير " + p.late +
+      " · دقة " + (tot ? Math.round(p.right / tot * 100) : 0) + "% · أطول سلسلة " + p.best + '</div></span><span class="sc">' + p.score + "</span></div>";
+  }).join("");
+  sfx.end(); $("msg").innerHTML = "";
+  if (!tie) { const [x, y] = centerOf(top); for (let i = 0; i < 4; i++) setTimeout(() => { burst(x, y, i % 2 ? "#ffd43b" : top.color, 80, 1.5); wave(x, y, top.color, 2); }, i * 220); }
+  setTimeout(() => { if (phase === "over") showOverlay("over"); }, 1300);
+  refresh();
+}
+function checkGoal() {
+  if (phase !== "play") return;
+  if (opts.goal === "points" && [...players.values()].some(p => p.score >= opts.points)) endRound();
+  if (opts.goal === "time" && gt >= endAt) endRound();
+}
+function setPaused(on) { if (phase !== "play") return; paused = on; showOverlay(on ? "pause" : null); refresh(); }
+function toMenu() { phase = "setup"; paused = false; showOverlay("setup"); $("msg").innerHTML = ""; refresh(); }
+function showOverlay(which) {
+  for (const id of ["setup", "over", "pause", "check"]) $(id).classList.toggle("show", id === which);
+  const inGame = which === null || which === "pause";
+  $("topBar").style.display = $("modeBadge").style.display = inGame ? "block" : "none";
+  $("pauseBtn").style.display = which === null && phase === "play" ? "block" : "none";
+}
+let msgTimer = 0;
+function bigMsg(big, small) {
+  const m = $("msg"); m.innerHTML = esc(big) + (small ? "<small>" + esc(small) + "</small>" : "");
+  m.classList.remove("zoom"); void m.offsetWidth; m.classList.add("zoom");
+}
+
+// ------------------------------------------------------------------ phone check
+let chk = null;
+const CHECK_STEPS = ["up", "down", "right", "left"];
+function openCheck() {
+  if (!players.size) { $("setupMsg").textContent = "ما فيه جوالات متصلة للفحص"; return; }
+  phase = "check"; chk = null;
+  for (const p of players.values()) { p.check = {}; p.verdict = ""; p.live = ""; }
+  $("checkArrow").textContent = ""; $("checkSay").textContent = "حرّكوا الجوالات للتجربة…"; $("checkGo").textContent = "ابدأ الفحص";
+  showOverlay("check"); pingAll(); refresh();
+}
+let pingN = 0;
+const pings = {};
+function pingAll() { pingN++; pings[pingN] = performance.now(); send({ t: "ping", n: pingN }); }
+function startCheck() { for (const p of players.values()) { p.check = {}; p.verdict = ""; } chk = { step: -1 }; nextStep(); }
+function nextStep() {
+  chk.step++;
+  if (chk.step >= CHECK_STEPS.length) return finishCheck();
+  const d = CHECK_STEPS[chk.step];
+  chk.until = performance.now() + 6000; chk.from = performance.now() + 250;
+  $("checkArrow").textContent = ARROWS[d];
+  $("checkSay").textContent = "حرّكوا الجوال " + { up: "لفوق", down: "لتحت", right: "لليمين", left: "لليسار" }[d];
+  sfx.tick(); send({ t: "check", dir: d }); renderCards();
+}
+function checkMove(p, ang) {
+  p.live = ARROWS[quantize(ang, opts.dirs)];
+  if (chk && chk.step >= 0 && chk.step < CHECK_STEPS.length && performance.now() > chk.from) {
+    const d = CHECK_STEPS[chk.step];
+    if (!(d in p.check)) p.check[d] = quantize(ang, 4);
+    if (ordered().filter(online).every(q => d in q.check)) setTimeout(() => { if (chk && CHECK_STEPS[chk.step] === d) nextStep(); }, 400);
+  }
+  renderCards();
+}
+function finishCheck() {
+  chk = null;
+  $("checkArrow").textContent = "✔"; $("checkSay").textContent = "انتهى الفحص"; $("checkGo").textContent = "أعيدوا الفحص";
+  for (const p of players.values()) {
+    const got = k => p.check[k] || null;
+    const all = CHECK_STEPS.every(k => got(k) === k), none = CHECK_STEPS.every(k => !got(k));
+    const vSwap = got("up") === "down" && got("down") === "up", hSwap = got("right") === "left" && got("left") === "right";
+    const vOk = got("up") === "up" && got("down") === "down", hOk = got("right") === "right" && got("left") === "left";
+    let v, fix = null;
+    if (all) v = "✅ تمام — كل الاتجاهات صحيحة";
+    else if (none) v = "❌ ما وصلت أي حركة — اسمحي بالحساسات أو استخدمي السحب بالإصبع";
+    else if ((vSwap || vOk) && (hSwap || hOk)) { fix = { flipV: vSwap, flipH: hSwap }; v = "🔧 كانت معكوسة وصححناها — أعيدوا الفحص"; }
+    else v = "⚠️ بعض الاتجاهات غلط — امسكي الجوال وأعلاه للشاشة، اضغطي «توسيط» وحرّكي بقوة أكثر";
+    if (p.ping != null && p.ping > 300) v += " · الاتصال بطيء (" + p.ping + "ms)";
+    p.verdict = v;
+    if (fix) send({ t: "fix", to: p.id, flipV: fix.flipV, flipH: fix.flipH });
+  }
+  sfx.end(); send({ t: "check", dir: null, msg: "انتهى الفحص — شوفوا النتيجة على الشاشة" });
+  renderCards();
+}
+function renderCards() {
+  if (phase !== "check") return;
+  setHTML($("cards"), ordered().map(p => {
+    const cells = CHECK_STEPS.map(d => { const g = p.check[d]; return '<span class="' + (g == null ? "" : g === d ? "ok" : "bad") + '">' + (g == null ? ARROWS[d] : ARROWS[g]) + "</span>"; }).join("");
+    return '<div class="card" style="border-color:' + p.color + '"><div class="nm">' + esc(p.name) + "</div>" +
+      '<div class="ln">' + (online(p) ? "🟢 متصل" : "🔴 غير متصل") + (p.ping != null ? " · سرعة الاتصال " + p.ping + "ms" : "") +
+      "<br>" + (p.motion == null ? "…" : p.motion ? "📱 حساس الحركة شغال" : "👆 بدون حساس حركة (سحب بالإصبع)") + "</div>" +
+      '<div class="dirs">' + cells + '</div><div class="live">' + (p.live || "") + '</div><div class="vd">' + esc(p.verdict || "") + "</div></div>";
+  }).join(""));
+}
+
+// ------------------------------------------------------------------ setup list + roster
+let dirty = true;
+function refresh() { dirty = true; }
+function setHTML(el, html) { if (el.__html !== html) { el.__html = html; el.innerHTML = html; } }
+const kicked = new Set();
+function renderDom() {
+  setHTML($("players"), ordered().map(p =>
+    '<div class="pchip" style="border-color:' + p.color + '"><b>' + esc(p.name) + "</b>" +
+    '<span class="st' + (p.ready ? " ok" : "") + '">' + (!online(p) ? "غير متصل" : p.ready ? "✔ جاهز" : "متصل") + "</span>" +
+    '<button class="x" data-rm="' + esc(p.id) + '" title="إزالة">✕</button></div>').join("") ||
+    '<div class="empty">بانتظار اللاعبين… امسحوا الرمز بالجوالات</div>');
+  const mi = modeInfo();
+  $("modeBadge").textContent = mi.e + " " + mi.name;
+  $("modeLine").textContent = mi.desc + " · " + { slow: "بطيء", mid: "متوسط", fast: "سريع", ramp: "يتسارع" }[opts.speed];
+  renderCards();
+}
+document.addEventListener("pointerdown", e => {
+  const rm = e.target.closest && e.target.closest("[data-rm]");
+  if (!rm) return;
+  e.preventDefault();
+  players.delete(rm.dataset.rm); kicked.add(rm.dataset.rm); send({ t: "kicked", to: rm.dataset.rm });
+  buildLanes(); refresh();
+});
+function sendRoster() {
+  send({ t: "roster", game: "directions", phase: paused ? "paused" : phase, dirs: opts.dirs, mode: opts.mode,
+    players: ordered().map(p => ({ id: p.id, name: p.name, color: p.color, score: p.score, ready: p.ready })) });
+}
+setInterval(sendRoster, 800);
+setInterval(() => send({ t: "game", game: "directions" }), 1000);
+setInterval(refresh, 1000);
+setInterval(() => { if (phase === "check") pingAll(); }, 2000);
+
+// ------------------------------------------------------------------ network
+function send(obj) { obj.from = "screen"; fetch("/send", { method: "POST", body: JSON.stringify(obj) }).catch(() => {}); }
+function onMessage(m) {
+  if (m.from !== "dirs" || !m.id) return;
+  if (kicked.has(m.id)) { if (!m.rejoin) return; kicked.delete(m.id); }
+  let p = players.get(m.id);
+  if (!p) { if (m.t !== "hello" && !m.rejoin) return; p = addPlayer(m.id, m.name); if (!p) return; }
+  p.seen = performance.now();
+  if (m.name && m.name !== p.name) { p.name = String(m.name).slice(0, 14); buildLanes(); refresh(); }
+  if (m.t === "move") { if (phase === "check") checkMove(p, +m.ang); else answer(p, +m.ang); }
+  else if (m.t === "pong") { if (pings[m.n]) p.ping = Math.round(performance.now() - pings[m.n]); p.motion = !!m.motion; renderCards(); }
+  else if (m.t === "ready" && (phase === "setup" || phase === "over")) {
+    p.ready = !!m.on; refresh();
+    const live = [...players.values()].filter(online);
+    if (live.length && live.every(q => q.ready)) startRound();
+  }
+}
+new EventSource("/events").onmessage = e => { try { onMessage(JSON.parse(e.data)); } catch (_) {} };
+
+$("go").onclick = startRound; $("again").onclick = startRound; $("toMenu").onclick = toMenu;
+$("pResume").onclick = () => setPaused(false);
+$("pRestart").onclick = () => { paused = false; startRound(); };
+$("pMenu").onclick = toMenu; $("pauseBtn").onclick = () => setPaused(true);
+$("checkBtn").onclick = openCheck; $("checkGo").onclick = startCheck;
+$("checkBack").onclick = () => { chk = null; send({ t: "check", dir: null, msg: "" }); toMenu(); };
+$("homeBtn").onclick = () => { location.href = "home.html"; };
+addEventListener("keydown", e => { if ((e.key === "p" || e.key === "P" || e.key === "Escape" || e.key === "ح") && phase === "play") setPaused(!paused); });
+
+fetch("/info").then(r => r.json()).then(info => {
+  if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
+  const url = info.url;
+  $("url").textContent = url;
+  if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+  else $("qr").textContent = "اكتبي العنوان التالي في متصفح الجوال";
+}).catch(() => { $("qr").textContent = "تعذر الاتصال بالخادم"; });
+
+// ------------------------------------------------------------------ loop
+let lastT = performance.now(), lastSec = -1;
+function frame() {
+  requestAnimationFrame(frame);
+  const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (phase === "countdown") {
+    const left = Math.ceil((countdownEnd - now) / 1000);
+    if (left !== lastSec) { lastSec = left; if (left > 0) { bigMsg(String(left), modeInfo().e + " " + modeInfo().name + " — " + modeInfo().desc); sfx.tick(); } if (left === 1) send({ t: "recenter" }); }
+    if (now >= countdownEnd) {
+      phase = "play"; lastSec = -1; bigMsg("يلا!"); setTimeout(() => { if (phase === "play") $("msg").innerHTML = ""; }, 700);
+      sfx.go(); energy = 1; showOverlay(null);
+      for (const p of players.values()) { p.t0 = 0; if (opts.mode === "memory") memNew(p, 3); }
+      refresh();
+    }
+  }
+  if (phase === "play" && !paused) {
+    gt += dt;
+    for (const p of players.values()) if (online(p)) timeCheck(p);
+    if (opts.goal === "time") { const left = Math.ceil(endAt - gt); if (left <= 5 && left > 0 && left !== lastSec) { lastSec = left; sfx.tick(); } }
+    checkGoal();
+  }
+  if (chk && now > chk.until) nextStep();
+
+  // lanes
+  const leader = phase === "play" || phase === "over" ? ordered().reduce((b, p) => (!b || p.score > b.score ? p : b), null) : null;
+  for (const p of players.values()) {
+    const L = lane(p); if (!L) continue;
+    const ring = L.querySelector(".ring");
+    p.shownScore = lerp(p.shownScore, p.score, Math.min(1, dt * 10));
+    const sc = L.querySelector(".sc"), sv = String(Math.round(p.shownScore));
+    if (sc.textContent !== sv) sc.textContent = sv;
+    const mult = multOf(p.streak), mEl = L.querySelector(".mult"), mt = mult > 1 ? "×" + mult : "";
+    if (mEl.textContent !== mt) { mEl.textContent = mt; mEl.classList.toggle("on", mult > 1); }
+    L.classList.toggle("off", !online(p));
+    L.classList.toggle("hot", p.streak >= 5);
+    L.classList.toggle("fire", p.streak >= 10);
+    L.classList.toggle("lead", !!leader && leader === p && p.score > 0 && players.size > 1);
+    const st = phase === "play" || phase === "over" ? (p.streak >= 3 ? "🔥 " + p.streak + " ورا بعض" : "صح " + p.right + " · غلط " + p.wrong + " · تأخير " + p.late) : "";
+    const stEl = L.querySelector(".st"); if (stEl.textContent !== st) stEl.textContent = st;
+    if (p.streak >= 10 && phase === "play" && Math.random() < 0.6) { const r = L.getBoundingClientRect(); flame(r.left + r.width / 2, r.bottom - 6, r.width * 0.8); }
+    if (phase === "play" && !paused) {
+      if (opts.mode === "memory") { memRender(p, L); L.classList.remove("hurry"); continue; }
+      const waiting = gt < p.t0, key = waiting ? "" : p.i + "";
+      if (key && p.key !== key) { p.key = key; showItem(p, seq[p.i]); }
+      const frac = waiting ? 1 : clamp(1 - (gt - p.t0) / (limitFor(p) * (seq[p.i].k === "stop" ? 0.85 : 1)), 0, 1);
+      ring.style.setProperty("--p", frac);
+      ring.style.setProperty("--rc", seq[p.i].k === "stop" ? "#ff4d6d" : seq[p.i].k === "rev" ? "#ff9f43" : p.color);
+      L.classList.toggle("hurry", !waiting && frac < 0.3 && seq[p.i].k !== "stop");
+    } else if (phase !== "over" && phase !== "play") {
+      ring.style.setProperty("--p", 1); L.classList.remove("hurry");
+    }
+  }
+  if (opts.goal === "time") {
+    const left = Math.max(0, Math.ceil(phase === "play" ? endAt - gt : opts.time));
+    $("bigLine").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    $("bigLine").classList.toggle("low", phase === "play" && left <= 10);
+  } else $("bigLine").textContent = Math.max(0, ...[...players.values()].map(p => p.score)) + " / " + opts.points;
+  drawBg(dt, now / 1000);
+  drawFx(dt);
+  if (dirty) { dirty = false; renderDom(); sendRoster(); }
+  if (phase === "setup" || phase === "over") for (const p of players.values()) if (now - p.seen > 12000) { players.delete(p.id); buildLanes(); refresh(); }
+}
+buildOpts(); renderDom(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

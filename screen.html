@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رماية الأسهم — الشاشة</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0a1c; color: #fff;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .panel { background: linear-gradient(180deg, rgba(30, 22, 56, .92), rgba(14, 10, 28, .92));
+    border: 1px solid rgba(255, 179, 71, .35); box-shadow: 0 8px 30px rgba(0, 0, 0, .45); border-radius: 16px; }
+  #topBar { position: fixed; top: 14px; left: 50%; transform: translateX(-50%); padding: 6px 28px; text-align: center; display: none; }
+  #modeLine { font-size: 13px; opacity: .75; }
+  #bigLine { font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums; color: #ffb347; }
+  #bigLine.low { color: #ff6b6b; }
+  #board { position: fixed; top: 14px; right: 14px; min-width: 230px; padding: 8px 10px; display: none; }
+  .prow { display: flex; align-items: center; gap: 9px; padding: 6px 6px; border-radius: 10px; transition: background .3s; }
+  .prow.flash { background: rgba(255, 255, 255, .18); }
+  .prow.off { opacity: .45; }
+  .prow .sw { width: 14px; height: 14px; border-radius: 50%; flex: none; }
+  .prow .nm { flex: 1; font-size: 17px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  .prow .sc { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .prow .ex { font-size: 12px; opacity: .7; min-width: 34px; text-align: center; }
+  #wind { position: fixed; top: 14px; left: 14px; padding: 8px 14px; display: none; align-items: center; gap: 10px; font-size: 15px; }
+  #windArrow { font-size: 26px; display: inline-block; transition: transform .6s; }
+  #chips { position: fixed; bottom: 12px; left: 14px; display: flex; gap: 6px; }
+  .chip { background: rgba(14, 10, 28, .85); border-radius: 999px; padding: 5px 12px; font-size: 13px;
+    display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #c0392b; flex: none; }
+  .dot.on { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+  #msg { position: fixed; left: 50%; top: 30%; transform: translate(-50%, -50%); font-size: 64px;
+    font-weight: 900; text-align: center; text-shadow: 0 4px 22px rgba(0, 0, 0, .8);
+    pointer-events: none; white-space: pre-line; width: 90%; }
+  #msg small { display: block; font-size: 24px; font-weight: 600; margin-top: 8px; }
+  #pauseBtn { position: fixed; bottom: 12px; right: 14px; background: rgba(14, 10, 28, .85); color: #fff; display: none;
+    border: 0; border-radius: 10px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+  .overlay { position: fixed; inset: 0; background: rgba(10, 7, 22, .9); display: none; align-items: center; justify-content: center; z-index: 5; }
+  .overlay.show { display: flex; }
+  #setup .box { max-width: 1000px; width: calc(100% - 40px); display: grid; grid-template-columns: 270px 1fr; gap: 30px; align-items: start; }
+  #qr { background: #fff; border-radius: 8px; width: 270px; height: 270px; overflow: hidden; cursor: zoom-in;
+    display: flex; align-items: center; justify-content: center; color: #333; font-size: 13px; text-align: center; }
+  #qr svg, #qrBig svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
+  #qrBig { position: fixed; inset: 0; z-index: 99; background: #fff; display: none; flex-direction: column; align-items: center;
+    justify-content: center; gap: 14px; cursor: zoom-out; color: #111; font-size: 22px; direction: ltr; font-family: Consolas, monospace; }
+  #qrBig div { width: min(78vh, 90vw); height: min(78vh, 90vw); }
+  #url { direction: ltr; text-align: center; font-family: Consolas, monospace; font-size: 16px;
+    margin-top: 10px; color: #ffb347; word-break: break-all; }
+  h1 { margin: 0 0 8px; font-size: 34px; }
+  ol { margin: 0 0 14px; padding-inline-start: 22px; line-height: 1.75; font-size: 15px; }
+  .pick { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14px; }
+  .pick > span:first-child { width: 64px; opacity: .7; flex: none; }
+  .pick button { font: inherit; font-size: 14px; border: 0; border-radius: 9px; padding: 7px 13px; margin-inline-end: 5px; margin-bottom: 3px;
+    background: rgba(255, 255, 255, .1); color: #fff; cursor: pointer; }
+  .pick button.on { background: #ffb347; color: #3a1400; font-weight: 700; }
+  #players { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; min-height: 38px; align-items: center; }
+  .pchip { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .08); border-radius: 999px;
+    padding: 6px 8px 6px 14px; font-size: 15px; border-inline-start: 6px solid; }
+  .pchip .st { font-size: 12px; opacity: .75; }
+  .pchip .st.ok { color: #69db7c; opacity: 1; font-weight: 700; }
+  .pchip .x { background: none; border: 0; color: #fff; opacity: .5; cursor: pointer; font-size: 16px; padding: 0 4px; }
+  .empty { opacity: .6; font-size: 14px; }
+  .btns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button.go { background: #ffb347; color: #3a1400; border: 0; border-radius: 12px; padding: 13px 36px;
+    font: inherit; font-size: 21px; font-weight: 800; cursor: pointer; }
+  button.alt { background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 12px; padding: 12px 20px;
+    font: inherit; font-size: 15px; cursor: pointer; }
+  .hint { font-size: 13px; opacity: .7; line-height: 1.7; margin-top: 10px; }
+  #setupMsg { color: #ff8787; font-size: 14px; min-height: 20px; margin-top: 8px; }
+  #over .obox, #pause .obox { text-align: center; min-width: 420px; padding: 26px 34px; }
+  #winner { font-size: 44px; font-weight: 900; margin: 6px 0 16px; }
+  .rank { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06);
+    margin-bottom: 7px; font-size: 19px; text-align: start; }
+  .rank .md { width: 34px; font-size: 24px; text-align: center; }
+  .rank .nm { flex: 1; font-weight: 700; }
+  .rank .st { font-size: 13px; opacity: .7; }
+  .rank .sc { font-size: 26px; font-weight: 900; min-width: 50px; text-align: center; }
+  #over .btns, #pause .btns { justify-content: center; margin-top: 18px; }
+  @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="topBar" class="panel"><div id="modeLine"></div><div id="bigLine"></div></div>
+<div id="board" class="panel"></div>
+<div id="wind" class="panel"><span>الرياح</span><span id="windArrow">➜</span><b id="windVal"></b></div>
+<div id="chips"><div class="chip" id="camChip" style="display:none"><span class="dot" id="dCam"></span><span id="tCam">الكاميرا غير متصلة</span></div></div>
+<div id="msg"></div>
+<button id="pauseBtn">⏸ إيقاف مؤقت (P)</button>
+
+<div id="pause" class="overlay">
+  <div class="obox panel">
+    <h1>إيقاف مؤقت</h1>
+    <div class="btns">
+      <button class="go" id="pResume">متابعة</button>
+      <button class="alt" id="pRestart">إعادة الجولة</button>
+      <button class="alt" id="pMenu">القائمة</button>
+    </div>
+  </div>
+</div>
+
+<div id="over" class="overlay">
+  <div class="obox panel">
+    <div style="opacity:.7">انتهت الجولة</div>
+    <div id="winner"></div>
+    <div id="ranks"></div>
+    <div class="btns">
+      <button class="go" id="again">العبوا مرة ثانية</button>
+      <button class="alt" id="toMenu">القائمة والإعدادات</button>
+    </div>
+    <div class="hint">أو كل اللاعبين يضغطون «جاهز» في جوالاتهم</div>
+  </div>
+</div>
+
+<div id="setup" class="overlay show">
+  <div class="box">
+    <div>
+      <div id="qr">جارٍ التحميل…</div>
+      <div id="url"></div>
+    </div>
+    <div>
+      <h1>🏹 رماية الأسهم</h1>
+      <ol>
+        <li>كل الجوالات والتلفزيون متصلة بالإنترنت.</li>
+        <li>كل لاعب يمسح الرمز بجواله.</li>
+        <li>وجّه أعلى الجوال نحو الشاشة للتصويب، واضغط الزر الأحمر الكبير مطولاً للشد ثم أفلته للإطلاق.</li>
+      </ol>
+      <div id="opts"></div>
+      <div id="players"></div>
+      <div class="btns">
+        <button class="go" id="go">ابدأوا</button>
+        <button class="alt" id="addMouse">+ لاعب بالفأرة</button>
+        <button class="alt" onclick="location.href='home.html'">🏠 الرئيسية</button>
+      </div>
+      <div id="setupMsg"></div>
+      <div class="hint">تبدأ الجولة تلقائياً لما كل اللاعبين يضغطون «جاهز» في جوالاتهم.<br>
+        كلما شددت أطول وصل السهم أبعد (شد ناقص = السهم ينزل تحت) · الشد الطويل جداً يرجّف التصويب · الرياح تحرّف السهم.</div>
+    </div>
+  </div>
+</div>
+
+<script>window.NET_ROLE = "screen";</script>
+<script src="net.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const randn = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const COLORS = ["#ff6b6b", "#4dabf7", "#ffd43b", "#51cf66", "#cc5de8", "#ff922b"];
+const MAX_PLAYERS = 6;
+
+// ------------------------------------------------------------------ options
+const OPTS = [
+  { k: "target", label: "الهدف", items: [["fixed", "ثابت"], ["move", "متحرك"], ["fast", "سريع ومتعرّج"], ["pop", "يظهر ويختفي"], ["multi", "دوائر متحركة + ذهبية ✨"]] },
+  { k: "goal", label: "التحدي", items: [["time", "على الوقت"], ["points", "أول من يوصل"], ["arrows", "عدد أسهم"]] },
+  { k: "time", label: "المدة", items: [[45, "45 ثانية"], [60, "دقيقة"], [90, "دقيقة ونص"], [120, "دقيقتين"]], show: o => o.goal === "time" },
+  { k: "points", label: "يوصل", items: [[50, "50 نقطة"], [100, "100 نقطة"], [200, "200 نقطة"]], show: o => o.goal === "points" },
+  { k: "arrows", label: "الأسهم", items: [[5, "5 أسهم"], [10, "10 أسهم"], [20, "20 سهم"]], show: o => o.goal === "arrows" },
+  { k: "dist", label: "المسافة", items: [["near", "قريب"], ["mid", "متوسط"], ["far", "بعيد"]] },
+  { k: "reload", label: "بين الأسهم", items: [[0.6, "سريع"], [1.5, "ثانية ونص"], [3, "3 ثواني"], [5, "5 ثواني"]] },
+  { k: "wind", label: "الرياح", items: [[0, "بدون"], [1, "خفيفة"], [2, "قوية"]] },
+];
+const DEFAULTS = { target: "fixed", goal: "time", time: 60, points: 100, arrows: 10, dist: "mid", wind: 0, aim: "phone", reload: 1.5 };
+let opts = Object.assign({}, DEFAULTS);
+try { Object.assign(opts, JSON.parse(localStorage.getItem("archeryOpts") || "{}")); } catch (_) {}
+opts.aim = "phone";   // the camera option was removed: aiming is always with the phone
+
+function buildOpts() {
+  $("opts").innerHTML = "";
+  for (const o of OPTS) {
+    if (o.show && !o.show(opts)) continue;
+    const row = document.createElement("div"); row.className = "pick";
+    row.innerHTML = "<span>" + o.label + "</span><span></span>";
+    for (const [v, t] of o.items) {
+      const b = document.createElement("button"); b.textContent = t;
+      if (opts[o.k] === v) b.className = "on";
+      b.onclick = () => { opts[o.k] = v; localStorage.setItem("archeryOpts", JSON.stringify(opts)); buildOpts(); layout(); };
+      row.lastChild.appendChild(b);
+    }
+    $("opts").appendChild(row);
+  }
+  $("camChip").style.display = opts.aim === "camera" ? "flex" : "none";
+}
+
+// ------------------------------------------------------------------ sound
+let AC = null;
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } }
+  if (AC.state === "suspended") AC.resume();
+}
+function tone(f0, f1, dur, type, vol, delay = 0) {
+  if (!AC) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, vol, freq, delay = 0) {
+  if (!AC) return;
+  const t = AC.currentTime + delay, n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = buf; f.type = "lowpass"; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(AC.destination); s.start(t);
+}
+const sfx = {
+  twang: () => { tone(260, 110, 0.22, "triangle", 0.22); noise(0.18, 0.18, 2500); },
+  thud: () => { noise(0.1, 0.6, 600); tone(140, 60, 0.12, "sine", 0.5); },
+  bull: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.22, "square", 0.07, 0.05 + i * 0.08)),
+  miss: () => noise(0.35, 0.12, 900),
+  tick: () => tone(880, 880, 0.09, "sine", 0.18),
+  go: () => tone(1320, 1320, 0.3, "square", 0.1),
+  end: () => [392, 523, 659, 784, 659, 784].forEach((f, i) => tone(f, f, 0.24, "triangle", 0.18, i * 0.14)),
+};
+addEventListener("pointerdown", audio); addEventListener("keydown", audio);
+
+// ------------------------------------------------------------------ state
+const players = new Map();   // id -> player
+let phase = "setup", paused = false, gt = 0, endAt = 0, countdownEnd = 0;
+let flights = [], stuck = [], misses = [], floaters = [], confetti = [];
+let wind = 0, windTarget = 0, windNext = 0, camSeen = 0;
+const tgt = { x: 0, y: 0, r: 100, scale: 1, gen: 0, nextAt: 0, born: 0 };
+
+function addPlayer(id, name, isMouse) {
+  if (players.has(id)) return players.get(id);
+  if (players.size >= MAX_PLAYERS) return null;
+  const used = new Set([...players.values()].map(p => p.slot));
+  let slot = 0; while (used.has(slot)) slot++;
+  const p = { id, name: name || "رامي", slot, color: COLORS[slot], mouse: !!isMouse, score: 0, arrows: -1, hits: 0, shots: 0, bulls: 0, golds: 0,
+    ax: 0, ay: 0, cx: 0, cy: 0, drawing: false, drawStart: 0, cooldown: 0, seen: performance.now(), ready: false, ph: Math.random() * 9, last: "" };
+  if (phase === "play" || phase === "countdown") p.arrows = opts.goal === "arrows" ? opts.arrows : -1;
+  players.set(id, p);
+  refresh();
+  return p;
+}
+const ordered = () => [...players.values()].sort((a, b) => a.slot - b.slot);
+const online = p => p.mouse || performance.now() - p.seen < 5000;
+
+// ------------------------------------------------------------------ geometry
+let W = 0, H = 0, DPR = 1, groundY = 0, bg = null;
+const cv = $("c"), g = cv.getContext("2d");
+function baseR() { return Math.min(H * { near: 0.2, mid: 0.14, far: 0.095 }[opts.dist], W * 0.2); }
+function aimPx(x, y) { return [W / 2 + x * W * 0.42, H * 0.42 + y * H * 0.36]; }
+function pxAim(px, py) { return [(px - W / 2) / (W * 0.42), (py - H * 0.42) / (H * 0.36)]; }
+function bowPos(p) {
+  const list = ordered(), i = list.indexOf(p), n = list.length, gap = Math.min(W * 0.15, 210);
+  return [W / 2 + (i - (n - 1) / 2) * gap, H - 26];
+}
+
+function layout() {
+  DPR = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR;
+  groundY = H * 0.6;
+  tgt.r = baseR() * (opts.target === "pop" ? 0.85 : 1);
+  if (opts.target === "fixed" || !tgt.x) { tgt.x = W / 2; tgt.y = H * 0.42; }
+  bg = makeBackground();
+}
+addEventListener("resize", layout);
+
+function makeBackground() {
+  const c = document.createElement("canvas"); c.width = W * DPR; c.height = H * DPR;
+  const b = c.getContext("2d"); b.scale(DPR, DPR);
+  let gr = b.createLinearGradient(0, 0, 0, groundY);
+  gr.addColorStop(0, "#3b7dd8"); gr.addColorStop(0.6, "#8cc6f0"); gr.addColorStop(1, "#f6e2b8");
+  b.fillStyle = gr; b.fillRect(0, 0, W, groundY);
+  // sun
+  gr = b.createRadialGradient(W * 0.82, H * 0.14, 0, W * 0.82, H * 0.14, H * 0.16);
+  gr.addColorStop(0, "rgba(255,250,220,1)"); gr.addColorStop(0.3, "rgba(255,240,180,.8)"); gr.addColorStop(1, "rgba(255,240,180,0)");
+  b.fillStyle = gr; b.fillRect(0, 0, W, groundY);
+  // clouds
+  b.fillStyle = "rgba(255,255,255,.75)";
+  for (const [cx, cy, s] of [[0.15, 0.12, 1], [0.42, 0.2, 0.7], [0.65, 0.08, 0.85]]) {
+    for (const [dx, dy, r] of [[0, 0, 28], [30, 6, 22], [-28, 8, 20], [12, -12, 22]]) {
+      b.beginPath(); b.arc(cx * W + dx * s * W / 900, cy * H + dy * s, r * s * W / 900, 0, 7); b.fill();
+    }
+  }
+  // hills
+  const hill = (base, amp, col, seed) => {
+    b.fillStyle = col; b.beginPath(); b.moveTo(0, groundY);
+    for (let x = 0; x <= W; x += 10) b.lineTo(x, base - amp * (0.5 + 0.5 * Math.sin(x / W * 6 + seed) * Math.cos(x / W * 2.3 + seed * 2)));
+    b.lineTo(W, groundY); b.fill();
+  };
+  hill(groundY - H * 0.06, H * 0.1, "#7aa874", 1); hill(groundY - H * 0.01, H * 0.06, "#4f8a4c", 4);
+  // tree line
+  b.fillStyle = "#2f6b3a";
+  for (let x = -10; x < W + 20; x += 18) {
+    const h = 14 + 12 * Math.abs(Math.sin(x * 0.37));
+    b.beginPath(); b.moveTo(x, groundY + 2); b.lineTo(x + 9, groundY - h); b.lineTo(x + 18, groundY + 2); b.fill();
+  }
+  // grass with mowing stripes converging on the target
+  gr = b.createLinearGradient(0, groundY, 0, H);
+  gr.addColorStop(0, "#5fa04e"); gr.addColorStop(1, "#2f7a2b");
+  b.fillStyle = gr; b.fillRect(0, groundY, W, H - groundY);
+  const vx = W / 2, vy = groundY - H * 0.05;
+  for (let i = -8; i < 8; i += 2) {
+    b.fillStyle = "rgba(255,255,255,.05)"; b.beginPath();
+    const x0 = W / 2 + i * W * 0.16, x1 = x0 + W * 0.16;
+    const t = (groundY - vy) / (H - vy);
+    b.moveTo(lerp(vx, x0, t), groundY); b.lineTo(x0, H); b.lineTo(x1, H); b.lineTo(lerp(vx, x1, t), groundY); b.fill();
+  }
+  // shooting line
+  b.fillStyle = "rgba(255,255,255,.55)"; b.fillRect(0, H - 70, W, 4);
+  return c;
+}
+
+// ------------------------------------------------------------------ target
+function updateTarget(dt) {
+  const R = baseR();
+  if (opts.target === "fixed") { tgt.x = W / 2; tgt.y = H * 0.42; tgt.r = R; tgt.scale = 1; }
+  else if (opts.target === "move") { tgt.x = W / 2 + Math.sin(gt * 0.7) * W * 0.28; tgt.y = H * 0.42; tgt.r = R; tgt.scale = 1; }
+  else if (opts.target === "fast") {
+    tgt.x = W / 2 + Math.sin(gt * 1.15) * W * 0.3 + Math.sin(gt * 2.7) * W * 0.04;
+    tgt.y = H * 0.4 + Math.sin(gt * 0.9) * H * 0.09; tgt.r = R * 0.9; tgt.scale = 1;
+  } else if (opts.target === "pop") {
+    tgt.r = R * 0.85;
+    if (dt > 0 && gt >= tgt.nextAt) popTarget();
+    if (!tgt.nextAt) { tgt.x = W / 2; tgt.y = H * 0.42; tgt.scale = 1; return; }   // before the round starts
+    const age = gt - tgt.born, left = tgt.nextAt - gt;
+    tgt.scale = clamp(Math.min(age / 0.18, left / 0.18), 0, 1);
+  } else if (opts.target === "multi") {
+    tgt.r = discR(); tgt.scale = 1;          // sizes wind drift and aim spread to the small circles
+    updateDiscs(dt);
+  }
+}
+
+// ---- "moving circles": small targets sliding left and right on rails, plus a golden one now and then
+const LANES = [0.24, 0.39, 0.54];
+const GOLD_BONUS = 20;                        // a gold hit scores its ring + 20 (21 to 30)
+let discs = [], discId = 0, goldNext = 0;
+function newDisc(lane, gold, u) {
+  const dir = Math.random() < 0.5 ? 1 : -1;
+  return { id: ++discId, lane, gold, dir, born: gt, scale: gold ? 0 : 1,
+    u: u != null ? u : (dir > 0 ? 0 : 1),
+    speed: gold ? 0.34 + Math.random() * 0.08 : 0.09 + lane * 0.035 + Math.random() * 0.03,
+    life: gold ? 4.5 : Infinity };
+}
+function initDiscs() {
+  discs = []; goldNext = 3 + Math.random() * 2;
+  [[0.15, 0.65], [0.4], [0.25, 0.85]].forEach((us, lane) => us.forEach(u => discs.push(newDisc(lane, false, u))));
+}
+// small enough that rows never overlap, and they run left of the scoreboard
+const discR = () => Math.min(baseR() * 0.45, H * 0.062);
+const RAIL = [0.06, 0.8];
+function discPos(d) {
+  return [lerp(W * (RAIL[0] + 0.05), W * (RAIL[1] - 0.05), d.u), H * LANES[d.lane], discR() * (d.gold ? 0.8 : 1) * d.scale];
+}
+function updateDiscs(dt) {
+  if (!discs.length) initDiscs();
+  if (!(dt > 0)) return;
+  for (const d of discs) {
+    d.u += d.dir * d.speed * dt;
+    if (d.u > 1) { d.u = 1; d.dir = -1; }
+    if (d.u < 0) { d.u = 0; d.dir = 1; }
+    if (d.gold) { const age = gt - d.born, left = d.life - age; d.scale = clamp(Math.min(age / 0.3, left / 0.3), 0, 1); }
+  }
+  discs = discs.filter(d => !d.gold || gt - d.born < d.life);
+  if (gt >= goldNext) {
+    const d = newDisc(Math.floor(Math.random() * LANES.length), true);
+    discs.push(d);
+    goldNext = gt + 6 + Math.random() * 4;
+    tone(1568, 2093, 0.25, "sine", 0.12); tone(2093, 2637, 0.3, "sine", 0.1, 0.12);
+    const [x, y] = discPos(d);
+    floaters.push({ x: clamp(x, W * 0.15, W * 0.85), y: y - 40, text: "✨ ذهبية!", sub: "+" + GOLD_BONUS + " إضافية", color: "#ffd43b", t: gt, big: false });
+  }
+  if (stuck.length && Math.random() < 0.02) stuck = stuck.filter(s => s.disc == null || discs.some(d => d.id === s.disc));
+}
+function drawDiscs() {
+  const now = performance.now() / 1000;
+  // rails
+  for (const ly of LANES) {
+    const y = H * ly - discR() * 1.4;
+    g.strokeStyle = "#6b4523"; g.lineWidth = 5; g.lineCap = "round";
+    g.beginPath(); g.moveTo(W * RAIL[0], y); g.lineTo(W * RAIL[1], y); g.stroke();
+    g.fillStyle = "#4a2f17";
+    for (const x of [W * RAIL[0], W * RAIL[1]]) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); }
+  }
+  for (const d of discs.slice().sort((a, b) => a.gold - b.gold)) {
+    const [x, y, r] = discPos(d);
+    if (r < 1) continue;
+    const railY = H * LANES[d.lane] - discR() * 1.4;
+    g.strokeStyle = "rgba(60,40,20,.8)"; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x, railY); g.lineTo(x, y - r * 1.1); g.stroke();
+    if (d.gold) {   // glow + sparkles
+      const gl = g.createRadialGradient(x, y, r * 0.8, x, y, r * 2.1);
+      gl.addColorStop(0, "rgba(255,215,60,.65)"); gl.addColorStop(1, "rgba(255,215,60,0)");
+      g.fillStyle = gl; g.beginPath(); g.arc(x, y, r * 2.1, 0, 7); g.fill();
+      g.fillStyle = "#fff";
+      for (let i = 0; i < 5; i++) {
+        const a = now * 2 + i * 1.26, rr = r * (1.35 + 0.15 * Math.sin(now * 5 + i));
+        const s = 2 + 2 * Math.abs(Math.sin(now * 6 + i));
+        g.beginPath(); g.arc(x + Math.cos(a) * rr, y + Math.sin(a) * rr, s, 0, 7); g.fill();
+      }
+    }
+    drawFace(x, y, r, d.gold);
+  }
+}
+
+function drawFace(x, y, r, gold) {
+  g.fillStyle = gold ? "#b8860b" : "#d9b36c"; g.beginPath(); g.arc(x, y, r * 1.1, 0, 7); g.fill();
+  if (!gold) {
+    g.strokeStyle = "rgba(120,80,30,.35)"; g.lineWidth = 1.5;
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(x, y, r * (1.03 + i * 0.02), 0.3 * i, 0.3 * i + 5.5); g.stroke(); }
+  }
+  const ringCol = gold
+    ? ["#fff3bf", "#fff3bf", "#ffe066", "#ffe066", "#fcc419", "#fcc419", "#f59f00", "#f59f00", "#e67700", "#e67700"]
+    : ["#f4f1ea", "#f4f1ea", "#2b2b2b", "#2b2b2b", "#2f8fd8", "#2f8fd8", "#e03131", "#e03131", "#ffd43b", "#ffd43b"];
+  for (let i = 0; i < 10; i++) {
+    g.fillStyle = ringCol[i]; g.beginPath(); g.arc(x, y, r * (1 - i * 0.1), 0, 7); g.fill();
+    g.strokeStyle = !gold && (i === 2 || i === 3) ? "rgba(255,255,255,.4)" : "rgba(0,0,0,.3)"; g.lineWidth = 1; g.stroke();
+  }
+  g.strokeStyle = "rgba(0,0,0,.45)"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x - r * 0.03, y); g.lineTo(x + r * 0.03, y); g.moveTo(x, y - r * 0.03); g.lineTo(x, y + r * 0.03); g.stroke();
+}
+function popTarget() {
+  const m = tgt.r * 1.2;
+  tgt.x = lerp(W * 0.12 + m, W * 0.88 - m, Math.random());
+  tgt.y = lerp(H * 0.2 + m * 0.5, groundY - m, Math.random());
+  tgt.gen++; tgt.born = gt; tgt.nextAt = gt + 2.6 + Math.random() * 1.2;
+  stuck = stuck.filter(s => s.gen === tgt.gen);
+}
+
+function drawTarget() {
+  if (opts.target === "multi") return drawDiscs();
+  const r = tgt.r * tgt.scale, x = tgt.x, y = tgt.y;
+  if (r < 1) return;
+  // stand
+  g.strokeStyle = "#6b4523"; g.lineWidth = Math.max(4, r * 0.08); g.lineCap = "round";
+  const footY = Math.max(groundY + 6, y + r * 1.1);
+  g.beginPath(); g.moveTo(x - r * 0.45, y + r * 0.6); g.lineTo(x - r * 0.75, footY);
+  g.moveTo(x + r * 0.45, y + r * 0.6); g.lineTo(x + r * 0.75, footY); g.stroke();
+  g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(x, footY + 2, r * 1.0, r * 0.12, 0, 0, 7); g.fill();
+  drawFace(x, y, r, false);
+}
+
+function drawStuckArrow(px, py, dx, dy, color, len) {
+  g.fillStyle = "rgba(0,0,0,.55)"; g.beginPath(); g.arc(px, py, 2.6, 0, 7); g.fill();
+  const ex = px + dx * len, ey = py + dy * len;
+  g.strokeStyle = "#5b3a1e"; g.lineWidth = 3; g.lineCap = "round";
+  g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.stroke();
+  // fletching
+  const nx = -dy, ny = dx, f = len * 0.32;
+  g.fillStyle = color;
+  g.beginPath(); g.moveTo(ex - dx * f, ey - dy * f); g.lineTo(ex + nx * 7, ey + ny * 7); g.lineTo(ex, ey); g.fill();
+  g.beginPath(); g.moveTo(ex - dx * f, ey - dy * f); g.lineTo(ex - nx * 7, ey - ny * 7); g.lineTo(ex, ey); g.fill();
+}
+
+// ------------------------------------------------------------------ shooting
+function sway(p) {
+  if (!p.drawing) return [0, 0];
+  const held = (performance.now() - p.drawStart) / 1000, t = performance.now() / 1000;
+  const shaky = clamp((held - 2.6) / 2.5, 0, 1), amp = tgt.r * (0.025 + shaky * 0.35);
+  return [Math.sin(t * 3.1 + p.ph) * amp, Math.cos(t * 2.3 + p.ph * 1.7) * amp * 0.8];
+}
+function startDraw(p) {
+  if (phase !== "play" || paused || p.drawing || performance.now() < p.cooldown || p.arrows === 0) return;
+  p.drawing = true; p.drawStart = performance.now();
+  noise(0.25, 0.05, 700);
+}
+function shoot(p, power, shaky) {
+  if (phase !== "play" || paused || performance.now() < p.cooldown || p.arrows === 0 ||
+      (opts.goal === "time" && gt >= endAt)) { p.drawing = false; return; }
+  if (power == null) power = clamp((performance.now() - p.drawStart) / 900, 0.05, 1);
+  if (shaky == null) shaky = clamp((performance.now() - p.drawStart - 2600) / 2500, 0, 1);
+  const [sx0, sy0] = sway(p);
+  p.drawing = false; p.cooldown = performance.now() + opts.reload * 1000;
+  if (p.arrows > 0) p.arrows--;
+  p.shots++;
+  const [ax, ay] = aimPx(p.cx, p.cy), R = tgt.r;
+  const drop = Math.pow(1 - power, 1.6) * H * 0.3;
+  const drift = wind * [0, 0.55, 1.1][opts.wind] * R * (1.25 - power * 0.45);
+  const spread = R * (0.03 + shaky * 0.3);
+  const ex = ax + sx0 + drift + randn() * spread, ey = ay + sy0 + drop + randn() * spread;
+  const [bx, by] = bowPos(p);
+  flights.push({ p, sx: bx, sy: by - 30, ex, ey, t0: gt, dur: 0.38 + (1 - power) * 0.25, power });
+  sfx.twang();
+  refresh();
+}
+function land(f) {
+  const p = f.p;
+  let dirx = f.sx - f.ex, diry = f.sy - f.ey; const L = Math.hypot(dirx, diry) || 1;
+  dirx = dirx / L * 0.7; diry = diry / L;
+  // what did it hit? { x, y, r (its size now), d (distance in radii), gold, disc }
+  let hit = null;
+  if (opts.target === "multi") {
+    for (const dc of discs) {
+      const [x, y, r] = discPos(dc);
+      if (r < 4 || dc.scale < 0.6) continue;
+      const d = Math.hypot(f.ex - x, f.ey - y) / r;
+      if (d >= 1.1) continue;
+      // a gold circle in front wins over a plain one behind it
+      if (!hit || (dc.gold && !hit.gold) || (dc.gold === hit.gold && d < hit.d)) hit = { x, y, r, d, gold: dc.gold, disc: dc };
+    }
+  } else {
+    const r = tgt.r * tgt.scale, d = Math.hypot(f.ex - tgt.x, f.ey - tgt.y) / Math.max(r, 1);
+    if (r > 4 && tgt.scale > 0.6 && d < 1.1) hit = { x: tgt.x, y: tgt.y, r: tgt.r, d, gold: false, disc: null };
+  }
+  let pts = 0, label = "";
+  if (hit) {
+    pts = hit.d < 1 ? 10 - Math.floor(hit.d * 10) : 0;
+    if (hit.gold && pts > 0) {
+      pts += GOLD_BONUS;
+      discs = discs.filter(dc => dc !== hit.disc);          // the gold circle bursts when hit
+      burst(hit.x, hit.y, "#ffd43b"); burst(hit.x, hit.y, p.color);
+    } else {
+      stuck.push({ ox: (f.ex - hit.x) / hit.r, oy: (f.ey - hit.y) / hit.r, dx: dirx, dy: diry, color: p.color, gen: tgt.gen, disc: hit.disc ? hit.disc.id : null });
+      if (stuck.length > 60) stuck.shift();
+    }
+    sfx.thud();
+  } else {
+    misses.push({ x: f.ex, y: f.ey, dx: dirx, dy: diry, color: p.color, t: gt, ground: f.ey > groundY });
+    sfx.miss();
+  }
+  if (pts > 0) {
+    p.score += pts; p.hits++;
+    if (hit.gold) { label = "الدائرة الذهبية! ✨"; p.golds++; sfx.bull(); }
+    else if (hit.d < 0.05) { label = "عين الثور! 🎯"; p.bulls++; sfx.bull(); burst(f.ex, f.ey, p.color); }
+    else if (pts === 10) { label = "عشرة كاملة!"; sfx.bull(); burst(f.ex, f.ey, p.color); }
+  } else label = hit ? "على الحافة" : "طاش";
+  p.last = pts > 0 ? "+" + pts : "✗";
+  floaters.push({ x: f.ex, y: f.ey - 20, text: pts > 0 ? "+" + pts : "طاش", sub: pts > 0 ? label : "", color: p.color, t: gt, big: pts >= 10, miss: pts === 0 });
+  // ring 1..10 tells the phone which colour was hit (it plays a sound per colour)
+  send({ t: "hit", to: p.id, pts, label, ring: hit && hit.d < 1 ? 10 - Math.floor(hit.d * 10) : 0, gold: !!(hit && hit.gold && pts > 0), bull: !!(hit && hit.d < 0.05) });
+  flashRow(p.id);
+  refresh();
+  checkGoal();
+}
+function burst(x, y, color) {
+  for (let i = 0; i < 46; i++) {
+    const a = Math.random() * Math.PI * 2, s = 120 + Math.random() * 320;
+    confetti.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 160, c: i % 3 ? color : "#ffd43b", life: 1.2 + Math.random() * 0.6, rot: Math.random() * 6 });
+  }
+}
+
+// ------------------------------------------------------------------ game flow
+function startRound() {
+  if (!players.size) { $("setupMsg").textContent = "ما فيه لاعبين — امسحوا الرمز بالجوالات أو أضيفوا لاعب بالفأرة"; return; }
+  $("setupMsg").textContent = "";
+  audio();
+  for (const p of players.values()) {
+    Object.assign(p, { score: 0, hits: 0, shots: 0, bulls: 0, golds: 0, arrows: opts.goal === "arrows" ? opts.arrows : -1, ready: false, drawing: false, last: "" });
+  }
+  flights = []; stuck = []; misses = []; floaters = []; confetti = [];
+  gt = 0; tgt.gen++; tgt.nextAt = 0; tgt.born = 0;
+  initDiscs();
+  wind = opts.wind ? (Math.random() * 2 - 1) : 0; windTarget = wind; windNext = 6;
+  endAt = opts.goal === "time" ? opts.time : 0;
+  layout();
+  phase = "countdown"; paused = false; countdownEnd = performance.now() + 3200;
+  showOverlay(null);
+  msg("3", "وجّهوا جوالاتكم نحو الهدف");
+  refresh();
+}
+function endRound() {
+  if (phase !== "play") return;
+  phase = "over";
+  for (const p of players.values()) { p.drawing = false; p.ready = false; }
+  const list = ordered().sort((a, b) => b.score - a.score || b.bulls - a.bulls);
+  const top = list[0];
+  const tie = list.length > 1 && list[1].score === top.score && list[1].bulls === top.bulls;
+  $("winner").innerHTML = tie ? "تعادل! 🤝" : "🏆 " + esc(top.name);
+  $("winner").style.color = tie ? "#fff" : top.color;
+  const medals = ["🥇", "🥈", "🥉"];
+  $("ranks").innerHTML = list.map((p, i) =>
+    '<div class="rank" style="border-inline-start:6px solid ' + p.color + '"><span class="md">' + (medals[i] || i + 1) +
+    '</span><span class="nm">' + esc(p.name) + '<div class="st">أصاب ' + p.hits + " من " + p.shots + (p.bulls ? " · عين الثور ×" + p.bulls : "") + (p.golds ? " · ذهبية ×" + p.golds : "") +
+    '</div></span><span class="sc">' + p.score + "</span></div>").join("");
+  sfx.end();
+  msg("");
+  setTimeout(() => { if (phase === "over") showOverlay("over"); }, 1200);
+  if (!tie) burst(W / 2, H * 0.35, top.color);
+  refresh();
+}
+function checkGoal() {
+  if (phase !== "play") return;
+  if (opts.goal === "points" && [...players.values()].some(p => p.score >= opts.points)) endRound();
+  if (opts.goal === "arrows" && !flights.length && [...players.values()].every(p => p.arrows === 0 || !online(p))) endRound();
+}
+function setPaused(on) {
+  if (phase !== "play") return;
+  paused = on;
+  showOverlay(on ? "pause" : null);
+  refresh();
+}
+function toMenu() { phase = "setup"; paused = false; flights = []; showOverlay("setup"); msg(""); refresh(); }
+function showOverlay(which) {
+  for (const id of ["setup", "over", "pause"]) $(id).classList.toggle("show", id === which);
+  const inGame = which === null || which === "pause";
+  $("topBar").style.display = $("board").style.display = inGame ? "block" : "none";
+  $("pauseBtn").style.display = which === null && phase === "play" ? "block" : "none";
+}
+let msgTimer = 0;
+function msg(big, small, ms) {
+  clearTimeout(msgTimer);
+  $("msg").innerHTML = big ? esc(big) + (small ? "<small>" + esc(small) + "</small>" : "") : "";
+  if (ms) msgTimer = setTimeout(() => $("msg").innerHTML = "", ms);
+}
+
+// ------------------------------------------------------------------ HUD + roster
+let rosterDirty = true;
+function refresh() { rosterDirty = true; }
+function flashRow(id) {
+  const el = document.querySelector('.prow[data-id="' + CSS.escape(id) + '"]');
+  if (el) { el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 400); }
+}
+function renderDom() {
+  // scoreboard
+  const list = ordered().sort((a, b) => b.score - a.score);
+  setHTML($("board"), list.map(p =>
+    '<div class="prow' + (online(p) ? "" : " off") + '" data-id="' + esc(p.id) + '"><span class="sw" style="background:' + p.color +
+    '"></span><span class="nm">' + esc(p.name) + '</span><span class="ex">' + (opts.goal === "arrows" ? "🏹" + p.arrows : esc(p.last)) +
+    '</span><span class="sc">' + p.score + "</span></div>").join("") || '<div class="empty">لا لاعبين</div>');
+  // setup list
+  setHTML($("players"), ordered().map(p =>
+    '<div class="pchip" style="border-color:' + p.color + '"><b>' + esc(p.name) + "</b>" +
+    '<span class="st' + (p.ready ? " ok" : "") + '">' + (p.mouse ? "🖱 فأرة" : !online(p) ? "غير متصل" : p.ready ? "✔ جاهز" : "متصل") + "</span>" +
+    '<button class="x" data-rm="' + esc(p.id) + '" title="إزالة">✕</button></div>').join("") ||
+    '<div class="empty">بانتظار اللاعبين… امسحوا الرمز بالجوالات</div>');
+  $("modeLine").textContent = { time: "على الوقت", points: "أول من يوصل " + opts.points, arrows: opts.arrows + " أسهم لكل لاعب" }[opts.goal] +
+    " · " + { fixed: "هدف ثابت", move: "هدف متحرك", fast: "هدف سريع", pop: "يظهر ويختفي", multi: "دوائر متحركة" }[opts.target];
+  $("addMouse").style.display = players.has("mouse") ? "none" : "";
+}
+// Redraw a list only when it really changed: rebuilding it every second swallowed clicks on ✕.
+function setHTML(el, html) { if (el.__html !== html) { el.__html = html; el.innerHTML = html; } }
+// A removed phone keeps saying "hello"; it stays out until its player taps "join again" on it.
+const kicked = new Set();
+function removePlayer(id) {
+  players.delete(id);
+  if (id !== "mouse") { kicked.add(id); send({ t: "kicked", to: id }); }
+  refresh();
+}
+document.addEventListener("pointerdown", e => {
+  const rm = e.target.closest && e.target.closest("[data-rm]");
+  if (rm) { e.preventDefault(); removePlayer(rm.dataset.rm); }
+});
+function sendRoster() {
+  send({ t: "roster", game: "archery", phase: paused ? "paused" : phase, reload: opts.reload, players: ordered().map(p => ({ id: p.id, name: p.name, color: p.color, score: p.score, arrows: p.arrows, ready: p.ready })) });
+}
+setInterval(sendRoster, 800);
+setInterval(() => send({ t: "game", game: "archery" }), 1000);   // phones on another game's page switch over
+setInterval(refresh, 1000);   // connected / not connected changes with time alone
+
+// ------------------------------------------------------------------ network
+function send(obj) { obj.from = "screen"; fetch("/send", { method: "POST", body: JSON.stringify(obj) }).catch(() => {}); }
+function onMessage(m) {
+  if (m.from === "camera") {
+    camSeen = performance.now();
+    if (m.t === "pose" && m.ok && opts.aim === "camera") {
+      const people = m.P.slice().sort((a, b) => b.x - a.x), list = ordered().filter(p => !p.mouse);
+      list.forEach((p, i) => { const q = people[i]; if (q && q.arm) { p.ax = clamp(q.ax * 1.15, -1.15, 1.15); p.ay = clamp(q.ay * 1.15, -1.15, 1.15); } });
+    }
+    return;
+  }
+  if (m.from !== "bow" || !m.id) return;
+  if (kicked.has(m.id)) {
+    if (!m.rejoin) return;
+    kicked.delete(m.id);
+  }
+  let p = players.get(m.id);
+  if (!p) {
+    if (m.t !== "hello") return;
+    p = addPlayer(m.id, m.name);
+    if (!p) return;
+    if (phase === "setup") msg("", "", 0);
+  }
+  const wasOff = !online(p);
+  p.seen = performance.now();
+  if (wasOff) refresh();
+  if (m.t === "hello") { if (m.name && m.name !== p.name) { p.name = String(m.name).slice(0, 14); refresh(); } }
+  else if (m.t === "aim") { if (opts.aim !== "camera") { p.ax = +m.x || 0; p.ay = +m.y || 0; } }
+  else if (m.t === "draw") startDraw(p);
+  else if (m.t === "shoot") {
+    if (opts.aim !== "camera" && typeof m.x === "number") { p.ax = m.x; p.ay = m.y; p.cx = lerp(p.cx, p.ax, 0.6); p.cy = lerp(p.cy, p.ay, 0.6); }
+    if (!p.drawing) p.drawStart = performance.now() - (m.power || 0.5) * 900;
+    shoot(p, clamp(+m.power || 0.05, 0.05, 1), clamp(+m.shaky || 0, 0, 1));
+  } else if (m.t === "ready") {
+    if (phase === "setup" || phase === "over") {
+      p.ready = !!m.on; refresh();
+      const humans = [...players.values()].filter(q => !q.mouse && online(q));
+      if (humans.length && humans.every(q => q.ready)) startRound();
+    }
+  }
+}
+new EventSource("/events").onmessage = e => { try { onMessage(JSON.parse(e.data)); } catch (_) {} };
+
+// mouse player (handy for testing on the computer alone)
+$("addMouse").onclick = () => { addPlayer("mouse", "الفأرة", true); };
+cv.addEventListener("pointermove", e => {
+  const p = players.get("mouse"); if (!p) return;
+  [p.ax, p.ay] = pxAim(e.clientX, e.clientY);
+});
+cv.addEventListener("pointerdown", e => { const p = players.get("mouse"); if (p) startDraw(p); });
+cv.addEventListener("pointerup", e => { const p = players.get("mouse"); if (p && p.drawing) shoot(p); });
+
+// buttons + keys
+$("go").onclick = startRound;
+$("again").onclick = startRound;
+$("toMenu").onclick = toMenu;
+$("pResume").onclick = () => setPaused(false);
+$("pRestart").onclick = () => { paused = false; startRound(); };
+$("pMenu").onclick = toMenu;
+$("pauseBtn").onclick = () => setPaused(true);
+addEventListener("keydown", e => {
+  if ((e.key === "p" || e.key === "P" || e.key === "Escape" || e.key === "ح") && phase === "play") setPaused(!paused);
+});
+
+// QR code for the phones
+fetch("/info").then(r => r.json()).then(info => {
+  if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي. اتصلي بالشبكة ثم أعيدي تشغيل اللعبة."; return; }
+  const url = info.url;
+  $("url").textContent = url;
+  if (window.qrcode) {
+    const q = qrcode(0, "M"); q.addData(url); q.make();
+    const svg = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    $("qr").innerHTML = svg; $("qr").title = "اضغطي للتكبير";
+    const big = document.createElement("div"); big.id = "qrBig";
+    big.innerHTML = "<div>" + svg + "</div>" + esc(url);
+    big.onclick = () => { big.style.display = "none"; };
+    document.body.appendChild(big);
+    $("qr").onclick = () => { big.style.display = "flex"; };
+  } else {
+    $("qr").textContent = "اكتبي العنوان التالي في متصفح الجوال";
+  }
+}).catch(() => { $("qr").textContent = "تعذر الاتصال بالخادم"; });
+
+// ------------------------------------------------------------------ main loop
+let lastT = performance.now(), lastSec = -1;
+function frame() {
+  requestAnimationFrame(frame);
+  const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  const live = phase === "play" && !paused;
+
+  if (phase === "countdown") {
+    const left = Math.ceil((countdownEnd - now) / 1000);
+    if (left !== lastSec) {
+      lastSec = left;
+      if (left > 0) { msg(String(left), "وجّهوا جوالاتكم نحو الهدف"); sfx.tick(); }
+      if (left === 1) send({ t: "recenter" });
+    }
+    if (now >= countdownEnd) { phase = "play"; lastSec = -1; msg("أطلقوا! 🏹", "", 900); sfx.go(); showOverlay(null); refresh(); }
+  }
+  if (live) {
+    gt += dt;
+    if (opts.wind) {
+      if (gt > windNext) { windTarget = clamp(windTarget + (Math.random() * 2 - 1) * 0.9, -1, 1); windNext = gt + 5 + Math.random() * 4; }
+      wind = lerp(wind, windTarget, dt * 0.8);
+    }
+    if (opts.goal === "time") {
+      const left = Math.ceil(endAt - gt);
+      if (left <= 5 && left > 0 && left !== lastSec) { lastSec = left; sfx.tick(); }
+      if (gt >= endAt && !flights.length) endRound();
+    }
+  }
+  if (phase === "play" || phase === "countdown" || phase === "setup") updateTarget(live ? dt : 0);
+
+  // aim smoothing
+  for (const p of players.values()) {
+    const k = 1 - Math.pow(0.0005, dt);
+    p.cx = lerp(p.cx, p.ax, k); p.cy = lerp(p.cy, p.ay, k);
+  }
+  // arrows
+  if (live) for (let i = flights.length - 1; i >= 0; i--) {
+    const f = flights[i];
+    if (gt - f.t0 >= f.dur) { flights.splice(i, 1); land(f); }
+  }
+  checkGoal();
+
+  // ---------- draw
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (bg) g.drawImage(bg, 0, 0, W, H);
+  drawTarget();
+  const r = tgt.r * tgt.scale;
+  for (const s of stuck) {
+    if (s.disc != null) {        // arrows ride along with their circle
+      const dc = discs.find(d => d.id === s.disc);
+      if (!dc) continue;
+      const [x, y, rr] = discPos(dc);
+      drawStuckArrow(x + s.ox * rr, y + s.oy * rr, s.dx, s.dy, s.color, rr * 0.3 + 14);
+    } else if (s.gen === tgt.gen && r > 2) drawStuckArrow(tgt.x + s.ox * r, tgt.y + s.oy * r, s.dx, s.dy, s.color, r * 0.3 + 16);
+  }
+  for (let i = misses.length - 1; i >= 0; i--) {
+    const m = misses[i], age = gt - m.t;
+    if (age > 2.2) { misses.splice(i, 1); continue; }
+    g.globalAlpha = clamp(2.2 - age, 0, 1);
+    if (m.ground) drawStuckArrow(m.x, m.y, m.dx, m.dy, m.color, 30);
+    else {   // flew past: a small mark where it went, so the player can correct
+      g.strokeStyle = m.color; g.lineWidth = 3; const k = 7;
+      g.beginPath(); g.moveTo(m.x - k, m.y - k); g.lineTo(m.x + k, m.y + k); g.moveTo(m.x + k, m.y - k); g.lineTo(m.x - k, m.y + k); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  // arrows in flight
+  for (const f of flights) {
+    const u = clamp((gt - f.t0) / f.dur, 0, 1);
+    const arc = Math.sin(Math.PI * u) * H * 0.12 * (0.4 + f.power * 0.6);
+    const x = lerp(f.sx, f.ex, u), y = lerp(f.sy, f.ey, u) - arc;
+    const u2 = Math.max(0, u - 0.04), x2 = lerp(f.sx, f.ex, u2), y2 = lerp(f.sy, f.ey, u2) - Math.sin(Math.PI * u2) * H * 0.12 * (0.4 + f.power * 0.6);
+    let dx = x - x2, dy = y - y2; const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+    const len = lerp(110, 26, u);
+    g.strokeStyle = "#5b3a1e"; g.lineWidth = lerp(5, 2.5, u); g.lineCap = "round";
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x - dx * len, y - dy * len); g.stroke();
+    g.fillStyle = "#ccc"; g.beginPath(); g.moveTo(x + dx * 8, y + dy * 8); g.lineTo(x - dy * 4, y + dx * 4); g.lineTo(x + dy * 4, y - dx * 4); g.fill();
+    const tx = x - dx * len, ty = y - dy * len, fw = lerp(10, 4, u);
+    g.fillStyle = f.p.color;
+    g.beginPath(); g.moveTo(tx + dx * len * 0.25, ty + dy * len * 0.25); g.lineTo(tx - dy * fw, ty + dx * fw); g.lineTo(tx, ty); g.lineTo(tx + dy * fw, ty - dx * fw); g.fill();
+  }
+  // bows along the shooting line + crosshairs
+  const showAim = phase === "play" || phase === "countdown";
+  for (const p of ordered()) {
+    const [bx, by] = bowPos(p);
+    const [sx0, sy0] = sway(p);
+    let [cx, cy] = aimPx(p.cx, p.cy); cx += sx0; cy += sy0;
+    const pull = p.drawing ? clamp((now - p.drawStart) / 900, 0, 1) : 0;
+    drawBow(bx, by, Math.atan2(cy - by, cx - bx), pull, p.color, now >= p.cooldown && p.arrows !== 0, online(p));
+    g.fillStyle = "#fff"; g.font = "700 14px Segoe UI, Tahoma"; g.textAlign = "center"; g.direction = "rtl";
+    g.fillText(p.name, bx, by + 20);
+    if (showAim && online(p)) drawCross(cx, cy, p, pull, now < p.cooldown);
+  }
+  // confetti + floating scores
+  for (let i = confetti.length - 1; i >= 0; i--) {
+    const c = confetti[i]; c.life -= dt; if (c.life <= 0) { confetti.splice(i, 1); continue; }
+    c.vy += 520 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.rot += dt * 8;
+    g.save(); g.translate(c.x, c.y); g.rotate(c.rot); g.globalAlpha = clamp(c.life, 0, 1);
+    g.fillStyle = c.c; g.fillRect(-5, -3, 10, 6); g.restore();
+  }
+  g.globalAlpha = 1;
+  for (let i = floaters.length - 1; i >= 0; i--) {
+    const f = floaters[i], age = gt - f.t;
+    if (age > 1.4 || age < 0) { floaters.splice(i, 1); continue; }
+    g.globalAlpha = clamp(1.4 - age, 0, 1);
+    g.textAlign = "center"; g.direction = "rtl";
+    g.font = "900 " + (f.big ? 52 : f.miss ? 24 : 38) + "px Segoe UI, Tahoma";
+    g.lineWidth = 6; g.strokeStyle = "rgba(0,0,0,.6)";
+    const y = f.y - age * 50;
+    g.strokeText(f.text, f.x, y); g.fillStyle = f.color; g.fillText(f.text, f.x, y);
+    if (f.sub) { g.font = "800 22px Segoe UI, Tahoma"; g.strokeText(f.sub, f.x, y + 30); g.fillStyle = "#fff"; g.fillText(f.sub, f.x, y + 30); }
+    g.globalAlpha = 1;
+  }
+
+  // HUD text
+  if (opts.goal === "time") {
+    const left = Math.max(0, Math.ceil((phase === "play" ? endAt - gt : opts.time)));
+    $("bigLine").textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+    $("bigLine").classList.toggle("low", phase === "play" && left <= 10);
+  } else if (opts.goal === "points") {
+    const best = Math.max(0, ...[...players.values()].map(p => p.score));
+    $("bigLine").textContent = best + " / " + opts.points; $("bigLine").classList.remove("low");
+  } else {
+    const leftA = [...players.values()].reduce((s, p) => s + Math.max(0, p.arrows), 0);
+    $("bigLine").textContent = "🏹 " + leftA; $("bigLine").classList.remove("low");
+  }
+  const showWind = opts.wind > 0 && phase !== "setup";
+  $("wind").style.display = showWind ? "flex" : "none";
+  if (showWind) {
+    $("windArrow").style.transform = wind >= 0 ? "scaleX(1)" : "scaleX(-1)";
+    $("windVal").textContent = Math.round(Math.abs(wind) * [0, 10, 20][opts.wind]) + " كم/س";
+  }
+  const camOn = now - camSeen < 3000;
+  $("dCam").classList.toggle("on", camOn);
+  $("tCam").textContent = camOn ? "الكاميرا متصلة" : "الكاميرا غير متصلة — افتحوها من جوال: «كاميرا»";
+  if (rosterDirty) { rosterDirty = false; renderDom(); sendRoster(); }
+  // offline players leave the lobby after a while
+  if (phase === "setup" || phase === "over") for (const p of players.values()) if (!p.mouse && now - p.seen > 12000) { players.delete(p.id); refresh(); }
+}
+
+function drawBow(x, y, ang, pull, color, loaded, on) {
+  g.save(); g.translate(x, y); g.rotate(ang); g.globalAlpha = on ? 1 : 0.35;
+  const R = 40;
+  // limbs (an arc facing the target)
+  g.strokeStyle = "#3d2412"; g.lineWidth = 6; g.lineCap = "round";
+  g.beginPath(); g.arc(-6, 0, R, -1.15, 1.15); g.stroke();
+  g.strokeStyle = color; g.lineWidth = 3; g.beginPath(); g.arc(-6, 0, R, -0.35, 0.35); g.stroke();
+  const tipX = -6 + Math.cos(1.15) * R, tipY = Math.sin(1.15) * R, nock = tipX - 6 - pull * 30;
+  g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(tipX, -tipY); g.lineTo(nock, 0); g.lineTo(tipX, tipY); g.stroke();
+  if (loaded) {
+    g.strokeStyle = "#5b3a1e"; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(nock, 0); g.lineTo(nock + 70, 0); g.stroke();
+    g.fillStyle = "#ccc"; g.beginPath(); g.moveTo(nock + 78, 0); g.lineTo(nock + 68, -4); g.lineTo(nock + 68, 4); g.fill();
+    g.fillStyle = color; g.beginPath(); g.moveTo(nock + 2, 0); g.lineTo(nock + 12, -6); g.lineTo(nock + 16, 0); g.lineTo(nock + 12, 6); g.fill();
+  }
+  g.restore(); g.globalAlpha = 1;
+}
+function drawCross(x, y, p, pull, reloading) {
+  const rad = 30 - pull * 16;
+  g.globalAlpha = reloading ? 0.4 : 1;
+  for (const [w, c] of [[6, "rgba(0,0,0,.55)"], [3, p.color]]) {
+    g.strokeStyle = c; g.lineWidth = w;
+    g.beginPath(); g.arc(x, y, rad, 0, 7); g.stroke();
+    g.beginPath();
+    g.moveTo(x - rad - 10, y); g.lineTo(x - rad + 8, y); g.moveTo(x + rad - 8, y); g.lineTo(x + rad + 10, y);
+    g.moveTo(x, y - rad - 10); g.lineTo(x, y - rad + 8); g.moveTo(x, y + rad - 8); g.lineTo(x, y + rad + 10);
+    g.stroke();
+  }
+  g.fillStyle = p.color; g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill();
+  if (pull >= 1) { g.strokeStyle = "#fff"; g.lineWidth = 2; g.beginPath(); g.arc(x, y, rad + 6, 0, 7); g.stroke(); }
+  g.font = "800 15px Segoe UI, Tahoma"; g.textAlign = "center"; g.direction = "rtl";
+  g.lineWidth = 4; g.strokeStyle = "rgba(0,0,0,.6)"; g.strokeText(p.name, x, y - rad - 16);
+  g.fillStyle = p.color; g.fillText(p.name, x, y - rad - 16);
+  g.globalAlpha = 1;
+  if (reloading) {   // reload ring fills up until the next arrow is ready
+    const done = clamp(1 - (p.cooldown - performance.now()) / (opts.reload * 1000), 0, 1);
+    g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 7;
+    g.beginPath(); g.arc(x, y, rad + 9, 0, 7); g.stroke();
+    g.strokeStyle = "#fff"; g.lineWidth = 4;
+    g.beginPath(); g.arc(x, y, rad + 9, -Math.PI / 2, -Math.PI / 2 + done * Math.PI * 2); g.stroke();
+  }
+}
+
+buildOpts(); layout(); renderDom(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

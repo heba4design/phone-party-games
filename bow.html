@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>القوس</title>
+<style>
+  :root { --c: #ffb347; }
+  html, body { margin: 0; height: 100%; background: #1b1430; color: #fff; overflow: hidden;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; touch-action: manipulation; transition: background .25s; }
+  body.hit { background: #23663a; transition: none; }
+  body.bull { background: #8a6a00; transition: none; }
+  body.miss { background: #6b2430; transition: none; }
+  button { font: inherit; border: 0; border-radius: 14px; cursor: pointer; color: #fff; }
+  main { height: 100%; display: flex; flex-direction: column; padding: 14px; box-sizing: border-box; gap: 10px; }
+
+  /* join screen */
+  #join { margin: auto 0; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  #join h1 { margin: 0; font-size: 30px; }
+  #join p { margin: 0; opacity: .75; font-size: 15px; line-height: 1.6; }
+  #name { font: inherit; font-size: 24px; padding: 16px; border-radius: 14px; border: 2px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.08); color: #fff; text-align: center; outline: none; }
+  #name:focus { border-color: #ffb347; }
+  #enter { background: #ffb347; color: #3a1400; font-size: 26px; font-weight: 800; padding: 24px; }
+
+  /* play screen */
+  #play { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
+  #top { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border-radius: 14px;
+    padding: 10px 14px; border-inline-start: 8px solid var(--c); }
+  #me { font-size: 20px; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #score { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--c); }
+  #arrows { font-size: 14px; opacity: .8; }
+  #status { text-align: center; font-size: 15px; min-height: 21px; opacity: .85; }
+  #pad { display: none; flex: 0 0 34%; border-radius: 18px; background:
+      radial-gradient(circle at center, rgba(255,255,255,.14) 0 3px, transparent 4px),
+      repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 1px, transparent 1px 40px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, transparent 1px 40px), rgba(255,255,255,.06);
+    touch-action: none; position: relative; align-items: center; justify-content: center; font-size: 14px; opacity: .9; }
+  body.touch #pad { display: flex; }
+  #wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+  #fire { position: relative; width: min(82vw, 100%); aspect-ratio: 1; max-height: 100%; border-radius: 50%;
+    background: conic-gradient(var(--c) calc(var(--p, 0) * 1turn), rgba(255,255,255,.1) 0);
+    padding: 16px; box-sizing: border-box; touch-action: none; display: flex; }
+  #fire .in { flex: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff6b6b, #b3122a 70%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    box-shadow: 0 12px 0 #6e0a19, 0 18px 40px rgba(0,0,0,.5); transition: transform .08s, box-shadow .08s; }
+  #fire.down .in { transform: translateY(9px); box-shadow: 0 3px 0 #6e0a19, 0 6px 20px rgba(0,0,0,.5); }
+  #fire.ready .in { background: radial-gradient(circle at 35% 30%, #69db7c, #1f8a3a 70%); box-shadow: 0 12px 0 #0f4d20, 0 18px 40px rgba(0,0,0,.5); }
+  #fire.idle .in { background: radial-gradient(circle at 35% 30%, #8a8aa8, #4a4a66 70%); box-shadow: 0 12px 0 #2a2a40, 0 18px 40px rgba(0,0,0,.5); }
+  #fire.shake { animation: shake .09s infinite; }
+  @keyframes shake { 0% { transform: translate(2px, 1px); } 50% { transform: translate(-2px, -1px); } 100% { transform: translate(1px, -2px); } }
+  #fLabel { font-size: clamp(30px, 11vw, 54px); font-weight: 900; text-shadow: 0 3px 8px rgba(0,0,0,.4); }
+  #fSub { font-size: 15px; opacity: .9; margin-top: 6px; }
+  #pop { position: fixed; left: 0; right: 0; top: 30%; text-align: center; font-size: 64px; font-weight: 900;
+    pointer-events: none; opacity: 0; text-shadow: 0 4px 20px rgba(0,0,0,.6); transition: opacity .5s, transform .5s; }
+  #pop.show { opacity: 1; transform: translateY(-20px); transition: none; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
+  .row button.on { background: #ffb347; color: #3a1400; font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <div id="join">
+    <h1>🏹 رماية الأسهم</h1>
+    <p>اكتبي اسمك عشان يطلع على الشاشة</p>
+    <input id="name" maxlength="14" placeholder="اسمك" autocomplete="off">
+    <button id="enter">ادخلي اللعبة</button>
+    <p id="jStatus"></p>
+  </div>
+  <div id="play">
+    <div id="top"><div id="me">…</div><div><div id="score">0</div><div id="arrows"></div></div></div>
+    <div id="status">جارٍ الاتصال بالشاشة…</div>
+    <div id="pad">اسحبي هنا لتحريك التصويب</div>
+    <div id="wrap">
+      <div id="fire" class="idle"><div class="in"><div id="fLabel">جاهز؟</div><div id="fSub"></div></div></div>
+    </div>
+    <div class="row">
+      <button id="center">🎯 توسيط</button>
+      <button id="mode">التصويب: حركة</button>
+      <button id="sens">الحساسية: متوسطة</button>
+      <button id="mute" style="flex:0 0 52px">🔊</button>
+    </div>
+  </div>
+</main>
+<div id="pop"></div>
+<div id="kicked" style="position:fixed;inset:0;background:#1b1430;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px;z-index:9">
+  <div style="font-size:26px;font-weight:800">تم إخراجك من اللعبة</div>
+  <div style="opacity:.75">إذا تبغين ترجعين اضغطي الزر</div>
+  <button id="rejoin" style="background:#ffb347;color:#3a1400;font-size:24px;font-weight:800;padding:22px 34px">ارجعي للعبة</button>
+</div>
+<script>window.NET_ROLE = "phone";</script>
+<script src="net.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const wrap = d => ((d + 540) % 360) - 180;
+const RAD = Math.PI / 180;
+const FULL_DRAW = 900;     // ms of holding for a full-strength shot
+const SHAKY = 2600;        // holding longer than this makes the aim tremble
+
+let id = localStorage.getItem("archerId");
+if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
+let myName = localStorage.getItem("archerName") || "";
+$("name").value = myName;
+
+let mode = localStorage.getItem("aimMode") || "gyro";       // gyro | touch
+const SENS = [["منخفضة", 38], ["متوسطة", 26], ["عالية", 17]];  // degrees of turning from centre to the screen edge
+let sensIdx = +(localStorage.getItem("aimSens") || 1);
+let ax = 0, ay = 0, yawAbs = 0, elAbs = 0, yaw0 = null, el0 = null, gotOrient = false;
+let ownGameAt = performance.now();
+const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1" };
+let reloadMs = 1500;       // wait between arrows; the screen's setting arrives with the roster
+let phase = "setup", ready = false, drawing = false, t0 = 0, cooldownUntil = 0, mine = null, lastScreen = 0;
+
+function post(obj) {
+  obj.from = "bow"; obj.id = id;
+  return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- sound + vibration on this phone
+let AC = null, muted = localStorage.getItem("archerMute") === "1";
+function audio() {
+  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } }
+  if (AC.state === "suspended") AC.resume();
+}
+const buzz = pattern => { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {} };
+function tone(f0, f1, dur, type, vol, delay = 0) {
+  if (!AC || muted) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur, vol, freq, delay = 0, kind = "lowpass") {
+  if (!AC || muted) return;
+  const t = AC.currentTime + delay, n = Math.floor(AC.sampleRate * dur), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
+  s.buffer = buf; f.type = kind; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(AC.destination); s.start(t);
+}
+// the string creaks while it is pulled, rising with the tension
+let creak = null;
+function creakStart() {
+  if (!AC || muted) return;
+  const o = AC.createOscillator(), f = AC.createBiquadFilter(), g = AC.createGain(), lfo = AC.createOscillator(), lg = AC.createGain();
+  o.type = "sawtooth"; o.frequency.value = 70; f.type = "bandpass"; f.frequency.value = 500; f.Q.value = 5;
+  g.gain.value = 0; lfo.frequency.value = 23; lg.gain.value = 0.05;
+  lfo.connect(lg).connect(g.gain); o.connect(f).connect(g).connect(AC.destination);
+  o.start(); lfo.start(); g.gain.setTargetAtTime(0.1, AC.currentTime, 0.05);
+  creak = { o, f, g, lfo };
+}
+function creakSet(p) {
+  if (!creak) return;
+  const t = AC.currentTime;
+  creak.o.frequency.setTargetAtTime(70 + p * 95, t, 0.05); creak.f.frequency.setTargetAtTime(500 + p * 1000, t, 0.05);
+}
+function creakStop() {
+  if (!creak) return;
+  const c = creak; creak = null;
+  c.g.gain.setTargetAtTime(0, AC.currentTime, 0.02);
+  setTimeout(() => { try { c.o.stop(); c.lfo.stop(); } catch (_) {} }, 200);
+}
+const snd = {
+  release: power => { tone(280 + power * 140, 85, 0.32, "triangle", 0.4); noise(0.16, 0.3, 3200); tone(90, 50, 0.12, "sine", 0.4); },
+  full: () => tone(1250, 1250, 0.04, "square", 0.08),
+  ready: () => { noise(0.05, 0.25, 2500, 0, "highpass"); tone(700, 950, 0.07, "triangle", 0.15, 0.04); },
+  thud: () => { noise(0.1, 0.6, 500); tone(150, 60, 0.12, "sine", 0.5); },
+  miss: () => { noise(0.5, 0.25, 900, 0, "bandpass"); tone(500, 200, 0.4, "sine", 0.05); },
+  notes: (fs, type, vol, gap, start = 0.08) => fs.forEach((f, i) => tone(f, f, 0.28, type, vol, start + i * gap)),
+};
+// one sound and one vibration per target colour
+const RING_FX = {
+  white:  { name: "أبيض",  play: () => tone(180, 110, 0.18, "sine", 0.3, 0.06),                 vib: [40] },
+  black:  { name: "أسود",  play: () => { tone(240, 160, 0.1, "square", 0.12, 0.06); tone(240, 160, 0.1, "square", 0.1, 0.16); }, vib: [50, 40, 50] },
+  blue:   { name: "أزرق",  play: () => snd.notes([523, 659], "sine", 0.3, 0.1),                vib: [90] },
+  red:    { name: "أحمر",  play: () => snd.notes([659, 784, 988], "triangle", 0.3, 0.09),      vib: [80, 50, 80] },
+  yellow: { name: "أصفر",  play: () => snd.notes([784, 988, 1175, 1568], "triangle", 0.3, 0.08), vib: [100, 50, 100, 50, 160] },
+};
+function ringColour(ring) { return ring >= 9 ? "yellow" : ring >= 7 ? "red" : ring >= 5 ? "blue" : ring >= 3 ? "black" : "white"; }
+function playHit(m) {
+  if (m.pts <= 0) { snd.miss(); buzz([20, 60, 20]); return; }
+  snd.thud();
+  if (m.gold) {          // golden circle: a shimmering run up the scale
+    snd.notes([1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637], "sine", 0.2, 0.05);
+    snd.notes([1047, 1319, 1568], "triangle", 0.18, 0, 0.5);
+    buzz([60, 40, 60, 40, 60, 40, 300]); return;
+  }
+  const fx = RING_FX[ringColour(m.ring)];
+  fx.play();
+  if (m.bull) { snd.notes([2093, 2637, 3136], "sine", 0.15, 0.07, 0.45); buzz([60, 40, 60, 40, 60, 40, 250]); }
+  else buzz(fx.vib);
+}
+
+// ---------------------------------------------------------------- aiming
+let lastSend = 0, busy = false;
+function sendAim(force) {
+  const now = performance.now();
+  if (busy || (!force && now - lastSend < 45)) return;
+  lastSend = now; busy = true;
+  post({ t: "aim", x: +ax.toFixed(3), y: +ay.toFixed(3) }).finally(() => { busy = false; });
+}
+
+function onOrient(e) {
+  if (e.alpha == null || e.beta == null) return;
+  const a = e.alpha * RAD, b = e.beta * RAD;
+  // the top of the phone is the arrow: its direction in the world (x east, y north, z up)
+  const vx = -Math.sin(a) * Math.cos(b), vy = Math.cos(a) * Math.cos(b), vz = Math.sin(b);
+  elAbs = Math.asin(clamp(vz, -1, 1)) / RAD;
+  if (Math.hypot(vx, vy) > 0.25) yawAbs = Math.atan2(-vx, vy) / RAD;
+  if (yaw0 == null) { yaw0 = yawAbs; el0 = elAbs; }
+  if (!gotOrient) { gotOrient = true; status(); }
+  if (mode !== "gyro") return;
+  const span = SENS[sensIdx][1];
+  ax = clamp(-wrap(yawAbs - yaw0) / span, -1.15, 1.15);
+  ay = clamp(-(elAbs - el0) / (span * 0.75), -1.15, 1.15);
+  sendAim();
+}
+
+// touch pad: drag to move the sight
+let padLast = null;
+$("pad").addEventListener("pointerdown", e => { padLast = [e.clientX, e.clientY]; $("pad").setPointerCapture(e.pointerId); });
+$("pad").addEventListener("pointermove", e => {
+  if (!padLast || mode !== "touch") return;
+  const r = $("pad").getBoundingClientRect(), k = 2.4 / (SENS[sensIdx][1] / 26);
+  ax = clamp(ax + (e.clientX - padLast[0]) / r.width * k, -1.15, 1.15);
+  ay = clamp(ay + (e.clientY - padLast[1]) / r.width * k, -1.15, 1.15);
+  padLast = [e.clientX, e.clientY];
+  sendAim();
+});
+["pointerup", "pointercancel"].forEach(t => $("pad").addEventListener(t, () => { padLast = null; sendAim(true); }));
+
+// ---------------------------------------------------------------- the big button
+const fire = $("fire");
+let raf = 0;
+function drawLoop() {
+  if (!drawing) return;
+  const held = performance.now() - t0, p = clamp(held / FULL_DRAW, 0, 1);
+  fire.style.setProperty("--p", p);
+  creakSet(p);
+  // tension you can feel: a pulse at each quarter, stronger every time; trembling when held too long
+  const q = Math.floor(p * 4);
+  if (q > (+fire.dataset.q || 0)) { fire.dataset.q = q; buzz(8 + q * 9); }
+  if (held > SHAKY && held - (+fire.dataset.tr || 0) > 140) { fire.dataset.tr = held; buzz(12 + Math.random() * 18); }
+  if (held > SHAKY) { fire.classList.add("shake"); $("fLabel").textContent = "أطلقي!"; $("fSub").textContent = "يدك ترجف…"; }
+  else if (p >= 1) { $("fLabel").textContent = "أطلقي!"; $("fSub").textContent = "قوة كاملة"; }
+  else { $("fLabel").textContent = "شدّ…"; $("fSub").textContent = Math.round(p * 100) + "%"; }
+  if (p >= 1 && !fire.dataset.buzzed) { fire.dataset.buzzed = 1; snd.full(); }
+  raf = requestAnimationFrame(drawLoop);
+}
+function pressDown(e) {
+  e.preventDefault();
+  audio();
+  if (phase === "play") {
+    if (drawing) return;
+    if (performance.now() < cooldownUntil) { buzz(15); return; }
+    if (mine && mine.arrows === 0) { flashText("خلصت أسهمك", "miss"); buzz([30, 40, 30]); return; }
+    drawing = true; t0 = performance.now(); delete fire.dataset.buzzed; fire.dataset.q = 0; fire.dataset.tr = 0;
+    fire.classList.add("down");
+    post({ t: "draw" });
+    buzz(15); creakStart();
+    drawLoop();
+  } else if (phase === "setup" || phase === "over") {
+    ready = !ready;
+    post({ t: "ready", on: ready });
+    buzz(30); tone(ready ? 660 : 440, ready ? 990 : 330, 0.12, "triangle", 0.2);
+    paint();
+  }
+}
+function pressUp(e) {
+  if (!drawing) return;
+  e.preventDefault();
+  drawing = false; cancelAnimationFrame(raf);
+  const held = performance.now() - t0;
+  const power = clamp(held / FULL_DRAW, 0.05, 1);
+  const shaky = clamp((held - SHAKY) / 2500, 0, 1);
+  sendAim(true);
+  post({ t: "shoot", power: +power.toFixed(2), shaky: +shaky.toFixed(2), x: +ax.toFixed(3), y: +ay.toFixed(3) });
+  creakStop(); snd.release(power);
+  buzz(Math.round(50 + power * 70));            // the kick of the string, harder for a fuller draw
+  fire.classList.remove("down", "shake");
+  fire.style.setProperty("--p", 0);
+  cooldownUntil = performance.now() + reloadMs;
+  fire.classList.add("idle");
+  reloadLoop();
+}
+// Between arrows: the ring fills back up and the seconds count down; the button is locked until then.
+function reloadLoop() {
+  const left = cooldownUntil - performance.now();
+  if (left <= 0 || drawing) {
+    fire.style.setProperty("--p", 0);
+    if (left <= 0 && phase === "play") { buzz(25); snd.ready(); }
+    paint(); return;
+  }
+  fire.style.setProperty("--p", 1 - left / reloadMs);
+  $("fLabel").textContent = (left / 1000).toFixed(1);
+  $("fSub").textContent = "تجهيز السهم…";
+  requestAnimationFrame(reloadLoop);
+}
+fire.addEventListener("pointerdown", pressDown);
+fire.addEventListener("pointerup", pressUp);
+fire.addEventListener("pointercancel", pressUp);
+fire.addEventListener("pointerleave", pressUp);
+fire.addEventListener("contextmenu", e => e.preventDefault());
+
+function paint() {
+  if (drawing) return;
+  fire.classList.remove("ready", "idle");
+  if (phase === "play") {
+    if (performance.now() < cooldownUntil) return;
+    $("fLabel").textContent = "اضغطي"; $("fSub").textContent = "اضغطي مطولاً للشد ثم أفلتي";
+  } else if (phase === "setup" || phase === "over") {
+    fire.classList.add(ready ? "ready" : "idle");
+    $("fLabel").textContent = ready ? "جاهزة ✔" : "جاهز؟";
+    $("fSub").textContent = ready ? "ننتظر الباقين…" : "اضغطي إذا أنتِ جاهزة";
+  } else if (phase === "countdown") {
+    fire.classList.add("idle"); $("fLabel").textContent = "استعدي"; $("fSub").textContent = "";
+  } else if (phase === "paused") {
+    fire.classList.add("idle"); $("fLabel").textContent = "⏸"; $("fSub").textContent = "اللعبة متوقفة";
+  }
+}
+
+function status(text) {
+  if (text) { $("status").textContent = text; return; }
+  if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
+  if (mode === "gyro" && !gotOrient) { $("status").textContent = "لا تصلنا حركة الجوال — جرّبي «التصويب: لمس»"; return; }
+  $("status").textContent = mode === "gyro" ? "وجّهي أعلى الجوال نحو الهدف" : "اسحبي على المربع لتحريك التصويب";
+}
+
+function flashText(t, cls) {
+  const p = $("pop"); p.textContent = t;
+  p.classList.add("show"); document.body.classList.add(cls);
+  setTimeout(() => { p.classList.remove("show"); document.body.classList.remove(cls); }, 450);
+}
+
+// ---------------------------------------------------------------- messages from the screen
+function listen() {
+  const es = new EventSource("/events");
+  es.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.from !== "screen") return;
+    lastScreen = performance.now();
+    // Follow the computer to another game only when it really moved (see dirs.html): never because of the home page.
+    if (m.t === "game") {
+      if (m.game === "archery") ownGameAt = performance.now();
+      else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) { location.href = GAME_PAGE[m.game]; return; }
+      return;
+    }
+    if (m.t === "roster" && m.game && m.game !== "archery") return;
+    if (m.t === "roster") {
+      const before = phase;
+      phase = m.phase;
+      if (m.reload > 0) reloadMs = m.reload * 1000;
+      mine = (m.players || []).find(p => p.id === id) || null;
+      if (mine) {
+        document.documentElement.style.setProperty("--c", mine.color);
+        $("me").textContent = mine.name; $("score").textContent = mine.score;
+        $("arrows").textContent = mine.arrows >= 0 ? "🏹 " + mine.arrows : "";
+        if (phase !== before && phase === "play") ready = false;
+        if (typeof mine.ready === "boolean" && phase !== "play") ready = mine.ready;
+      } else {
+        $("me").textContent = myName + " (بانتظار الشاشة)";
+      }
+      if (phase !== before) paint();
+      status();
+    } else if (m.t === "hit" && m.to === id) {
+      if (m.pts > 0) flashText("+" + m.pts, m.pts >= 10 ? "bull" : "hit");
+      else flashText("طاش!", "miss");
+      const colourName = m.pts > 0 && !m.gold && m.ring ? "اللون " + RING_FX[ringColour(m.ring)].name : "";
+      const line = m.label || colourName;
+      if (line) setTimeout(() => status(line), 10);
+      playHit(m);
+    } else if (m.t === "kicked" && m.to === id) {
+      $("kicked").style.display = "flex";
+      creakStop(); drawing = false;
+      buzz([40, 60, 40]);
+    } else if (m.t === "recenter" && (!m.to || m.to === id)) {
+      yaw0 = yawAbs; el0 = elAbs;
+    }
+  };
+}
+
+// ---------------------------------------------------------------- start
+async function enter() {
+  audio(); tone(523, 784, 0.15, "triangle", 0.2);    // phones only allow sound after a tap: unlock it here
+  myName = ($("name").value || "").trim().slice(0, 14) || "رامي";
+  localStorage.setItem("archerName", myName);
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      const r = await DeviceOrientationEvent.requestPermission();   // iPhone asks here
+      if (r !== "granted") { mode = "touch"; }
+    }
+  } catch (_) { mode = "touch"; }
+  addEventListener("deviceorientation", onOrient);
+  $("join").style.display = "none"; $("play").style.display = "flex";
+  applyMode();
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
+  const hello = () => post({ t: "hello", name: myName });
+  post({ t: "hello", name: myName, rejoin: true });     // opening the page yourself always lets you back in
+  setInterval(hello, 1500);
+  setInterval(() => status(), 1000);
+  listen(); paint();
+  setTimeout(() => { if (!gotOrient && mode === "gyro") { mode = "touch"; applyMode(); } }, 2500);
+}
+
+function applyMode() {
+  document.body.classList.toggle("touch", mode === "touch");
+  $("mode").textContent = "التصويب: " + (mode === "gyro" ? "حركة" : "لمس");
+  $("sens").textContent = "الحساسية: " + SENS[sensIdx][0];
+  localStorage.setItem("aimMode", mode);
+  status();
+}
+$("enter").onclick = enter;
+// Sent here by the screen when the game changed: on phones that need no permission tap, go straight in.
+setTimeout(() => {
+  if (new URLSearchParams(location.search).get("auto") && myName &&
+      !(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")) enter();
+}, 0);
+$("rejoin").onclick = () => { post({ t: "hello", name: myName, rejoin: true }); $("kicked").style.display = "none"; buzz(30); };
+const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
+$("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
+paintMute();
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
+$("center").onclick = () => {
+  yaw0 = yawAbs; el0 = elAbs; ax = 0; ay = 0;
+  sendAim(true); status("تم التوسيط ✔");
+};
+$("mode").onclick = () => { mode = mode === "gyro" ? "touch" : "gyro"; yaw0 = yawAbs; el0 = elAbs; applyMode(); };
+$("sens").onclick = () => { sensIdx = (sensIdx + 1) % SENS.length; localStorage.setItem("aimSens", sensIdx); applyMode(); };
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && navigator.wakeLock) {
+    try { await navigator.wakeLock.request("screen"); } catch (_) {}
+  }
+});
+</script>
+</body>
+</html>

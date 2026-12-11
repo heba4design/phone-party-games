@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>سباق النيون</title>
+<style>
+  :root { --c: #ff4fa3; }
+  html, body { margin: 0; height: 100%; background: #160a2b; color: #fff; overflow: hidden;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
+    -webkit-touch-callout: none; touch-action: none; transition: background .25s; }
+  body.hit { background: #7a1f2e; transition: none; }
+  body.coin { background: #4a3a05; transition: none; }
+  button { font: inherit; border: 0; border-radius: 14px; cursor: pointer; color: #fff; }
+  main { height: 100%; display: flex; flex-direction: column; padding: 14px; box-sizing: border-box; gap: 10px; }
+  #join { margin: auto 0; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  #join h1 { margin: 0; font-size: 30px; }
+  #join p { margin: 0; opacity: .75; font-size: 15px; line-height: 1.6; }
+  #name { font: inherit; font-size: 24px; padding: 16px; border-radius: 14px; border: 2px solid rgba(255,255,255,.2);
+    background: rgba(255,255,255,.08); color: #fff; text-align: center; outline: none; }
+  #enter { background: #ff4fa3; color: #3a0a24; font-size: 26px; font-weight: 800; padding: 24px; }
+  #play { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
+  #top { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border-radius: 14px;
+    padding: 10px 14px; border-inline-start: 8px solid var(--c); }
+  #me { font-size: 20px; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #lives { font-size: 18px; }
+  #score { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--c); }
+  #status { text-align: center; font-size: 15px; min-height: 21px; opacity: .85; }
+  /* the three lanes, showing where the tilt puts you */
+  #lanes { display: flex; gap: 8px; direction: ltr; height: 70px; }
+  #lanes div { flex: 1; border-radius: 14px; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; font-size: 30px; transition: background .12s, transform .12s; }
+  #lanes div.on { background: var(--c); transform: scale(1.05); }
+  #jump { flex: 1; min-height: 0; border-radius: 50%; aspect-ratio: 1; max-width: min(88vw, 52vh); margin: 0 auto; width: 100%;
+    background: radial-gradient(circle at 50% 35%, #ff8fc8, var(--c) 55%, #7a1050); color: #fff; font-size: 46px; font-weight: 900;
+    box-shadow: 0 12px 0 #5a0b3a, 0 18px 40px rgba(0,0,0,.5); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #jump small { font-size: 16px; font-weight: 700; opacity: .85; }
+  #jump:active, #jump.down { transform: translateY(8px); box-shadow: 0 4px 0 #5a0b3a, 0 8px 20px rgba(0,0,0,.5); }
+  #ready { display: none; background: #3ddc84; color: #06281a; font-size: 28px; font-weight: 900; padding: 22px; }
+  #ready.on { background: #ffd43b; color: #3a2c00; }
+  .row { display: flex; gap: 8px; }
+  .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
+  /* button mode: left / right buttons on both sides of the jump */
+  #btnRow { display: none; gap: 10px; direction: ltr; }
+  #btnRow button { flex: 1; font-size: 40px; padding: 18px 0; background: rgba(255,255,255,.14); }
+  #btnRow button:active { background: var(--c); }
+  #out { display: none; text-align: center; font-size: 22px; font-weight: 800; padding: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <div id="join">
+    <h1>🏃 سباق النيون</h1>
+    <p>اكتبي اسمك عشان يطلع على الشاشة</p>
+    <input id="name" maxlength="14" placeholder="اسمك" autocomplete="off">
+    <button id="enter">ادخلي السباق</button>
+  </div>
+  <div id="play">
+    <div id="top"><div id="me">…</div><div id="lives"></div><div id="score">0</div></div>
+    <div id="status">جارٍ الاتصال بالشاشة…</div>
+    <div id="lanes"><div>⬅</div><div>⬆</div><div>➡</div></div>
+    <div id="btnRow"><button id="bL">⬅</button><button id="bR">➡</button></div>
+    <div id="out"></div>
+    <button id="jump">قفز<small>اضغطي للقفز</small></button>
+    <button id="ready">جاهز؟</button>
+    <div class="row">
+      <button id="center">🎯 توسيط</button>
+      <button id="ctl">التحكم: ميلان</button>
+      <button id="mute" style="flex:0 0 52px">🔊</button>
+    </div>
+  </div>
+</main>
+<script>window.NET_ROLE = "phone";</script>
+<script src="net.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+let id = localStorage.getItem("archerId");
+if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
+let myName = localStorage.getItem("archerName") || "";
+$("name").value = myName;
+let ownGameAt = performance.now();
+const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1" };
+let phase = "setup", ready = false, mine = null, lastScreen = 0, gotOrient = false;
+let ctl = localStorage.getItem("runCtl") || "tilt";       // tilt | buttons
+
+function post(obj) {
+  obj.from = "run"; obj.id = id;
+  return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- sound + vibration
+let AC = null, muted = localStorage.getItem("archerMute") === "1";
+function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } } if (AC.state === "suspended") AC.resume(); }
+const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
+function tone(f0, f1, dur, type, vol, delay = 0) {
+  if (!AC || muted) return;
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + dur);
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
+}
+
+// ---------------------------------------------------------------- lane from the phone's left/right tilt
+// Held upright in portrait, gamma is the sideways tilt. Hysteresis so the lane does not flicker at the edge.
+let lane = 0, sentLane = null, tilt0 = 0, tiltNow = 0;
+const IN = 16, OUT = 9;      // degrees to enter a side lane / to come back to the middle
+function onOrient(e) {
+  if (e.gamma == null) return;
+  gotOrient = true;
+  // in landscape the sideways tilt is beta instead
+  const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
+  let g = ang === 90 ? -e.beta : ang === -90 || ang === 270 ? e.beta : e.gamma;
+  tiltNow = g;
+  if (ctl !== "tilt") return;
+  const d = g - tilt0;
+  let l = lane;
+  if (lane === 0) { if (d > IN) l = 1; else if (d < -IN) l = -1; }
+  else if (lane === 1) { if (d < OUT) l = d < -IN ? -1 : 0; }
+  else if (lane === -1) { if (d > -OUT) l = d > IN ? 1 : 0; }
+  setLane(l);
+}
+function setLane(l) {
+  l = clamp(l, -1, 1);
+  if (l !== lane) { lane = l; tone(440 + l * 120, 520 + l * 120, 0.06, "triangle", 0.12); buzz(15); }
+  paintLanes();
+  if (sentLane !== lane) { sentLane = lane; post({ t: "lane", v: lane }); }
+}
+function paintLanes() { [...$("lanes").children].forEach((el, i) => el.classList.toggle("on", i - 1 === lane)); }
+setInterval(() => { if (sentLane !== null) post({ t: "lane", v: lane }); }, 700);   // in case a message got lost
+
+// swipe on the lanes strip or anywhere outside the jump button also changes lane (or jumps if upwards)
+let sw = null;
+document.addEventListener("pointerdown", e => { audio(); if (e.target.closest("button")) return; sw = [e.clientX, e.clientY]; });
+document.addEventListener("pointerup", e => {
+  if (!sw) return;
+  const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null;
+  if (Math.hypot(dx, dy) < 35) return;
+  if (Math.abs(dx) > Math.abs(dy)) setLane(lane + (dx > 0 ? 1 : -1)); else if (dy < 0) doJump();
+});
+$("bL").addEventListener("pointerdown", e => { e.preventDefault(); audio(); setLane(lane - 1); });
+$("bR").addEventListener("pointerdown", e => { e.preventDefault(); audio(); setLane(lane + 1); });
+
+function doJump() {
+  post({ t: "jump" });
+  tone(300, 700, 0.15, "triangle", 0.2); buzz(35);
+  $("jump").classList.add("down"); setTimeout(() => $("jump").classList.remove("down"), 120);
+}
+$("jump").addEventListener("pointerdown", e => { e.preventDefault(); audio(); doJump(); });
+
+// ---------------------------------------------------------------- screen messages
+function flash(cls) { document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), 220); }
+function listen() {
+  const es = new EventSource("/events");
+  es.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
+    if (m.from !== "screen") return;
+    lastScreen = performance.now();
+    if (m.t === "game") {
+      if (m.game === "runner") ownGameAt = performance.now();
+      else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) { location.href = GAME_PAGE[m.game]; return; }
+      return;
+    }
+    if (m.to && m.to !== id) return;
+    if (m.t === "roster" && m.game === "runner") {
+      phase = m.phase;
+      mine = (m.players || []).find(p => p.id === id) || null;
+      if (mine) {
+        document.documentElement.style.setProperty("--c", mine.color);
+        $("me").textContent = mine.name; $("score").textContent = mine.score;
+        $("lives").textContent = phase === "play" || phase === "paused" ? "❤️".repeat(Math.max(0, mine.lives || 0)) : "";
+        if (phase !== "play" && typeof mine.ready === "boolean") ready = mine.ready;
+        $("out").style.display = mine.out && phase === "play" ? "block" : "none";
+        $("out").textContent = "💥 خلصت أرواحك — شجّعي الباقين!";
+      } else $("me").textContent = myName + " (بانتظار الشاشة)";
+      paint(); status();
+    } else if (m.t === "ev") {
+      if (m.kind === "crash") { flash("hit"); tone(160, 40, 0.35, "sawtooth", 0.3); buzz([120, 50, 120]); status("💥 ارتطمتي! انتبهي"); }
+      else if (m.kind === "out") { flash("hit"); [523, 440, 349, 262].forEach((f, i) => tone(f, f, 0.2, "triangle", 0.2, i * 0.12)); buzz([300, 100, 300]); }
+    } else if (m.t === "recenter") { tilt0 = tiltNow; }
+    else if (m.t === "kicked") { status("تم إخراجك — اضغطي «جاهز» للرجوع"); mine = null; }
+  };
+}
+function paint() {
+  const show = phase === "setup" || phase === "over";
+  $("ready").style.display = show ? "block" : "none";
+  $("ready").classList.toggle("on", ready);
+  $("ready").textContent = ready ? "جاهزة ✔ ننتظر الباقين" : "جاهز؟ اضغطي هنا";
+  $("jump").style.display = show ? "none" : "flex";
+  $("btnRow").style.display = ctl === "buttons" ? "flex" : "none";
+  $("ctl").textContent = "التحكم: " + (ctl === "tilt" ? "ميلان" : "أزرار");
+}
+$("ready").onclick = () => { audio(); ready = !ready; post({ t: "ready", on: ready, rejoin: true, name: myName }); buzz(30); paint(); };
+function status(text) {
+  if (text) { $("status").textContent = text; return; }
+  if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
+  if (ctl === "tilt" && !gotOrient) { $("status").textContent = "ما وصلنا ميلان الجوال — اسحبي يمين/يسار أو غيّري التحكم لأزرار"; return; }
+  $("status").textContent = phase === "play" ? (ctl === "tilt" ? "ميّلي يمين ويسار · اضغطي قفز للحواجز" : "أزرار ⬅ ➡ للممرات · قفز للحواجز")
+    : "امسكي الجوال بالطول وجرّبي تميّلينه";
+}
+
+async function enter() {
+  audio(); tone(523, 784, 0.15, "triangle", 0.2);
+  myName = ($("name").value || "").trim().slice(0, 14) || "لاعب";
+  localStorage.setItem("archerName", myName);
+  try {
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") await DeviceOrientationEvent.requestPermission();
+  } catch (_) {}
+  addEventListener("deviceorientation", onOrient);
+  $("join").style.display = "none"; $("play").style.display = "flex";
+  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
+  post({ t: "hello", name: myName, rejoin: true });
+  setInterval(() => post({ t: "hello", name: myName }), 1500);
+  setInterval(() => status(), 1000);
+  setTimeout(() => { tilt0 = tiltNow; }, 600);
+  listen(); paint(); paintLanes(); setLane(0);
+}
+$("enter").onclick = enter;
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
+$("center").onclick = () => { tilt0 = tiltNow; setLane(0); status("تم التوسيط ✔"); };
+$("ctl").onclick = () => { ctl = ctl === "tilt" ? "buttons" : "tilt"; localStorage.setItem("runCtl", ctl); paint(); status(); };
+const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
+$("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
+paintMute();
+if (new URLSearchParams(location.search).get("auto") && myName &&
+    !(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")) enter();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ألعاب الجوال — الرئيسية</title>
+<style>
+  html, body { margin: 0; min-height: 100%; color: #fff;
+    background: radial-gradient(ellipse at 50% 0%, #2c2466 0%, #120f26 60%, #0a0816 100%);
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: 1fr 280px; gap: 36px; align-items: start; }
+  h1 { font-size: 46px; margin: 0 0 6px; }
+  .sub { opacity: .75; font-size: 17px; margin-bottom: 28px; }
+  .games { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  a.game { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; border-radius: 24px;
+    padding: 28px 24px; min-height: 250px; box-sizing: border-box; position: relative; overflow: hidden;
+    transition: transform .15s, box-shadow .15s; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  a.game:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,.55); }
+  a.game .ic { font-size: 74px; line-height: 1; }
+  a.game b { font-size: 30px; }
+  a.game span { font-size: 15px; opacity: .9; line-height: 1.7; }
+  a.game .play { margin-top: auto; align-self: flex-start; background: rgba(0,0,0,.25); padding: 10px 22px; border-radius: 12px; font-weight: 800; font-size: 17px; }
+  .archery { background: linear-gradient(150deg, #ff9f43, #c2410c); }
+  .directions { background: linear-gradient(150deg, #a855f7, #4c1d95); }
+  .runner { background: linear-gradient(150deg, #ff4fa3, #6b0f6e); }
+  .side { text-align: center; }
+  #qr { background: #fff; border-radius: 10px; width: 260px; height: 260px; overflow: hidden; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center; color: #333; font-size: 13px; }
+  #qr svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
+  #url { direction: ltr; font-family: Consolas, monospace; color: #c4b5fd; margin-top: 10px; font-size: 15px; word-break: break-all; }
+  .note { font-size: 14px; opacity: .75; line-height: 1.7; margin-top: 12px; }
+  #count { margin-top: 14px; font-size: 16px; font-weight: 700; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .games { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <h1>🎮 ألعاب الجوال</h1>
+    <div class="sub">الشاشة هنا، وجوالاتكم هي أدوات التحكم. اختاروا لعبة:</div>
+    <div class="games">
+      <a class="game archery" href="screen.html">
+        <div class="ic">🏹</div><b>رماية الأسهم</b>
+        <span>صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق. أهداف ثابتة ومتحركة ودوائر ذهبية.</span>
+        <div class="play">العب ←</div>
+      </a>
+      <a class="game directions" href="directions.html">
+        <div class="ic">🧭</div><b>لعبة الاتجاهات</b>
+        <span>يطلع سهم، حرّكوا الجوال بسرعة باتجاهه. الصح يزيد، الغلط ينقص. فيه فحص للجوالات.</span>
+        <div class="play">العب ←</div>
+      </a>
+      <a class="game runner" href="runner.html">
+        <div class="ic">🏃</div><b>سباق النيون</b>
+        <span>ركض بلا نهاية على طريق نيون. ميّلوا الجوال بين الممرات عشان تتفادون الجدران، واضغطوا قفز فوق الحواجز.</span>
+        <div class="play">العب ←</div>
+      </a>
+    </div>
+  </div>
+  <div class="side">
+    <div id="qr">جارٍ التحميل…</div>
+    <div id="url"></div>
+    <div class="note">امسحوا الرمز مرة وحدة بكل جوال — لما تختارون لعبة، الجوالات تنتقل لها تلقائياً.</div>
+    <div id="count"></div>
+  </div>
+</main>
+<script>window.NET_ROLE = "screen";</script>
+<script src="net.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+"use strict";
+const send = obj => { obj.from = "screen"; fetch("/send", { method: "POST", body: JSON.stringify(obj) }).catch(() => {}); };
+setInterval(() => send({ t: "game", game: "home" }), 1000);
+send({ t: "game", game: "home" });
+// count the phones that are around
+const seen = new Map();
+new EventSource("/events").onmessage = e => {
+  try { const m = JSON.parse(e.data); if (m.id && (m.from === "bow" || m.from === "dirs" || m.from === "run" || m.from === "lobby")) seen.set(m.id, [performance.now(), m.name]); } catch (_) {}
+};
+setInterval(() => {
+  const now = performance.now(), names = [...seen.values()].filter(v => now - v[0] < 5000).map(v => v[1]).filter(Boolean);
+  document.getElementById("count").textContent = names.length ? "📱 متصل: " + names.join("، ") : "";
+}, 1000);
+fetch("/info").then(r => r.json()).then(info => {
+  if (!info.ips.length) { document.getElementById("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
+  const url = info.url;
+  document.getElementById("url").textContent = url;
+  if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); document.getElementById("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
+}).catch(() => {});
+</script>
+</body>
+</html>
