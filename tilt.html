@@ -63,7 +63,7 @@
   </div>
 </main>
 <script>window.NET_ROLE = "phone";</script>
-<script src="net.js?v=1797121921"></script>
+<script src="net.js?v=1797122350"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -74,7 +74,7 @@ if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("a
 let myName = localStorage.getItem("archerName") || "";
 $("name").value = myName;
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797121921&auto=1", directions: "dirs.html?v=1797121921&auto=1", runner: "run.html?v=1797121921&auto=1", maze: "tilt.html?v=1797121921&auto=1", tennis: "tpick.html?v=1797121921", whack: "hammer.html?v=1797121921&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797122350&auto=1", directions: "dirs.html?v=1797122350&auto=1", runner: "run.html?v=1797122350&auto=1", maze: "tilt.html?v=1797122350&auto=1", tennis: "tpick.html?v=1797122350", whack: "hammer.html?v=1797122350&auto=1" };
 let phase = "setup", ready = false, mine = null, lastScreen = 0, gotOrient = false;
 const SENS = [["منخفضة", 35], ["متوسطة", 24], ["عالية", 15]];   // degrees of tilt for full speed
 let sensIdx = +(localStorage.getItem("tiltSens") || 1);

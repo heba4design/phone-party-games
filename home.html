@@ -5,91 +5,108 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ألعاب الجوال — الرئيسية</title>
 <style>
-  html, body { margin: 0; min-height: 100%; color: #fff;
-    background: radial-gradient(ellipse at 50% 0%, #2c2466 0%, #120f26 60%, #0a0816 100%);
-    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
-  main { max-width: 1100px; margin: 0 auto; padding: 40px 24px; display: grid; grid-template-columns: 1fr 280px; gap: 36px; align-items: start; }
-  h1 { font-size: 46px; margin: 0 0 6px; }
-  .sub { opacity: .75; font-size: 17px; margin-bottom: 28px; }
-  .games { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  a.game { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: inherit; border-radius: 24px;
-    padding: 28px 24px; min-height: 250px; box-sizing: border-box; position: relative; overflow: hidden;
-    transition: transform .15s, box-shadow .15s; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
-  a.game:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(0,0,0,.55); }
-  a.game .ic { font-size: 74px; line-height: 1; }
-  a.game b { font-size: 30px; }
-  a.game span { font-size: 15px; opacity: .9; line-height: 1.7; }
-  a.game .np { position: absolute; top: 18px; left: 18px; background: rgba(0,0,0,.3); border-radius: 999px; padding: 5px 12px; font-size: 14px; font-weight: 700; }
-  a.game .play { margin-top: auto; align-self: flex-start; background: rgba(0,0,0,.25); padding: 10px 22px; border-radius: 12px; font-weight: 800; font-size: 17px; }
-  .archery { background: linear-gradient(150deg, #ff9f43, #c2410c); }
-  .directions { background: linear-gradient(150deg, #a855f7, #4c1d95); }
-  .runner { background: linear-gradient(150deg, #ff4fa3, #6b0f6e); }
-  .maze { background: linear-gradient(150deg, #22b8cf, #0b3d6b); }
-  .tennis { background: linear-gradient(150deg, #37b24d, #0b4d2c); }
-  .whack { background: linear-gradient(150deg, #ff922b, #9c3d0a); }
-  .side { text-align: center; }
-  #qr { background: #fff; border-radius: 10px; width: 260px; height: 260px; overflow: hidden; margin: 0 auto;
-    display: flex; align-items: center; justify-content: center; color: #333; font-size: 13px; }
+  :root { --orange: #f4761f; --deep: #b8440a; --ink: #2b1405; --cream: #fff6ec; --line: #f3d3b5; }
+  html, body { margin: 0; min-height: 100%; color: var(--ink); background: var(--orange); font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  body { display: flex; flex-direction: column; min-height: 100vh; }
+  svg.ic, svg.sm { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  main { flex: 1; width: 100%; max-width: 1320px; margin: 0 auto; padding: 20px 28px 18px; box-sizing: border-box;
+    display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-content: center; }
+  header { grid-column: 1 / -1; display: flex; align-items: center; gap: 16px; }
+  header svg.ic { width: 54px; height: 54px; }
+  h1 { font-size: 42px; line-height: 1.15; margin: 0; }
+  .sub { font-size: 18px; font-weight: 600; margin-top: 4px; }
+  .games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  a.game { display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: var(--cream); border-radius: 18px; padding: 22px 20px 20px; transition: transform .15s; }
+  a.game:hover, a.game:focus-visible { transform: translateY(-4px); }
+  a.game:focus-visible { outline: 4px solid var(--ink); outline-offset: 3px; }
+  a.game .ic { width: 62px; height: 62px; color: var(--deep); }
+  a.game h2 { font-size: 25px; margin: 12px 0 4px; }
+  a.game p { font-size: 15.5px; line-height: 1.65; margin: 0 0 12px; }
+  .np { margin-top: auto; display: flex; align-items: center; gap: 7px; font-size: 14.5px; font-weight: 700; color: var(--deep); }
+  .np .sm { width: 19px; height: 19px; stroke-width: 3.6; }
+  .play { margin-top: 12px; text-align: center; background: var(--ink); color: #fff; padding: 12px; border-radius: 12px; font-weight: 800; font-size: 18px; transition: background .15s; }
+  a.game:hover .play { background: var(--deep); }
+  .side { background: var(--cream); border-radius: 18px; padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .side h2 { font-size: 20px; margin: 0 0 12px; }
+  #qr { background: #fff; border: 1px solid var(--line); border-radius: 12px; width: 100%; aspect-ratio: 1; overflow: hidden; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 13px; }
   #qr svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
-  #url { direction: ltr; font-family: Consolas, monospace; color: #c4b5fd; margin-top: 10px; font-size: 15px; word-break: break-all; }
-  .note { font-size: 14px; opacity: .75; line-height: 1.7; margin-top: 12px; }
-  #count { margin-top: 14px; font-size: 16px; font-weight: 700; }
-  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .games { grid-template-columns: 1fr; } }
+  #url { direction: ltr; font-size: 13px; color: var(--deep); margin-top: 10px; word-break: break-all; }
+  .note { font-size: 15px; line-height: 1.7; margin-top: 10px; }
+  #count { margin-top: 10px; font-size: 15px; font-weight: 800; color: var(--deep); }
+  footer { background: var(--ink); color: #fff; }
+  footer > div { max-width: 1320px; margin: 0 auto; padding: 16px 28px; box-sizing: border-box; display: flex; align-items: center; gap: 10px 22px; flex-wrap: wrap; font-size: 17px; }
+  footer .t { color: #ffb070; font-weight: 700; }
+  footer a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+  footer a:hover { text-decoration: underline; }
+  footer .sm { width: 20px; height: 20px; stroke: #ffb070; stroke-width: 3.2; }
+  @media (max-width: 1050px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 800px) { main { grid-template-columns: minmax(0, 1fr); padding: 22px 16px; } .side { max-width: 320px; width: 100%; box-sizing: border-box; justify-self: center; } h1 { font-size: 32px; } footer > div { padding: 16px; } }
+  @media (max-width: 520px) { .games { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { a.game { transition: none; } a.game:hover { transform: none; } }
 </style>
 </head>
 <body>
 <main>
-  <div>
-    <h1>🎮 ألعاب الجوال</h1>
-    <div class="sub">الشاشة هنا، وجوالاتكم هي أدوات التحكم. اختاروا لعبة:</div>
-    <div class="games">
-      <a class="game archery" href="screen.html?v=1797121921">
-        <div class="np">👥 من 1 لين 6 لاعبين</div>
-        <div class="ic">🏹</div><b>رماية الأسهم</b>
-        <span>صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق. أهداف متحركة ودوائر ذهبية.</span>
-        <div class="play">العب ←</div>
+  <header><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="4" width="22" height="40" rx="5"/><path d="M21 9h6"/><circle cx="24" cy="36" r="2.5"/><path d="M6 17v14M42 17v14"/></svg><div><h1>ألعاب الجوال</h1><div class="sub">الشاشة هنا، وجوالاتكم هي أدوات التحكم. اختاروا لعبة.</div></div></header>
+  <div class="games">
+      <a class="game" href="screen.html?v=1797122350">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 5c17 7 17 31 0 38"/><path d="M15 5v38"/><path d="M5 24h37"/><path d="M35 17l7 7-7 7"/><path d="M5 24l-2-4M5 24l-2 4M10 24l-2-4M10 24l-2 4"/></svg>
+        <h2>رماية الأسهم</h2>
+        <p>صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق على أهداف متحركة.</p>
+        <div class="np"><svg class="sm" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg>من 1 لين 6 لاعبين</div>
+        <div class="play">العب</div>
       </a>
-      <a class="game directions" href="directions.html?v=1797121921">
-        <div class="np">👥 من 1 لين 6 لاعبين</div>
-        <div class="ic">🧭</div><b>لعبة الاتجاهات</b>
-        <span>يطلع سهم، حرّكوا الجوال بسرعة باتجاهه. الصح يزيد، الغلط ينقص. فيه فحص للجوالات.</span>
-        <div class="play">العب ←</div>
+      <a class="game" href="directions.html?v=1797122350">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M32 16l-5 11-11 5 5-11z"/><path d="M24 5v4M24 39v4M5 24h4M39 24h4"/></svg>
+        <h2>لعبة الاتجاهات</h2>
+        <p>يطلع سهم وتحرّكون الجوال باتجاهه بسرعة، وفيها طور ذاكرة.</p>
+        <div class="np"><svg class="sm" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg>من 1 لين 6 لاعبين</div>
+        <div class="play">العب</div>
       </a>
-      <a class="game runner" href="runner.html?v=1797121921">
-        <div class="np">👥 من 1 لين 4 لاعبين</div>
-        <div class="ic">🏃</div><b>سباق النيون</b>
-        <span>ركض بلا نهاية على طريق نيون. ميّلوا الجوال بين الممرات عشان تتفادون الجدران، واضغطوا قفز فوق الحواجز.</span>
-        <div class="play">العب ←</div>
+      <a class="game" href="runner.html?v=1797122350">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="31" cy="8" r="4.5"/><path d="M27 17l-7 12 9 5-3 11"/><path d="M20 29l-4 8H6"/><path d="M27 17l-10 1-5 8"/><path d="M27 17l6 8 9-2"/><path d="M4 14h7M3 21h5"/></svg>
+        <h2>سباق النيون</h2>
+        <p>ميّلوا الجوال بين الممرات واقفزوا فوق الحواجز.</p>
+        <div class="np"><svg class="sm" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg>من 1 لين 4 لاعبين</div>
+        <div class="play">العب</div>
       </a>
-      <a class="game maze" href="maze.html?v=1797121921">
-        <div class="np">👥 من 1 لين 8 لاعبين</div>
-        <div class="ic">🌀</div><b>سباق المتاهة</b>
-        <span>ميّلوا الجوال عشان تدحرجون كرتكم، وأول واحد يوصل للبوابة يفوز. متاهة جديدة بشكل مختلف كل طور، من سهلة لين ضخمة.</span>
-        <div class="play">العب ←</div>
+      <a class="game" href="maze.html?v=1797122350">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 24V6h36v36H6v-9"/><path d="M15 33V15h18v18H23"/><circle cx="24" cy="24" r="3.5"/></svg>
+        <h2>سباق المتاهة</h2>
+        <p>دحرجوا الكرة بالجوال، وأول واحد يوصل للبوابة يفوز.</p>
+        <div class="np"><svg class="sm" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg>من 1 لين 8 لاعبين</div>
+        <div class="play">العب</div>
       </a>
-      <a class="game tennis" href="tennis.html?v=1797121921">
-        <div class="np">👥 لاعبة أو لاعبتين</div>
-        <div class="ic">🎾</div><b>تنس الحركة</b>
-        <span>جوال مضرب بيدك وجوال كاميرا يتابع جسمك ويقرّب عليك. لاعبة وحدة ضد الكمبيوتر أو لاعبتين ضد بعض.</span>
-        <div class="play">العب ←</div>
+      <a class="game" href="tennis.html?v=1797122350">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg>
+        <h2>تنس الحركة</h2>
+        <p>جوال مضرب بيدك، وجوال كاميرا يتابع حركتك.</p>
+        <div class="np"><svg class="sm" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg>لاعبة أو لاعبتين</div>
+        <div class="play">العب</div>
       </a>
-      <a class="game whack" href="whack.html?v=1797121921">
-        <div class="np">👥 من 1 لين 8 لاعبين</div>
-        <div class="ic">🔨</div><b>ضربة المطرقة</b>
-        <span>مخلوقات تطلع فجأة من الحفر، أشّروا بالجوال عليها ودقّوه لتحت — أول واحد يضرب ياخذ النقطة. ذهب وقنابل وثلج وملك عملاق.</span>
-        <div class="play">العب ←</div>
+      <a class="game" href="whack.html?v=1797122350">
+        <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M11 14L24 5l11 13-13 9z"/><path d="M28 23l13 18"/><path d="M6 35h16M9 42h10"/></svg>
+        <h2>ضربة المطرقة</h2>
+        <p>أشّروا على المخلوق ودقّوا الجوال. أول ضربة هي اللي تنحسب.</p>
+        <div class="np"><svg class="sm" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg>من 1 لين 8 لاعبين</div>
+        <div class="play">العب</div>
       </a>
-    </div>
   </div>
   <div class="side">
+    <h2>وصّلوا جوالاتكم</h2>
     <div id="qr">جارٍ التحميل…</div>
     <div id="url"></div>
-    <div class="note">امسحوا الرمز مرة وحدة بكل جوال — لما تختارون لعبة، الجوالات تنتقل لها تلقائياً.</div>
+    <div class="note">امسحوا الرمز مرة وحدة بكل جوال، ولما تختارون لعبة تنتقل الجوالات لها تلقائياً.</div>
     <div id="count"></div>
   </div>
 </main>
+<footer><div>
+  <span class="t">معلومات التواصل</span>
+  <b>هبه عبد الله</b>
+  <a href="tel:+966557741080"><svg class="sm" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 6l6 10-5 5c2 5 6 9 11 11l5-5 10 6c0 6-4 9-9 9C18 42 6 30 6 15c0-5 3-9 9-9z"/></svg><bdi dir="ltr">+966557741080</bdi></a>
+</div></footer>
 <script>window.NET_ROLE = "screen";</script>
-<script src="net.js?v=1797121921"></script>
+<script src="net.js?v=1797122350"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -103,7 +120,7 @@ new EventSource("/events").onmessage = e => {
 };
 setInterval(() => {
   const now = performance.now(), names = [...seen.values()].filter(v => now - v[0] < 5000).map(v => v[1]).filter(Boolean);
-  document.getElementById("count").textContent = names.length ? "📱 متصل: " + names.join("، ") : "";
+  document.getElementById("count").textContent = names.length ? "متصل: " + names.join("، ") : "";
 }, 1000);
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { document.getElementById("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }

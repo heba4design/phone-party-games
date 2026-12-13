@@ -127,9 +127,9 @@
     if (!document.body) return;
     if (!pill) {
       pill = document.createElement("div");
-      pill.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:98;background:#2b1f52;color:#fff;border:2px solid #c084fc;border-radius:16px;padding:12px 14px;" +
+      pill.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:98;background:#2b1405;color:#fff;border:2px solid #ff922b;border-radius:16px;padding:12px 14px;" +
         "font:700 16px/1.6 Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.5)";
-      pill.innerHTML = '<div></div><button style="display:none;margin-top:8px;font:inherit;border:0;border-radius:10px;padding:8px 18px;background:#c084fc;color:#2a0a4a">تغيير رمز الغرفة</button>';
+      pill.innerHTML = '<div></div><button style="display:none;margin-top:8px;font:inherit;border:0;border-radius:10px;padding:8px 18px;background:#ff922b;color:#2b1405">تغيير رمز الغرفة</button>';
       pill.lastChild.onclick = () => { pill.style.display = "none"; pill = null; stopped = true; askRoom(); };
       document.body.appendChild(pill);
     }
@@ -166,8 +166,8 @@
       stopped = true; conns.clear(); dropPeer();
       if (other || !document.body) return;
       other = document.createElement("div");
-      other.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(20,15,43,.94);color:#fff;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;font:800 28px Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
-      other.innerHTML = '<div>اللعبة مفتوحة في نافذة ثانية، والجوالات متصلة هناك</div><button style="font:inherit;font-size:22px;padding:14px 36px;border:0;border-radius:14px;background:#c084fc;color:#2a0a4a;cursor:pointer">شغّلها هنا</button>';
+      other.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(43,20,5,.95);color:#fff;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;font:800 28px Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
+      other.innerHTML = '<div>اللعبة مفتوحة في نافذة ثانية، والجوالات متصلة هناك</div><button style="font:inherit;font-size:22px;padding:14px 36px;border:0;border-radius:14px;background:#ff922b;color:#2b1405;cursor:pointer">شغّلها هنا</button>';
       other.lastChild.onclick = () => takeOver();
       document.body.appendChild(other);
     };
@@ -214,11 +214,11 @@
   // a phone that was not sent here by the TV's QR asks for the room code shown on the TV
   function askRoom() {
     const box = document.createElement("div");
-    box.style.cssText = "position:fixed;inset:0;z-index:99;background:#140f2b;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;font-family:Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
+    box.style.cssText = "position:fixed;inset:0;z-index:99;background:#2b1405;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;font-family:Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
     box.innerHTML = '<div style="font-size:24px;font-weight:800">اكتبي رمز الغرفة اللي على الشاشة</div>' +
       '<div style="font-size:16px;opacity:.8">أو امسحي رمز QR اللي على الكمبيوتر أو التلفزيون</div>' +
       '<input id="__room" maxlength="6" autocomplete="off" style="font-size:34px;text-align:center;letter-spacing:6px;padding:12px;border-radius:12px;border:0;width:200px;text-transform:uppercase;user-select:text;-webkit-user-select:text">' +
-      '<button id="__go" style="font-size:22px;padding:14px 40px;border:0;border-radius:12px;background:#c084fc;color:#2a0a4a;font-weight:800">دخول</button>';
+      '<button id="__go" style="font-size:22px;padding:14px 40px;border:0;border-radius:12px;background:#ff922b;color:#2b1405;font-weight:800">دخول</button>';
     document.body.appendChild(box);
     document.getElementById("__go").onclick = () => {
       const v = document.getElementById("__room").value.trim().toUpperCase();
@@ -242,11 +242,11 @@
     // the site's own link opened on a phone: it would silently become a second screen that no phone is connected to
     if (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600 && !sessionStorage.getItem("asScreen")) {
       const box = document.createElement("div");
-      box.style.cssText = "position:fixed;inset:0;z-index:100;background:#140f2b;color:#fff;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:24px;font:800 24px Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
+      box.style.cssText = "position:fixed;inset:0;z-index:100;background:#2b1405;color:#fff;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:24px;font:800 24px Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
       const b = "font:inherit;width:min(320px,90%);padding:22px;border:0;border-radius:16px;";
       box.innerHTML = '<div>كيف تستخدمين هذا الجوال؟</div><button style="' + b + 'background:#3ddc84;color:#06281a">📱 ألعب فيه (يد تحكم)</button>' +
         '<button style="' + b + 'background:rgba(255,255,255,.14);color:#fff;font-size:18px">📺 هو الشاشة</button>';
-      box.children[1].onclick = () => { location.href = "phone.html?v=1797121921"; };
+      box.children[1].onclick = () => { location.href = "phone.html?v=1797122350"; };
       box.children[2].onclick = () => { sessionStorage.setItem("asScreen", "1"); box.remove(); };
       document.body.appendChild(box);
     }
