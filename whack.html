@@ -28,8 +28,8 @@
   #msg small { display: block; font-size: 28px; font-weight: 700; margin-top: 8px; }
   #msg.zoom { animation: zoom .9s ease-out; }
   @keyframes zoom { 0% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); } }
-  #pauseBtn, #homeBtn, #muteBtn { position: fixed; z-index: 6; background: rgba(20, 12, 4, .85); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-size: 13px; }
-  #pauseBtn { bottom: 10px; right: 12px; display: none; } #homeBtn { top: 10px; left: 12px; } #muteBtn { top: 10px; left: 118px; }
+  #pauseBtn, #homeBtn { position: fixed; z-index: 6; background: rgba(20, 12, 4, .85); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-size: 13px; }
+  #pauseBtn { bottom: 10px; right: 12px; display: none; } #homeBtn { top: 10px; left: 12px; }
   .overlay { position: fixed; inset: 0; background: rgba(14, 8, 2, .86); display: none; align-items: center; justify-content: center; z-index: 5; overflow: auto; backdrop-filter: blur(4px); }
   .overlay.show { display: flex; }
   #setup .box { max-width: 1000px; width: calc(100% - 40px); display: grid; grid-template-columns: 260px 1fr; gap: 30px; align-items: start; padding: 20px 0; }
@@ -62,12 +62,11 @@
   .obox .btns { justify-content: center; margin-top: 18px; }
   @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797122872">
+<link rel="stylesheet" href="theme.css?v=1797123648">
 </head>
 <body>
 <canvas id="c"></canvas>
 <button id="homeBtn">🏠 الرئيسية</button>
-<button id="muteBtn">🎵 الموسيقى</button>
 <div id="topBar" class="panel"><div id="modeLine"></div><div id="bigLine"></div></div>
 <div id="board" class="panel"></div>
 <div id="msg"></div>
@@ -99,8 +98,8 @@
   </div>
 </div>
 <script>window.NET_ROLE = "screen";</script>
-<script src="net.js?v=1797122872"></script>
-<script src="theme.js?v=1797122872"></script>
+<script src="net.js?v=1797123648"></script>
+<script src="theme.js?v=1797123648"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -155,7 +154,7 @@ function buildOpts() {
 }
 
 // ------------------------------------------------------------------ sound: all made here, no files
-let AC = null, master = null, noiseBuf = null, musicOn = localStorage.getItem("whackMusic") !== "0";
+let AC = null, master = null, noiseBuf = null;
 function audio() {
   if (!AC) {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; }
@@ -198,24 +197,6 @@ const sfx = {
   round: () => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.2, "triangle", 0.16, i * 0.11)),
   end: () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.24, "triangle", 0.16, i * 0.13)),
 };
-// a bouncy little tune under the game; it speeds up in the last seconds and on the speed stage
-let musicGain = null, nextBeat = 0, beat = 0, tempo = 132;
-const BASS = [0, 0, 7, 0, 5, 5, 7, 4], MEL = [12, 16, 19, 16, 14, 17, 21, 17, 12, 16, 19, 24, 23, 19, 16, 14];
-function music() {
-  if (!AC || !musicOn || phase !== "play" || paused) { nextBeat = 0; return; }
-  if (!musicGain) { musicGain = AC.createGain(); musicGain.gain.value = 0.32; musicGain.connect(master); }
-  if (!nextBeat || nextBeat < AC.currentTime) nextBeat = AC.currentTime + 0.05;
-  const root = 196 * Math.pow(2, (round % 3) * 2 / 12);
-  while (nextBeat < AC.currentTime + 0.25) {
-    const d = nextBeat - AC.currentTime, step = 60 / tempo / 2;
-    if (beat % 2 === 0) tone(root / 2 * Math.pow(2, BASS[(beat / 2) % 8] / 12), root / 2 * Math.pow(2, BASS[(beat / 2) % 8] / 12), step * 1.6, "triangle", 0.22, d, musicGain);
-    if (beat % 4 === 0) { const t = AC.currentTime + d, o = AC.createOscillator(), gg = AC.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12); gg.gain.setValueAtTime(0.35, t); gg.gain.exponentialRampToValueAtTime(0.001, t + 0.14); o.connect(gg).connect(musicGain); o.start(t); o.stop(t + 0.16); }
-    if (beat % 2 === 1) { const t = AC.currentTime + d, s = AC.createBufferSource(), f = AC.createBiquadFilter(), gg = AC.createGain(); s.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = 7000; gg.gain.setValueAtTime(0.05, t); gg.gain.exponentialRampToValueAtTime(0.001, t + 0.05); s.connect(f).connect(gg).connect(musicGain); s.start(t); s.stop(t + 0.06); }
-    const n = MEL[beat % 16];
-    if (beat % 16 !== 7 && beat % 16 !== 15) tone(root * Math.pow(2, n / 12), root * Math.pow(2, n / 12), step * 0.9, "square", 0.04, d, musicGain);
-    nextBeat += step; beat++;
-  }
-}
 addEventListener("pointerdown", audio); addEventListener("keydown", audio);
 
 // ------------------------------------------------------------------ players
@@ -685,15 +666,12 @@ $("go").onclick = startMatch; $("again").onclick = startMatch; $("toMenu").oncli
 $("pResume").onclick = () => setPaused(false);
 $("pRestart").onclick = () => { paused = false; startMatch(); };
 $("pMenu").onclick = toMenu; $("pauseBtn").onclick = () => setPaused(true);
-$("homeBtn").onclick = () => { location.href = "home.html?v=1797122872"; };
+$("homeBtn").onclick = () => { location.href = "home.html?v=1797123648"; };
 $("addKey").onclick = () => { if (![...players.values()].some(p => p.kb)) addPlayer("kb", "الكيبورد ⌨️", true); };
-const paintMusic = () => { $("muteBtn").textContent = musicOn ? "🎵 الموسيقى" : "🔇 الموسيقى"; };
-$("muteBtn").onclick = () => { musicOn = !musicOn; localStorage.setItem("whackMusic", musicOn ? "1" : "0"); paintMusic(); };
-paintMusic();
 
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
-  const url = info.url.replace("phone.html", "hammer.html") + "&v=1797122872";
+  const url = info.url.replace("phone.html", "hammer.html") + "&v=1797123648";
   $("url").textContent = url;
   if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
   else $("qr").textContent = "اكتبي العنوان التالي في متصفح الجوال";
@@ -726,7 +704,6 @@ function frame() {
     }
     if (stage.boss && gt >= bossNext && !holes.some(h => h.mole && h.mole.kind === "boss")) { popOne("boss"); bossNext = gt + rnd(11, 15); }
     const left = opts.time - roundT;
-    tempo = (stage.frenzy ? lerp(132, 176, roundT / opts.time) : 132) + (left < 10 ? 18 : 0);
     if (left <= 5 && Math.ceil(left) !== lastSec) { lastSec = Math.ceil(left); if (left > 0) sfx.hurry(); }
     if (left <= 0) endRound();
   }
@@ -760,7 +737,6 @@ function frame() {
     $("msg").innerHTML = "";
     if (round >= roundsTotal) endMatch(); else newRound();
   }
-  music();
   draw(t, dt);
   if (phase === "play" || phase === "countdown" || phase === "roundover") {
     const left = phase === "play" ? Math.max(0, opts.time - roundT) : phase === "countdown" ? opts.time : 0;
@@ -776,7 +752,7 @@ function frame() {
 resize(); buildOpts(); renderDom(); requestAnimationFrame(frame);
 window.__whack = { players, strike, holes: () => holes, addPlayer, startMatch, state: () => ({ phase, round, stage: stage.name, roundT }), skip: () => { if (phase === "play") roundT = opts.time; }, popOne, onMessage };
 </script>
-<script src="guide.js?v=1797122872"></script>
+<script src="guide.js?v=1797123648"></script>
 <script>holdGuide("whack", "260px 1fr");</script>
 </body>
 </html>

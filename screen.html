@@ -78,7 +78,7 @@
   #over .btns, #pause .btns { justify-content: center; margin-top: 18px; }
   @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797122872">
+<link rel="stylesheet" href="theme.css?v=1797123648">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -132,7 +132,7 @@
       <div class="btns">
         <button class="go" id="go">ابدأوا</button>
         <button class="alt" id="addMouse">+ لاعب بالفأرة</button>
-        <button class="alt" onclick="location.href='home.html?v=1797122872'">🏠 الرئيسية</button>
+        <button class="alt" onclick="location.href='home.html?v=1797123648'">🏠 الرئيسية</button>
       </div>
       <div id="setupMsg"></div>
       <div class="hint">تبدأ الجولة تلقائياً لما كل اللاعبين يضغطون «جاهز» في جوالاتهم.<br>
@@ -142,8 +142,8 @@
 </div>
 
 <script>window.NET_ROLE = "screen";</script>
-<script src="net.js?v=1797122872"></script>
-<script src="theme.js?v=1797122872"></script>
+<script src="net.js?v=1797123648"></script>
+<script src="theme.js?v=1797123648"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -714,7 +714,7 @@ addEventListener("keydown", e => {
 // QR code for the phones
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي. اتصلي بالشبكة ثم أعيدي تشغيل اللعبة."; return; }
-  const url = info.url.replace("phone.html", "bow.html") + "&v=1797122872";
+  const url = info.url.replace("phone.html", "bow.html") + "&v=1797123648";
   $("url").textContent = url;
   if (window.qrcode) {
     const q = qrcode(0, "M"); q.addData(url); q.make();
@@ -916,7 +916,7 @@ function drawCross(x, y, p, pull, reloading) {
 
 buildOpts(); layout(); renderDom(); requestAnimationFrame(frame);
 </script>
-<script src="guide.js?v=1797122872"></script>
+<script src="guide.js?v=1797123648"></script>
 <script>holdGuide("archery", "270px 1fr");</script>
 </body>
 </html>

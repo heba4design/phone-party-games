@@ -71,7 +71,7 @@
   #pv .t { font-size: 15px; opacity: .85; text-align: center; padding: 0 16px; }
   #pv button { background: #ffe27a; color: #3a2c00; border: 0; border-radius: 12px; padding: 12px 26px; font-size: 18px; font-weight: 800; cursor: pointer; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797122872">
+<link rel="stylesheet" href="theme.css?v=1797123648">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -137,14 +137,14 @@
       </div>
       <div id="readyLine">أو اضغطي «جاهزة» في جوال المضرب وتبدأ اللعبة لحالها</div>
       <button class="go" id="go">ابدئي اللعب</button>
-      <button onclick="location.href='home.html?v=1797122872'" style="background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:15px;margin-inline-start:8px;cursor:pointer">🏠 الرئيسية</button>
+      <button onclick="location.href='home.html?v=1797123648'" style="background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:15px;margin-inline-start:8px;cursor:pointer">🏠 الرئيسية</button>
     </div>
   </div>
 </div>
 
 <script>window.NET_ROLE = "screen";</script>
-<script src="net.js?v=1797122872"></script>
-<script src="theme.js?v=1797122872"></script>
+<script src="net.js?v=1797123648"></script>
+<script src="theme.js?v=1797123648"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -1408,7 +1408,7 @@ addEventListener("keydown", e => { if ((e.code === "KeyP" || e.code === "Escape"
 
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي. اتصلي بالشبكة ثم أعيدي تشغيل اللعبة."; return; }
-  const url = info.url.replace("phone.html", "tpick.html") + "&v=1797122872";
+  const url = info.url.replace("phone.html", "tpick.html") + "&v=1797123648";
   $("url").textContent = url;
   if (window.qrcode) {
     const q = qrcode(0, "M"); q.addData(url); q.make();
@@ -1445,7 +1445,7 @@ function gotFrame(img) {
   if (window.NET_ROLE && performance.now() < pvRemote) notify({ t: "frame", img });
 }
 </script>
-<script src="guide.js?v=1797122872"></script>
+<script src="guide.js?v=1797123648"></script>
 <script>holdGuide("tennis", "260px 1fr");</script>
 </body>
 </html>

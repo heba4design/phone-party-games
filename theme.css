@@ -58,8 +58,7 @@ html.tv .card { background: var(--sand); } html.tv .card .dirs span { background
 /* during play */
 html.tv .panel:not(.obox), html.tv #score { background: var(--ink) !important; border: 0 !important; border-radius: 16px; box-shadow: 0 5px 0 rgba(0,0,0,.45) !important; }
 html.tv #bigLine, html.tv #score .pts { color: var(--amber); } html.tv #modeLine { opacity: 1; }
-html.tv #homeBtn, html.tv #muteBtn, html.tv #pauseBtn, html.tv #menuBtn { font-family: var(--text); font-size: 15px !important; font-weight: 800; background: var(--ink) !important; color: #fff !important; border-radius: 12px !important; padding: 9px 16px !important; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
-html.tv #muteBtn { left: 134px !important; }
+html.tv #homeBtn, html.tv #pauseBtn, html.tv #menuBtn { font-family: var(--text); font-size: 15px !important; font-weight: 800; background: var(--ink) !important; color: #fff !important; border-radius: 12px !important; padding: 9px 16px !important; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
 /* the "how to hold the phone" panel */
 html.tv #setup .box > .hg { background: var(--ink) var(--pat-ink); color: #fff; border: 0; font-family: var(--text); --hgc: var(--amber) !important; padding: 20px; }
 html.tv .hg h3 { font-family: var(--display); font-weight: 400; font-size: 24px; } html.tv .hg .sub { opacity: 1; font-size: 14px; } html.tv .hg ul { font-size: 15px; }

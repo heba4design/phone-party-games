@@ -74,7 +74,7 @@
           <div style="flex:1;border-radius:6px;background:rgba(255,255,255,.08)"></div><div style="flex:1;border-radius:6px;background:rgba(255,255,255,.08)"></div><div style="flex:1;border-radius:6px;background:rgba(255,255,255,.08)"></div></div>
         <div style="position:absolute;bottom:18px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#ff4fa3;box-shadow:0 0 12px #ff4fa3;animation:hgLane 4s ease-in-out infinite"></div>
         <div style="position:absolute;left:50%;top:22px;width:46px;height:86px;margin-left:-23px;transform-origin:50% 90%;animation:hgSteer 4s ease-in-out infinite">${phone(0, 0, "", '<div style="position:absolute;left:50%;bottom:6px;width:26px;height:26px;margin-left:-13px;border-radius:50%;background:#ff4fa3;animation:hgJump 1.6s infinite;font-size:8px;display:flex;align-items:center;justify-content:center;font-weight:900">قفز</div>')}</div>`,
-      steps: ["امسكي الجوال <b>بالطول وقدامك</b> بالإيدين.", "<b>ميّليه يمين ويسار</b> مثل المقود عشان تنتقلين بين الممرات.", "<b>اضغطي «قفز»</b> بإبهامك فوق الحواجز الصفراء."],
+      steps: ["امسكي الجوال <b>بالطول وقدامك</b> بالإيدين.", "<b>ميّليه يمين ويسار</b> مثل المقود عشان تنتقلين بين الممرات.", "<b>«قفز»</b> فوق الأصفر ومرتين للشقلبة، و<b>«انزلاق»</b> تحت الأزرق."],
     },
     maze: {
       icon: "🌀", color: "#3bc9db", sub: "الجوال صينية مسطحة والكرة تتدحرج عليها",
