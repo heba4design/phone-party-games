@@ -78,7 +78,7 @@
   #over .btns, #pause .btns { justify-content: center; margin-top: 18px; }
   @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797123648">
+<link rel="stylesheet" href="theme.css?v=1797125597">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -132,7 +132,7 @@
       <div class="btns">
         <button class="go" id="go">ابدأوا</button>
         <button class="alt" id="addMouse">+ لاعب بالفأرة</button>
-        <button class="alt" onclick="location.href='home.html?v=1797123648'">🏠 الرئيسية</button>
+        <button class="alt" onclick="location.href='home.html?v=1797125597'">🏠 الرئيسية</button>
       </div>
       <div id="setupMsg"></div>
       <div class="hint">تبدأ الجولة تلقائياً لما كل اللاعبين يضغطون «جاهز» في جوالاتهم.<br>
@@ -141,9 +141,10 @@
   </div>
 </div>
 
-<script>window.NET_ROLE = "screen";</script>
-<script src="net.js?v=1797123648"></script>
-<script src="theme.js?v=1797123648"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797125597";</script>
+<script src="net.js?v=1797125597"></script>
+<script src="theme.js?v=1797125597"></script>
+<script src="voice.js?v=1797125597"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -524,6 +525,9 @@ function land(f) {
     else if (hit.d < 0.05) { label = "عين الثور! 🎯"; p.bulls++; sfx.bull(); burst(f.ex, f.ey, p.color); }
     else if (pts === 10) { label = "عشرة كاملة!"; sfx.bull(); burst(f.ex, f.ey, p.color); }
   } else label = hit ? "على الحافة" : "طاش";
+  if (pts >= 10) VO.say(hit.d < 0.05 || hit.gold || Math.random() < 0.5 ? "bull" : "good", { chance: 0.7 });
+  else if (pts > 0) VO.say("good", { chance: 0.12, every: 60 });
+  else VO.say(Math.random() < 0.7 ? "miss" : "bad", { chance: 0.45 });
   p.last = pts > 0 ? "+" + pts : "✗";
   floaters.push({ x: f.ex, y: f.ey - 20, text: pts > 0 ? "+" + pts : "طاش", sub: pts > 0 ? label : "", color: p.color, t: gt, big: pts >= 10, miss: pts === 0 });
   // ring 1..10 tells the phone which colour was hit (it plays a sound per colour)
@@ -553,7 +557,7 @@ function startRound() {
   wind = opts.wind ? (Math.random() * 2 - 1) : 0; windTarget = wind; windNext = 6;
   endAt = opts.goal === "time" ? opts.time : 0;
   layout();
-  phase = "countdown"; paused = false; countdownEnd = performance.now() + 3200;
+  phase = "countdown"; paused = false; countdownEnd = performance.now() + 3200; VO.stop(); VO.say("start", { must: true });
   showOverlay(null);
   msg("3", "وجّهوا جوالاتكم نحو الهدف");
   refresh();
@@ -572,7 +576,7 @@ function endRound() {
     '<div class="rank" style="border-inline-start:6px solid ' + p.color + '"><span class="md">' + (medals[i] || i + 1) +
     '</span><span class="nm">' + esc(p.name) + '<div class="st">أصاب ' + p.hits + " من " + p.shots + (p.bulls ? " · عين الثور ×" + p.bulls : "") + (p.golds ? " · ذهبية ×" + p.golds : "") +
     '</div></span><span class="sc">' + p.score + "</span></div>").join("");
-  sfx.end();
+  sfx.end(); VO.finish({ timeup: opts.goal === "time", tie: tie, players: players.size, still: () => phase === "over" });
   msg("");
   setTimeout(() => { if (phase === "over") showOverlay("over"); }, 1200);
   if (!tie) burst(W / 2, H * 0.35, top.color);
@@ -585,11 +589,11 @@ function checkGoal() {
 }
 function setPaused(on) {
   if (phase !== "play") return;
-  paused = on;
+  paused = on; if (on) VO.stop();
   showOverlay(on ? "pause" : null);
   refresh();
 }
-function toMenu() { phase = "setup"; paused = false; flights = []; showOverlay("setup"); msg(""); refresh(); }
+function toMenu() { VO.stop(); phase = "setup"; paused = false; flights = []; showOverlay("setup"); msg(""); refresh(); }
 function showOverlay(which) {
   for (const id of ["setup", "over", "pause"]) $(id).classList.toggle("show", id === which);
   const inGame = which === null || which === "pause";
@@ -714,7 +718,7 @@ addEventListener("keydown", e => {
 // QR code for the phones
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي. اتصلي بالشبكة ثم أعيدي تشغيل اللعبة."; return; }
-  const url = info.url.replace("phone.html", "bow.html") + "&v=1797123648";
+  const url = info.url.replace("phone.html", "bow.html") + "&v=1797125597";
   $("url").textContent = url;
   if (window.qrcode) {
     const q = qrcode(0, "M"); q.addData(url); q.make();
@@ -754,6 +758,7 @@ function frame() {
     }
     if (opts.goal === "time") {
       const left = Math.ceil(endAt - gt);
+      if (left === 10 && opts.time > 20) VO.say("ten", { chance: 0.02, every: 25 });
       if (left <= 5 && left > 0 && left !== lastSec) { lastSec = left; sfx.tick(); }
       if (gt >= endAt && !flights.length) endRound();
     }
@@ -916,7 +921,7 @@ function drawCross(x, y, p, pull, reloading) {
 
 buildOpts(); layout(); renderDom(); requestAnimationFrame(frame);
 </script>
-<script src="guide.js?v=1797123648"></script>
+<script src="guide.js?v=1797125597"></script>
 <script>holdGuide("archery", "270px 1fr");</script>
 </body>
 </html>

@@ -71,7 +71,7 @@
   #pv .t { font-size: 15px; opacity: .85; text-align: center; padding: 0 16px; }
   #pv button { background: #ffe27a; color: #3a2c00; border: 0; border-radius: 12px; padding: 12px 26px; font-size: 18px; font-weight: 800; cursor: pointer; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797123648">
+<link rel="stylesheet" href="theme.css?v=1797125597">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -137,14 +137,15 @@
       </div>
       <div id="readyLine">أو اضغطي «جاهزة» في جوال المضرب وتبدأ اللعبة لحالها</div>
       <button class="go" id="go">ابدئي اللعب</button>
-      <button onclick="location.href='home.html?v=1797123648'" style="background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:15px;margin-inline-start:8px;cursor:pointer">🏠 الرئيسية</button>
+      <button onclick="location.href='home.html?v=1797125597'" style="background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:15px;margin-inline-start:8px;cursor:pointer">🏠 الرئيسية</button>
     </div>
   </div>
 </div>
 
-<script>window.NET_ROLE = "screen";</script>
-<script src="net.js?v=1797123648"></script>
-<script src="theme.js?v=1797123648"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797125597";</script>
+<script src="net.js?v=1797125597"></script>
+<script src="theme.js?v=1797125597"></script>
+<script src="voice.js?v=1797125597"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -420,6 +421,7 @@ function startMatch() {
   startMatchNames();
   $("stageLine").textContent = mode === "duo" ? "لاعبتان · الفوز بـ " + gamesToWin() + " أشواط"
     : "المرحلة " + (stage + 1) + " من " + STAGES.length + " · " + DIFFS[diff].label + " · الفوز بـ " + gamesToWin() + " أشواط";
+  VO.stop(); VO.say("start", { must: true });
   startServe();
 }
 
@@ -456,6 +458,7 @@ function shoot(who, type, fx_, fy, fz, tx, ty, T, netAt) {
   ball.meet = { x: b.x, y: b.y };
   ball.trail = [];
   phase = "rally"; setMsg("");
+  if (type === "smash" && (who === "p" || mode === "duo")) VO.say("smash", { chance: 0.8 });
   return Math.hypot(ball.vx, ball.vy, ball.vz) * 3.6;   // km/h
 }
 
@@ -486,6 +489,10 @@ function endPoint(winner, reason) {
       }
     }
   }
+  if (phase === "over") duo ? VO.finish({ players: 2, still: () => phase === "over" }) : VO.say(winner === "p" ? "good" : "again", { must: true });
+  else if (ball.bounces === 0 && Math.abs(ball.y - NET) < 1.2) VO.say("net", { chance: 0.5, every: 50 });
+  else if (winner === "p" || duo) VO.say("good", { chance: 0.3 });
+  else VO.say(Math.random() < 0.5 ? "whiff" : "bad", { chance: 0.4, every: 50 });
   winner === "p" ? sCheer() : sAww();
   setMsg(text); showScore();
 }
@@ -1392,7 +1399,7 @@ $("go").onclick = () => {
 // Pause: the game freezes. menu = also open the menu and settings.
 function setPaused(menu) {
   if (phase === "wait") return;
-  paused = true;
+  paused = true; VO.stop();
   $("pause").style.display = menu ? "none" : "flex";
   if (menu) { buildMenu(); $("setup").style.display = "flex"; }
   notify({ t: "paused", on: true });
@@ -1408,7 +1415,7 @@ addEventListener("keydown", e => { if ((e.code === "KeyP" || e.code === "Escape"
 
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي. اتصلي بالشبكة ثم أعيدي تشغيل اللعبة."; return; }
-  const url = info.url.replace("phone.html", "tpick.html") + "&v=1797123648";
+  const url = info.url.replace("phone.html", "tpick.html") + "&v=1797125597";
   $("url").textContent = url;
   if (window.qrcode) {
     const q = qrcode(0, "M"); q.addData(url); q.make();
@@ -1445,7 +1452,7 @@ function gotFrame(img) {
   if (window.NET_ROLE && performance.now() < pvRemote) notify({ t: "frame", img });
 }
 </script>
-<script src="guide.js?v=1797123648"></script>
+<script src="guide.js?v=1797125597"></script>
 <script>holdGuide("tennis", "260px 1fr");</script>
 </body>
 </html>

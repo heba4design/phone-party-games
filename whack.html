@@ -62,7 +62,7 @@
   .obox .btns { justify-content: center; margin-top: 18px; }
   @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797123648">
+<link rel="stylesheet" href="theme.css?v=1797125597">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -97,9 +97,10 @@
     </div>
   </div>
 </div>
-<script>window.NET_ROLE = "screen";</script>
-<script src="net.js?v=1797123648"></script>
-<script src="theme.js?v=1797123648"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797125597";</script>
+<script src="net.js?v=1797125597"></script>
+<script src="theme.js?v=1797125597"></script>
+<script src="voice.js?v=1797125597"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -254,7 +255,7 @@ function popOne(kind) {
   if (stage.frenzy) stay *= lerp(1, 0.55, roundT / opts.time);
   h.mole = { kind, t0: gt, stay, hp: kind === "armor" ? 2 : kind === "boss" ? 4 + players.size * 2 : 1, hpMax: 0, hitAt: 0, by: null, shake: 0, look: rnd(-1, 1) };
   h.mole.hpMax = h.mole.hp;
-  sfx.pop(kind); if (kind === "boss") sfx.crown();
+  sfx.pop(kind); if (kind === "boss") { sfx.crown(); VO.say("boss", { chance: 0.8 }); }
 }
 // how far out of the hole (0..1)
 function moleRise(m) {
@@ -293,7 +294,7 @@ function strike(p, u, v) {
   if (k === "bomb") {
     m.hitAt = gt; m.hitWall = now; m.by = p.id;
     const pts = PTS.bomb; p.score += pts; p.roundScore += pts; p.bombs++; p.combo = 0; p.stun = now + 1500;
-    sfx.bomb(); shake = 1; burst(h.x, h.y - h.ry * 2, "#ffb347", 60, 1.8); burst(h.x, h.y - h.ry * 2, "#555", 40, 1.2);
+    VO.say("bomb", { chance: 0.7, every: 30 }); sfx.bomb(); shake = 1; burst(h.x, h.y - h.ry * 2, "#ffb347", 60, 1.8); burst(h.x, h.y - h.ry * 2, "#555", 40, 1.2);
     floatText(h.x, h.y - h.rx * 1.6, pts + " 💥", "#ff6b6b", 1.3);
     if (!p.kb) send({ t: "res", to: p.id, pts, kind: "bomb" });
     refresh(); return;
@@ -310,7 +311,7 @@ function strike(p, u, v) {
     const bonus = 10 * (p.double > now ? 2 : 1);
     p.score += bonus; p.roundScore += bonus; p.hits++;
     m.hitAt = gt; m.hitWall = now; m.by = p.id;
-    sfx.bossDown(); shake = 0.7; burst(h.x, h.y - h.rx, "#ffd43b", 90, 2.2); burst(h.x, h.y - h.rx, p.color, 60, 1.6);
+    VO.say("bossdown", { chance: 0.9 }); sfx.bossDown(); shake = 0.7; burst(h.x, h.y - h.rx, "#ffd43b", 90, 2.2); burst(h.x, h.y - h.rx, p.color, 60, 1.6);
     floatText(h.x, h.y - h.rx * 2.6, "👑 +" + (bonus + 1) + " " + p.name, p.color, 1.6);
     if (!p.kb) send({ t: "res", to: p.id, pts: bonus + 1, kind: "boss" });
     refresh(); return;
@@ -328,6 +329,7 @@ function strike(p, u, v) {
   let pts = PTS[k] * (p.double > now ? 2 : 1) + (p.combo >= 5 ? 1 : 0);
   p.score += pts; p.roundScore += pts;
   sfx.bonk(p.combo);
+  if (p.combo >= 5 && p.combo % 5 === 0) VO.say("good", { chance: 0.6 }); else VO.say("bonk", { chance: 0.12, every: 60 });
   if (k === "gold") { sfx.gold(); burst(h.x, h.y - h.rx, "#ffd43b", 50, 1.5); }
   else burst(h.x, h.y - h.rx, p.color, 26, 1);
   if (k === "ice") {
@@ -342,6 +344,7 @@ function strike(p, u, v) {
 }
 function whiff(p, h) {
   p.combo = 0; p.misses++;
+  VO.say(Math.random() < 0.75 ? "ground" : "bad", { chance: 0.25, every: 45 });
   sfx.whiff(); if (h) burst(h.x, h.y, "#a0522d", 8, 0.5);
 }
 
@@ -563,6 +566,7 @@ function newRound() {
   for (const h of holes) h.mole = null;
   for (const p of players.values()) Object.assign(p, { roundScore: 0, combo: 0, frozen: 0, stun: 0, double: 0, u: 0.5, v: 0.5 });
   phase = "countdown"; countdownEnd = performance.now() + 3600; lastSec = -1; showOverlay(null);
+  if (round === 1) setTimeout(() => { if (phase === "countdown") { VO.stop(); VO.say("start", { must: true }); } }, 400);
   send({ t: "recenter" }); refresh();
 }
 function endRound() {
@@ -571,6 +575,7 @@ function endRound() {
   const list = ordered().sort((a, b) => b.roundScore - a.roundScore);
   const top = list[0], tie = list.length > 1 && list[1].roundScore === top.roundScore;
   if (top && !tie) top.roundWins++;
+  if (round < roundsTotal) VO.say("timeup", { chance: 0.5 });
   sfx.round();
   bigMsg(tie ? "تعادل! 🤝" : "🏆 " + top.name, "فاز بطور «" + stage.name + "» بـ " + (top ? top.roundScore : 0) + " نقطة");
   if (top && !tie) $("msg").style.color = top.color;
@@ -587,12 +592,12 @@ function endMatch() {
   $("ranks").innerHTML = list.map((p, i) => '<div class="rank" style="border-inline-start:6px solid ' + p.color + '"><span class="md">' + (medals[i] || i + 1) +
     '</span><span class="nm">' + esc(p.name) + '<div class="st">' + p.hits + " ضربة · أطول سلسلة " + p.bestCombo + (p.bombs ? " · " + p.bombs + " قنابل 💣" : "") + (p.roundWins ? " · فاز بـ " + p.roundWins + " أطوار" : "") +
     '</div></span><span class="sc">' + p.score + "</span></div>").join("");
-  sfx.end(); $("msg").innerHTML = "";
+  sfx.end(); $("msg").innerHTML = ""; VO.finish({ timeup: false, tie: tie, players: players.size, still: () => phase === "over" });
   setTimeout(() => { if (phase === "over") showOverlay("over"); }, 600);
   refresh();
 }
-function setPaused(on) { if (phase !== "play") return; paused = on; showOverlay(on ? "pause" : null); refresh(); }
-function toMenu() { phase = "setup"; paused = false; showOverlay("setup"); $("msg").innerHTML = ""; stage = STAGES[0]; layout(); refresh(); }
+function setPaused(on) { if (phase !== "play") return; paused = on; if (on) VO.stop(); showOverlay(on ? "pause" : null); refresh(); }
+function toMenu() { VO.stop(); phase = "setup"; paused = false; showOverlay("setup"); $("msg").innerHTML = ""; stage = STAGES[0]; layout(); refresh(); }
 function showOverlay(which) {
   for (const id of ["setup", "over", "pause"]) $(id).classList.toggle("show", id === which);
   const inGame = which === null || which === "pause";
@@ -666,12 +671,12 @@ $("go").onclick = startMatch; $("again").onclick = startMatch; $("toMenu").oncli
 $("pResume").onclick = () => setPaused(false);
 $("pRestart").onclick = () => { paused = false; startMatch(); };
 $("pMenu").onclick = toMenu; $("pauseBtn").onclick = () => setPaused(true);
-$("homeBtn").onclick = () => { location.href = "home.html?v=1797123648"; };
+$("homeBtn").onclick = () => { location.href = "home.html?v=1797125597"; };
 $("addKey").onclick = () => { if (![...players.values()].some(p => p.kb)) addPlayer("kb", "الكيبورد ⌨️", true); };
 
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
-  const url = info.url.replace("phone.html", "hammer.html") + "&v=1797123648";
+  const url = info.url.replace("phone.html", "hammer.html") + "&v=1797125597";
   $("url").textContent = url;
   if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
   else $("qr").textContent = "اكتبي العنوان التالي في متصفح الجوال";
@@ -704,6 +709,7 @@ function frame() {
     }
     if (stage.boss && gt >= bossNext && !holes.some(h => h.mole && h.mole.kind === "boss")) { popOne("boss"); bossNext = gt + rnd(11, 15); }
     const left = opts.time - roundT;
+    if (Math.ceil(left) === 10 && opts.time > 20) VO.say("ten", { chance: 0.02, every: 60 });
     if (left <= 5 && Math.ceil(left) !== lastSec) { lastSec = Math.ceil(left); if (left > 0) sfx.hurry(); }
     if (left <= 0) endRound();
   }
@@ -752,7 +758,7 @@ function frame() {
 resize(); buildOpts(); renderDom(); requestAnimationFrame(frame);
 window.__whack = { players, strike, holes: () => holes, addPlayer, startMatch, state: () => ({ phase, round, stage: stage.name, roundT }), skip: () => { if (phase === "play") roundT = opts.time; }, popOne, onMessage };
 </script>
-<script src="guide.js?v=1797123648"></script>
+<script src="guide.js?v=1797125597"></script>
 <script>holdGuide("whack", "260px 1fr");</script>
 </body>
 </html>

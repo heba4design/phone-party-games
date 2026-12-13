@@ -59,7 +59,7 @@
   .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
   .row button.on { background: #ffb347; color: #3a1400; font-weight: 700; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797123648">
+<link rel="stylesheet" href="theme.css?v=1797125597">
 </head>
 <body>
 <main>
@@ -91,9 +91,9 @@
   <div style="opacity:.75">إذا تبغين ترجعين اضغطي الزر</div>
   <button id="rejoin" style="background:#ffb347;color:#3a1400;font-size:24px;font-weight:800;padding:22px 34px">ارجعي للعبة</button>
 </div>
-<script>window.NET_ROLE = "phone";</script>
-<script src="net.js?v=1797123648"></script>
-<script src="theme.js?v=1797123648"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797125597";</script>
+<script src="net.js?v=1797125597"></script>
+<script src="theme.js?v=1797125597"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -113,7 +113,7 @@ const SENS = [["منخفضة", 38], ["متوسطة", 26], ["عالية", 17]];  
 let sensIdx = +(localStorage.getItem("aimSens") || 1);
 let ax = 0, ay = 0, yawAbs = 0, elAbs = 0, yaw0 = null, el0 = null, gotOrient = false;
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797123648&auto=1", directions: "dirs.html?v=1797123648&auto=1", runner: "run.html?v=1797123648&auto=1", maze: "tilt.html?v=1797123648&auto=1", tennis: "tpick.html?v=1797123648", whack: "hammer.html?v=1797123648&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797125597&auto=1", directions: "dirs.html?v=1797125597&auto=1", runner: "run.html?v=1797125597&auto=1", maze: "tilt.html?v=1797125597&auto=1", tennis: "tpick.html?v=1797125597", whack: "hammer.html?v=1797125597&auto=1" };
 let reloadMs = 1500;       // wait between arrows; the screen's setting arrives with the roster
 let phase = "setup", ready = false, drawing = false, t0 = 0, cooldownUntil = 0, mine = null, lastScreen = 0;
 
