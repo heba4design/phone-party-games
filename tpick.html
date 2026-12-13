@@ -4,31 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>تنس الحركة</title>
+<link rel="stylesheet" href="theme.css?v=1797122623">
 <style>
-  html, body { margin: 0; min-height: 100%; background: radial-gradient(circle at 50% 0%, #17504c, #0a1f1e 70%); color: #fff;
-    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
-  main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px; box-sizing: border-box; }
-  h1 { margin: 0; text-align: center; font-size: 30px; }
-  p { margin: 0 0 6px; text-align: center; opacity: .75; }
-  a { display: flex; align-items: center; gap: 14px; text-decoration: none; border-radius: 20px; padding: 20px; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
-  a .i { font-size: 40px; } a b { display: block; font-size: 24px; } a span { font-size: 14px; opacity: .85; }
-  .r1 { background: #ff6fa5; color: #3d0019; } .r2 { background: #74c0fc; color: #062a4a; } .cam { background: #ffe27a; color: #3a2c00; }
+  html, body { margin: 0; min-height: 100%; background: var(--orange) var(--pat-orange); color: var(--ink); font-family: var(--text); }
+  main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 18px 26px; box-sizing: border-box; }
+  h1 { margin: 0; text-align: center; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1; }
+  #wait, main > p { text-align: center; font-size: 17px; font-weight: 500; line-height: 1.55; margin: 0 0 4px; }
+  a { display: flex; align-items: stretch; text-decoration: none; color: inherit; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 0 var(--edge); transition: transform .08s, box-shadow .08s; }
+  a:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge); }
+  a > svg { font-size: 46px; box-sizing: content-box; padding: 14px 16px; background: var(--amber); align-self: stretch; height: auto !important; }
+  a > div { padding: 10px 14px; align-self: center; }
+  a b { display: block; font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 1.15; }
+  a span { font-size: 15px; font-weight: 500; }
+  .r1 > svg { background: #ff9fc0; } .r2 > svg { background: #9ad1ff; }
 </style>
 </head>
 <body>
 <main>
-  <h1>🎾 تنس الحركة</h1>
+  <h1>تنس الحركة</h1>
   <p>وش دور هذا الجوال؟</p>
-  <a class="r1" href="racket.html?v=1797122350"><span class="i">🏸</span><div><b>مضرب اللاعبة 1</b><span>تمسكينه بيدك وتأرجحينه (اللون الوردي)</span></div></a>
-  <a class="r2" href="racket.html?v=1797122350&p=2"><span class="i">🏸</span><div><b>مضرب اللاعبة 2</b><span>للعب لاعبتين (اللون الأزرق)</span></div></a>
-  <a class="cam" href="tcam.html?v=1797122350"><span class="i">📷</span><div><b>كاميرا</b><span>يتسنّد قدامكم، والكاميرا الخلفية تتابعكم وتقرّب على كل وحدة</span></div></a>
+  <a class="r1" href="racket.html?v=1797122623"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعبة 1</b><span>تمسكينه بيدك وتأرجحينه (اللون الوردي)</span></div></a>
+  <a class="r2" href="racket.html?v=1797122623&p=2"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعبة 2</b><span>للعب لاعبتين (اللون الأزرق)</span></div></a>
+  <a class="cam" href="tcam.html?v=1797122623"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h9l4-6h12l4 6h9v26H5z"/><circle cx="24" cy="26" r="8"/></svg><div><b>كاميرا</b><span>يتسنّد قدامكم، والكاميرا الخلفية تتابعكم وتقرّب على كل وحدة</span></div></a>
 </main>
 <script>window.NET_ROLE = "phone";</script>
-<script src="net.js?v=1797122350"></script>
+<script src="net.js?v=1797122623"></script>
+<script src="theme.js?v=1797122623"></script>
 <script>
 // follow the TV to another game
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797122350&auto=1", directions: "dirs.html?v=1797122350&auto=1", runner: "run.html?v=1797122350&auto=1", maze: "tilt.html?v=1797122350&auto=1", tennis: "tpick.html?v=1797122350", whack: "hammer.html?v=1797122350&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797122623&auto=1", directions: "dirs.html?v=1797122623&auto=1", runner: "run.html?v=1797122623&auto=1", maze: "tilt.html?v=1797122623&auto=1", tennis: "tpick.html?v=1797122623", whack: "hammer.html?v=1797122623&auto=1" };
 new EventSource("/events").onmessage = e => {
   let m; try { m = JSON.parse(e.data); } catch (_) { return; }
   if (m.from !== "screen" || m.t !== "game") return;

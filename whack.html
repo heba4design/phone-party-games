@@ -62,6 +62,7 @@
   .obox .btns { justify-content: center; margin-top: 18px; }
   @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
 </style>
+<link rel="stylesheet" href="theme.css?v=1797122623">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -98,7 +99,8 @@
   </div>
 </div>
 <script>window.NET_ROLE = "screen";</script>
-<script src="net.js?v=1797122350"></script>
+<script src="net.js?v=1797122623"></script>
+<script src="theme.js?v=1797122623"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -683,7 +685,7 @@ $("go").onclick = startMatch; $("again").onclick = startMatch; $("toMenu").oncli
 $("pResume").onclick = () => setPaused(false);
 $("pRestart").onclick = () => { paused = false; startMatch(); };
 $("pMenu").onclick = toMenu; $("pauseBtn").onclick = () => setPaused(true);
-$("homeBtn").onclick = () => { location.href = "home.html?v=1797122350"; };
+$("homeBtn").onclick = () => { location.href = "home.html?v=1797122623"; };
 $("addKey").onclick = () => { if (![...players.values()].some(p => p.kb)) addPlayer("kb", "الكيبورد ⌨️", true); };
 const paintMusic = () => { $("muteBtn").textContent = musicOn ? "🎵 الموسيقى" : "🔇 الموسيقى"; };
 $("muteBtn").onclick = () => { musicOn = !musicOn; localStorage.setItem("whackMusic", musicOn ? "1" : "0"); paintMusic(); };
@@ -691,7 +693,7 @@ paintMusic();
 
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
-  const url = info.url.replace("phone.html", "hammer.html") + "&v=1797122350";
+  const url = info.url.replace("phone.html", "hammer.html") + "&v=1797122623";
   $("url").textContent = url;
   if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
   else $("qr").textContent = "اكتبي العنوان التالي في متصفح الجوال";
@@ -774,7 +776,7 @@ function frame() {
 resize(); buildOpts(); renderDom(); requestAnimationFrame(frame);
 window.__whack = { players, strike, holes: () => holes, addPlayer, startMatch, state: () => ({ phase, round, stage: stage.name, roundT }), skip: () => { if (phase === "play") roundT = opts.time; }, popOne, onMessage };
 </script>
-<script src="guide.js?v=1797122350"></script>
+<script src="guide.js?v=1797122623"></script>
 <script>holdGuide("whack", "260px 1fr");</script>
 </body>
 </html>

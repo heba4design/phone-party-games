@@ -6,7 +6,7 @@
 <title>المطرقة</title>
 <style>
   :root { --c: #ff922b; }
-  html, body { margin: 0; height: 100%; background: #1d1206; color: #fff; overflow: hidden;
+  html, body { margin: 0; height: 100%; background: #2b1206; color: #fff; overflow: hidden;
     font-family: "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none; touch-action: none; transition: background .25s; }
   body.good { background: #2b6b1f; transition: none; }
@@ -34,6 +34,7 @@
   .row { display: flex; gap: 8px; }
   .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
 </style>
+<link rel="stylesheet" href="theme.css?v=1797122623">
 </head>
 <body>
 <main>
@@ -57,7 +58,8 @@
   </div>
 </main>
 <script>window.NET_ROLE = "phone";</script>
-<script src="net.js?v=1797122350"></script>
+<script src="net.js?v=1797122623"></script>
+<script src="theme.js?v=1797122623"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -68,7 +70,7 @@ if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("a
 let myName = localStorage.getItem("archerName") || "";
 $("name").value = myName;
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797122350&auto=1", directions: "dirs.html?v=1797122350&auto=1", runner: "run.html?v=1797122350&auto=1", maze: "tilt.html?v=1797122350&auto=1", tennis: "tpick.html?v=1797122350", whack: "hammer.html?v=1797122350&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797122623&auto=1", directions: "dirs.html?v=1797122623&auto=1", runner: "run.html?v=1797122623&auto=1", maze: "tilt.html?v=1797122623&auto=1", tennis: "tpick.html?v=1797122623", whack: "hammer.html?v=1797122623&auto=1" };
 let phase = "setup", ready = false, mine = null, lastScreen = 0, gotOrient = false, gotMotion = false;
 let frozenUntil = 0, stunUntil = 0;
 const SENS = [["منخفضة", 24], ["متوسطة", 17], ["عالية", 11]];      // degrees of turning from the middle to the edge of the field

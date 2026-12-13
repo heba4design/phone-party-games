@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>المضرب</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #0d2b2a; color: #fff; overflow: hidden;
+  html, body { margin: 0; height: 100%; background: #2b1206; color: #fff; overflow: hidden;
     font-family: "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
     touch-action: manipulation; transition: background .25s; }
   body.hit { background: #2f9e44; transition: none; }
@@ -42,6 +42,7 @@
   #pv .t { font-size: 15px; opacity: .85; text-align: center; padding: 0 16px; }
   #pv button { background: #ffe27a; color: #3a2c00; border: 0; border-radius: 12px; padding: 12px 26px; font-size: 18px; font-weight: 800; cursor: pointer; }
 </style>
+<link rel="stylesheet" href="theme.css?v=1797122623">
 </head>
 <body>
 <div id="pv"><div class="t" id="pvT">جارٍ طلب الصورة من جوال الكاميرا…</div><img id="pvImg" alt=""><button id="pvClose">تمام، إغلاق</button></div>
@@ -87,7 +88,8 @@
   </div>
 </main>
 <script>window.NET_ROLE = "phone";</script>
-<script src="net.js?v=1797122350"></script>
+<script src="net.js?v=1797122623"></script>
+<script src="theme.js?v=1797122623"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -134,7 +136,7 @@ setInterval(() => {
   post({ t: "preview" });
   if (performance.now() - pvLast > 3500) document.getElementById("pvT").textContent = "ما وصلت صورة — تأكدي إن جوال الكاميرا شغّال وشاشة التنس مفتوحة";
 }, 1000);
-const GAME_PAGE = { archery: "bow.html?v=1797122350&auto=1", directions: "dirs.html?v=1797122350&auto=1", runner: "run.html?v=1797122350&auto=1", maze: "tilt.html?v=1797122350&auto=1", tennis: "tpick.html?v=1797122350", whack: "hammer.html?v=1797122350&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797122623&auto=1", directions: "dirs.html?v=1797122623&auto=1", runner: "run.html?v=1797122623&auto=1", maze: "tilt.html?v=1797122623&auto=1", tennis: "tpick.html?v=1797122623", whack: "hammer.html?v=1797122623&auto=1" };
 document.querySelector("h1").textContent = PLAYER === 2 ? "المضرب — اللاعبة 2" : "المضرب — اللاعبة 1";
 // racket hand: "auto" lets the camera find it from your swings; right / left fixes it
 let hand = localStorage.getItem("racketHand") || "auto";
