@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>قصّ ولا تلمسه</title>
+<link rel="stylesheet" href="padkit.css?v=1797138457">
+<style>
+  #hearts { font-size: 22px; letter-spacing: 2px; color: #ff5470; } #hearts i { font-style: normal; opacity: .25; }
+  #pct { font-family: var(--display); font-size: 28px; color: var(--c); }
+  #cut { flex: 1; min-height: 0; border-radius: 34px; border: 5px solid var(--c); background: #43200e; font-family: var(--display); font-size: 46px; line-height: 1.15; touch-action: none; }
+  #cut small { display: block; font-family: var(--text); font-weight: 700; font-size: 17px; margin-top: 10px; line-height: 1.6; }
+  #cut.down { background: var(--c); color: #1d0c04; box-shadow: inset 0 0 0 10px rgba(255,255,255,.35); }
+</style>
+<link rel="stylesheet" href="theme.css?v=1797138457">
+</head>
+<body class="lobby">
+<main>
+  <div id="join">
+    <h1>قصّ ولا تلمسه</h1>
+    <p>اكتبي اسمك عشان يطلع على الشاشة</p>
+    <input id="name" maxlength="14" placeholder="اسمك" autocomplete="off">
+    <button id="enter">ادخلي اللعبة</button>
+  </div>
+  <div id="play">
+    <div id="top"><div id="me">…</div><div id="hearts"></div><div id="pct"></div></div>
+    <div id="status">جارٍ الاتصال بالشاشة…</div>
+    <button id="cut"><span id="cutT">اضغطي مطوّل</span><small id="cutS">حرّكي الجوال وأفلتي عشان تقصّين</small></button>
+    <button id="ready">جاهز؟</button>
+    <div class="row">
+      <button id="center">توسيط</button>
+      <button id="sens">الحساسية: متوسطة</button>
+      <button id="mute" style="flex:0 0 52px">🔊</button>
+    </div>
+  </div>
+</main>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797138457";</script>
+<script src="net.js?v=1797138457"></script>
+<script src="theme.js?v=1797138457"></script>
+<script src="padkit.js?v=1797138457"></script>
+<script>
+"use strict";
+const GAME_PAGE = { archery: "bow.html?v=1797138457&auto=1", directions: "dirs.html?v=1797138457&auto=1", runner: "run.html?v=1797138457&auto=1", maze: "tilt.html?v=1797138457&auto=1", tennis: "tpick.html?v=1797138457", whack: "hammer.html?v=1797138457&auto=1", slice: "blade.html?v=1797138457&auto=1", cars: "wheel.html?v=1797138457&auto=1" };
+// ---------------------------------------------------------------- aiming: the pointer goes where the phone points, like a remote
+// (the same way the hammer aims: a ray fixed to the phone is followed through the room)
+const wrap = d => ((d + 540) % 360) - 180;
+const SENS = [["منخفضة", 26], ["متوسطة", 18], ["عالية", 12]];      // degrees of turning from the middle to the edge
+let sensIdx = +(localStorage.getItem("bladeSens") || 1);
+let R = null, ray = [0, 1, 0], yaw0 = 0, el0 = 0, biasX = 0, biasY = 0, outSince = 0, centred = false, aimAt = 0;
+let u = .5, v = .5, sentU = 9, sentV = 9, lastSent = 0, stepAt = 0, held = false;
+function pointing() {
+  const w = [0, 1, 2].map(i => ray[0] * R[0][i] + ray[1] * R[1][i] + ray[2] * R[2][i]);
+  return { yaw: Math.atan2(-w[0], w[1]) / RAD, el: Math.asin(clamp(w[2], -1, 1)) / RAD, flat: Math.hypot(w[0], w[1]) };
+}
+function recenter() {
+  if (!R) return;
+  const top = R[1], out = R[2];
+  if (Math.hypot(top[0], top[1]) > .5) ray = [0, 1, 0];
+  else { const n = Math.hypot(out[0], out[1]) || 1, f = [-out[0] / n, -out[1] / n, 0]; ray = R.map(a => a[0] * f[0] + a[1] * f[1] + a[2] * f[2]); }   // held upright: forward is where its back faces
+  const p = pointing(); yaw0 = p.yaw; el0 = p.el; biasX = biasY = 0; outSince = 0; centred = true;
+}
+function readAim() {
+  if (!R) return;
+  const now = performance.now(), span = SENS[sensIdx][1], p = pointing();
+  const x = -wrap(p.yaw - yaw0) / span + biasX, y = -(p.el - el0) / (span * .75) + biasY;
+  if (Math.abs(x) > 1.7 || Math.abs(y) > 1.9 || p.flat < .3) {       // held far outside for a second: carry on from the edge
+    if (!outSince) outSince = now; else if (now - outSince > 1000) { recenter(); biasX = clamp(x, -1, 1); biasY = clamp(y, -1, 1); return; }
+  } else outSince = 0;
+  const k = 1 - Math.exp(-Math.min(now - aimAt, 200) / 26); aimAt = now;
+  u += (clamp(.5 + x / 2, 0, 1) - u) * k; v += (clamp(.5 + y / 2, 0, 1) - v) * k;
+}
+function step() {
+  const now = performance.now(); if (now - stepAt < 7) return; stepAt = now; readAim();
+  if (now - lastSent > 30 && (Math.abs(u - sentU) > .002 || Math.abs(v - sentV) > .002 || now - lastSent > 400)) {
+    lastSent = now; sentU = u; sentV = v; P.post({ t: "aim", x: +u.toFixed(4), y: +v.toFixed(4), d: held ? 1 : 0 });
+  }
+}
+function loop() { requestAnimationFrame(loop); step(); }
+
+// ---------------------------------------------------------------- the button: press = start the line, release = cut
+const btn = $("cut");
+// a phone without motion sensors: the button itself is the board, the finger draws the line
+const touchAim = e => { const r = btn.getBoundingClientRect(); u = clamp((e.clientX - r.left) / r.width, 0, 1); v = clamp((e.clientY - r.top) / r.height, 0, 1); };
+btn.addEventListener("pointerdown", e => {
+  audio(); try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+  if (P.phase !== "play") return;
+  if (!P.gotOrient) touchAim(e);
+  held = true; btn.classList.add("down"); buzz(20); tone(500, 800, .08, "sine", .12); P.post({ t: "down", x: +u.toFixed(4), y: +v.toFixed(4) }); words();
+});
+btn.addEventListener("pointermove", e => { if (held && !P.gotOrient) touchAim(e); });
+for (const t of ["pointerup", "pointercancel"]) btn.addEventListener(t, () => {
+  if (!held) return; held = false; btn.classList.remove("down"); P.post({ t: "up", x: +u.toFixed(4), y: +v.toFixed(4) }); words();
+});
+function words() {
+  const free = P.phase === "play"; $("cutT").textContent = held ? "وجّهي وأفلتي!" : free ? "اضغطي مطوّل" : "وجّهي الجوال للشاشة";
+  $("cutS").textContent = held ? "الليزر ينطلق لما تفلتين" : free ? "حرّكي الجوال وأفلتي عشان تقصّين" : "أعلى الجوال لنص الشاشة";
+}
+
+const P = makePad({
+  from: "blade", game: "slice", pages: GAME_PAGE,
+  orient(e) { R = axes(e); if (!centred) recenter(); step(); },
+  entered() { setTimeout(recenter, 600); requestAnimationFrame(loop); words(); },
+  roster(me, phase) {
+    if (me) { const h = clamp(me.hearts || 0, 0, 3); $("hearts").innerHTML = "♥".repeat(h) + "<i>" + "♥".repeat(3 - h) + "</i>"; $("pct").textContent = me.pct + "%"; }
+    if (phase !== "play" && held) { held = false; btn.classList.remove("down"); }
+    words();
+  },
+  message(m) {
+    if (m.t === "recenter") { if (!held) recenter(); return; }
+    if (m.t !== "res") return;
+    if (m.k === "cut" || m.k === "big") { P.flash("good"); buzz(m.k === "big" ? [60, 30, 120] : 50); tone(600, 1200, .15, "triangle", .2); if (m.k === "big") tone(1200, 1800, .15, "triangle", .15, .1); P.status((m.k === "big" ? "قصّة ضخمة! " : "راح ") + m.part + "%  ·  +" + m.pts); }
+    else if (m.k === "hit") { P.flash("bad"); buzz([150, 60, 200]); tone(200, 50, .4, "sawtooth", .25); P.status(m.hearts ? "لمستيه! باقي " + m.hearts : "خلصت قلوبك!", 2500); }
+    else if (m.k === "short") P.status("حرّكي الجوال أكثر فوق الشكل قبل ما تفلتين", 2500);
+    else if (m.k === "gift") { P.flash("ice"); buzz([30, 30, 60]); tone(880, 1760, .25, "triangle", .2); P.status(m.text, 2500); }
+    else if (m.k === "won") { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .18, "triangle", .22, i * .1)); buzz([80, 40, 80, 40, 200]); P.status("خلّصتي الشكل!", 3000); }
+    else if (m.k === "lost") { [523, 440, 349].forEach((f, i) => tone(f, f, .2, "triangle", .2, i * .12)); }
+  },
+  hint: phase => phase === "play" ? (P.gotOrient ? "اقطعي بعيد عن المخلوق" : "ما وصلنا توجيه الجوال — ارسمي الخط بإصبعك داخل الزر") : "وجّهي أعلى الجوال لنص الشاشة واضغطي «توسيط»",
+});
+$("center").onclick = () => { recenter(); u = v = .5; P.status("تم التوسيط ✔"); buzz(30); };
+const paintSens = () => { $("sens").textContent = "الحساسية: " + SENS[sensIdx][0]; };
+$("sens").onclick = () => { sensIdx = (sensIdx + 1) % SENS.length; localStorage.setItem("bladeSens", sensIdx); paintSens(); };
+paintSens(); P.auto();
+window.__pad = { P, get aim() { return [u, v]; }, recenter };   // for testing
+</script>
+</body>
+</html>

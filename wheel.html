@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>سباق السيارات</title>
+<link rel="stylesheet" href="padkit.css?v=1797138457">
+<style>
+  /* #play is turned by hand (see fitPlay) so the pedals stay under the same thumbs however the browser turns the page */
+  #play { position: fixed; left: 50%; top: 50%; box-sizing: border-box; padding: 12px 16px; gap: 8px; background: #2b1206; }
+  #top { padding: 6px 14px; } #place { font-family: var(--display); font-size: 26px; color: var(--c); }
+  #drive { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr minmax(0, 1.25fr) 1fr; gap: 14px; direction: ltr; }
+  .side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+  .side button { font-family: var(--display); font-size: 30px; line-height: 1.1; touch-action: none; border-radius: 24px; }
+  .side .big { flex: 2.1; } .side .small { flex: 1; font-size: 24px; min-height: 0; }
+  #gas { background: #27b35a; box-shadow: 0 8px 0 #10662f; } #brake { background: #e0362c; box-shadow: 0 8px 0 #8a1711; }
+  #nitro { background: #1f9cf0; box-shadow: 0 6px 0 #0c5a94; position: relative; overflow: hidden; } #nitro i { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.3); width: 0; } #nitro b { position: relative; font-weight: 400; }
+  #item { background: #43200e; box-shadow: 0 6px 0 #180902; } #item.has { background: #ffc23d; color: #2b1206; box-shadow: 0 6px 0 #b98208; }
+  .side button.down { transform: translateY(5px); filter: brightness(1.25); box-shadow: 0 2px 0 rgba(0,0,0,.5); }
+  #mid { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  #wheelArt { flex: 1; min-height: 0; max-width: 100%; aspect-ratio: 1; touch-action: none; }
+  #status { font-size: 15px !important; min-height: 20px; white-space: nowrap; overflow: hidden; }
+  #ready { padding: 10px; font-size: 26px !important; } .row button { padding: 9px 4px; }
+  body:not(.lobby) .row { display: none; } body.lobby #top { display: none; }
+</style>
+<link rel="stylesheet" href="theme.css?v=1797138457">
+</head>
+<body class="lobby">
+<main>
+  <div id="join">
+    <h1>سباق السيارات</h1>
+    <p>اكتبي اسمك عشان يطلع على سيارتك</p>
+    <input id="name" maxlength="14" placeholder="اسمك" autocomplete="off">
+    <button id="enter">اركبي السيارة</button>
+  </div>
+  <div id="play">
+    <div id="top"><div id="me">…</div><div id="place"></div></div>
+    <div id="drive">
+      <div class="side"><button id="item" class="small">السلاح</button><button id="brake" class="big">فرامل<br>ورجوع</button></div>
+      <div id="mid"><svg id="wheelArt" viewBox="-100 -100 200 200" aria-hidden="true"><g id="spin">
+        <circle r="84" fill="none" stroke="#150803" stroke-width="28"/><circle r="84" fill="none" stroke="#5b3421" stroke-width="18"/>
+        <path d="M-84 0H84M0 0V84" stroke="#150803" stroke-width="26"/><path d="M-76 0H76M0 0V76" stroke="#5b3421" stroke-width="14"/>
+        <path d="M-12 -97H12V-71H-12Z" style="fill:var(--c)"/><circle r="32" fill="#150803"/><circle r="26" style="fill:var(--c)"/>
+        <path d="M-11 -5h7l9 -8v26l-9 -8h-7zM10 -7q7 7 0 14" fill="none" stroke="#150803" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/></g></svg>
+        <div id="status">جارٍ الاتصال بالشاشة…</div></div>
+      <div class="side"><button id="nitro" class="small"><i></i><b>نيترو</b></button><button id="gas" class="big">بنزين</button></div>
+    </div>
+    <button id="ready">جاهز؟</button>
+    <div class="row">
+      <button id="center">توسيط</button>
+      <button id="auto">البنزين: بيدي</button>
+      <button id="sens">المقود: عادي</button>
+      <button id="mute" style="flex:0 0 52px">🔊</button>
+    </div>
+  </div>
+</main>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797138457";</script>
+<script src="net.js?v=1797138457"></script>
+<script src="theme.js?v=1797138457"></script>
+<script src="padkit.js?v=1797138457"></script>
+<script>
+"use strict";
+const GAME_PAGE = { archery: "bow.html?v=1797138457&auto=1", directions: "dirs.html?v=1797138457&auto=1", runner: "run.html?v=1797138457&auto=1", maze: "tilt.html?v=1797138457&auto=1", tennis: "tpick.html?v=1797138457", whack: "hammer.html?v=1797138457&auto=1", slice: "blade.html?v=1797138457&auto=1", cars: "wheel.html?v=1797138457&auto=1" };
+// ---------------------------------------------------------------- steering: the phone is the wheel
+// Gravity tells how far the phone is turned like a wheel, whichever way the browser has turned the page.
+const SENS = [["هادي", 52], ["عادي", 38], ["حساس", 27]];           // degrees of turning for full lock
+let sensIdx = +(localStorage.getItem("wheelSens") || 1), autoGas = localStorage.getItem("wheelAuto") === "1";
+let roll = 90, base = 90, steer = 0, sent = "", lastSent = 0, drag = null;
+const on = { gas: false, brake: false, nitro: false };
+const turn = d => ((d + 540) % 360) - 180;
+function orient(e) {
+  const A = axes(e), x = A[0][2], y = A[1][2];           // how much the phone's right side and its top point up
+  if (Math.hypot(x, y) < .22) return;                    // lying flat: there is no wheel angle, keep the last one
+  roll = Math.atan2(x, y) / RAD;
+  const d = -turn(roll - base), full = SENS[sensIdx][1], s = Math.sign(d) * Math.max(0, Math.abs(d) - 1.5) / full;
+  if (!drag) steer = clamp(s, -1, 1);
+  step();
+}
+const pageAngle = () => (screen.orientation && typeof screen.orientation.angle === "number" ? screen.orientation.angle : +window.orientation || 0);
+function recenter() {                                    // level is the nearest way of holding it: wide on either side, or tall
+  const near = Math.round(roll / 90) * 90; base = Math.abs(near) === 180 ? 90 : near; if (!P.gotOrient) base = innerWidth > innerHeight ? pageAngle() : 90; fitPlay();
+}
+function fitPlay() {                                     // the controls keep their place on the phone itself
+  const r = ((base - pageAngle()) % 360 + 360) % 360, side = r === 90 || r === 270, w = side ? innerHeight : innerWidth, h = side ? innerWidth : innerHeight, el = $("play");
+  el.style.width = w + "px"; el.style.height = h + "px"; el.style.transform = "translate(-50%, -50%) rotate(" + r + "deg)";
+}
+addEventListener("resize", () => setTimeout(fitPlay, 60)); if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", () => setTimeout(fitPlay, 60));
+
+// ---------------------------------------------------------------- sending
+let stepAt = 0;
+function step(force) {
+  const now = performance.now(); if (!force && now - stepAt < 8) return; stepAt = now;
+  const gas = on.gas || (autoGas && !on.brake), key = steer.toFixed(2) + gas + on.brake + on.nitro;
+  if (force || (now - lastSent > 30 && key !== sent) || now - lastSent > 300) {
+    lastSent = now; sent = key; P.post({ t: force ? "pedal" : "aim", s: +steer.toFixed(3), g: gas ? 1 : 0, b: on.brake ? 1 : 0, n: on.nitro ? 1 : 0 });
+  }
+}
+function loop() { requestAnimationFrame(loop); step(); $("spin").setAttribute("transform", "rotate(" + (steer * 80).toFixed(1) + ")"); }
+for (const k of ["gas", "brake", "nitro"]) {
+  const el = $(k);
+  el.addEventListener("pointerdown", e => { e.preventDefault(); audio(); try { el.setPointerCapture(e.pointerId); } catch (_) {} on[k] = true; el.classList.add("down"); buzz(12); step(true); });
+  for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(t, () => { if (!on[k]) return; on[k] = false; el.classList.remove("down"); step(true); });
+}
+addEventListener("blur", () => { on.gas = on.brake = on.nitro = false; document.querySelectorAll(".down").forEach(x => x.classList.remove("down")); });
+$("item").addEventListener("pointerdown", e => { e.preventDefault(); audio(); buzz(25); P.post({ t: "item" }); });
+// the middle of the wheel is the horn. Without motion sensors, turn the drawn wheel with a finger.
+const art = $("wheelArt"), angleAt = e => { const r = art.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) / RAD; };
+art.addEventListener("pointerdown", e => {
+  audio(); const r = art.getBoundingClientRect(), d = Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+  if (d < r.width * .2 || P.gotOrient) { P.post({ t: "horn" }); buzz(40); tone(420, 420, .22, "square", .12); tone(530, 530, .22, "square", .1); return; }
+  drag = { a: angleAt(e), s: steer }; art.setPointerCapture(e.pointerId);
+});
+art.addEventListener("pointermove", e => { if (drag) { steer = clamp(drag.s + turn(angleAt(e) - drag.a) / 80, -1, 1); } });
+for (const t of ["pointerup", "pointercancel"]) art.addEventListener(t, () => { if (drag) { drag = null; steer = 0; } });
+
+const ITEMS = { rocket: "صاروخ!", oil: "زيت!", shield: "درع!", turbo: "توربو!" };
+const P = makePad({
+  from: "wheel", game: "cars", pages: GAME_PAGE, orient,
+  tap() {                                                // fill the screen and keep the page from turning, where the phone allows it
+    try { const d = document.documentElement; if (d.requestFullscreen && matchMedia("(pointer: coarse)").matches) d.requestFullscreen().then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape")).catch(() => {}); } catch (_) {}
+  },
+  entered() { fitPlay(); setTimeout(recenter, 500); setTimeout(recenter, 2500); requestAnimationFrame(loop); },
+  roster(me) {
+    if (!me) return;
+    $("place").textContent = me.place ? "المركز " + me.place + " · لفّة " + me.lap : ""; $("nitro").firstElementChild.style.width = Math.round((me.nitro || 0) * 100) + "%";
+    $("item").textContent = me.item ? ITEMS[me.item] : "السلاح"; $("item").classList.toggle("has", !!me.item);
+  },
+  message(m) {
+    if (m.t === "recenter") recenter();
+    if (m.t !== "ev") return;
+    if (m.k === "bump") { buzz(Math.round(30 + 90 * (m.s || .5))); tone(140, 60, .12, "square", .15); }
+    else if (m.k === "spin") { P.flash("bad"); buzz([120, 40, 120, 40, 120]); tone(700, 120, .6, "sawtooth", .15); P.status(m.text || "انفتلتي!"); }
+    else if (m.k === "item") { P.flash("good"); buzz([30, 30, 60]); tone(880, 1320, .2, "triangle", .2); P.status("معك " + ITEMS[m.item] + " اضغطي الزر الأصفر", 2600); $("item").textContent = ITEMS[m.item]; $("item").classList.add("has"); }
+    else if (m.k === "used") { $("item").textContent = "السلاح"; $("item").classList.remove("has"); }
+    else if (m.k === "boost") { P.flash("ice"); buzz([40, 20, 100]); tone(200, 900, .5, "sawtooth", .12); }
+    else if (m.k === "lap") { tone(784, 1175, .25, "triangle", .2); buzz(80); P.status(m.text, 2600); }
+    else if (m.k === "done") { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .18, "triangle", .22, i * .1)); buzz([80, 40, 80, 40, 200]); P.status(m.text, 6000); }
+  },
+  hint: phase => phase === "play" ? (P.gotOrient ? "لفّي الجوال مثل المقود" : "ما وصلنا ميلان الجوال — لفّي المقود بإصبعك") : "امسكي الجوال بالعرض بإيدينك الثنتين",
+});
+$("center").onclick = () => { recenter(); P.status("تم التوسيط ✔"); buzz(30); };
+const paintOpts = () => { $("auto").textContent = "البنزين: " + (autoGas ? "لحاله" : "بيدي"); $("sens").textContent = "المقود: " + SENS[sensIdx][0]; };
+$("auto").onclick = () => { autoGas = !autoGas; localStorage.setItem("wheelAuto", autoGas ? "1" : "0"); paintOpts(); };
+$("sens").onclick = () => { sensIdx = (sensIdx + 1) % SENS.length; localStorage.setItem("wheelSens", sensIdx); paintOpts(); };
+paintOpts(); P.auto();
+window.__pad = { P, get steer() { return steer; }, get base() { return base; }, get roll() { return roll; }, orient, recenter };   // for testing
+</script>
+</body>
+</html>

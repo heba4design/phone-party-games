@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سباق السيارات — الشاشة</title>
+<link rel="stylesheet" href="kit.css?v=1797138457">
+<link rel="stylesheet" href="theme.css?v=1797138457">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<canvas id="c" style="pointer-events:none"></canvas>
+<button id="homeBtn">الرئيسية</button>
+<div id="topBar" class="panel"><div id="modeLine"></div><div id="bigLine"></div></div>
+<div id="msg"></div>
+<button id="pauseBtn">إيقاف مؤقت (P)</button>
+<div id="pause" class="overlay"><div class="obox panel"><h1>إيقاف مؤقت</h1><div class="btns">
+  <button class="go" id="pResume">متابعة</button><button class="alt" id="pRestart">إعادة السباق</button><button class="alt" id="pMenu">القائمة</button></div></div></div>
+<div id="over" class="overlay"><div class="obox panel">
+  <div>انتهى السباق</div><div id="winner"></div><div id="ranks"></div>
+  <div class="btns"><button class="go" id="again">سباق ثاني</button><button class="alt" id="toMenu">القائمة والإعدادات</button></div>
+  <div class="hint">أو كل اللاعبين يضغطون «جاهز» في جوالاتهم</div></div></div>
+<div id="setup" class="overlay show">
+  <div class="box">
+    <div><div id="qr">جارٍ التحميل…</div><div id="url"></div></div>
+    <div>
+      <h1>سباق السيارات<span>لاعب أو لاعبين</span></h1>
+      <ol>
+        <li><b>امسك الجوال بالعرض بإيدينك</b> ولفّه مثل المقود.</li>
+        <li>إبهامك اليمين <b>بنزين ونيترو</b>، واليسار <b>فرامل ورجوع والسلاح</b>.</li>
+        <li><b>تفحيط:</b> بنزين وفرامل مع بعض وأنت تلف، ويتعبّى النيترو ويعطيك دفعة.</li>
+      </ol>
+      <div id="opts"></div>
+      <div id="players"></div>
+      <div class="btns"><button class="go" id="go">ابدأوا</button><button class="alt" id="addKey">+ لاعب بالكيبورد</button></div>
+      <div id="setupMsg"></div>
+      <div class="hint">صناديق «؟» فيها صاروخ أو زيت أو درع أو توربو · امشوا ورا سيارة عشان تسرعون · الكيبورد: الأسهم، Shift نيترو، Enter سلاح — والثاني WASD و F و G</div>
+    </div>
+  </div>
+</div>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797138457";</script>
+<script src="net.js?v=1797138457"></script>
+<script src="theme.js?v=1797138457"></script>
+<script src="voice.js?v=1797138457"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="kit.js?v=1797138457"></script>
+<script type="module">
+import { createRace, TRACKS, HALF, WALL } from "./cars3d.js?v=1797138457";
+const TAU = Math.PI * 2, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+// ------------------------------------------------------------------ settings
+// top: full speed in m/s, skill: how close the rivals get to it, help: how much the car straightens itself along the road
+const LEVELS = { easy: { top: 40, skill: .84, help: 1.5 }, mid: { top: 48, skill: .94, help: .8 }, hard: { top: 56, skill: 1.0, help: .25 } };
+const RIVALS = [["أبو سريع", "#ffd43b"], ["الصاروخ", "#51cf66"], ["نمّور", "#ff922b"], ["عاصفة", "#b36bff"]];
+const ITEM_TXT = { rocket: "صاروخ", oil: "زيت", shield: "درع", turbo: "توربو" };
+let race = null, THREE = null, T = null, cars = [], things = [], shots = [], gt = 0, raceT = 0, countdownEnd = 0, lastSec = -1, firstDone = 0, overAt = 0, built = "", demoA = 0, lastTrack = "";
+
+const K = makeKit({
+  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1797138457",
+  phoneUrl: info => info.url.replace("phone.html", "wheel.html") + "&v=1797138457",
+  defaults: { level: "easy", track: "any", laps: 3, rivals: 3 },
+  opts: [
+    { k: "track", label: "الحلبة", items: [["any", "مفاجأة"], ["desert", "الصحراء"], ["city", "المدينة"], ["snow", "الثلج"], ["island", "الجزيرة"], ["new", "طريق جديد كل مرة"]] },
+    { k: "level", label: "الصعوبة", items: [["easy", "سهلة"], ["mid", "متوسطة"], ["hard", "صعبة"]] },
+    { k: "laps", label: "اللفّات", items: [[2, "لفّتين"], [3, "3 لفّات"], [5, "5 لفّات"]] },
+    { k: "rivals", label: "منافسين", items: [[0, "بدون"], [3, "3 سيارات"], [4, "4 سيارات"]] },
+  ],
+  make: p => Object.assign(p, { in: { s: 0, g: 0, b: 0, n: 0 }, car: null }),
+  extra: p => { const c = p.car; return c && K.phase !== "setup" ? { place: c.place, lap: clamp(c.lap, 1, K.opts.laps), nitro: +c.nitro.toFixed(2), item: c.item || "" } : {}; },
+  message(p, m) {
+    if (m.t === "aim" || m.t === "pedal") p.in = { s: clamp(+m.s || 0, -1, 1), g: m.g ? 1 : 0, b: m.b ? 1 : 0, n: m.n ? 1 : 0 };
+    else if (m.t === "item" && p.car) useItem(p.car);
+    else if (m.t === "horn") sfx.horn(p.slot);
+  },
+  start: () => startRace(), menu: () => { clearCars(); buildTrack("island", "island"); },
+  pause: () => engines(true), optChanged: k => { if (k === "track" && race && K.phase === "setup") preview(); },
+  overlay: w => { $("topBar").style.display = w === null || w === "pause" ? "block" : "none"; },
+  key(code, on) { if (!on) return; const p = [...K.players.values()].find(q => q.kb === (code === "Enter" ? 1 : code === "KeyG" ? 2 : 9)); if (p && p.car) useItem(p.car); },
+});
+
+// ------------------------------------------------------------------ sound
+const sfx = {
+  tick: () => tone(440, 440, .22, "square", .08), go: () => tone(880, 880, .6, "square", .09),
+  bump: s => { noise(.18, 900, 120, .18 + .35 * s); tone(120, 50, .16, "square", .1 * s + .03); },
+  nitro: () => { noise(.7, 400, 4200, .22, "bandpass"); tone(160, 620, .5, "sawtooth", .06); },
+  box: () => jingle([784, 988, 1319, 1568], .06, "triangle", .11, .12), can: () => tone(900, 1700, .14, "triangle", .1),
+  rocket: () => { noise(.6, 3000, 500, .22, "bandpass"); tone(900, 200, .5, "sawtooth", .06); }, boom: () => { noise(.6, 1600, 60, .5); tone(90, 30, .5, "sine", .4); },
+  oil: () => tone(300, 90, .3, "sine", .15), shield: () => jingle([523, 784, 1047], .07, "sine", .12), slip: () => tone(900, 250, .6, "sawtooth", .07),
+  lap: () => jingle([659, 784, 1047], .1), last: () => jingle([784, 784, 1047, 1319], .11, "square", .07), win: () => jingle([523, 659, 784, 1047, 784, 1047, 1319], .12), jump: () => tone(260, 620, .35, "triangle", .12),
+  horn: i => { const f = i ? 370 : 440; tone(f, f, .28, "square", .07); tone(f * 1.26, f * 1.26, .28, "square", .06); }, pass: () => tone(600, 1100, .15, "triangle", .1),
+};
+// one quiet engine and one tyre squeal per player
+const motors = [];
+function engines(off) {
+  if (!AC) return;
+  K.ordered().forEach((p, i) => {
+    let m = motors[i];
+    if (!m) {
+      const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), v = AC.createGain(), n = AC.createBufferSource(), nf = AC.createBiquadFilter(), nv = AC.createGain();
+      o.type = "sawtooth"; o2.type = "square"; f.type = "lowpass"; v.gain.value = nv.gain.value = 0; n.buffer = noiseBuf; n.loop = true; nf.type = "bandpass"; nf.frequency.value = 1500; nf.Q.value = 5;
+      o.connect(f); o2.connect(f); f.connect(v).connect(master); n.connect(nf).connect(nv).connect(master); o.start(); o2.start(); n.start(); m = motors[i] = { o, o2, f, v, nv };
+    }
+    const c = p.car, on = !off && c && (K.phase === "play" || K.phase === "countdown") && !K.paused, t = AC.currentTime, s = c ? Math.abs(c.v) : 0, gear = Math.min(4, Math.floor(s / 11)), r = (s - gear * 11) / 11, hz = 52 + r * 46 + gear * 13 + (c && c.boost > 0 ? 25 : 0);
+    m.o.frequency.setTargetAtTime(hz, t, .05); m.o2.frequency.setTargetAtTime(hz / 2, t, .05); m.f.frequency.setTargetAtTime(260 + s * 14, t, .05); m.v.gain.setTargetAtTime(on ? .045 + (c.gas ? .02 : 0) : 0, t, .06); m.nv.gain.setTargetAtTime(on && c.drift && c.air <= 0 ? .09 : 0, t, .05);
+  });
+  for (let i = K.players.size; i < motors.length; i++) { motors[i].v.gain.value = 0; motors[i].nv.gain.value = 0; }
+}
+
+// ------------------------------------------------------------------ the track and what lies on it
+function buildTrack(id, themeId) {
+  const key = id + themeId; if (key !== built || id === "new") { T = race.buildWorld(id, themeId); built = key; }
+  race.clearThings(); race.clearDust(); things = []; shots = []; mini = null; return T;
+}
+function preview() { const t = K.opts.track, th = TRACKS[t] ? t : "island"; buildTrack(th, th); }
+function furnish() {
+  const L = T.L, flat = (s, n, m) => { let w = 0; for (let d = -n; d <= m; d += 4) w = Math.max(w, Math.abs(race.sample(s + d).k)); return w; };
+  const add = (kind, s, off, lift) => { const p = race.place(s, off); things.push({ kind, s: (s % L + L) % L, off, x: p.x, y: p.y, z: p.z, mesh: race.addThing(kind, p, lift), back: 0, lift }); };
+  const taken = [], free = (s, r) => taken.every(q => Math.abs(wrapS(s - q)) > r), take = s => { taken.push(s); return s; };
+  // the straightest places get the ramps, then boxes, boost pads and cans are spread around the lap
+  const cand = Array.from({ length: Math.floor(L / 12) }, (_, i) => i * 12).filter(s => s > 70 && s < L - 70).map(s => [flat(s, 20, 70), s]).sort((a, b) => a[0] - b[0]);
+  let ramps = 0; for (const [k, s] of cand) if (k < 1 / 110 && free(s, 220) && ramps < 2) { add("ramp", s, pick([-3.6, 0, 3.6]), 0); take(s); ramps++; }
+  for (let i = 0, n = Math.round(L / 260); i < n; i++) { let s = 90 + i * (L - 130) / n + rnd(0, 30); for (let k = 0; k < 8 && !free(s, 40); k++) s += 14; take(s); for (const o of [-5.2, -1.75, 1.75, 5.2]) add("box", s, o, 1.5); }
+  for (let i = 0, n = Math.round(L / 240); i < n; i++) { let s = 170 + i * (L - 200) / n + rnd(0, 40); for (let k = 0; k < 12 && (!free(s, 34) || flat(s, 0, 45) > 1 / 60); k++) s += 12; take(s); add("pad", s, pick([-4.4, 0, 4.4]), .13); }
+  for (let i = 0, n = Math.round(L / 150); i < n; i++) { let s = 50 + i * L / n + rnd(0, 40); for (let k = 0; k < 8 && !free(s, 24); k++) s += 10; const o = rnd(-5, 5); for (let j = 0; j < 4; j++) add("can", s + j * 5, o, .85); }
+}
+const wrapS = d => { const L = T.L; d = ((d % L) + L) % L; return d > L / 2 ? d - L : d; };
+
+// ------------------------------------------------------------------ cars
+function makeCar(p, i, color, name, slot) {
+  const row = Math.floor(slot / 2), s = -8 - slot * 5.5, q = race.place(s, slot % 2 ? 3 : -3), c = { id: p ? p.id : "bot" + i, id2: i * 2.1, p, bot: !p, name, color, x: q.x, y: q.y, z: q.z, h: q.h, vh: q.h, v: 0, vy: 0, air: 0, s: ((s % T.L) + T.L) % T.L, off: slot % 2 ? 3 : -3, prog: s, lap: 1, st: 0,
+    roadY: q.y, slope: q.slope, pitch: q.slope, nitro: .35, boost: 0, shield: 0, spin: 0, item: null, rolling: 0, drift: false, driftT: 0, hold: 0, place: slot + 1, done: 0, lapAt: 0, best: 0, wrong: 0, stuck: 0, shake: 0, fov: 62, camH: q.h, msg: "", msgT: 0, lane: rnd(-3, 3), laneT: 0, think: rnd(1, 4), skill: 1, lift: 0, hits: 0, gas: 0, lastPlace: slot + 1, draft: 0, row };
+  c.mesh = race.makeCar(color, name, i + 1, i); return c;
+}
+function clearCars() { for (const c of cars) race.dropCar(c.mesh); cars = []; for (const p of K.players.values()) p.car = null; }
+const say = (c, text, big) => { c.msg = text; c.msgT = big ? 2 : 1.4; c.msgBig = !!big; };
+const ev = (c, o) => { if (c.p) { o.t = "ev"; K.tell(c.p, o); } };
+// how fast a bend of this curvature can be taken without sliding wide
+const turnRate = v => 2.15 * clamp(v / 9, 0, 1) / (1 + (v / 40) ** 2);
+const bendSpeed = k => { k = Math.abs(k); if (k < .004) return 99; let v = 8; while (v < 70 && v * k < turnRate(v) * .86) v += 1.5; return v; };
+
+function think(c, dt) {                                  // what a rival does with the wheel and the pedals
+  const ahead = 9 + c.v * .42, p = race.sample(c.s + ahead), best = Math.max(...cars.filter(q => q.p).map(q => q.prog), -1e9);
+  c.laneT -= dt; if (c.laneT <= 0) { c.laneT = rnd(1.5, 4); c.lane = clamp(rnd(-4.5, 4.5) - race.sample(c.s + 45).k * -120, -5, 5); }
+  let lane = c.lane;
+  for (const q of cars) if (q !== c) { const d = wrapS(q.s - c.s); if (d > 0 && d < 16 && Math.abs(q.off - lane) < 2.6) lane = q.off > 0 ? q.off - 3.6 : q.off + 3.6; }
+  for (const o of things) if (o.kind === "oil") { const d = wrapS(o.s - c.s); if (d > 0 && d < 30 && Math.abs(o.off - lane) < 2.6) lane = o.off > 0 ? o.off - 4 : o.off + 4; }
+  const tx = p.x - p.tz * lane, tz = p.z + p.tx * lane, d = wrap(Math.atan2(tx - c.x, tz - c.z) - c.h);
+  let safe = 99; for (let k = 6; k < 12 + c.v * 1.25; k += 7) safe = Math.min(safe, bendSpeed(race.sample(c.s + k).k) + k * .16);
+  const gap = best > -1e8 ? best - c.prog : 0; c.pace = c.skill * (1 + clamp(gap / 320, -.13, .16)) * (c.done ? .8 : 1);
+  if (c.item && (c.think -= dt) < 0) { c.think = rnd(2, 6); if (c.item !== "rocket" || cars.some(q => q !== c && wrapS(q.s - c.s) > 8 && wrapS(q.s - c.s) < 90)) useItem(c); }
+  return { s: clamp(-d * 2.6, -1, 1), g: c.v < safe * .97 ? 1 : 0, b: c.v > safe * 1.1 ? 1 : 0, n: c.nitro > .75 && safe > 60 ? 1 : 0 };
+}
+function keysOf(p) {
+  const k = K.keys, [l, r, u, d, n] = p.kb === 1 ? ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ShiftRight"] : ["KeyA", "KeyD", "KeyW", "KeyS", "KeyF"];
+  return { s: (k[r] ? 1 : 0) - (k[l] ? 1 : 0), g: k[u] ? 1 : 0, b: k[d] ? 1 : 0, n: k[n] || (p.kb === 1 && k.ShiftLeft) ? 1 : 0 };
+}
+const L_ = {}, A_ = {};
+function drive(c, dt) {
+  const lv = LEVELS[K.opts.level], auto = !c.p || c.done; let u = auto ? think(c, dt) : c.p.kb ? keysOf(c.p) : c.p.in;
+  if (c.p && !c.done && !c.p.kb && !K.online(c.p)) u = { s: 0, g: 0, b: 0, n: 0 };
+  let top = lv.top * (auto ? c.pace || .9 : 1); c.gas = u.g;
+  c.spin = Math.max(0, c.spin - dt); c.shield = Math.max(0, c.shield - dt); c.shake = Math.max(0, c.shake - dt * 2.5); c.msgT -= dt;
+  const was = c.boost; c.boost = Math.max(0, c.boost - dt);
+  const want = Math.sign(u.s) * Math.abs(u.s) ** 1.2; c.st += (want - c.st) * Math.min(1, dt * (c.p && c.p.kb ? 6 : 12));
+  const ground = c.air <= 0, offroad = Math.abs(c.off) > HALF + .6; c.rough = offroad && ground;
+  // nitro: hold to burn
+  if (u.n && c.nitro > .02 && !c.spin) { if (!c.burn) { if (c.nitro < .12) u.n = 0; else { c.burn = true; if (c.p) { sfx.nitro(); ev(c, { k: "boost" }); VO.say("turbo", { chance: .3, every: 70 }); } } } if (c.burn) { c.nitro = Math.max(0, c.nitro - dt * .42); c.boost = Math.max(c.boost, .12); } } else c.burn = false;
+  if (c.boost > 0) top *= 1.34; if (c.rough && c.boost <= 0) top *= .55; top *= 1 + c.draft * .07;
+  // sliding on purpose: brake and gas together in a bend
+  const canDrift = ground && u.g && u.b && c.v > 15 && Math.abs(c.st) > .22 && !c.spin;
+  if (canDrift && !c.drift) { c.drift = true; c.driftT = 0; }
+  if (c.drift) { c.driftT += dt; c.nitro = Math.min(1, c.nitro + dt * .24); if (!canDrift) { c.drift = false; if (c.driftT > .9) { c.boost = Math.max(c.boost, c.driftT > 2 ? 1.1 : .6); if (c.p) { sfx.nitro(); say(c, c.driftT > 2 ? "تفحيط أسطوري!" : "تفحيطة حلوة!"); ev(c, { k: "boost" }); if (c.driftT > 2) VO.say("good", { chance: .5, every: 45 }); } } } }
+  // speed
+  if (c.spin > 0) c.v *= 1 - dt * 1.8;
+  else if (ground) {
+    if (u.g && c.v >= -1 && (!u.b || c.drift)) { const a = c.boost > 0 ? 46 : 25; c.v += c.v < top ? a * Math.max(.05, 1 - c.v / top) * dt * 1.15 : -(c.v - top) * 1.6 * dt; }
+    else if (u.b) { if (c.v > .5) c.v = Math.max(0, c.v - 40 * dt); else c.v = Math.max(-11, c.v - 14 * dt); }
+    else if (u.g) c.v += 30 * dt; else c.v -= Math.sign(c.v) * Math.min(Math.abs(c.v), (3 + Math.abs(c.v) * .3) * dt);
+    if (c.boost > 0 && u.g === 0) c.v = Math.min(top, c.v + 18 * dt);
+    c.v -= c.slope * 7 * dt * (u.g ? .5 : 1); c.v *= 1 - Math.abs(c.st) * (c.drift ? .12 : .16) * dt;
+  }
+  // turning
+  let yaw = c.st * turnRate(Math.abs(c.v)) * (c.drift ? 1.5 : 1) * (c.rough ? .85 : 1) * (ground ? 1 : .35) * (c.v < 0 ? -1 : 1); if (c.spin > 0) yaw = 0;
+  c.h = wrap(c.h - yaw * dt);
+  race.sample(c.s + Math.max(0, c.v) * .22, A_);
+  if (!auto && c.v > 6 && ground && !c.spin) { const d = wrap(A_.h - c.h); if (Math.abs(d) < 1) c.h += d * lv.help * dt * (1 - Math.min(1, Math.abs(c.st) * 1.3)); }
+  if (c.v >= 0) c.vh += wrap(c.h - c.vh) * Math.min(1, dt * (c.drift ? 3.2 : 9)); else c.vh = c.h;
+  c.x += Math.sin(c.vh) * c.v * dt; c.z += Math.cos(c.vh) * c.v * dt;
+  // where that is on the road
+  race.locate(c.x, c.z, c.s, L_); const ds = wrapS(L_.s - c.s); c.prog += ds; c.s = ((L_.s % T.L) + T.L) % T.L; c.off = L_.off; c.roadY = L_.y - (Math.abs(c.off) > HALF ? Math.min(.18, (Math.abs(c.off) - HALF) * .03) : 0); c.slope = L_.slope * Math.cos(wrap(c.h - L_.h));
+  if (Math.abs(c.off) > WALL - 1) {                      // the fence: slide along it, and lose speed when hitting it hard
+    const sd = Math.sign(c.off), over = Math.abs(c.off) - (WALL - 1); c.x -= -L_.tz * sd * over; c.z -= L_.tx * sd * over; c.off = sd * (WALL - 1);
+    const rel = wrap(c.vh - L_.h), out = -Math.sin(rel) * sd * Math.abs(c.v) * (c.v < 0 ? -1 : 1);
+    if (out > 0) {
+      const way = Math.abs(rel) < Math.PI / 2 ? L_.h : L_.h + Math.PI, hard = clamp(out / 22, 0, 1); c.vh = way + wrap(c.vh - way) * .15; c.h += wrap(way - c.h) * (.25 + hard * .35); c.v *= 1 - .12 * dt - hard * .55;
+      if (out > 5) { for (let i = 0; i < 10; i++) race.puff(c.x - L_.tz * sd, c.y + .6, c.z + L_.tx * sd, rnd(-5, 5), rnd(1, 6), rnd(-5, 5), pick(["#ffd43b", "#ff922b", "#ffffff"]), .25, .5, 0, 9); if (c.p && !c.done) { c.shake = hard; sfx.bump(hard); ev(c, { k: "bump", s: +hard.toFixed(2) }); if (hard > .45) VO.say("wall", { chance: .5, every: 40 }); } }
+    }
+  }
+  // up and down
+  if (c.air > 0) { c.air += dt; c.vy -= 19 * dt; c.y += c.vy * dt; c.pitch = c.vy * .022; if (c.y <= c.roadY) { c.y = c.roadY; if (c.p && c.vy < -6) { c.shake = .4; sfx.bump(.4); ev(c, { k: "bump", s: .4 }); } c.air = 0; c.vy = 0; for (let i = 0; i < 12; i++) race.puff(c.x, c.y + .2, c.z, rnd(-6, 6), rnd(0, 2), rnd(-6, 6), "#d9c7ad", .7, .6, 1.5); } }
+  else { c.y = c.roadY + c.lift; c.pitch += (c.slope - c.pitch) * Math.min(1, dt * 12); }
+  // dust, smoke, marks
+  const bx = -Math.sin(c.h) * 1.36, bz = -Math.cos(c.h) * 1.36, rx = -Math.cos(c.h) * .92, rz = Math.sin(c.h) * .92, A = [c.x + bx + rx, c.z + bz + rz], B = [c.x + bx - rx, c.z + bz - rz];
+  if (ground && (c.drift || c.spin > 0 || (u.b && c.v > 14 && !c.drift))) {
+    if (c.ta) { race.skidMark(c.ta, A, c.roadY + .075); race.skidMark(c.tb, B, c.roadY + .075); } c.ta = A; c.tb = B;
+    if (c.drift) { const col = c.driftT > 2 ? "#ff5fd0" : c.driftT > .9 ? "#5ff0ff" : "#ffd43b"; for (const q of [A, B]) { race.puff(q[0], c.y + .25, q[1], rnd(-2, 2), rnd(1, 4), rnd(-2, 2), col, .2, .35, 0, 8); if (Math.random() < .5) race.puff(q[0], c.y + .3, q[1], rnd(-1, 1), rnd(.5, 1.5), rnd(-1, 1), "#e8e8ee", 1, .7, 2.4); } }
+  } else c.ta = null;
+  if (c.rough && Math.abs(c.v) > 8 && Math.random() < .5) race.puff(pick([A, B])[0], c.y + .2, pick([A, B])[1], rnd(-1, 1), rnd(1, 3), rnd(-1, 1), pick(DUST[theme()]), rnd(.7, 1.4), .8, 2);
+  if (c.boost > 0 && Math.random() < .8) race.puff(c.x + bx * 1.9, c.y + .5, c.z + bz * 1.9, rnd(-1, 1), rnd(0, 1), rnd(-1, 1), pick(["#5ff0ff", "#ffffff", "#ffb14a"]), .5, .35, 1);
+  // laps
+  const lap = Math.floor(c.prog / T.L) + 1;
+  if (lap > c.lap && !c.done) {
+    const time = raceT - c.lapAt; c.lapAt = raceT; c.best = c.best ? Math.min(c.best, time) : time; c.lap = lap;
+    if (lap > K.opts.laps) finish(c); else if (c.p) { const last = lap === K.opts.laps; say(c, last ? "آخر لفّة!" : "اللفّة " + lap, true); last ? sfx.last() : sfx.lap(); ev(c, { k: "lap", text: last ? "آخر لفّة! ادعسي!" : "لفّتك " + clock(time) }); }
+  }
+  // going the wrong way, or stuck: help the player back
+  if (c.p && !c.done) {
+    const back = Math.cos(wrap(c.h - L_.h)) < -.3 && c.v > 4; c.wrong = back ? c.wrong + dt : 0; if (c.wrong > 1) say(c, "عكس الاتجاه! لفّوا", true);
+    if (c.wrong > 4) reset(c);
+  }
+  c.stuck = u.g && Math.abs(c.v) < 2.5 && raceT > 3 ? c.stuck + dt : 0; if (c.stuck > 2) reset(c);
+}
+const DUST = { desert: ["#e0a05c", "#f0bd7c"], city: ["#6a6390", "#4a4570"], snow: ["#ffffff", "#dcebf8"], island: ["#e9d79a", "#8fc46a"] };
+const theme = () => curTheme; let curTheme = "island";
+function reset(c) { const q = race.place(c.s, 0); Object.assign(c, { x: q.x, z: q.z, y: q.y, h: q.h, vh: q.h, v: 8, stuck: 0, wrong: 0, spin: 0, air: 0, vy: 0, shield: 2 }); if (c.p) c.camH = q.h; }
+function spinOut(c, text) {
+  if (c.shield > 0) { c.shield = Math.min(c.shield, .4); if (c.p) { say(c, "الدرع حماك!"); sfx.shield(); } return false; }
+  if (c.spin > 0) return false; c.spin = 1.15; c.v *= .35; c.drift = false; c.boost = 0; c.shake = 1; c.hits++; if (c.p) { say(c, text); sfx.slip(); ev(c, { k: "spin", text }); VO.say("bad", { chance: .4, every: 40 }); } return true;
+}
+
+// ------------------------------------------------------------------ the weapons
+function useItem(c) {
+  if (!c.item || c.rolling > 0 || c.spin > 0 || K.phase !== "play" || K.paused || c.done) return;
+  const it = c.item; c.item = null; ev(c, { k: "used" });
+  if (it === "turbo") { c.boost = 1.9; if (c.p) { sfx.nitro(); say(c, "توربو!"); ev(c, { k: "boost" }); VO.say("turbo", { chance: .4, every: 60 }); } }
+  else if (it === "shield") { c.shield = 7; if (c.p) { sfx.shield(); say(c, "درع!"); } }
+  else if (it === "oil") { const s = c.s - 5, p = race.place(s, c.off); things.push({ kind: "oil", s: ((s % T.L) + T.L) % T.L, off: c.off, x: p.x, y: p.y, z: p.z, mesh: race.addThing("oil", p, .14), from: c, age: 0 }); if (c.p) sfx.oil(); }
+  else if (it === "rocket") { const p = race.place(c.s + 3, c.off); shots.push({ s: c.s + 3, off: c.off, from: c, t: 0, mesh: race.addThing("rocket", p, .9) }); if (c.p) sfx.rocket(); for (const q of cars) if (q.p && q !== c && wrapS(q.s - c.s) > 0 && wrapS(q.s - c.s) < 120) say(q, "انتبه! صاروخ وراك"); }
+}
+function stepShots(dt) {
+  for (const r of shots) {
+    r.t += dt; const old = r.s; r.s += (LEVELS[K.opts.level].top * 1.34 + 30) * dt; let aim = null, d0 = 130;
+    for (const c of cars) if (c !== r.from) { const d = wrapS(c.s - old); if (d > -1 && d < d0) { d0 = d; aim = c; } }
+    if (aim) r.off += clamp(aim.off - r.off, -13 * dt, 13 * dt);
+    const p = race.place(r.s, r.off); r.mesh.position.set(p.x, p.y + .9, p.z); r.mesh.rotation.y = p.h; r.mesh.rotation.z += dt * 9;
+    for (let i = 0; i < 2; i++) race.puff(p.x, p.y + .9, p.z, rnd(-1, 1), rnd(-.5, 1), rnd(-1, 1), pick(["#ffb14a", "#ffffff", "#ee4a12"]), .7, .5, 1.6);
+    for (const c of cars) if (c !== r.from && !r.dead && wrapS(c.s - old) > -2.5 && wrapS(c.s - r.s) < 2.5 && Math.abs(c.off - r.off) < 2 && c.air < .25) {
+      r.dead = true; if (K.players.size) sfx.boom(); for (let i = 0; i < 34; i++) race.puff(c.x, c.y + .8, c.z, rnd(-9, 9), rnd(1, 11), rnd(-9, 9), pick(["#ffd43b", "#ff922b", "#ee4a12", "#555555"]), rnd(.6, 1.7), rnd(.4, .9), 1.4, 12);
+      if (spinOut(c, "صادك صاروخ!") && r.from.p) { say(r.from, "صدته!", true); ev(r.from, { k: "boost" }); VO.say("good", { chance: .4, every: 40 }); }
+    }
+    if (r.t > 3.2) r.dead = true; if (r.dead) race.dropThing(r.mesh);
+  }
+  shots = shots.filter(r => !r.dead);
+}
+function stepThings(dt, t) {
+  for (const o of things) {
+    if (o.kind === "box") { o.mesh.rotation.y += dt * 1.6; o.mesh.rotation.x = .4; o.mesh.position.y = o.y + 1.5 + Math.sin(t * 2.5 + o.off) * .18; } else if (o.kind === "can") o.mesh.rotation.y += dt * 3;
+    if (o.back > 0) { o.back -= dt; o.mesh.visible = o.back <= 0; continue; } if (o.kind === "oil") o.age += dt;
+    for (const c of cars) {
+      const d = wrapS(c.s - o.s), w = Math.abs(c.off - o.off); if (d < -9 || d > 9) continue;
+      if (o.kind === "box" && Math.abs(d) < 2.2 && w < 1.9 && c.air < .4) { o.back = 5; o.mesh.visible = false; for (let i = 0; i < 14; i++) race.puff(o.x, o.y + 1.4, o.z, rnd(-5, 5), rnd(0, 7), rnd(-5, 5), pick(["#ff4fa3", "#ffc23d", "#ffffff"]), .35, .6, 0, 10); if (!c.item && !(c.rolling > 0)) { c.rolling = .9; if (c.p) sfx.box(); } break; }
+      if (o.kind === "can" && Math.abs(d) < 1.8 && w < 1.8 && c.air < .4) { o.back = 8; o.mesh.visible = false; c.nitro = Math.min(1, c.nitro + .09); if (c.p && !c.done) sfx.can(); break; }
+      if (o.kind === "pad" && Math.abs(d) < 3.6 && w < 2.8 && c.air <= 0 && c.boost < .5) { c.boost = 1.1; c.v = Math.max(c.v, LEVELS[K.opts.level].top * .95); if (c.p && !c.done) { sfx.nitro(); ev(c, { k: "boost" }); } }
+      if (o.kind === "oil" && Math.abs(d) < 2.2 && w < 2.2 && c.air <= 0 && (c !== o.from || o.age > 1)) { o.gone = true; if (spinOut(c, "زيت! انزلقت") && o.from.p && o.from !== c) say(o.from, c.name + " زلق بزيتك!"); break; }
+    }
+    if (o.kind === "oil" && o.age > 40) o.gone = true; if (o.gone) race.dropThing(o.mesh);
+  }
+  things = things.filter(o => !o.gone);
+  for (const c of cars) {
+    let lift = 0; for (const o of things) if (o.kind === "ramp") { const d = wrapS(c.s - o.s); if (d > 0 && d < 7 && Math.abs(c.off - o.off) < 3.1) lift = d / 7 * 1.7; }
+    if (c.lift > .6 && lift === 0 && c.air <= 0) { if (c.v > 14) { c.y = c.roadY + c.lift; c.vy = 3.5 + c.v * .155; c.air = .01; if (c.p && !c.done) { sfx.jump(); say(c, "طيران!"); c.nitro = Math.min(1, c.nitro + .12); } } }
+    c.lift = lift; if (lift > 0) c.pitch = .24;
+    if (c.rolling > 0) { c.rolling -= dt; if (c.rolling <= 0) { const n = cars.length, f = n < 2 ? 0 : (c.place - 1) / (n - 1); const bag = n < 2 ? ["turbo", "turbo", "shield"] : f < .2 ? ["oil", "oil", "shield", "shield", "turbo"] : f < .7 ? ["rocket", "rocket", "oil", "turbo", "shield"] : ["rocket", "turbo", "turbo", "rocket"]; c.item = pick(bag); c.think = rnd(1, 5); ev(c, { k: "item", item: c.item }); } }
+  }
+}
+function crashes() {                                     // cars are round when they touch
+  for (let i = 0; i < cars.length; i++) for (let j = i + 1; j < cars.length; j++) {
+    const a = cars[i], b = cars[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz); if (d > 2.5 || d < .01 || Math.abs(a.y - b.y) > 1.6) continue;
+    const nx = dx / d, nz = dz / d, o = (2.5 - d) / 2; a.x -= nx * o; a.z -= nz * o; b.x += nx * o; b.z += nz * o;
+    const rel = (Math.sin(a.vh) * a.v - Math.sin(b.vh) * b.v) * nx + (Math.cos(a.vh) * a.v - Math.cos(b.vh) * b.v) * nz;
+    if (rel <= 0) continue; const fa = Math.sin(a.vh) * nx + Math.cos(a.vh) * nz, fb = Math.sin(b.vh) * nx + Math.cos(b.vh) * nz; a.v -= rel * fa * .55; b.v += rel * fb * .55; a.vh += (Math.cos(a.vh) * nx - Math.sin(a.vh) * nz) * -.05; b.vh += (Math.cos(b.vh) * nx - Math.sin(b.vh) * nz) * .05;
+    if (a.shield > 0 && b.shield <= 0) spinOut(b, "صدمك الدرع!"); else if (b.shield > 0 && a.shield <= 0) spinOut(a, "صدمك الدرع!");
+    if (rel > 4) for (const c of [a, b]) if (c.p && !c.done && gt - (c.bumpAt || 0) > .3) { c.bumpAt = gt; const s = clamp(rel / 20, .15, 1); c.shake = Math.max(c.shake, s * .7); sfx.bump(s); ev(c, { k: "bump", s: +s.toFixed(2) }); }
+  }
+}
+function ranks(dt) {
+  const l = cars.slice().sort((a, b) => (a.done || 1e9) - (b.done || 1e9) || b.prog - a.prog); l.forEach((c, i) => { c.place = i + 1; });
+  for (const c of cars) {
+    if (c.place !== c.lastPlace) { if (c.p && !c.done && raceT > 5 && gt - (c.rankAt || 0) > 1.2) { c.rankAt = gt; if (c.place < c.lastPlace) { sfx.pass(); say(c, c.place === 1 ? "أنت الأول!" : "تجاوزت!", c.place === 1); if (c.place === 1) VO.say("good", { chance: .35, every: 50 }); } } c.lastPlace = c.place; }
+    let dr = 0; for (const q of cars) if (q !== c) { const d = wrapS(q.s - c.s); if (d > 3 && d < 17 && Math.abs(q.off - c.off) < 1.7 && c.v > 24) dr = 1; } c.draft += (dr - c.draft) * Math.min(1, dt * 2); if (c.draft > .6 && !c.done) c.nitro = Math.min(1, c.nitro + dt * .06);
+  }
+}
+
+// ------------------------------------------------------------------ a race
+function startRace() {
+  if (!race) { $("setupMsg").textContent = "لحظة، السباق يتحمّل…"; return; }
+  clearCars(); const names = Object.keys(TRACKS), o = K.opts; let id = o.track, th = id;
+  if (id === "any") { id = pick(names.filter(n => n !== lastTrack)); lastTrack = id; th = id; } else if (id === "new") th = pick(names.filter(n => n !== lastTrack)), lastTrack = th;
+  curTheme = th; buildTrack(id, th); furnish();
+  const team = K.ordered(), bots = RIVALS.slice(0, o.rivals), sk = LEVELS[o.level].skill;
+  bots.forEach(([n, col], i) => { const c = makeCar(null, i + 2, col, n, i); c.skill = sk * (1.02 - i * .025); cars.push(c); });
+  team.forEach((p, i) => { p.in = { s: 0, g: 0, b: 0, n: 0 }; p.car = makeCar(p, i, p.color, p.name, bots.length + i); cars.push(p.car); });
+  raceT = 0; firstDone = 0; shots = []; K.phase = "countdown"; countdownEnd = performance.now() + 3900; lastSec = -1; mini = null; VO.stop(); VO.say("start", { must: true }); K.send({ t: "recenter" }); K.overlay(null); K.refresh();
+}
+const clock = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1); };
+function finish(c) {
+  c.done = raceT; if (!c.p) return; ranks(0); if (!firstDone) firstDone = raceT;
+  const t = c.place === 1 ? "الأول!" : "المركز " + c.place; say(c, t, true); c.msgT = 4; sfx.win(); ev(c, { k: "done", text: "خلّصتي السباق — " + t }); for (let i = 0; i < 90; i++) race.puff(c.x + rnd(-6, 6), c.y + rnd(3, 9), c.z + rnd(-6, 6), rnd(-4, 4), rnd(0, 6), rnd(-4, 4), pick(["#ff4fa3", "#ffc23d", "#35c8ff", "#8dff9f", "#ffffff"]), .4, rnd(1, 2.2), 0, 6);
+}
+function results() {
+  ranks(0); const l = cars.slice().sort((a, b) => a.place - b.place), hum = cars.filter(c => c.p).sort((a, b) => a.place - b.place), w = hum[0];
+  const key = "carBest" + lastKey(), old = +(localStorage.getItem(key) || 0); let rec = false; for (const c of hum) if (c.best && (!+(localStorage.getItem(key) || 0) || c.best < +localStorage.getItem(key))) { localStorage.setItem(key, c.best.toFixed(2)); rec = !!old; }
+  K.results(hum.length > 1 ? "الفايز: " + w.name : w.place === 1 ? "أنت الأول!" : "المركز " + w.place, w.color, l.map(c => ({ color: c.color, name: c.name + (c.p ? "" : " (كمبيوتر)"), note: c.best ? "أسرع لفّة " + clock(c.best) + (rec && c === hum.slice().sort((a, b) => a.best - b.best)[0] ? " · رقم قياسي جديد!" : "") : "ما كمّل لفّة", score: c.done ? clock(c.done) : c.p ? "ما كمّل" : clock(raceT + (T.L * K.opts.laps - c.prog) / Math.max(12, c.prog / raceT)) })));
+  if (hum.length > 1) VO.finish({ players: 2, still: () => K.phase === "over" }); else if (w.place === 1) VO.say("good", { must: true }); else VO.finish({ players: 1, still: () => K.phase === "over" });
+}
+const lastKey = () => K.opts.track === "new" ? "new" : built;
+function step(dt) {                                      // one tick of the race
+  gt += dt; if (K.phase !== "play") return; raceT += dt;
+  for (const c of cars) drive(c, dt); crashes(); stepThings(dt, gt); stepShots(dt); ranks(dt);
+  const hum = cars.filter(c => c.p);
+  if (hum.length && !overAt && (hum.every(c => c.done) ? raceT - Math.max(...hum.map(c => c.done)) > 4 : firstDone && raceT - firstDone > 35)) { engines(true); results(); }
+}
+
+// ------------------------------------------------------------------ cameras and the display over them
+const cv = $("c"), g = cv.getContext("2d"); let W = 0, H = 0, DPR = 1, mini = null;
+function resize() { DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; if (race) race.resize(W, H); }
+addEventListener("resize", resize);
+function cameraOf(c, dt, wide) {
+  const V = race.V3, spin = c.done ? gt * .5 : 0; c.camH += wrap((c.v < -2 ? c.h : c.vh + wrap(c.h - c.vh) * .4) - c.camH) * Math.min(1, dt * 6); c.fov += (60 + Math.max(0, c.v) * .22 + (c.boost > 0 ? 11 : 0) - c.fov) * Math.min(1, dt * 4);
+  const h = c.camH + spin, back = (wide ? 7.4 : 8.4) + Math.max(0, c.v) * .018, sx = Math.sin(h), sz = Math.cos(h), q = c.shake * .45, up = 3.1 + (c.done ? 1 : 0); c.camY = c.camY === undefined ? c.y : c.camY + (c.y - c.camY) * Math.min(1, dt * 9);
+  return { eye: new V(c.x - sx * back + rnd(-q, q), c.camY + up - c.slope * back * .8 + rnd(-q, q), c.z - sz * back + rnd(-q, q)), look: new V(c.x + sx * 7, c.camY + 1.35 + c.slope * 6, c.z + sz * 7), fov: c.fov * (wide ? 1 : 1.06), roll: c.st * c.v * .0028, mine: c.mesh };
+}
+const font = px => Math.round(px) + "px Lalezar, 'Segoe UI', Tahoma, sans-serif";
+function label(text, x, y, px, color, align = "center") { g.font = font(px); g.textAlign = align; g.textBaseline = "middle"; g.lineJoin = "round"; g.strokeStyle = "#2b1206"; g.lineWidth = px * .2; g.strokeText(text, x, y); g.fillStyle = color; g.fillText(text, x, y); }
+function itemIcon(k, x, y, s) {
+  g.save(); g.translate(x, y); g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#2b1206"; g.lineWidth = 4;
+  const path = (pts, c) => { g.beginPath(); for (const [a, b] of pts) g.lineTo(a * s, b * s); g.closePath(); g.fillStyle = c; g.fill(); g.stroke(); };
+  if (k === "rocket") { g.rotate(.7); path([[-.22, .5], [-.22, -.35], [0, -.8], [.22, -.35], [.22, .5]], "#fff4e4"); path([[-.22, .1], [-.55, .6], [-.22, .5]], "#ee2a1a"); path([[.22, .1], [.55, .6], [.22, .5]], "#ee2a1a"); path([[-.14, .55], [0, .95], [.14, .55]], "#ffc23d"); }
+  else if (k === "oil") { g.beginPath(); g.moveTo(0, -s * .8); g.bezierCurveTo(s * .2, -s * .3, s * .6, 0, s * .6, s * .3); g.arc(0, s * .28, s * .6, 0, Math.PI); g.bezierCurveTo(-s * .6, 0, -s * .2, -s * .3, 0, -s * .8); g.fillStyle = "#4a2a66"; g.fill(); g.stroke(); }
+  else if (k === "shield") { g.beginPath(); g.moveTo(0, -s * .8); g.lineTo(s * .62, -s * .5); g.quadraticCurveTo(s * .62, s * .45, 0, s * .85); g.quadraticCurveTo(-s * .62, s * .45, -s * .62, -s * .5); g.closePath(); g.fillStyle = "#35c8ff"; g.fill(); g.stroke(); }
+  else path([[.2, -.85], [-.5, .12], [-.05, .12], [-.2, .85], [.5, -.12], [.05, -.12]], "#ffc23d");
+  g.restore();
+}
+function hud(c, x, w, solo) {
+  const t = performance.now() / 1000, k = Math.min(1, w / 900, H / 620), n = cars.length; g.save(); g.beginPath(); g.rect(x, 0, w, H); g.clip();
+  // speed lines at full burn
+  if (c.boost > 0 || c.v > LEVELS[K.opts.level].top * 1.04) { g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2.5; for (let i = 0; i < 26; i++) { const a = rnd(0, TAU), r0 = rnd(.42, .55) * Math.max(w, H), r1 = r0 + rnd(60, 190); g.beginPath(); g.moveTo(x + w / 2 + Math.cos(a) * r0, H * .48 + Math.sin(a) * r0 * .8); g.lineTo(x + w / 2 + Math.cos(a) * r1, H * .48 + Math.sin(a) * r1 * .8); g.stroke(); } }
+  // place and lap, top right of the view
+  const rx = x + w - 24, ty = solo ? 64 : 150; if (n > 1) { label(c.place + "", rx - 34 * k, ty, 100 * k, c.place === 1 ? "#ffc23d" : "#fff"); label("من " + n, rx - 105 * k, ty + 20 * k, 30 * k, "#fff"); }
+  label("اللفّة " + clamp(c.lap, 1, K.opts.laps) + " من " + K.opts.laps, rx, ty + (n > 1 ? 72 * k : 0), 32 * k, "#fff", "right"); if (!solo) label(c.name, x + w / 2, 124, 32 * k, c.color);
+  // the item slot, top left
+  const ix = x + (solo ? 70 : 62), iy = ty + (solo ? 62 : 6); g.fillStyle = "rgba(43,18,6,.82)"; g.strokeStyle = c.item ? "#ffc23d" : "rgba(255,255,255,.5)"; g.lineWidth = 5; g.beginPath(); g.roundRect(ix - 42 * k, iy - 42 * k, 84 * k, 84 * k, 18 * k); g.fill(); g.stroke();
+  if (c.rolling > 0) itemIcon(["rocket", "oil", "shield", "turbo"][Math.floor(t * 12) % 4], ix, iy, 30 * k); else if (c.item) { itemIcon(c.item, ix, iy, 31 * k * (1 + Math.sin(t * 6) * .06)); label(ITEM_TXT[c.item], ix, iy + 60 * k, 24 * k, "#ffc23d"); }
+  // the speedometer with the nitro around it, bottom left
+  const R = 74 * k, sx = !solo && x > 0 ? x + w - R - 26 : x + R + 26, sy = H - R - 22, a0 = Math.PI * .78, a1 = Math.PI * 2.22, top = LEVELS[K.opts.level].top * 1.36; g.fillStyle = "rgba(43,18,6,.82)"; g.beginPath(); g.arc(sx, sy, R + 10, 0, TAU); g.fill(); g.lineCap = "round";
+  const arc = (r, f, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(sx, sy, r, a0, a0 + (a1 - a0) * clamp(f, .001, 1)); g.stroke(); };
+  arc(R, 1, "rgba(255,255,255,.16)", 10 * k); arc(R, c.nitro, c.burn ? "#fff" : c.nitro > .12 ? "#35c8ff" : "#7d8ea0", 10 * k); arc(R - 15 * k, 1, "rgba(255,255,255,.12)", 7 * k); arc(R - 15 * k, Math.abs(c.v) / top, "#ff7a1a", 7 * k);
+  label(Math.round(Math.abs(c.v) * 4.2) + "", sx, sy - 4, 50 * k, "#fff"); label(c.v < -.5 ? "رجوع" : "كم/س", sx, sy + 30 * k, 20 * k, "#ffe1bf"); label("نيترو", sx, sy + R - 4, 20 * k, "#7adfff");
+  // messages in the middle
+  if (c.msgT > 0) { const f = Math.min(1, c.msgT * 3), pop = 1 + Math.max(0, (c.msgBig ? 2 : 1.4) - c.msgT < .18 ? .3 : 0); g.globalAlpha = f; label(c.msg, x + w / 2, H * .27, (c.msgBig ? 72 : 48) * k * pop, c.msgBig ? "#ffc23d" : "#fff"); g.globalAlpha = 1; }
+  if (c.draft > .6 && !c.done) label("شفط هوا!", x + w / 2, H * .9, 26 * k, "#8dffcf"); if (c.rough && c.v > 6 && !c.done) label("ارجع للطريق", x + w / 2, H * .84, 28 * k, "#ffd43b");
+  g.restore();
+}
+function drawMap() {
+  const R = cars.length && K.players.size > 1 ? 88 : 100, [x0, x1, z0, z1] = race.box, s = Math.min(R * 2.2 / (x1 - x0), R * 1.7 / (z1 - z0)), cx = K.players.size > 1 ? W / 2 : W - R - 50, cy = H - R - (K.players.size > 1 ? 4 : 50), at = (x, z) => [cx - (x - (x0 + x1) / 2) * s, cy - (z - (z0 + z1) / 2) * s];
+  if (!mini) { mini = new Path2D(); T.S.forEach((p, i) => { const [x, y] = at(p.x, p.z); i ? mini.lineTo(x, y) : mini.moveTo(x, y); }); mini.closePath(); }
+  g.lineJoin = "round"; g.strokeStyle = "rgba(43,18,6,.85)"; g.lineWidth = 15; g.stroke(mini); g.strokeStyle = "#fff4e4"; g.lineWidth = 7; g.stroke(mini);
+  const st = at(T.S[0].x, T.S[0].z); g.fillStyle = "#ee4a12"; g.beginPath(); g.arc(st[0], st[1], 6, 0, TAU); g.fill();
+  for (const c of cars) { const [x, y] = at(c.x, c.z); g.fillStyle = c.color; g.strokeStyle = c.p ? "#fff" : "#2b1206"; g.lineWidth = 3; g.beginPath(); g.arc(x, y, c.p ? 9 : 6, 0, TAU); g.fill(); g.stroke(); }
+}
+function draw(dt) {
+  const t = performance.now() / 1000; race.begin(t, K.paused ? 0 : dt); for (const c of cars) race.poseCar(c.mesh, c, K.paused ? 0 : dt, t);
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H); g.direction = "rtl";
+  const hum = K.ordered().map(p => p.car).filter(Boolean);
+  if (!hum.length || K.phase === "setup") {               // behind the menu: fly over the track
+    demoA += dt * 22; const p = race.sample(demoA), q = race.sample(demoA + 40), V = race.V3; race.render({ eye: new V(p.x, p.y + 12, p.z), look: new V(q.x, q.y + 2, q.z), fov: 62 }, 0, 0, W, H); return;
+  }
+  const n = hum.length, w = W / n;
+  // the first player is on the right, like the writing
+  hum.forEach((c, i) => { const x = n > 1 ? (i ? 0 : w) : 0; race.render(cameraOf(c, dt, n === 1), Math.round(x), 0, Math.round(w), H); if (K.phase !== "over") hud(c, x, w, n === 1); });
+  if (n > 1) { g.fillStyle = "#2b1206"; g.fillRect(W / 2 - 4, 0, 8, H); } if (K.phase !== "over") drawMap();
+}
+
+// ------------------------------------------------------------------ loop
+let lastT = performance.now(), acc = 0;
+function frame() {
+  requestAnimationFrame(frame); const now = performance.now(), dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (!race) { K.tick(); return; }
+  if (K.phase === "countdown") {
+    const left = Math.ceil((countdownEnd - now) / 1000);
+    if (left !== lastSec) { lastSec = left; if (left === 1) K.send({ t: "recenter" }); if (left > 0 && left < 4) { K.big(String(left), left === 3 ? (K.opts.track === "new" ? "طريق جديد في " : "") + TRACKS[curTheme].name : left === 2 ? "امسكوا الجوال بالعرض" : "جهّزوا البنزين"); sfx.tick(); } }
+    if (now >= countdownEnd) {
+      K.phase = "play"; lastSec = -1; K.big("انطلقوا!"); K.clearMsg(800); sfx.go(); K.overlay(null); K.refresh();
+      for (const c of cars) if (c.p && (c.p.kb ? keysOf(c.p).g : c.p.in.g)) { c.boost = .8; say(c, "انطلاقة صاروخية!"); }       // the gas was already down
+    }
+  }
+  if (!K.paused) { acc += dt; while (acc >= 1 / 120) { step(1 / 120); acc -= 1 / 120; } }
+  draw(dt); engines(false);
+  if (K.phase !== "setup" && K.phase !== "over") { $("modeLine").textContent = (K.opts.track === "new" ? "طريق جديد · " : "") + TRACKS[curTheme].name; const rest = firstDone ? Math.ceil(35 - (raceT - firstDone)) : 0; $("bigLine").textContent = firstDone && cars.some(c => c.p && !c.done) ? "باقي " + Math.max(0, rest) : clock(raceT); }
+  K.tick();
+}
+async function load() {
+  for (const u of ["https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "https://unpkg.com/three@0.160.0/build/three.module.min.js"]) { try { THREE = await import(u); break; } catch (_) {} }
+  if (!THREE) { $("setupMsg").textContent = "ما قدرنا نحمّل الرسوم ثلاثية الأبعاد، تأكدوا من الإنترنت وحدّثوا الصفحة"; return; }
+  try { await Promise.race([document.fonts.load("40px Lalezar", "سباق ؟ 123"), new Promise(r => setTimeout(r, 2500))]); } catch (_) {}        // the names on the cars are painted with it
+  let r; try { r = createRace(THREE, $("gl")); } catch (e) { console.error(e); $("setupMsg").textContent = "المتصفح هذا ما يدعم الرسوم ثلاثية الأبعاد، جرّبوا كروم"; return; }
+  race = r; resize(); preview(); if ($("setupMsg").textContent.startsWith("لحظة")) $("setupMsg").textContent = "";
+}
+resize(); requestAnimationFrame(frame); load();
+window.__cars = { K, get race() { return race; }, get cars() { return cars; }, get T() { return T; }, get raceT() { return raceT; }, get things() { return things; }, step, draw, useItem, buildTrack, think, skip() { countdownEnd = 0; }, sim(s) { for (let i = 0; i < s * 120 && K.phase === "play"; i++) step(1 / 120); }, bendSpeed, preview };      // for testing
+</script>
+<script src="guide.js?v=1797138457"></script>
+<script>holdGuide("cars", "260px 1fr");</script>
+</body>
+</html>

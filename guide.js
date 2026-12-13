@@ -46,6 +46,15 @@
   @keyframes hgWhack { 0%,100% { transform: rotate(0) rotateX(50deg); } 20%,27% { transform: rotate(-24deg) rotateX(50deg); } 32% { transform: rotate(-24deg) translateY(12px) rotateX(72deg); } 38%,55% { transform: rotate(-24deg) rotateX(50deg); }
     66%,71% { transform: rotate(24deg) rotateX(50deg); } 76% { transform: rotate(24deg) translateY(12px) rotateX(72deg); } 82%,90% { transform: rotate(24deg) rotateX(50deg); } }
   @keyframes hgMole { 0%,20%,40%,62%,82%,100% { transform: translateY(14px); } 26%,31% { transform: translateY(0); } 70%,75% { transform: translateY(0); } }
+  /* slice: point, hold, move, let go */
+  @keyframes hgPoint { 0%,12% { transform: rotate(-26deg); } 50%,62% { transform: rotate(26deg); } 92%,100% { transform: rotate(-26deg); } }
+  @keyframes hgCut { 0%,12% { stroke-dashoffset: 150; opacity: 1; } 50%,66% { stroke-dashoffset: 0; opacity: 1; } 76%,100% { stroke-dashoffset: 0; opacity: 0; } }
+  @keyframes hgHold { 0%,8% { transform: scale(1); } 12%,50% { transform: scale(.8); background: #fff; } 54%,100% { transform: scale(1); } }
+  @keyframes hgHalf { 0%,56% { transform: none; opacity: 1; } 78%,92% { transform: translate(10px, 46px) rotate(24deg); opacity: 0; } 93% { transform: none; opacity: 0; } 100% { opacity: 1; } }
+  @keyframes hgFoe { 0%,100% { transform: translate(0,0); } 30% { transform: translate(-26px,14px); } 60% { transform: translate(8px,30px); } 80% { transform: translate(-18px,4px); } }
+  /* cars: both hands on the phone, turning it like a wheel */
+  @keyframes hgWheel { 0%,100% { transform: rotate(0deg); } 22%,36% { transform: rotate(-32deg); } 60%,76% { transform: rotate(32deg); } }
+  @keyframes hgCar { 0%,100% { transform: translateX(0) rotate(0deg); } 22%,36% { transform: translateX(-52px) rotate(-12deg); } 60%,76% { transform: translateX(52px) rotate(12deg); } }
   @keyframes hgSwing { 0%,100% { transform: rotate(-70deg); } 45% { transform: rotate(-70deg); } 62% { transform: rotate(60deg); } 75% { transform: rotate(60deg); } }
   `;
   const style = document.createElement("style"); style.textContent = CSS; document.head.appendChild(style);
@@ -92,6 +101,24 @@
           <div class="ph" style="left:0;top:0;width:84px;height:100px;border-radius:14px"><div class="scr"></div></div></div>`,
       steps: ["امسكي الجوال <b>مثل الريموت وأعلاه موجّه للشاشة</b>.", "<b>أشّري فيه</b> على الحفرة اللي طلع منها المخلوق، والمطرقة تروح مكان ما تأشّرين. «توسيط» يرجعها للنص.", "<b>دقّي الجوال لتحت بسرعة</b> عشان تضربين — أو <b>اضغطي زر «اضربي»</b> في جوالك. أول وحدة تضرب تاخذ النقطة!"],
     },
+    slice: {
+      icon: "", color: "#ffc23d", sub: "الجوال ريموت: أشّري، اضغطي، حرّكي، وأفلتي",
+      art: `<svg viewBox="0 0 240 190" style="position:absolute;inset:0;width:100%;height:100%"><path d="M62 24H178L188 92H52Z" fill="#f0384a" stroke="#2f8f3a" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M120 24H178L188 92H120Z" fill="#f0384a" stroke="#2f8f3a" stroke-width="7" stroke-linejoin="round" style="transform-origin:150px 60px;animation:hgHalf 4s infinite"/>
+          <g style="animation:hgFoe 4s ease-in-out infinite"><circle cx="96" cy="48" r="11" fill="#7a2cff"/><circle cx="92" cy="46" r="3.6" fill="#fff"/><circle cx="100" cy="46" r="3.6" fill="#fff"/></g>
+          <path d="M120 10V104" stroke="#fff" stroke-width="4" stroke-dasharray="150" style="animation:hgCut 4s infinite"/></svg>
+        <div style="position:absolute;left:50%;top:108px;width:46px;height:86px;margin-left:-23px;transform-origin:50% 100%;animation:hgPoint 4s ease-in-out infinite">${phone(0, 0, "", '<div style="position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:#ff4fa3;animation:hgHold 4s infinite"></div>')}</div>`,
+      steps: ["امسكي الجوال <b>مثل الريموت وأعلاه للشاشة</b>، والدائرة تروح مكان ما تأشّرين.", "<b>اضغطي الزر مطوّل</b> عند طرف الشكل، وحرّكي الجوال للطرف الثاني.", "<b>أفلتي</b> والليزر يقص. اختاري وقت يكون المخلوق بعيد عن الخط!"],
+    },
+    cars: {
+      icon: "", color: "#ffc23d", sub: "الجوال بالعرض هو المقود",
+      art: `<div style="position:absolute;left:50%;top:14px;width:130px;height:66px;margin-left:-65px;animation:hgWheel 4s ease-in-out infinite">
+          <div class="ph" style="left:0;top:0;width:130px;height:66px;border-radius:13px"><div class="scr" style="inset:4px 8px;background:#43200e"><i style="position:absolute;left:5px;bottom:5px;width:24px;height:30px;border-radius:6px;background:#e0362c"></i><i style="position:absolute;right:5px;bottom:5px;width:24px;height:30px;border-radius:6px;background:#27b35a"></i><i style="position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-16px;border-radius:50%;border:4px solid #ffc23d"></i></div></div>
+          <i style="position:absolute;left:-15px;top:18px;width:24px;height:36px;border-radius:12px;background:#e8b48a"></i><i style="position:absolute;right:-15px;top:18px;width:24px;height:36px;border-radius:12px;background:#e8b48a"></i></div>
+        <svg viewBox="0 0 240 190" style="position:absolute;inset:0;width:100%;height:100%"><path d="M76 190L98 112H142L164 190Z" fill="#50545f"/><path d="M120 120V190" stroke="#fff4e4" stroke-width="4" stroke-dasharray="12 10"/>
+          <g style="animation:hgCar 4s ease-in-out infinite;transform-origin:120px 168px"><rect x="103" y="146" width="34" height="32" rx="9" fill="#ff4fa3"/><rect x="109" y="151" width="22" height="10" rx="4" fill="#9fdcf2"/><rect x="98" y="152" width="7" height="13" rx="3" fill="#17120f"/><rect x="135" y="152" width="7" height="13" rx="3" fill="#17120f"/><rect x="98" y="168" width="7" height="12" rx="3" fill="#17120f"/><rect x="135" y="168" width="7" height="12" rx="3" fill="#17120f"/></g></svg>`,
+      steps: ["امسكي الجوال <b>بالعرض بإيدينك الثنتين</b> ولفّيه مثل المقود.", "الإبهام اليمين: <b>بنزين</b> وفوقه نيترو. اليسار: <b>فرامل ورجوع</b> وفوقه السلاح.", "<b>بنزين مع فرامل وأنتِ تلفّين = تفحيط!</b> وتقدرين تخلّين البنزين لحاله من جوالك."],
+    },
     tennis: {
       icon: "🎾", color: "#3ddc84", sub: "جوال مضرب في يدك + جوال كاميرا مسنود قدامك",
       art: `<div style="position:absolute;left:40px;top:30px;width:46px;height:86px;transform-origin:50% 100%;animation:hgSwing 2.4s cubic-bezier(.5,0,.3,1) infinite">${phone(0, 0)}</div>
@@ -109,7 +136,7 @@
     const box = document.querySelector("#setup .box"); if (!box) return;
     const el = document.createElement("div");
     el.className = "hg"; el.style.setProperty("--hgc", g.color);
-    el.innerHTML = `<h3>📱 طريقة مسك الجوال</h3><div class="sub">${g.icon} ${g.sub}</div><div class="stage">${g.art}</div>` +
+    el.innerHTML = `<h3>📱 طريقة مسك الجوال</h3><div class="sub">${g.icon ? g.icon + " " : ""}${g.sub}</div><div class="stage">${g.art}</div>` +
       "<ul>" + g.steps.map((s, i) => `<li><span class="n">${i + 1}</span><span>${s}</span></li>`).join("") + "</ul>";
     box.appendChild(el);
     // one more column on the left (the box is right-to-left, so the last column is the leftmost)

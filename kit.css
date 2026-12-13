@@ -1,0 +1,53 @@
+/* Page layout shared by the newer TV pages (slice, cars). Colours come from theme.css. */
+
+  html, body { margin: 0; height: 100%; overflow: hidden; color: #fff; background: #101820;
+    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
+  button { font: inherit; cursor: pointer; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+  .panel { background: linear-gradient(180deg, rgba(40, 20, 70, .9), rgba(14, 8, 30, .9));
+    border: 1px solid rgba(255, 79, 163, .4); box-shadow: 0 8px 30px rgba(0, 0, 0, .45); border-radius: 16px; }
+  #topBar { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); padding: 5px 26px; text-align: center; z-index: 3; display: none; }
+  #modeLine { font-size: 13px; opacity: .8; }
+  #bigLine { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; color: #ff79c6; }
+  #msg { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); font-size: 110px; font-weight: 900; z-index: 6;
+    text-align: center; text-shadow: 0 0 40px #ff4fa3, 0 4px 22px rgba(0, 0, 0, .8); pointer-events: none; width: 90%; }
+  #msg small { display: block; font-size: 26px; font-weight: 700; margin-top: 8px; }
+  #msg.zoom { animation: zoom .9s ease-out; }
+  @keyframes zoom { 0% { transform: translate(-50%, -50%) scale(2.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); } }
+  #pauseBtn { position: fixed; bottom: 12px; right: 14px; background: rgba(14, 10, 28, .85); color: #fff; display: none; z-index: 3;
+    border: 0; border-radius: 10px; padding: 8px 14px; font-size: 13px; }
+  #homeBtn { position: fixed; top: 12px; left: 14px; z-index: 6; background: rgba(14, 10, 28, .85); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-size: 14px; }
+    .overlay { position: fixed; inset: 0; background: rgba(8, 4, 20, .86); display: none; align-items: center; justify-content: center; z-index: 5; overflow: auto; backdrop-filter: blur(4px); }
+  .overlay.show { display: flex; }
+  #setup .box { max-width: 1000px; width: calc(100% - 40px); display: grid; grid-template-columns: 260px 1fr; gap: 30px; align-items: start; padding: 20px 0; }
+  #qr { background: #fff; border-radius: 8px; width: 260px; height: 260px; overflow: hidden; display: flex; align-items: center; justify-content: center; color: #333; font-size: 13px; text-align: center; }
+  #qr svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
+  #url { direction: ltr; text-align: center; font-family: Consolas, monospace; font-size: 16px; margin-top: 10px; color: #ff79c6; word-break: break-all; }
+  h1 { margin: 0 0 8px; font-size: 34px; }
+  ol { margin: 0 0 14px; padding-inline-start: 22px; line-height: 1.75; font-size: 15px; }
+  .pick { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 14px; }
+  .pick > span:first-child { width: 64px; opacity: .7; flex: none; }
+  .pick button { font-size: 14px; border: 0; border-radius: 9px; padding: 7px 13px; margin-inline-end: 5px; margin-bottom: 3px; background: rgba(255, 255, 255, .1); color: #fff; }
+  .pick button.on { background: #ff79c6; color: #3a0a24; font-weight: 700; }
+  #players { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; min-height: 38px; align-items: center; }
+  .pchip { display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .08); border-radius: 999px; padding: 6px 8px 6px 14px; font-size: 15px; border-inline-start: 6px solid; }
+  .pchip .st { font-size: 12px; opacity: .75; } .pchip .st.ok { color: #69db7c; opacity: 1; font-weight: 700; }
+  .pchip .x { background: none; border: 0; color: #fff; opacity: .5; font-size: 16px; padding: 0 4px; }
+  .empty { opacity: .6; font-size: 14px; }
+  .btns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button.go { background: linear-gradient(135deg, #ff79c6, #b5179e); color: #fff; border: 0; border-radius: 12px; padding: 13px 36px; font-size: 21px; font-weight: 800; box-shadow: 0 6px 20px rgba(181,23,158,.5); }
+  button.alt { background: rgba(255, 255, 255, .12); color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font-size: 15px; }
+  .hint { font-size: 13px; opacity: .7; line-height: 1.7; margin-top: 10px; }
+  #setupMsg { color: #ff8787; font-size: 14px; min-height: 20px; margin-top: 8px; }
+  .obox { text-align: center; min-width: 420px; padding: 26px 34px; max-width: calc(100% - 40px); box-sizing: border-box; }
+  #winner { font-size: 48px; font-weight: 900; margin: 6px 0 16px; }
+  .rank { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); margin-bottom: 7px; font-size: 19px; text-align: start; }
+  .rank .md { width: 34px; font-size: 24px; text-align: center; }
+  .rank .nm { flex: 1; font-weight: 700; } .rank .st { font-size: 13px; opacity: .7; }
+  .rank .sc { font-size: 26px; font-weight: 900; min-width: 50px; text-align: center; }
+  .obox .btns { justify-content: center; margin-top: 18px; }
+  @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
+
+  #hud2 { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
+  #msg { font-size: 120px; line-height: 1.05; }
+  #msg small { font-family: var(--text); font-size: 30px; }

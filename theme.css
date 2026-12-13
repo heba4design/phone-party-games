@@ -108,6 +108,8 @@ html[data-game="runner"] { --scene: url("scenerunner.svg"); --edge2: #16021f; }
 html[data-game="maze"] { --scene: url("scenemaze.svg"); --edge2: #073c41; }
 html[data-game="tennis"] { --scene: url("scenetennis.svg"); --edge2: #6e2404; }
 html[data-game="whack"] { --scene: url("scenewhack.svg"); --edge2: #36570e; }
+html[data-game="slice"] { --scene: url("sceneslice.svg"); --edge2: #052f2f; }
+html[data-game="cars"] { --scene: url("scenecars.svg"); --edge2: #4a1a3a; }
 html.tv[data-game] #setup, html.tv[data-game] .overlay, html.tv[data-game] #pause { background: var(--scene) center / cover no-repeat fixed !important; }
 html.tv[data-game] #setup .box > div, html.tv[data-game] .obox, html.tv[data-game] #pause .pbox { box-shadow: 0 10px 0 var(--edge2) !important; }
 html.ph[data-game] #join { background: var(--scene) center / cover no-repeat; }

@@ -11,7 +11,7 @@
     turn: [37], memory: [38], forgot: [39], lost: [40], ghost: [41], exit: [42],
   };
   const COMMON = ["start", "good", "bad", "ten", "timeup", "win", "tie", "again"];
-  const USES = { runner: ["wall", "trick", "loop", "turbo", "coins"], whack: ["bonk", "ground", "boss", "bossdown", "bomb"], screen: ["bull", "miss"],
+  const USES = { cars: ["wall", "turbo"], slice: [], runner: ["wall", "trick", "loop", "turbo", "coins"], whack: ["bonk", "ground", "boss", "bossdown", "bomb"], screen: ["bull", "miss"],
     tennis: ["smash", "whiff", "net"], directions: ["turn", "memory", "forgot"], maze: ["lost", "ghost", "exit"] };
   const game = (location.pathname.split("/").pop() || "").replace(".html", "");
   const clips = {}, bags = {}, lastOf = {};
