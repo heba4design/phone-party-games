@@ -42,9 +42,9 @@
     60% { transform: rotateX(62deg) rotateY(0deg); } 80% { transform: rotateX(50deg) rotateY(-16deg); } }
   @keyframes hgBall { 0%,100% { left: 50%; top: 50%; } 20% { left: 50%; top: 18%; } 40% { left: 82%; top: 50%; } 60% { left: 50%; top: 82%; } 80% { left: 18%; top: 50%; } }
   /* tennis: swing the phone like a racket */
-  /* whack: tilt over the hole, then a quick jab down */
-  @keyframes hgWhack { 0%,100% { transform: rotateX(50deg) translate(0,0); } 25% { transform: rotateX(50deg) translate(-30px,0); } 32% { transform: rotateX(50deg) translate(-30px,22px); } 38%,60% { transform: rotateX(50deg) translate(-30px,0); }
-    70% { transform: rotateX(50deg) translate(30px,-6px); } 76% { transform: rotateX(50deg) translate(30px,16px); } 82% { transform: rotateX(50deg) translate(30px,-6px); } }
+  /* whack: point at the hole like a remote, then a quick jab down */
+  @keyframes hgWhack { 0%,100% { transform: rotate(0) rotateX(50deg); } 20%,27% { transform: rotate(-24deg) rotateX(50deg); } 32% { transform: rotate(-24deg) translateY(12px) rotateX(72deg); } 38%,55% { transform: rotate(-24deg) rotateX(50deg); }
+    66%,71% { transform: rotate(24deg) rotateX(50deg); } 76% { transform: rotate(24deg) translateY(12px) rotateX(72deg); } 82%,90% { transform: rotate(24deg) rotateX(50deg); } }
   @keyframes hgMole { 0%,20%,40%,62%,82%,100% { transform: translateY(14px); } 26%,31% { transform: translateY(0); } 70%,75% { transform: translateY(0); } }
   @keyframes hgSwing { 0%,100% { transform: rotate(-70deg); } 45% { transform: rotate(-70deg); } 62% { transform: rotate(60deg); } 75% { transform: rotate(60deg); } }
   `;
@@ -84,13 +84,13 @@
       steps: ["امسكي الجوال <b>مسطّح والشاشة لفوق</b> مثل الصينية.", "<b>ميّليه لقدام ولورا ويمين ويسار</b>، والكرة تتدحرج بنفس الاتجاه.", "ميلان خفيف يعني بطيء، وميلان أكثر يعني أسرع. «توسيط» يصفّر الوضعية."],
     },
     whack: {
-      icon: "🔨", color: "#ff922b", sub: "الجوال مطرقتك: ميّليه للحفرة ودقّيه لتحت",
+      icon: "🔨", color: "#ff922b", sub: "الجوال مطرقتك: أشّري فيه على الحفرة ودقّيه لتحت",
       art: `<div style="position:absolute;left:50%;top:22px;width:150px;height:44px;margin-left:-75px;display:flex;justify-content:space-around">
           <div style="width:40px;height:30px;border-radius:50%;background:#2a1709;position:relative;overflow:hidden"><div style="position:absolute;left:10px;top:4px;width:20px;height:24px;border-radius:10px 10px 4px 4px;background:#a47148;animation:hgMole 4s infinite"></div></div>
           <div style="width:40px;height:30px;border-radius:50%;background:#2a1709;position:relative;overflow:hidden"><div style="position:absolute;left:10px;top:4px;width:20px;height:24px;border-radius:10px 10px 4px 4px;background:#ffe066;animation:hgMole 4s 1.8s infinite"></div></div></div>
-        <div style="position:absolute;left:50%;top:78px;width:84px;height:100px;margin-left:-42px;animation:hgWhack 4s ease-in-out infinite">
+        <div style="position:absolute;left:50%;top:78px;width:84px;height:100px;margin-left:-42px;transform-origin:50% 100%;animation:hgWhack 4s ease-in-out infinite">
           <div class="ph" style="left:0;top:0;width:84px;height:100px;border-radius:14px"><div class="scr" style="background:#2c5a17;font-size:30px;text-align:center;line-height:84px">🔨</div></div></div>`,
-      steps: ["امسكي الجوال <b>مسطّح والشاشة لفوق</b>.", "<b>ميّليه</b> عشان تحرّكين مطرقتك فوق الحفرة اللي طلع منها المخلوق.", "<b>دقّي الجوال لتحت بسرعة</b> عشان تضربين — أو <b>اضغطي الحفرة</b> في شاشة جوالك. أول وحدة تضرب تاخذ النقطة!"],
+      steps: ["امسكي الجوال <b>مثل الريموت وأعلاه موجّه للشاشة</b>.", "<b>أشّري فيه</b> على الحفرة اللي طلع منها المخلوق، والمطرقة تروح مكان ما تأشّرين. «توسيط» يرجعها للنص.", "<b>دقّي الجوال لتحت بسرعة</b> عشان تضربين — أو <b>اضغطي الحفرة</b> في شاشة جوالك. أول وحدة تضرب تاخذ النقطة!"],
     },
     tennis: {
       icon: "🎾", color: "#3ddc84", sub: "جوال مضرب في يدك + جوال كاميرا مسنود قدامك",

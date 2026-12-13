@@ -85,7 +85,7 @@ const MODE_HINT = {
   memory: "🧠 احفظي السلسلة، وبعدين أعيديها بالترتيب",
   chaos: "🌀 فوضى: برتقالي = عكس · أحمر = اثبتي · أخضر = باتجاهه",
 };
-let phase = "setup", ready = false, mine = null, lastScreen = 0, dirCount = 4, gotMotion = false, gotOrient = false;
+let memText = "", phase = "setup", ready = false, mine = null, lastScreen = 0, dirCount = 4, gotMotion = false, gotOrient = false;
 
 function post(obj) {
   obj.from = "dirs"; obj.id = id;
@@ -232,11 +232,16 @@ function listen() {
         $("me").textContent = mine.name; $("score").textContent = mine.score;
         if (phase !== "play" && typeof mine.ready === "boolean") ready = mine.ready;
       } else $("me").textContent = myName + " (بانتظار الشاشة)";
-      if (before !== phase) paintReady();
+      if (before !== phase) { memText = ""; paintReady(); }
       paintReady(); status();
     } else if (m.t === "result") {
       if (m.ok) { flash("ok"); tone(880, 1320, 0.12, "triangle", 0.3); buzz(50); status("صح! +" + m.pts); }
       else { flash("bad"); tone(220, 110, 0.25, "sawtooth", 0.2); buzz([60, 40, 60]); status(m.timeout ? "تأخرتي! " + m.pts : "غلط! " + m.pts); }
+    } else if (m.t === "mem") {            // memory mode: which part of the chain we are in
+      $("big").textContent = { ok: "✅", fail: "❌", new: "🧠", watch: "👀", go: "👉" }[m.st] || "•";
+      memText = m.text || "";
+      if (m.st === "go") buzz(40);
+      status(memText);
     } else if (m.t === "check") {
       $("big").textContent = m.dir ? ARROWS[m.dir] : "✔";
       status(m.dir ? "فحص: حرّكي الجوال بهذا الاتجاه" : (m.msg || "انتهى الفحص"));
@@ -262,7 +267,7 @@ function status(text) {
   if (text) { $("status").textContent = text; return; }
   if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
   if (!gotMotion) { $("status").textContent = "ما تصلنا حركة الجوال — اسحبي بإصبعك على المربع"; return; }
-  $("status").textContent = phase === "play" ? MODE_HINT[gameMode] || MODE_HINT.classic : "حرّكي الجوال لتجربة الاتجاهات";
+  $("status").textContent = phase === "play" && gameMode === "memory" && memText ? memText : phase === "play" ? MODE_HINT[gameMode] || MODE_HINT.classic : "حرّكي الجوال لتجربة الاتجاهات";
 }
 
 async function enter() {

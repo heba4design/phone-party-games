@@ -26,7 +26,7 @@
   #me { font-size: 20px; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #score { font-size: 24px; font-weight: 900; color: var(--c); font-variant-numeric: tabular-nums; }
   #status { text-align: center; font-size: 15px; min-height: 21px; opacity: .88; }
-  /* the field in your hand: the same holes as on the TV. Tilt moves the hammer, a quick jab down strikes;
+  /* the field in your hand: the same holes as on the TV. Pointing the phone moves the hammer, a quick jab down strikes;
      or tap a hole to strike it straight away */
   #pad { flex: 1; min-height: 0; border-radius: 24px; position: relative; overflow: hidden;
     background: radial-gradient(circle at 50% 30%, #4f8f2a, #2c5a17 75%); border: 3px solid rgba(255,255,255,.12); }
@@ -79,7 +79,7 @@ let ownGameAt = performance.now();
 const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1", maze: "tilt.html?auto=1", tennis: "tpick.html", whack: "hammer.html?auto=1" };
 let phase = "setup", ready = false, mine = null, lastScreen = 0, gotOrient = false, gotMotion = false;
 let cols = 3, rows = 3, frozenUntil = 0, stunUntil = 0;
-const SENS = [["منخفضة", 32], ["متوسطة", 22], ["عالية", 14]];      // degrees of tilt from the middle to the edge of the field
+const SENS = [["منخفضة", 28], ["متوسطة", 20], ["عالية", 13]];      // degrees of turning from the middle to the edge of the field
 const JAB = [["خفيفة", 9], ["متوسطة", 13], ["قوية", 18]];           // how hard the jab must be (m/s²)
 let sensIdx = +(localStorage.getItem("hamSens") || 1), jabIdx = +(localStorage.getItem("hamJab") || 1);
 
@@ -101,22 +101,41 @@ function tone(f0, f1, dur, type, vol, delay = 0) {
 }
 const flash = cls => { document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), 180); };
 
-// ---------------------------------------------------------------- aiming: tilt is a direct pointer
-// Phone held flat, screen up. Tilt left/right moves the hammer across, tilting the top edge down moves it up.
-let b0 = 0, g0 = 0, bNow = 0, gNow = 0, u = 0.5, v = 0.5, sentU = 9, sentV = 9, lastSent = 0, touchAim = 0;
+// ---------------------------------------------------------------- aiming: the hammer goes where the phone points
+// Held like a TV remote: turning the top of the phone right/left moves the hammer across, raising/lowering it moves
+// it up/down. Rolling the phone around its own length does nothing.
+const RAD = Math.PI / 180, wrap = d => ((d + 540) % 360) - 180;
+let yaw0 = null, el0 = 0, yawAbs = 0, elAbs = 0, u = 0.5, v = 0.5, sentU = 9, sentV = 9, lastSent = 0, touchAim = -1e9, holdTill = 0;
 const hist = [];               // recent aim, so a jab strikes where you were aiming just before it, not where it shook to
 function onOrient(e) {
-  if (e.beta == null || e.gamma == null) return;
-  gotOrient = true; bNow = e.beta; gNow = e.gamma;
+  if (e.alpha == null || e.beta == null) return;
+  const a = e.alpha * RAD, b = e.beta * RAD;
+  // direction of the top of the phone in the world (x east, y north, z up)
+  const vx = -Math.sin(a) * Math.cos(b), vy = Math.cos(a) * Math.cos(b), vz = Math.sin(b);
+  elAbs = Math.asin(clamp(vz, -1, 1)) / RAD;
+  if (Math.hypot(vx, vy) > 0.25) yawAbs = Math.atan2(-vx, vy) / RAD;
+  if (yaw0 == null) recenter();
+  gotOrient = true;
 }
-function readTilt() {
-  if (performance.now() - touchAim < 1200) return;      // a tap just set the aim: leave it a moment
-  const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
-  let fb = bNow - b0, lr = gNow - g0;
-  if (ang === 90) [fb, lr] = [-lr, fb]; else if (ang === -90 || ang === 270) [fb, lr] = [lr, -fb];
-  const full = SENS[sensIdx][1];
-  const tu = clamp(0.5 + lr / full / 2, 0, 1), tv = clamp(0.5 - fb / full / 2, 0, 1);
+function recenter() { yaw0 = yawAbs; el0 = elAbs; hist.length = 0; }
+function readAim() {
+  const now = performance.now();
+  if (!gotOrient || now - touchAim < 1200 || now < holdTill) return;   // a tap or a jab just set the aim: leave it a moment
+  const span = SENS[sensIdx][1];
+  const tu = clamp(0.5 - wrap(yawAbs - yaw0) / span / 2, 0, 1), tv = clamp(0.5 - (elAbs - el0) / (span * 0.75) / 2, 0, 1);
   u += (tu - u) * 0.45; v += (tv - v) * 0.45;            // a little smoothing so the hammer doesn't shiver
+}
+// where the hammer rested just before the jab began (the jab itself swings the pointer down)
+function aimBefore(now) {
+  let calm = null, best = null;
+  for (let i = 1; i < hist.length; i++) {
+    const h = hist[i], q = hist[i - 1], age = now - h.t;
+    if (age > 300 || age < 120) continue;
+    const sp = Math.hypot(h.u - q.u, h.v - q.v) / Math.max(h.t - q.t, 1) * 1000;   // field widths per second
+    if (!calm && sp < 0.35) calm = h;
+    if (!best || sp < best.sp) best = { u: h.u, v: h.v, sp };
+  }
+  return calm || best || { u, v };
 }
 function onMotion(e) {
   let a = e.acceleration, m;
@@ -135,7 +154,7 @@ function strike(fromJab, at) {
   if (phase !== "play") { tone(300, 200, 0.06, "triangle", 0.12); return; }
   let su = u, sv = v;
   if (at) { su = at[0]; sv = at[1]; }
-  else if (fromJab) { const old = hist.find(h => now - h.t < 260) || hist[hist.length - 1]; if (old) { su = old.u; sv = old.v; } }
+  else if (fromJab) { const old = aimBefore(now); u = su = old.u; v = sv = old.v; holdTill = now + 260; }   // stay on the hole while the hand comes back up
   post({ t: "hit", x: +su.toFixed(3), y: +sv.toFixed(3) });
   $("cur").classList.add("swing"); setTimeout(() => $("cur").classList.remove("swing"), 130);
   tone(180, 70, 0.08, "square", 0.08);
@@ -162,7 +181,7 @@ $("pad").addEventListener("pointerdown", e => {
 });
 function loop() {
   requestAnimationFrame(loop);
-  readTilt();
+  readAim();
   const now = performance.now();
   hist.push({ t: now, u, v }); while (hist.length && now - hist[0].t > 600) hist.shift();
   const r = $("holes").getBoundingClientRect(), p = $("pad").getBoundingClientRect();
@@ -209,7 +228,7 @@ function listen() {
       else if (m.late) { tone(260, 200, 0.07, "triangle", 0.1); status("سبقك أحد! ⚡"); }
     } else if (m.t === "frozen") { frozenUntil = performance.now() + (m.ms || 2000); buzz([30, 30, 30]); status("🧊 تجمّدتي لحظة!"); }
     else if (m.t === "stun") { stunUntil = performance.now() + (m.ms || 1500); }
-    else if (m.t === "recenter") { b0 = bNow; g0 = gNow; }
+    else if (m.t === "recenter") recenter();
     else if (m.t === "kicked") { status("تم إخراجك — اضغطي «جاهز» للرجوع"); mine = null; }
   };
 }
@@ -225,8 +244,8 @@ function status(text) {
   if (text) { $("status").textContent = text; statusUntil = performance.now() + 1400; return; }
   if (performance.now() < statusUntil) return;
   if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
-  if (!gotOrient) { $("status").textContent = "ما وصلنا ميلان الجوال — اضغطي على الحفرة بإصبعك"; return; }
-  $("status").textContent = phase === "play" ? "ميّلي للحفرة ودقّي الجوال لتحت بسرعة 🔨" : "امسكي الجوال مسطّح، ميّليه وجرّبي الدقّة";
+  if (!gotOrient) { $("status").textContent = "ما وصلنا توجيه الجوال — اضغطي على الحفرة بإصبعك"; return; }
+  $("status").textContent = phase === "play" ? "أشّري بالجوال على الحفرة ودقّيه لتحت بسرعة 🔨" : "وجّهي أعلى الجوال لنص الشاشة واضغطي «توسيط»";
 }
 
 async function enter() {
@@ -245,12 +264,12 @@ async function enter() {
   post({ t: "hello", name: myName, rejoin: true });
   setInterval(() => post({ t: "hello", name: myName }), 1500);
   setInterval(() => status(), 1000);
-  setTimeout(() => { b0 = bNow; g0 = gNow; }, 600);
+  setTimeout(recenter, 600);
   listen(); paint(); requestAnimationFrame(loop);
 }
 $("enter").onclick = enter;
 $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
-$("center").onclick = () => { b0 = bNow; g0 = gNow; status("تم التوسيط ✔ — المطرقة في النص"); buzz(30); };
+$("center").onclick = () => { recenter(); u = v = 0.5; status("تم التوسيط ✔ — المطرقة في النص"); buzz(30); };
 const paintSens = () => { $("sens").textContent = "الحساسية: " + SENS[sensIdx][0]; $("jab").textContent = "الدقّة: " + JAB[jabIdx][0]; };
 $("sens").onclick = () => { sensIdx = (sensIdx + 1) % SENS.length; localStorage.setItem("hamSens", sensIdx); paintSens(); };
 $("jab").onclick = () => { jabIdx = (jabIdx + 1) % JAB.length; localStorage.setItem("hamJab", jabIdx); paintSens(); };

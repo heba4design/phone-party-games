@@ -40,7 +40,7 @@
   @keyframes pop { 0% { transform: scale(.3); } 70% { transform: scale(1.3); } }
   .sc { font-size: 50px; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1; text-shadow: 0 0 20px var(--col); }
   .st { font-size: 14px; opacity: .85; min-height: 20px; }
-  .stage { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
+  .stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 0; }
   .ring { width: min(25vw, 44vh, 290px); aspect-ratio: 1; border-radius: 50%; display: flex; padding: 12px; box-sizing: border-box; position: relative;
     background: conic-gradient(var(--rc, var(--col)) calc(var(--p, 1) * 1turn), rgba(255, 255, 255, .07) 0); }
   .ring .in { flex: 1; border-radius: 50%; display: flex; align-items: center; justify-content: center; position: relative; overflow: visible;
@@ -53,6 +53,14 @@
   .arrow.q { color: #c084fc; text-shadow: 0 0 26px #c084fc; }
   .tag { position: absolute; bottom: 14%; left: 0; right: 0; text-align: center; font-size: 17px; font-weight: 900; letter-spacing: .5px; }
   .ghost { position: absolute; pointer-events: none; }
+  /* memory mode: the pause between two chains */
+  .mbreak { position: absolute; inset: 4px 8px; z-index: 1; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+    text-align: center; border-radius: 22px; background: rgba(14,8,32,.93); border: 3px solid var(--bc, #c084fc); box-shadow: 0 0 30px -6px var(--bc, #c084fc); }
+  .mbreak.show { display: flex; }
+  .mbreak .e { font-size: min(7vw, 12vh, 76px); line-height: 1; }
+  .mbreak b { font-size: min(3vw, 34px); color: var(--bc, #c084fc); line-height: 1.2; }
+  .mbreak span { font-size: min(1.8vw, 20px); font-weight: 700; opacity: .9; }
+  .mbreak bdi { font-size: min(2.8vw, 34px); font-weight: 900; letter-spacing: 3px; }
   .dots { display: flex; gap: 7px; min-height: 16px; }
   .dots i { width: 14px; height: 14px; border-radius: 50%; background: rgba(255,255,255,.15); }
   .dots i.on { background: var(--col); box-shadow: 0 0 10px var(--col); }
@@ -385,7 +393,7 @@ function buildLanes() {
     '<div class="lane" id="L' + esc(p.id) + '" style="--col:' + p.color + '">' +
     '<div class="hdr"><span class="crown">👑</span><div class="nm">' + esc(p.name) + '</div><div class="mult"></div></div>' +
     '<div class="sc">' + p.score + '</div><div class="st"></div>' +
-    '<div class="stage"><div class="ring"><div class="in"><div class="arrow">•</div><div class="tag"></div></div></div></div>' +
+    '<div class="stage"><div class="ring"><div class="in"><div class="arrow">•</div><div class="tag"></div></div></div><div class="mbreak"></div></div>' +
     '<div class="dots"></div><div class="pop"></div></div>').join("");
   for (const p of players.values()) p.key = "";
 }
@@ -414,8 +422,8 @@ function flyOut(p, dir, ok) {
       { duration: 380, easing: "cubic-bezier(.2,.7,.4,1)" }).onfinish = () => g.remove();
   } else {
     g.style.color = "#ff4d6d";
-    g.animate([{ transform: "translateX(0) rotate(0)" }, { transform: "translateX(-18px) rotate(-10deg)" }, { transform: "translateX(16px) rotate(8deg)" },
-      { transform: "translateX(-10px) rotate(-4deg)" }, { transform: "translateY(60px) rotate(25deg) scale(.6)", opacity: 0 }], { duration: 450 }).onfinish = () => g.remove();
+    g.animate([{ transform: "translateY(0) rotate(0)", opacity: .8 }, { transform: "translateY(170px) rotate(35deg) scale(.5)", opacity: 0 }],
+      { duration: 260, easing: "ease-in" }).onfinish = () => g.remove();   // drops away fast: the next arrow is already in the ring
     L.animate([{ transform: "translateX(0)" }, { transform: "translateX(-12px)" }, { transform: "translateX(12px)" }, { transform: "translateX(0)" }], { duration: 260 });
   }
 }
@@ -429,8 +437,8 @@ function showItem(p, it, extraTag) {
   tag.textContent = extraTag != null ? extraTag : it ? (it.k === "rev" ? "🔄 عكس!" : it.k === "stop" ? "✋ لا تتحرك!" : "") : "";
   tag.style.color = it && it.k === "stop" ? "#ff4d6d" : "#ff9f43";
   const [vx, vy] = it ? VEC(it.d) : [0, 1];
-  a.animate([{ transform: `translate(${-vx * 120}px,${-vy * 120}px) scale(.2) rotate(${it ? -40 : 0}deg)`, opacity: 0 },
-    { transform: "translate(0,0) scale(1.15)", opacity: 1, offset: 0.7 }, { transform: "translate(0,0) scale(1)" }], { duration: 260, easing: "ease-out" });
+  a.animate([{ transform: `translate(${-vx * 40}px,${-vy * 40}px) scale(.7)`, opacity: .6 },
+    { transform: "translate(0,0) scale(1.12)", opacity: 1, offset: 0.6 }, { transform: "translate(0,0) scale(1)" }], { duration: 130, easing: "ease-out" });
 }
 
 // ------------------------------------------------------------------ scoring
@@ -480,7 +488,9 @@ function answer(p, ang) {
   next(p);
   checkGoal();
 }
-function next(p) { p.i++; p.lock = gt + 0.22; p.t0 = gt + 0.22; }
+// The next arrow appears at once. grace: only when the arrow changed by itself (time ran out), a move that was
+// already on its way for the old arrow is ignored for a moment instead of counting against the new one.
+function next(p, grace = 0) { p.i++; p.lock = gt + grace; p.t0 = gt; }
 function timeCheck(p) {
   if (opts.mode === "memory") return memTime(p);
   if (gt < p.t0) return;
@@ -491,23 +501,45 @@ function timeCheck(p) {
       award(p, 12, "✋ ثبتّ!");
       const [x, y] = centerOf(p); wave(x, y, "#69db7c"); sfx.ok(p.streak);
       const L = lane(p); if (L) L.querySelector(".arrow").style.opacity = 0;
-      next(p); checkGoal();
+      next(p, 0.2); checkGoal();
     }
     return;
   }
   if (gt - p.t0 > limitFor(p)) {
     p.late++; flyOut(p, it.d, false);
     penalize(p, -5, "تأخرت", true);
-    next(p);
+    next(p, 0.2);
   }
 }
 
 // ------------------------------------------------------------------ memory mode
 // Each player gets a chain of arrows shown one by one, then repeats it from memory. Longer chains, more points.
 const SHOW_STEP = 0.6;
-function memNew(p, len) {
-  p.mem = { len, start: p.i, pos: 0, showFrom: gt + 0.3, showTo: gt + 0.3 + len * SHOW_STEP + 0.2, last: -1, inputAt: 0 };
+const MEM_RESULT = 1.8, MEM_READY = 1.4;      // seconds: how the last chain went, then "a new chain is coming"
+// res: how the previous chain ended ({ ok, title, sub, chain }); none for the first chain of a round
+function memNew(p, len, res) {
+  const resTo = gt + (res ? MEM_RESULT : 0), showFrom = resTo + MEM_READY;
+  p.mem = { n: p.mem ? p.mem.n + 1 : 1, len, start: p.i, pos: 0, res, resTo, showFrom, showTo: showFrom + len * SHOW_STEP + 0.2, last: -1, inputAt: 0, said: "" };
   p.i += len;
+}
+const chainText = m => seq.slice(m.start, m.start + m.len).map(s => ARROWS[s.d]).join(" ");
+function memSay(p, st, text) { if (p.mem.said !== st) { p.mem.said = st; send({ t: "mem", to: p.id, st, text }); return true; } return false; }
+function memBreak(p, L) {
+  const m = p.mem, el = L.querySelector(".mbreak"), r = m.res;
+  let html = "", color = "#c084fc";
+  if (r && gt < m.resTo) {
+    color = r.ok ? "#69db7c" : "#ff4d6d";
+    html = '<div class="e">' + (r.ok ? "✅" : "❌") + "</div><b>" + r.title + "</b><span>" + r.sub + "</span>" + (r.chain ? '<bdi dir="ltr">' + r.chain + "</bdi>" : "");
+    memSay(p, r.ok ? "ok" : "fail", r.title);
+  } else if (gt < m.showFrom) {
+    html = '<div class="e">🧠</div><b>' + (m.n > 1 ? "ذاكرة جديدة" : "استعدوا") + "</b><span>السلسلة رقم " + m.n + " · " + m.len + " أسهم</span><span>ركّزوا…</span>";
+    if (memSay(p, "new", m.n > 1 ? "ذاكرة جديدة — ركّزي على الشاشة" : "ركّزي على الشاشة")) sfx.tick();
+  }
+  if (el.__h !== html) {
+    el.__h = html; el.style.setProperty("--bc", color); el.classList.toggle("show", !!html);
+    if (html) { el.innerHTML = html; el.animate([{ transform: "scale(.8)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 180, easing: "ease-out" }); }
+  }
+  return !!html;
 }
 function memAnswer(p, ang) {
   const m = p.mem; if (!m || gt < m.showTo) return;
@@ -520,12 +552,12 @@ function memAnswer(p, ang) {
     if (m.pos >= m.len) {
       award(p, 8 * m.len, "سلسلة كاملة!");
       wave(x, y, "#ffd43b", 1.3); burst(x, y, "#ffd43b", 50, 1.1);
-      memNew(p, Math.min(m.len + 1, 8)); p.lock = gt + 0.5;
+      memNew(p, Math.min(m.len + 1, 8), { ok: true, title: "أحسنت!", sub: "حفظت السلسلة كاملة" });
     } else send({ t: "result", to: p.id, ok: true, pts: m.pos + "/" + m.len });
   } else {
     p.wrong++; flyOut(p, got, false);
     penalize(p, -8, "السلسلة غلط");
-    memNew(p, Math.max(3, m.len - 1)); p.lock = gt + 0.5;
+    memNew(p, Math.max(3, m.len - 1), { ok: false, title: "غلط! فشلت السلسلة", sub: "الصحيح كان:", chain: chainText(m) });
   }
   checkGoal();
 }
@@ -533,19 +565,23 @@ function memTime(p) {
   const m = p.mem; if (!m) return;
   if (gt >= m.showTo && gt - Math.max(m.showTo, m.inputAt) > limitFor(p) * 1.6 + 0.6) {
     p.late++; penalize(p, -5, "تأخرت", true);
-    memNew(p, Math.max(3, m.len - 1));
+    memNew(p, Math.max(3, m.len - 1), { ok: false, title: "انتهى الوقت! فشلت السلسلة", sub: "الصحيح كان:", chain: chainText(m) });
   }
 }
 function memRender(p, L) {
-  const m = p.mem; if (!m) return;
-  const dots = L.querySelector(".dots");
+  if (!p.mem) memNew(p, 3);                   // joined in the middle of a round
+  const m = p.mem, dots = L.querySelector(".dots");
   let html = "";
-  if (gt < m.showTo) {
+  if (memBreak(p, L)) {
+    L.querySelector(".ring").style.setProperty("--p", 1);
+  } else if (gt < m.showTo) {
+    memSay(p, "watch", "احفظي 👀");
     const k = Math.floor((gt - m.showFrom) / SHOW_STEP);
     if (k >= 0 && k < m.len && k !== m.last) { m.last = k; showItem(p, seq[m.start + k], "احفظ 👀"); sfx.show(); }
     for (let i = 0; i < m.len; i++) html += '<i class="' + (i <= k ? "on" : "") + (i === k ? " cur" : "") + '"></i>';
     L.querySelector(".ring").style.setProperty("--p", 1);
   } else {
+    memSay(p, "go", "دورك! أعيديها");
     if (m.last !== "input") { m.last = "input"; showItem(p, null, "دورك! " + m.len + " حركات"); }
     for (let i = 0; i < m.len; i++) html += '<i class="' + (i < m.pos ? "on" : "") + (i === m.pos ? " cur" : "") + '"></i>';
     L.querySelector(".ring").style.setProperty("--p", clamp(1 - (gt - Math.max(m.showTo, m.inputAt)) / (limitFor(p) * 1.6 + 0.6), 0, 1));
@@ -567,6 +603,7 @@ function startRound() {
 function endRound() {
   if (phase !== "play") return;
   phase = "over";
+  for (const el of document.querySelectorAll(".mbreak")) el.classList.remove("show");
   for (const p of players.values()) p.ready = false;
   const list = ordered().sort((a, b) => b.score - a.score || b.best - a.best);
   const top = list[0], tie = list.length > 1 && list[1].score === top.score;
@@ -715,6 +752,7 @@ function onMessage(m) {
     if (live.length && live.every(q => q.ready)) startRound();
   }
 }
+window.__dirs = { players, onMessage, state: () => ({ phase, gt, mode: opts.mode }), seq: () => seq, opts };   // for testing
 new EventSource("/events").onmessage = e => { try { onMessage(JSON.parse(e.data)); } catch (_) {} };
 
 $("go").onclick = startRound; $("again").onclick = startRound; $("toMenu").onclick = toMenu;
