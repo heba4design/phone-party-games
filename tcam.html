@@ -22,7 +22,7 @@
   .live { display: none; }
   #lens { position: fixed; bottom: 66px; left: 0; right: 0; text-align: center; font-size: 12px; opacity: .75; text-shadow: 0 1px 4px #000; pointer-events: none; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797122623">
+<link rel="stylesheet" href="theme.css?v=1797122872">
 </head>
 <body>
 <video id="v" playsinline muted autoplay></video>
@@ -38,8 +38,8 @@
 </div>
 
 <script>window.NET_ROLE = "phone";</script>
-<script src="net.js?v=1797122623"></script>
-<script src="theme.js?v=1797122623"></script>
+<script src="net.js?v=1797122872"></script>
+<script src="theme.js?v=1797122872"></script>
 <script type="module">
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
 // "full" reads bodies more precisely (far away, side-on, arms crossing); phones too slow for it fall back to "lite"
@@ -81,7 +81,7 @@ function send(obj) {
     .finally(() => { clearTimeout(timer); busy = false; });
 }
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797122623&auto=1", directions: "dirs.html?v=1797122623&auto=1", runner: "run.html?v=1797122623&auto=1", maze: "tilt.html?v=1797122623&auto=1", tennis: "tpick.html?v=1797122623", whack: "hammer.html?v=1797122623&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797122872&auto=1", directions: "dirs.html?v=1797122872&auto=1", runner: "run.html?v=1797122872&auto=1", maze: "tilt.html?v=1797122872&auto=1", tennis: "tpick.html?v=1797122872", whack: "hammer.html?v=1797122872&auto=1" };
 new EventSource("/events").onmessage = e => {
   let m; try { m = JSON.parse(e.data); } catch (_) { return; }
   if (m.t === "preview" && (m.from === "screen" || m.from === "racket")) { pvAt = performance.now(); return; }   // a racket can ask directly

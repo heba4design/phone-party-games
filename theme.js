@@ -8,6 +8,7 @@
   const phone = name in PAGE;
   document.documentElement.classList.add(phone ? "ph" : "tv");
   if (name === "screen" || name === "tennis") document.documentElement.classList.add("long");
+  document.documentElement.dataset.game = phone ? PAGE[name] : name;
   const ln = d => '<svg class="ln" viewBox="0 0 48 48" aria-hidden="true">' + d + "</svg>";
   window.lineIcon = k => ln(IC[k] || IC.pad);
   const h = document.querySelector(phone ? "#join h1" : "#setup h1"), icon = IC[phone ? PAGE[name] : name];
@@ -17,5 +18,7 @@
     h.insertAdjacentHTML("afterbegin", ln(icon));
     const badge = h.querySelector("span"); if (badge) badge.innerHTML = ln(PEOPLE) + " " + badge.textContent.replace(/^[^\u0600-\u06FF]+/, "");
   }
+  const join = phone && document.getElementById("join");
+  if (join) { const c = document.createElement("div"); c.className = "jc"; c.append(...join.childNodes); join.append(c); }
   const homeBtn = document.getElementById("homeBtn"); if (homeBtn) homeBtn.textContent = "الرئيسية";
 })();

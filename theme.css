@@ -101,3 +101,17 @@ html.tv #setup .pick > span:first-child { white-space: nowrap; }
 html.tv #setup .pick > span:not(:first-child) { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 7px; }
 html.tv #setup .pick button { flex: 1 1 auto; margin: 0 0 3px !important; text-align: center; white-space: nowrap; }
 html.ph #start { background: var(--orange) !important; color: var(--ink) !important; font-size: 44px !important; box-shadow: 0 8px 0 var(--edge); }
+
+/* every game has its own background picture */
+html[data-game="screen"] { --scene: url("scenescreen.svg"); --edge2: #8f3406; }
+html[data-game="directions"] { --scene: url("scenedirections.svg"); --edge2: #8f2503; }
+html[data-game="runner"] { --scene: url("scenerunner.svg"); --edge2: #16021f; }
+html[data-game="maze"] { --scene: url("scenemaze.svg"); --edge2: #073c41; }
+html[data-game="tennis"] { --scene: url("scenetennis.svg"); --edge2: #6e2404; }
+html[data-game="whack"] { --scene: url("scenewhack.svg"); --edge2: #36570e; }
+html.tv[data-game] #setup, html.tv[data-game] .overlay, html.tv[data-game] #pause { background: var(--scene) center / cover no-repeat fixed !important; }
+html.tv[data-game] #setup .box > div, html.tv[data-game] .obox, html.tv[data-game] #pause .pbox { box-shadow: 0 10px 0 var(--edge2) !important; }
+html.ph[data-game] #join { background: var(--scene) center / cover no-repeat; }
+html.ph .jc { background: var(--cream); border-radius: 30px; padding: 26px 22px 30px; box-shadow: 0 10px 0 var(--edge2); display: flex; flex-direction: column; gap: 16px; text-align: center; width: 100%; max-width: 420px; margin: 0 auto; box-sizing: border-box; }
+html.ph .jc h1 svg.ln { background: none !important; box-shadow: none !important; padding: 0 !important; color: var(--red); }
+html.ph .jc #jStatus:empty { display: none; }
