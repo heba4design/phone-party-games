@@ -89,8 +89,8 @@
           <div style="width:40px;height:30px;border-radius:50%;background:#2a1709;position:relative;overflow:hidden"><div style="position:absolute;left:10px;top:4px;width:20px;height:24px;border-radius:10px 10px 4px 4px;background:#a47148;animation:hgMole 4s infinite"></div></div>
           <div style="width:40px;height:30px;border-radius:50%;background:#2a1709;position:relative;overflow:hidden"><div style="position:absolute;left:10px;top:4px;width:20px;height:24px;border-radius:10px 10px 4px 4px;background:#ffe066;animation:hgMole 4s 1.8s infinite"></div></div></div>
         <div style="position:absolute;left:50%;top:78px;width:84px;height:100px;margin-left:-42px;transform-origin:50% 100%;animation:hgWhack 4s ease-in-out infinite">
-          <div class="ph" style="left:0;top:0;width:84px;height:100px;border-radius:14px"><div class="scr" style="background:#2c5a17;font-size:30px;text-align:center;line-height:84px">🔨</div></div></div>`,
-      steps: ["امسكي الجوال <b>مثل الريموت وأعلاه موجّه للشاشة</b>.", "<b>أشّري فيه</b> على الحفرة اللي طلع منها المخلوق، والمطرقة تروح مكان ما تأشّرين. «توسيط» يرجعها للنص.", "<b>دقّي الجوال لتحت بسرعة</b> عشان تضربين — أو <b>اضغطي الحفرة</b> في شاشة جوالك. أول وحدة تضرب تاخذ النقطة!"],
+          <div class="ph" style="left:0;top:0;width:84px;height:100px;border-radius:14px"><div class="scr"></div></div></div>`,
+      steps: ["امسكي الجوال <b>مثل الريموت وأعلاه موجّه للشاشة</b>.", "<b>أشّري فيه</b> على الحفرة اللي طلع منها المخلوق، والمطرقة تروح مكان ما تأشّرين. «توسيط» يرجعها للنص.", "<b>دقّي الجوال لتحت بسرعة</b> عشان تضربين — أو <b>اضغطي زر «اضربي»</b> في جوالك. أول وحدة تضرب تاخذ النقطة!"],
     },
     tennis: {
       icon: "🎾", color: "#3ddc84", sub: "جوال مضرب في يدك + جوال كاميرا مسنود قدامك",

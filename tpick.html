@@ -19,16 +19,16 @@
 <main>
   <h1>🎾 تنس الحركة</h1>
   <p>وش دور هذا الجوال؟</p>
-  <a class="r1" href="racket.html"><span class="i">🏸</span><div><b>مضرب اللاعبة 1</b><span>تمسكينه بيدك وتأرجحينه (اللون الوردي)</span></div></a>
-  <a class="r2" href="racket.html?p=2"><span class="i">🏸</span><div><b>مضرب اللاعبة 2</b><span>للعب لاعبتين (اللون الأزرق)</span></div></a>
-  <a class="cam" href="tcam.html"><span class="i">📷</span><div><b>كاميرا</b><span>يتسنّد قدامكم، والكاميرا الخلفية تتابعكم وتقرّب على كل وحدة</span></div></a>
+  <a class="r1" href="racket.html?v=1797121921"><span class="i">🏸</span><div><b>مضرب اللاعبة 1</b><span>تمسكينه بيدك وتأرجحينه (اللون الوردي)</span></div></a>
+  <a class="r2" href="racket.html?v=1797121921&p=2"><span class="i">🏸</span><div><b>مضرب اللاعبة 2</b><span>للعب لاعبتين (اللون الأزرق)</span></div></a>
+  <a class="cam" href="tcam.html?v=1797121921"><span class="i">📷</span><div><b>كاميرا</b><span>يتسنّد قدامكم، والكاميرا الخلفية تتابعكم وتقرّب على كل وحدة</span></div></a>
 </main>
 <script>window.NET_ROLE = "phone";</script>
-<script src="net.js"></script>
+<script src="net.js?v=1797121921"></script>
 <script>
 // follow the TV to another game
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?auto=1", directions: "dirs.html?auto=1", runner: "run.html?auto=1", maze: "tilt.html?auto=1", tennis: "tpick.html", whack: "hammer.html?auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797121921&auto=1", directions: "dirs.html?v=1797121921&auto=1", runner: "run.html?v=1797121921&auto=1", maze: "tilt.html?v=1797121921&auto=1", tennis: "tpick.html?v=1797121921", whack: "hammer.html?v=1797121921&auto=1" };
 new EventSource("/events").onmessage = e => {
   let m; try { m = JSON.parse(e.data); } catch (_) { return; }
   if (m.from !== "screen" || m.t !== "game") return;

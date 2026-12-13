@@ -28,27 +28,27 @@
 <main>
   <h1>🎮 ألعاب الجوال</h1>
   <div id="wait">⏳ <b>بانتظار اختيار اللعبة على الشاشة…</b><br>لما تختارون لعبة على الكمبيوتر ينتقل جوالك لها تلقائياً. أو اختاري بنفسك:</div>
-  <a href="bow.html"><b>🏹 رماية الأسهم</b><span>تصوّبين بالجوال وتطلقين بالزر الكبير</span></a>
-  <a class="dir" href="dirs.html"><b>🧭 لعبة الاتجاهات</b><span>تحرّكين الجوال باتجاه السهم اللي يطلع</span></a>
-  <a class="run" href="run.html"><b>🏃 سباق النيون</b><span>ميّلي الجوال بين الممرات واضغطي قفز</span></a>
-  <a class="maze" href="tilt.html"><b>🌀 سباق المتاهة</b><span>ميّلي الجوال وتدحرجي لين البوابة</span></a>
-  <a class="ten" href="tpick.html"><b>🎾 تنس الحركة</b><span>مضرب بيدك أو كاميرا تتابعكم</span></a>
-  <a class="ham" href="hammer.html"><b>🔨 ضربة المطرقة</b><span>أشّري على الحفرة ودقّي الجوال لتحت</span></a>
+  <a href="bow.html?v=1797121921"><b>🏹 رماية الأسهم</b><span>تصوّبين بالجوال وتطلقين بالزر الكبير</span></a>
+  <a class="dir" href="dirs.html?v=1797121921"><b>🧭 لعبة الاتجاهات</b><span>تحرّكين الجوال باتجاه السهم اللي يطلع</span></a>
+  <a class="run" href="run.html?v=1797121921"><b>🏃 سباق النيون</b><span>ميّلي الجوال بين الممرات واضغطي قفز</span></a>
+  <a class="maze" href="tilt.html?v=1797121921"><b>🌀 سباق المتاهة</b><span>ميّلي الجوال وتدحرجي لين البوابة</span></a>
+  <a class="ten" href="tpick.html?v=1797121921"><b>🎾 تنس الحركة</b><span>مضرب بيدك أو كاميرا تتابعكم</span></a>
+  <a class="ham" href="hammer.html?v=1797121921"><b>🔨 ضربة المطرقة</b><span>أشّري على الحفرة ودقّي الجوال لتحت</span></a>
 </main>
 <script>window.NET_ROLE = "phone";</script>
-<script src="net.js"></script>
+<script src="net.js?v=1797121921"></script>
 <script>
 // Follow the computer: when it opens a game, go to that game's controller.
 new EventSource("/events").onmessage = e => {
   try {
     const m = JSON.parse(e.data);
     if (m.from !== "screen" || m.t !== "game") return;
-    if (m.game === "archery") location.href = "bow.html?auto=1";
-    else if (m.game === "directions") location.href = "dirs.html?auto=1";
-    else if (m.game === "runner") location.href = "run.html?auto=1";
-    else if (m.game === "maze") location.href = "tilt.html?auto=1";
-    else if (m.game === "tennis") location.href = "tpick.html";
-    else if (m.game === "whack") location.href = "hammer.html?auto=1";
+    if (m.game === "archery") location.href = "bow.html?v=1797121921&auto=1";
+    else if (m.game === "directions") location.href = "dirs.html?v=1797121921&auto=1";
+    else if (m.game === "runner") location.href = "run.html?v=1797121921&auto=1";
+    else if (m.game === "maze") location.href = "tilt.html?v=1797121921&auto=1";
+    else if (m.game === "tennis") location.href = "tpick.html?v=1797121921";
+    else if (m.game === "whack") location.href = "hammer.html?v=1797121921&auto=1";
   } catch (_) {}
 };
 const id = localStorage.getItem("archerId"), name = localStorage.getItem("archerName");
