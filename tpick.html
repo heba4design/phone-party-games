@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>تنس الحركة</title>
-<link rel="stylesheet" href="theme.css?v=1797125597">
+<link rel="stylesheet" href="theme.css?v=1797125962">
 <style>
   html, body { margin: 0; min-height: 100%; background: url("scenetennis.svg") center / cover fixed; color: var(--ink); font-family: var(--text); }
   main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 18px 26px; box-sizing: border-box; }
@@ -25,17 +25,17 @@
 <main>
   <h1>تنس الحركة</h1>
   <p>وش دور هذا الجوال؟</p>
-  <a class="r1" href="racket.html?v=1797125597"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعبة 1</b><span>تمسكينه بيدك وتأرجحينه (اللون الوردي)</span></div></a>
-  <a class="r2" href="racket.html?v=1797125597&p=2"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعبة 2</b><span>للعب لاعبتين (اللون الأزرق)</span></div></a>
-  <a class="cam" href="tcam.html?v=1797125597"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h9l4-6h12l4 6h9v26H5z"/><circle cx="24" cy="26" r="8"/></svg><div><b>كاميرا</b><span>يتسنّد قدامكم، والكاميرا الخلفية تتابعكم وتقرّب على كل وحدة</span></div></a>
+  <a class="r1" href="racket.html?v=1797125962"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعبة 1</b><span>تمسكينه بيدك وتأرجحينه (اللون الوردي)</span></div></a>
+  <a class="r2" href="racket.html?v=1797125962&p=2"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعبة 2</b><span>للعب لاعبتين (اللون الأزرق)</span></div></a>
+  <a class="cam" href="tcam.html?v=1797125962"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h9l4-6h12l4 6h9v26H5z"/><circle cx="24" cy="26" r="8"/></svg><div><b>كاميرا</b><span>يتسنّد قدامكم، والكاميرا الخلفية تتابعكم وتقرّب على كل وحدة</span></div></a>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797125597";</script>
-<script src="net.js?v=1797125597"></script>
-<script src="theme.js?v=1797125597"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797125962";</script>
+<script src="net.js?v=1797125962"></script>
+<script src="theme.js?v=1797125962"></script>
 <script>
 // follow the TV to another game
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797125597&auto=1", directions: "dirs.html?v=1797125597&auto=1", runner: "run.html?v=1797125597&auto=1", maze: "tilt.html?v=1797125597&auto=1", tennis: "tpick.html?v=1797125597", whack: "hammer.html?v=1797125597&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797125962&auto=1", directions: "dirs.html?v=1797125962&auto=1", runner: "run.html?v=1797125962&auto=1", maze: "tilt.html?v=1797125962&auto=1", tennis: "tpick.html?v=1797125962", whack: "hammer.html?v=1797125962&auto=1" };
 new EventSource("/events").onmessage = e => {
   let m; try { m = JSON.parse(e.data); } catch (_) { return; }
   if (m.from !== "screen" || m.t !== "game") return;
