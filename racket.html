@@ -42,7 +42,7 @@
   #pv .t { font-size: 15px; opacity: .85; text-align: center; padding: 0 16px; }
   #pv button { background: #ffe27a; color: #3a2c00; border: 0; border-radius: 12px; padding: 12px 26px; font-size: 18px; font-weight: 800; cursor: pointer; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797138457">
+<link rel="stylesheet" href="theme.css?v=1797273861">
 </head>
 <body>
 <div id="pv"><div class="t" id="pvT">جارٍ طلب الصورة من جوال الكاميرا…</div><img id="pvImg" alt=""><button id="pvClose">تمام، إغلاق</button></div>
@@ -62,14 +62,9 @@
       <button id="pause">⏸ إيقاف مؤقت</button>
       <button id="menu">القائمة</button>
     </div>
+    <div class="row"><button id="center" class="mid">توسيط<small>ضغطة طويلة = إعادة ضبط الجوال</small></button></div>
     <details id="more">
       <summary>⚙️ إعدادات إضافية</summary>
-      <div class="row">
-        <span>الحساسية</span>
-        <button data-th="800">منخفضة</button>
-        <button data-th="520" class="on">متوسطة</button>
-        <button data-th="340">عالية</button>
-      </div>
       <div class="row">
         <span>يد المضرب</span>
         <button data-hand="auto">تلقائي</button>
@@ -81,15 +76,13 @@
         <button data-cal="far">أنا في أبعد مكان</button>
         <button data-cal="near">أنا في أقرب مكان</button>
       </div>
-      <div class="row">
-        <button id="center">وجّهي الجوال للشاشة ثم اضغطي: توسيط</button>
-      </div>
     </details>
   </div>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797138457";</script>
-<script src="net.js?v=1797138457"></script>
-<script src="theme.js?v=1797138457"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797273861";</script>
+<script src="net.js?v=1797273861"></script>
+<script src="theme.js?v=1797273861"></script>
+<script src="calib.js?v=1797273861"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -100,7 +93,8 @@ const RAD = Math.PI / 180;
 // (phone gyros top out near 2000). Fixed for everyone, so the same swing always gives the same power.
 const full = 1500;
 try { localStorage.removeItem("fullSwing"); } catch (_) {}
-let threshold = 520, tracking = false, peak = 0, tStart = 0, lastSwing = -1e9, lastPeak = 0, gotMotion = false;
+let threshold = Calib.get().swing,        // how fast a move must be to count as a swing: measured once for this player
+   tracking = false, peak = 0, tStart = 0, lastSwing = -1e9, lastPeak = 0, gotMotion = false;
 let upgrade = false;
 const recent = [];          // last 3 readings, averaged to drop sensor spikes
 
@@ -136,7 +130,7 @@ setInterval(() => {
   post({ t: "preview" });
   if (performance.now() - pvLast > 3500) document.getElementById("pvT").textContent = "ما وصلت صورة — تأكدي إن جوال الكاميرا شغّال وشاشة التنس مفتوحة";
 }, 1000);
-const GAME_PAGE = { archery: "bow.html?v=1797138457&auto=1", directions: "dirs.html?v=1797138457&auto=1", runner: "run.html?v=1797138457&auto=1", maze: "tilt.html?v=1797138457&auto=1", tennis: "tpick.html?v=1797138457", whack: "hammer.html?v=1797138457&auto=1", slice: "blade.html?v=1797138457&auto=1", cars: "wheel.html?v=1797138457&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797273861&auto=1", directions: "dirs.html?v=1797273861&auto=1", runner: "run.html?v=1797273861&auto=1", tennis: "tpick.html?v=1797273861", slice: "blade.html?v=1797273861&auto=1", cars: "wheel.html?v=1797273861&auto=1", munch: "stick.html?v=1797273861&auto=1" };
 document.querySelector("h1").textContent = PLAYER === 2 ? "المضرب — اللاعبة 2" : "المضرب — اللاعبة 1";
 // racket hand: "auto" lets the camera find it from your swings; right / left fixes it
 let hand = localStorage.getItem("racketHand") || "auto";
@@ -190,6 +184,7 @@ function swing(power, manual, up, speed, from) {
 }
 
 function onMotion(e) {
+  if (Calib.busy()) return;
   const r = e.rotationRate;
   let m = 0;
   if (r && r.alpha != null) {
@@ -244,6 +239,7 @@ async function start() {
   setTimeout(() => { if (!gotMotion) $("status").textContent = "لا توجد بيانات حركة من هذا الجوال — أعيدي تحميل الصفحة واسمحي بقراءة الحركة"; }, 2500);
   try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
   post({ t: "hello" }); setInterval(() => post({ t: "hello" }), 1500);
+  if (Calib.need()) Calib.run(who()).then(tested);
   const es = new EventSource("/events");
   es.onmessage = e => {
     let m; try { m = JSON.parse(e.data); } catch (_) { return; }
@@ -314,10 +310,8 @@ $("ready").onclick = () => {
 };
 setInterval(paintReady, 1000);
 $("center").onclick =() => { yaw0 = yawAbs; $("status").textContent = "تم التوسيط"; };
-document.querySelectorAll("[data-th]").forEach(b => b.onclick = () => {
-  threshold = +b.dataset.th;
-  document.querySelectorAll("[data-th]").forEach(x => x.classList.toggle("on", x === b));
-});
+const tested = c => { threshold = c.swing; yaw0 = yawAbs; }, who = () => ({ id: localStorage.getItem("archerId") || "racket" + PLAYER, name: localStorage.getItem("archerName") || "مضرب " + PLAYER });
+Calib.again($("center"), who, tested);
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible" && gotMotion && navigator.wakeLock) {
     try { await navigator.wakeLock.request("screen"); } catch (_) {}

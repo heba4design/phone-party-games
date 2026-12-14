@@ -59,7 +59,7 @@
   .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
   .row button.on { background: #ffb347; color: #3a1400; font-weight: 700; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797138457">
+<link rel="stylesheet" href="theme.css?v=1797273861">
 </head>
 <body>
 <main>
@@ -78,9 +78,7 @@
       <div id="fire" class="idle"><div class="in"><div id="fLabel">جاهز؟</div><div id="fSub"></div></div></div>
     </div>
     <div class="row">
-      <button id="center">🎯 توسيط</button>
-      <button id="mode">التصويب: حركة</button>
-      <button id="sens">الحساسية: متوسطة</button>
+      <button id="center" class="mid">توسيط<small>ضغطة طويلة = إعادة ضبط الجوال</small></button>
       <button id="mute" style="flex:0 0 52px">🔊</button>
     </div>
   </div>
@@ -91,15 +89,14 @@
   <div style="opacity:.75">إذا تبغين ترجعين اضغطي الزر</div>
   <button id="rejoin" style="background:#ffb347;color:#3a1400;font-size:24px;font-weight:800;padding:22px 34px">ارجعي للعبة</button>
 </div>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797138457";</script>
-<script src="net.js?v=1797138457"></script>
-<script src="theme.js?v=1797138457"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797273861";</script>
+<script src="net.js?v=1797273861"></script>
+<script src="theme.js?v=1797273861"></script>
+<script src="calib.js?v=1797273861"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const wrap = d => ((d + 540) % 360) - 180;
-const RAD = Math.PI / 180;
 const FULL_DRAW = 900;     // ms of holding for a full-strength shot
 const SHAKY = 2600;        // holding longer than this makes the aim tremble
 
@@ -108,12 +105,11 @@ if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("a
 let myName = localStorage.getItem("archerName") || "";
 $("name").value = myName;
 
-let mode = localStorage.getItem("aimMode") || "gyro";       // gyro | touch
-const SENS = [["منخفضة", 38], ["متوسطة", 26], ["عالية", 17]];  // degrees of turning from centre to the screen edge
-let sensIdx = +(localStorage.getItem("aimSens") || 1);
-let ax = 0, ay = 0, yawAbs = 0, elAbs = 0, yaw0 = null, el0 = null, gotOrient = false;
+let mode = "gyro";         // gyro, or touch by itself on a phone without motion sensors
+const AIM = Calib.aimer(); // knows how far this phone turns to the edge of the TV and how much it trembles
+let ax = 0, ay = 0, gotOrient = false;
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797138457&auto=1", directions: "dirs.html?v=1797138457&auto=1", runner: "run.html?v=1797138457&auto=1", maze: "tilt.html?v=1797138457&auto=1", tennis: "tpick.html?v=1797138457", whack: "hammer.html?v=1797138457&auto=1", slice: "blade.html?v=1797138457&auto=1", cars: "wheel.html?v=1797138457&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797273861&auto=1", directions: "dirs.html?v=1797273861&auto=1", runner: "run.html?v=1797273861&auto=1", tennis: "tpick.html?v=1797273861", slice: "blade.html?v=1797273861&auto=1", cars: "wheel.html?v=1797273861&auto=1", munch: "stick.html?v=1797273861&auto=1" };
 let reloadMs = 1500;       // wait between arrows; the screen's setting arrives with the roster
 let phase = "setup", ready = false, drawing = false, t0 = 0, cooldownUntil = 0, mine = null, lastScreen = 0;
 
@@ -208,17 +204,9 @@ function sendAim(force) {
 
 function onOrient(e) {
   if (e.alpha == null || e.beta == null) return;
-  const a = e.alpha * RAD, b = e.beta * RAD;
-  // the top of the phone is the arrow: its direction in the world (x east, y north, z up)
-  const vx = -Math.sin(a) * Math.cos(b), vy = Math.cos(a) * Math.cos(b), vz = Math.sin(b);
-  elAbs = Math.asin(clamp(vz, -1, 1)) / RAD;
-  if (Math.hypot(vx, vy) > 0.25) yawAbs = Math.atan2(-vx, vy) / RAD;
-  if (yaw0 == null) { yaw0 = yawAbs; el0 = elAbs; }
-  if (!gotOrient) { gotOrient = true; status(); }
-  if (mode !== "gyro") return;
-  const span = SENS[sensIdx][1];
-  ax = clamp(-wrap(yawAbs - yaw0) / span, -1.15, 1.15);
-  ay = clamp(-(elAbs - el0) / (span * 0.75), -1.15, 1.15);
+  AIM.feed(e);
+  if (!gotOrient) { gotOrient = true; if (mode !== "gyro") { mode = "gyro"; applyMode(); } status(); }
+  ax = AIM.x; ay = AIM.y;
   sendAim();
 }
 
@@ -227,7 +215,7 @@ let padLast = null;
 $("pad").addEventListener("pointerdown", e => { padLast = [e.clientX, e.clientY]; $("pad").setPointerCapture(e.pointerId); });
 $("pad").addEventListener("pointermove", e => {
   if (!padLast || mode !== "touch") return;
-  const r = $("pad").getBoundingClientRect(), k = 2.4 / (SENS[sensIdx][1] / 26);
+  const r = $("pad").getBoundingClientRect(), k = 2.4;
   ax = clamp(ax + (e.clientX - padLast[0]) / r.width * k, -1.15, 1.15);
   ay = clamp(ay + (e.clientY - padLast[1]) / r.width * k, -1.15, 1.15);
   padLast = [e.clientX, e.clientY];
@@ -328,7 +316,7 @@ function paint() {
 function status(text) {
   if (text) { $("status").textContent = text; return; }
   if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
-  if (mode === "gyro" && !gotOrient) { $("status").textContent = "لا تصلنا حركة الجوال — جرّبي «التصويب: لمس»"; return; }
+  if (mode === "gyro" && !gotOrient) { $("status").textContent = "ننتظر حساس الحركة…"; return; }
   $("status").textContent = mode === "gyro" ? "وجّهي أعلى الجوال نحو الهدف" : "اسحبي على المربع لتحريك التصويب";
 }
 
@@ -380,13 +368,15 @@ function listen() {
       creakStop(); drawing = false;
       buzz([40, 60, 40]);
     } else if (m.t === "recenter" && (!m.to || m.to === id)) {
-      yaw0 = yawAbs; el0 = elAbs;
+      AIM.center();
     }
   };
 }
 
 // ---------------------------------------------------------------- start
+let entered = false;
 async function enter() {
+  if (entered) return; entered = true;
   audio(); tone(523, 784, 0.15, "triangle", 0.2);    // phones only allow sound after a tap: unlock it here
   myName = ($("name").value || "").trim().slice(0, 14) || "رامي";
   localStorage.setItem("archerName", myName);
@@ -405,21 +395,18 @@ async function enter() {
   setInterval(hello, 1500);
   setInterval(() => status(), 1000);
   listen(); paint();
+  if (Calib.need()) Calib.run({ id, name: myName }).then(() => AIM.reload());
   setTimeout(() => { if (!gotOrient && mode === "gyro") { mode = "touch"; applyMode(); } }, 2500);
 }
 
 function applyMode() {
   document.body.classList.toggle("touch", mode === "touch");
-  $("mode").textContent = "التصويب: " + (mode === "gyro" ? "حركة" : "لمس");
-  $("sens").textContent = "الحساسية: " + SENS[sensIdx][0];
-  localStorage.setItem("aimMode", mode);
   status();
 }
 $("enter").onclick = enter;
 // Sent here by the screen when the game changed: on phones that need no permission tap, go straight in.
 setTimeout(() => {
-  if (new URLSearchParams(location.search).get("auto") && myName &&
-      !(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")) enter();
+  if (new URLSearchParams(location.search).get("auto") && myName) Calib.free().then(ok => { if (ok) enter(); });
 }, 0);
 $("rejoin").onclick = () => { post({ t: "hello", name: myName, rejoin: true }); $("kicked").style.display = "none"; buzz(30); };
 const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
@@ -427,11 +414,10 @@ $("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", m
 paintMute();
 $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
 $("center").onclick = () => {
-  yaw0 = yawAbs; el0 = elAbs; ax = 0; ay = 0;
+  AIM.center(); ax = 0; ay = 0;
   sendAim(true); status("تم التوسيط ✔");
 };
-$("mode").onclick = () => { mode = mode === "gyro" ? "touch" : "gyro"; yaw0 = yawAbs; el0 = elAbs; applyMode(); };
-$("sens").onclick = () => { sensIdx = (sensIdx + 1) % SENS.length; localStorage.setItem("aimSens", sensIdx); applyMode(); };
+Calib.again($("center"), () => ({ id, name: myName }), () => AIM.reload());
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible" && navigator.wakeLock) {
     try { await navigator.wakeLock.request("screen"); } catch (_) {}

@@ -246,7 +246,7 @@
       const b = "font:inherit;width:min(320px,90%);padding:22px;border:0;border-radius:16px;";
       box.innerHTML = '<div>كيف تستخدمين هذا الجوال؟</div><button style="' + b + 'background:#3ddc84;color:#06281a">📱 ألعب فيه (يد تحكم)</button>' +
         '<button style="' + b + 'background:rgba(255,255,255,.14);color:#fff;font-size:18px">📺 هو الشاشة</button>';
-      box.children[1].onclick = () => { location.href = "phone.html?v=1797138457"; };
+      box.children[1].onclick = () => { location.href = "phone.html?v=1797273861"; };
       box.children[2].onclick = () => { sessionStorage.setItem("asScreen", "1"); box.remove(); };
       document.body.appendChild(box);
     }

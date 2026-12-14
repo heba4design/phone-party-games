@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قصّ ولا تلمسه — الشاشة</title>
-<link rel="stylesheet" href="kit.css?v=1797138457">
-<link rel="stylesheet" href="theme.css?v=1797138457">
+<link rel="stylesheet" href="kit.css?v=1797273861">
+<link rel="stylesheet" href="theme.css?v=1797273861">
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -38,14 +38,14 @@
     </div>
   </div>
 </div>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797138457";</script>
-<script src="net.js?v=1797138457"></script>
-<script src="theme.js?v=1797138457"></script>
-<script src="voice.js?v=1797138457"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797273861";</script>
+<script src="net.js?v=1797273861"></script>
+<script src="theme.js?v=1797273861"></script>
+<script src="voice.js?v=1797273861"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="kit.js?v=1797138457"></script>
-<script src="slicecore.js?v=1797138457"></script>
-<script src="slicedraw.js?v=1797138457"></script>
+<script src="kit.js?v=1797273861"></script>
+<script src="slicecore.js?v=1797273861"></script>
+<script src="slicedraw.js?v=1797273861"></script>
 <script>
 "use strict";
 // ------------------------------------------------------------------ levels
@@ -80,8 +80,8 @@ const boardOf = p => boards.find(b => b.team.includes(p));
 const mouseMan = () => [...K.players.values()].find(q => q.kb === 1);
 
 const K = makeKit({
-  game: "slice", from: "blade", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "sliceOpts", home: "home.html?v=1797138457",
-  phoneUrl: info => info.url.replace("phone.html", "blade.html") + "&v=1797138457",
+  game: "slice", from: "blade", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "sliceOpts", home: "home.html?v=1797273861",
+  phoneUrl: info => info.url.replace("phone.html", "blade.html") + "&v=1797273861",
   defaults: { level: "easy", duo: "vs" },
   opts: [
     { k: "level", label: "الصعوبة", items: [["easy", "سهلة"], ["mid", "متوسطة"], ["hard", "صعبة"]] },
@@ -361,7 +361,8 @@ addEventListener("resize", () => { paintMat(); place(); });
 paintMat(); demo(); requestAnimationFrame(frame);
 window.__slice = { K, get boards() { return boards; }, down, up, update, drawAll, plan, boardOf, skip() { countdownEnd = 0; }, next() { overAt = 0; }, get round() { return round; }, get vs() { return vs; } };   // for testing
 </script>
-<script src="guide.js?v=1797138457"></script>
+<script src="guide.js?v=1797273861"></script>
 <script>holdGuide("slice", "260px 1fr");</script>
+<script src="calibtv.js?v=1797273861"></script>
 </body>
 </html>

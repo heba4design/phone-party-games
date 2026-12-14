@@ -34,7 +34,7 @@
   .row { display: flex; gap: 8px; }
   .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797138457">
+<link rel="stylesheet" href="theme.css?v=1797273861">
 </head>
 <body>
 <main>
@@ -53,15 +53,15 @@
     </div>
     <button id="ready">جاهز؟</button>
     <div class="row">
-      <button id="center">🎯 توسيط</button>
-      <button id="sens">الحساسية: متوسطة</button>
+      <button id="center" class="mid">توسيط<small>ضغطة طويلة = إعادة ضبط الجوال</small></button>
       <button id="mute" style="flex:0 0 52px">🔊</button>
     </div>
   </div>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797138457";</script>
-<script src="net.js?v=1797138457"></script>
-<script src="theme.js?v=1797138457"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797273861";</script>
+<script src="net.js?v=1797273861"></script>
+<script src="theme.js?v=1797273861"></script>
+<script src="calib.js?v=1797273861"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -76,10 +76,9 @@ if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("a
 let myName = localStorage.getItem("archerName") || "";
 $("name").value = myName;
 let flipV = localStorage.getItem("dirFlipV") === "1", flipH = localStorage.getItem("dirFlipH") === "1";
-const SENS = [["منخفضة", 420], ["متوسطة", 260], ["عالية", 160]];   // turning speed (deg/s) that counts as a move
-let sensIdx = +(localStorage.getItem("dirSens") || 1);
+let needSpeed = Calib.get().flick;        // turning speed (deg/s) that counts as a move: measured from this player's own quick moves
 let gameMode = "classic", ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797138457&auto=1", directions: "dirs.html?v=1797138457&auto=1", runner: "run.html?v=1797138457&auto=1", maze: "tilt.html?v=1797138457&auto=1", tennis: "tpick.html?v=1797138457", whack: "hammer.html?v=1797138457&auto=1", slice: "blade.html?v=1797138457&auto=1", cars: "wheel.html?v=1797138457&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797273861&auto=1", directions: "dirs.html?v=1797273861&auto=1", runner: "run.html?v=1797273861&auto=1", tennis: "tpick.html?v=1797273861", slice: "blade.html?v=1797273861&auto=1", cars: "wheel.html?v=1797273861&auto=1", munch: "stick.html?v=1797273861&auto=1" };
 const MODE_HINT = {
   classic: "➡️ حرّكي الجوال باتجاه السهم",
   reverse: "🔄 عكسي: حرّكي عكس السهم!",
@@ -148,12 +147,12 @@ let home = null, lastAng = null, lastCounted = -1e9;
 const homeReset = () => { home = null; lastAng = null; };
 function onMotion(e) {
   const r = e.rotationRate;
-  if (!r || r.alpha == null) return;
+  if (!r || r.alpha == null || Calib.busy()) return;
   if (!gotMotion) { gotMotion = true; status(); }
   let m = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
   recent.push(m); if (recent.length > 3) recent.shift();
   m = recent.reduce((a, b) => a + b, 0) / recent.length;
-  const now = performance.now(), th = SENS[sensIdx][1];
+  const now = performance.now(), th = needSpeed;
   if (!tracking) {
     if (m > th && now - lastMove > 320) { tracking = true; peak = m; tStart = now; }
   } else {
@@ -272,7 +271,9 @@ function status(text) {
   $("status").textContent = phase === "play" && gameMode === "memory" && memText ? memText : phase === "play" ? MODE_HINT[gameMode] || MODE_HINT.classic : "حرّكي الجوال لتجربة الاتجاهات";
 }
 
+let entered = false;
 async function enter() {
+  if (entered) return; entered = true;
   audio(); tone(523, 784, 0.15, "triangle", 0.2);
   myName = ($("name").value || "").trim().slice(0, 14) || "لاعب";
   localStorage.setItem("archerName", myName);
@@ -288,18 +289,18 @@ async function enter() {
   setInterval(() => post({ t: "hello", name: myName }), 1500);
   setInterval(() => status(), 1000);
   listen(); paintReady();
+  if (Calib.need()) Calib.run({ id, name: myName }).then(tested);
 }
 $("enter").onclick = enter;
 $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
 $("center").onclick = () => { yaw0 = yawAbs; homeReset(); status("تم التوسيط ✔ — خلي أعلى الجوال موجه للشاشة"); };
-const paintSens = () => { $("sens").textContent = "الحساسية: " + SENS[sensIdx][0]; };
-$("sens").onclick = () => { sensIdx = (sensIdx + 1) % SENS.length; localStorage.setItem("dirSens", sensIdx); paintSens(); };
+const tested = c => { needSpeed = c.flick; yaw0 = yawAbs; homeReset(); };
+Calib.again($("center"), () => ({ id, name: myName }), tested);
 const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
 $("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
-paintSens(); paintMute();
+paintMute();
 // Sent here by the screen when the game changed: on phones that need no permission tap, go straight in.
-if (new URLSearchParams(location.search).get("auto") && myName &&
-    !(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")) enter();
+if (new URLSearchParams(location.search).get("auto") && myName) Calib.free().then(ok => { if (ok) enter(); });
 </script>
 </body>
 </html>

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سباق السيارات — الشاشة</title>
-<link rel="stylesheet" href="kit.css?v=1797138457">
-<link rel="stylesheet" href="theme.css?v=1797138457">
+<link rel="stylesheet" href="kit.css?v=1797273861">
+<link rel="stylesheet" href="theme.css?v=1797273861">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -26,26 +26,26 @@
     <div>
       <h1>سباق السيارات<span>لاعب أو لاعبين</span></h1>
       <ol>
-        <li><b>امسك الجوال بالعرض بإيدينك</b> ولفّه مثل المقود.</li>
-        <li>إبهامك اليمين <b>بنزين ونيترو</b>، واليسار <b>فرامل ورجوع والسلاح</b>.</li>
-        <li><b>تفحيط:</b> بنزين وفرامل مع بعض وأنت تلف، ويتعبّى النيترو ويعطيك دفعة.</li>
+        <li><b>امسك الجوال بالعرض</b>، وحرّك الدائرة بإبهامك مثل يد البلايستيشن.</li>
+        <li>ادفعها <b>لقدام تمشي، ويمين ويسار تلف</b>، ولورا فرامل ورجوع.</li>
+        <li><b>تفحيط:</b> اضغط الزر الأحمر وأنت تلف، ويتعبّى النيترو ويعطيك دفعة.</li>
       </ol>
       <div id="opts"></div>
       <div id="players"></div>
       <div class="btns"><button class="go" id="go">ابدأوا</button><button class="alt" id="addKey">+ لاعب بالكيبورد</button></div>
       <div id="setupMsg"></div>
-      <div class="hint">صناديق «؟» فيها صاروخ أو زيت أو درع أو توربو · امشوا ورا سيارة عشان تسرعون · الكيبورد: الأسهم، Shift نيترو، Enter سلاح — والثاني WASD و F و G</div>
+      <div class="hint">لاعبين اثنين؟ السباق بينكم بس، بدون سيارات كمبيوتر · صناديق «؟» فيها صاروخ أو زيت أو درع أو توربو · امشوا ورا سيارة عشان تسرعون · الكيبورد: الأسهم، Shift نيترو، Enter سلاح — والثاني WASD و F و G</div>
     </div>
   </div>
 </div>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797138457";</script>
-<script src="net.js?v=1797138457"></script>
-<script src="theme.js?v=1797138457"></script>
-<script src="voice.js?v=1797138457"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797273861";</script>
+<script src="net.js?v=1797273861"></script>
+<script src="theme.js?v=1797273861"></script>
+<script src="voice.js?v=1797273861"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="kit.js?v=1797138457"></script>
+<script src="kit.js?v=1797273861"></script>
 <script type="module">
-import { createRace, TRACKS, HALF, WALL } from "./cars3d.js?v=1797138457";
+import { createRace, TRACKS, HALF, WALL } from "./cars3d.js?v=1797273861";
 const TAU = Math.PI * 2, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // ------------------------------------------------------------------ settings
 // top: full speed in m/s, skill: how close the rivals get to it, help: how much the car straightens itself along the road
@@ -55,19 +55,19 @@ const ITEM_TXT = { rocket: "صاروخ", oil: "زيت", shield: "درع", turbo:
 let race = null, THREE = null, T = null, cars = [], things = [], shots = [], gt = 0, raceT = 0, countdownEnd = 0, lastSec = -1, firstDone = 0, overAt = 0, built = "", demoA = 0, lastTrack = "";
 
 const K = makeKit({
-  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1797138457",
-  phoneUrl: info => info.url.replace("phone.html", "wheel.html") + "&v=1797138457",
+  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1797273861",
+  phoneUrl: info => info.url.replace("phone.html", "wheel.html") + "&v=1797273861",
   defaults: { level: "easy", track: "any", laps: 3, rivals: 3 },
   opts: [
     { k: "track", label: "الحلبة", items: [["any", "مفاجأة"], ["desert", "الصحراء"], ["city", "المدينة"], ["snow", "الثلج"], ["island", "الجزيرة"], ["new", "طريق جديد كل مرة"]] },
     { k: "level", label: "الصعوبة", items: [["easy", "سهلة"], ["mid", "متوسطة"], ["hard", "صعبة"]] },
     { k: "laps", label: "اللفّات", items: [[2, "لفّتين"], [3, "3 لفّات"], [5, "5 لفّات"]] },
-    { k: "rivals", label: "منافسين", items: [[0, "بدون"], [3, "3 سيارات"], [4, "4 سيارات"]] },
+    { k: "rivals", label: "منافسين", show: k => k.players.size < 2, items: [[0, "بدون"], [3, "3 سيارات"], [4, "4 سيارات"]] },
   ],
   make: p => Object.assign(p, { in: { s: 0, g: 0, b: 0, n: 0 }, car: null }),
   extra: p => { const c = p.car; return c && K.phase !== "setup" ? { place: c.place, lap: clamp(c.lap, 1, K.opts.laps), nitro: +c.nitro.toFixed(2), item: c.item || "" } : {}; },
   message(p, m) {
-    if (m.t === "aim" || m.t === "pedal") p.in = { s: clamp(+m.s || 0, -1, 1), g: m.g ? 1 : 0, b: m.b ? 1 : 0, n: m.n ? 1 : 0 };
+    if (m.t === "aim" || m.t === "pedal") { const s = clamp(+m.s || 0, -1, 1), slide = m.d && m.g && p.car && p.car.v > 15 && Math.abs(s) > .2; p.in = { s, g: m.g ? 1 : 0, b: m.b || slide ? 1 : 0, n: m.n ? 1 : 0 }; }      // the slide button does nothing on a straight
     else if (m.t === "item" && p.car) useItem(p.car);
     else if (m.t === "horn") sfx.horn(p.slot);
   },
@@ -210,7 +210,7 @@ function drive(c, dt) {
   const lap = Math.floor(c.prog / T.L) + 1;
   if (lap > c.lap && !c.done) {
     const time = raceT - c.lapAt; c.lapAt = raceT; c.best = c.best ? Math.min(c.best, time) : time; c.lap = lap;
-    if (lap > K.opts.laps) finish(c); else if (c.p) { const last = lap === K.opts.laps; say(c, last ? "آخر لفّة!" : "اللفّة " + lap, true); last ? sfx.last() : sfx.lap(); ev(c, { k: "lap", text: last ? "آخر لفّة! ادعسي!" : "لفّتك " + clock(time) }); }
+    if (lap > K.opts.laps) finish(c); else if (c.p) { const last = lap === K.opts.laps; say(c, last ? "آخر لفّة!" : "اللفّة " + lap, true); last ? sfx.last() : sfx.lap(); ev(c, { k: "lap", text: last ? "آخر لفّة! ادعس!" : "لفّتك " + clock(time) }); }
   }
   // going the wrong way, or stuck: help the player back
   if (c.p && !c.done) {
@@ -296,15 +296,15 @@ function startRace() {
   clearCars(); const names = Object.keys(TRACKS), o = K.opts; let id = o.track, th = id;
   if (id === "any") { id = pick(names.filter(n => n !== lastTrack)); lastTrack = id; th = id; } else if (id === "new") th = pick(names.filter(n => n !== lastTrack)), lastTrack = th;
   curTheme = th; buildTrack(id, th); furnish();
-  const team = K.ordered(), bots = RIVALS.slice(0, o.rivals), sk = LEVELS[o.level].skill;
+  const team = K.ordered(), bots = team.length > 1 ? [] : RIVALS.slice(0, o.rivals), sk = LEVELS[o.level].skill;
   bots.forEach(([n, col], i) => { const c = makeCar(null, i + 2, col, n, i); c.skill = sk * (1.02 - i * .025); cars.push(c); });
   team.forEach((p, i) => { p.in = { s: 0, g: 0, b: 0, n: 0 }; p.car = makeCar(p, i, p.color, p.name, bots.length + i); cars.push(p.car); });
-  raceT = 0; firstDone = 0; shots = []; K.phase = "countdown"; countdownEnd = performance.now() + 3900; lastSec = -1; mini = null; VO.stop(); VO.say("start", { must: true }); K.send({ t: "recenter" }); K.overlay(null); K.refresh();
+  raceT = 0; firstDone = 0; shots = []; K.phase = "countdown"; countdownEnd = performance.now() + 3900; lastSec = -1; mini = null; VO.stop(); VO.say("start", { must: true }); K.overlay(null); K.refresh();
 }
 const clock = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1); };
 function finish(c) {
   c.done = raceT; if (!c.p) return; ranks(0); if (!firstDone) firstDone = raceT;
-  const t = c.place === 1 ? "الأول!" : "المركز " + c.place; say(c, t, true); c.msgT = 4; sfx.win(); ev(c, { k: "done", text: "خلّصتي السباق — " + t }); for (let i = 0; i < 90; i++) race.puff(c.x + rnd(-6, 6), c.y + rnd(3, 9), c.z + rnd(-6, 6), rnd(-4, 4), rnd(0, 6), rnd(-4, 4), pick(["#ff4fa3", "#ffc23d", "#35c8ff", "#8dff9f", "#ffffff"]), .4, rnd(1, 2.2), 0, 6);
+  const t = c.place === 1 ? "الأول!" : "المركز " + c.place; say(c, t, true); c.msgT = 4; sfx.win(); ev(c, { k: "done", text: "خلص سباقك — " + t }); for (let i = 0; i < 90; i++) race.puff(c.x + rnd(-6, 6), c.y + rnd(3, 9), c.z + rnd(-6, 6), rnd(-4, 4), rnd(0, 6), rnd(-4, 4), pick(["#ff4fa3", "#ffc23d", "#35c8ff", "#8dff9f", "#ffffff"]), .4, rnd(1, 2.2), 0, 6);
 }
 function results() {
   ranks(0); const l = cars.slice().sort((a, b) => a.place - b.place), hum = cars.filter(c => c.p).sort((a, b) => a.place - b.place), w = hum[0];
@@ -346,7 +346,10 @@ function hud(c, x, w, solo) {
   if (c.boost > 0 || c.v > LEVELS[K.opts.level].top * 1.04) { g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2.5; for (let i = 0; i < 26; i++) { const a = rnd(0, TAU), r0 = rnd(.42, .55) * Math.max(w, H), r1 = r0 + rnd(60, 190); g.beginPath(); g.moveTo(x + w / 2 + Math.cos(a) * r0, H * .48 + Math.sin(a) * r0 * .8); g.lineTo(x + w / 2 + Math.cos(a) * r1, H * .48 + Math.sin(a) * r1 * .8); g.stroke(); } }
   // place and lap, top right of the view
   const rx = x + w - 24, ty = solo ? 64 : 150; if (n > 1) { label(c.place + "", rx - 34 * k, ty, 100 * k, c.place === 1 ? "#ffc23d" : "#fff"); label("من " + n, rx - 105 * k, ty + 20 * k, 30 * k, "#fff"); }
-  label("اللفّة " + clamp(c.lap, 1, K.opts.laps) + " من " + K.opts.laps, rx, ty + (n > 1 ? 72 * k : 0), 32 * k, "#fff", "right"); if (!solo) label(c.name, x + w / 2, 124, 32 * k, c.color);
+  label("اللفّة " + clamp(c.lap, 1, K.opts.laps) + " من " + K.opts.laps, rx, ty + (n > 1 ? 72 * k : 0), 32 * k, "#fff", "right"); if (!solo) {
+    label(c.name, x + w / 2, 124, 32 * k, c.color); const o = cars.find(q => q !== c && q.p);      // a duel: how far the other one is
+    if (o && !c.done && !o.done) { const d = Math.round(c.prog - o.prog); label(Math.abs(d) < 4 ? "راس براس!" : d > 0 ? "قدّام بـ " + d + " متر" : "ورا بـ " + -d + " متر", x + w / 2, 124 + 36 * k, 25 * k, Math.abs(d) < 4 ? "#ffc23d" : d > 0 ? "#8dffcf" : "#ffb0a0"); }
+  }
   // the item slot, top left
   const ix = x + (solo ? 70 : 62), iy = ty + (solo ? 62 : 6); g.fillStyle = "rgba(43,18,6,.82)"; g.strokeStyle = c.item ? "#ffc23d" : "rgba(255,255,255,.5)"; g.lineWidth = 5; g.beginPath(); g.roundRect(ix - 42 * k, iy - 42 * k, 84 * k, 84 * k, 18 * k); g.fill(); g.stroke();
   if (c.rolling > 0) itemIcon(["rocket", "oil", "shield", "turbo"][Math.floor(t * 12) % 4], ix, iy, 30 * k); else if (c.item) { itemIcon(c.item, ix, iy, 31 * k * (1 + Math.sin(t * 6) * .06)); label(ITEM_TXT[c.item], ix, iy + 60 * k, 24 * k, "#ffc23d"); }
@@ -386,7 +389,7 @@ function frame() {
   requestAnimationFrame(frame); const now = performance.now(), dt = Math.min(.1, (now - lastT) / 1000); lastT = now; if (!race) { K.tick(); return; }
   if (K.phase === "countdown") {
     const left = Math.ceil((countdownEnd - now) / 1000);
-    if (left !== lastSec) { lastSec = left; if (left === 1) K.send({ t: "recenter" }); if (left > 0 && left < 4) { K.big(String(left), left === 3 ? (K.opts.track === "new" ? "طريق جديد في " : "") + TRACKS[curTheme].name : left === 2 ? "امسكوا الجوال بالعرض" : "جهّزوا البنزين"); sfx.tick(); } }
+    if (left !== lastSec) { lastSec = left; if (left > 0 && left < 4) { K.big(String(left), left === 3 ? (K.opts.track === "new" ? "طريق جديد في " : "") + TRACKS[curTheme].name : left === 2 ? "امسكوا الجوال بالعرض" : "ادفعوا المقبض لقدام"); sfx.tick(); } }
     if (now >= countdownEnd) {
       K.phase = "play"; lastSec = -1; K.big("انطلقوا!"); K.clearMsg(800); sfx.go(); K.overlay(null); K.refresh();
       for (const c of cars) if (c.p && (c.p.kb ? keysOf(c.p).g : c.p.in.g)) { c.boost = .8; say(c, "انطلاقة صاروخية!"); }       // the gas was already down
@@ -407,7 +410,8 @@ async function load() {
 resize(); requestAnimationFrame(frame); load();
 window.__cars = { K, get race() { return race; }, get cars() { return cars; }, get T() { return T; }, get raceT() { return raceT; }, get things() { return things; }, step, draw, useItem, buildTrack, think, skip() { countdownEnd = 0; }, sim(s) { for (let i = 0; i < s * 120 && K.phase === "play"; i++) step(1 / 120); }, bendSpeed, preview };      // for testing
 </script>
-<script src="guide.js?v=1797138457"></script>
+<script src="guide.js?v=1797273861"></script>
 <script>holdGuide("cars", "260px 1fr");</script>
+<script src="calibtv.js?v=1797273861"></script>
 </body>
 </html>

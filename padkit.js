@@ -19,14 +19,14 @@ function axes(e) {
   const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cc = Math.cos(c), sc = Math.sin(c);
   return [[ca * cc - sa * sb * sc, sa * cc + ca * sb * sc, -cb * sc], [-sa * cb, ca * cb, sb], [ca * sc + sa * sb * cc, sa * sc - ca * sb * cc, cb * cc]];
 }
-// cfg: from, game, pages (game -> phone page), orient(e), entered(), roster(mine, phase), message(m), hint(phase) -> text
+// cfg: from, game, pages (game -> phone page), orient(e) only for pages that use the motion sensors, entered(), roster(mine, phase), message(m), hint(phase) -> text
 function makePad(cfg) {
   let id = localStorage.getItem("archerId");
   if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
   const P = { id, name: localStorage.getItem("archerName") || "", phase: "setup", ready: false, mine: null, gotOrient: false };
   $("name").value = P.name;
   let lastScreen = 0, ownGameAt = performance.now(), sayUntil = 0, readyAt = 0;
-  const needAsk = [window.DeviceOrientationEvent, window.DeviceMotionEvent].some(E => typeof E !== "undefined" && typeof E.requestPermission === "function");
+  const needAsk = !!cfg.orient && [window.DeviceOrientationEvent, window.DeviceMotionEvent].some(E => typeof E !== "undefined" && typeof E.requestPermission === "function");
   P.post = obj => { obj.from = cfg.from; obj.id = id; return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {}); };
   P.status = (text, ms = 1800) => {
     if (text) { $("status").textContent = text; sayUntil = performance.now() + ms; return; }
@@ -37,7 +37,7 @@ function makePad(cfg) {
   P.paint = () => {
     const show = P.phase === "setup" || P.phase === "over";
     document.body.classList.toggle("lobby", show);
-    $("ready").classList.toggle("on", P.ready); $("ready").textContent = P.ready ? "جاهزة ✔ ننتظر الباقين" : "جاهز؟ اضغطي هنا";
+    $("ready").classList.toggle("on", P.ready); $("ready").textContent = P.ready ? "جاهز ✔ ننتظر الباقين" : "جاهز؟ اضغط هنا";
   };
   function listen() {
     new EventSource("/events").onmessage = e => {
@@ -57,17 +57,19 @@ function makePad(cfg) {
           if (performance.now() - readyAt > 1200) P.ready = P.mine.ready;
         } else $("me").textContent = P.name + " (بانتظار الشاشة)";
         cfg.roster(P.mine, P.phase); P.paint(); P.status();
-      } else if (m.t === "kicked") { P.mine = null; P.status("تم إخراجك — اضغطي «جاهز» للرجوع", 5000); }
+      } else if (m.t === "kicked") { P.mine = null; P.status("تم إخراجك — اضغط «جاهز» للرجوع", 5000); }
       else cfg.message(m);
     };
   }
   $("ready").onclick = () => { audio(); P.ready = !P.ready; readyAt = performance.now(); P.post({ t: "ready", on: P.ready, rejoin: true, name: P.name }); buzz(30); P.paint(); };
+  let entered = false;
   async function enter() {
+    if (entered) return; entered = true;
     audio(); tone(523, 784, 0.15, "triangle", 0.2);
     P.name = ($("name").value || "").trim().slice(0, 14) || "لاعب"; localStorage.setItem("archerName", P.name);
     if (cfg.tap) cfg.tap();
-    for (const E of [window.DeviceMotionEvent, window.DeviceOrientationEvent]) { try { if (E && typeof E.requestPermission === "function") await E.requestPermission(); } catch (_) {} }
-    addEventListener("deviceorientation", e => { if (e.beta == null) return; P.gotOrient = true; cfg.orient(e); });
+    if (cfg.orient) for (const E of [window.DeviceMotionEvent, window.DeviceOrientationEvent]) { try { if (E && typeof E.requestPermission === "function") await E.requestPermission(); } catch (_) {} }
+    if (cfg.orient) addEventListener("deviceorientation", e => { if (e.beta == null) return; P.gotOrient = true; cfg.orient(e); });
     $("join").style.display = "none"; $("play").style.display = "flex";
     P.post({ t: "hello", name: P.name, rejoin: true });
     setInterval(() => P.post({ t: "hello", name: P.name }), 1500); setInterval(() => P.status(), 1000);
@@ -79,6 +81,6 @@ function makePad(cfg) {
   const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
   $("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
   paintMute();
-  P.auto = () => { if (new URLSearchParams(location.search).get("auto") && P.name && !needAsk) enter(); };
+  P.auto = () => { if (!new URLSearchParams(location.search).get("auto") || !P.name) return; if (!needAsk) enter(); else Calib.free().then(ok => { if (ok && !entered) enter(); }); };
   return P;
 }

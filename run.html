@@ -47,7 +47,7 @@
   #btnRow button:active { background: var(--c); }
   #out { display: none; text-align: center; font-size: 22px; font-weight: 800; padding: 10px; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797138457">
+<link rel="stylesheet" href="theme.css?v=1797273861">
 </head>
 <body>
 <main>
@@ -67,15 +67,15 @@
     <button id="slide">انزلاق</button>
     <button id="ready">جاهز؟</button>
     <div class="row">
-      <button id="center">🎯 توسيط</button>
-      <button id="ctl">التحكم: ميلان</button>
+      <button id="center" class="mid">توسيط<small>ضغطة طويلة = إعادة ضبط الجوال</small></button>
       <button id="mute" style="flex:0 0 52px">🔊</button>
     </div>
   </div>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797138457";</script>
-<script src="net.js?v=1797138457"></script>
-<script src="theme.js?v=1797138457"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797273861";</script>
+<script src="net.js?v=1797273861"></script>
+<script src="theme.js?v=1797273861"></script>
+<script src="calib.js?v=1797273861"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -86,9 +86,9 @@ if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("a
 let myName = localStorage.getItem("archerName") || "";
 $("name").value = myName;
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797138457&auto=1", directions: "dirs.html?v=1797138457&auto=1", runner: "run.html?v=1797138457&auto=1", maze: "tilt.html?v=1797138457&auto=1", tennis: "tpick.html?v=1797138457", whack: "hammer.html?v=1797138457&auto=1", slice: "blade.html?v=1797138457&auto=1", cars: "wheel.html?v=1797138457&auto=1" };
+const GAME_PAGE = { archery: "bow.html?v=1797273861&auto=1", directions: "dirs.html?v=1797273861&auto=1", runner: "run.html?v=1797273861&auto=1", tennis: "tpick.html?v=1797273861", slice: "blade.html?v=1797273861&auto=1", cars: "wheel.html?v=1797273861&auto=1", munch: "stick.html?v=1797273861&auto=1" };
 let phase = "setup", ready = false, mine = null, lastScreen = 0, gotOrient = false;
-let ctl = localStorage.getItem("runCtl") || "tilt";       // tilt | buttons
+let ctl = "tilt";          // tilt, or buttons by itself on a phone without motion sensors
 
 function post(obj) {
   obj.from = "run"; obj.id = id;
@@ -113,12 +113,12 @@ let lane = 0, sentLane = null, tilt0 = 0, tiltNow = 0;
 const IN = 16, OUT = 9;      // degrees to enter a side lane / to come back to the middle
 function onOrient(e) {
   if (e.gamma == null) return;
-  gotOrient = true;
+  if (!gotOrient) { gotOrient = true; if (ctl !== "tilt") { ctl = "tilt"; paint(); } }
   // in landscape the sideways tilt is beta instead
   const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
   let g = ang === 90 ? -e.beta : ang === -90 || ang === 270 ? e.beta : e.gamma;
   tiltNow = g;
-  if (ctl !== "tilt") return;
+  if (Calib.busy()) return;
   const d = g - tilt0;
   let l = lane;
   if (lane === 0) { if (d > IN) l = 1; else if (d < -IN) l = -1; }
@@ -204,19 +204,20 @@ function paint() {
   $("ready").textContent = ready ? "جاهزة ✔ ننتظر الباقين" : "جاهز؟ اضغطي هنا";
   $("jump").style.display = show ? "none" : "flex"; $("slide").style.display = show ? "none" : "block";
   $("btnRow").style.display = ctl === "buttons" ? "flex" : "none";
-  $("ctl").textContent = "التحكم: " + (ctl === "tilt" ? "ميلان" : "أزرار");
 }
 $("ready").onclick = () => { audio(); ready = !ready; post({ t: "ready", on: ready, rejoin: true, name: myName }); buzz(30); paint(); };
 function status(text) {
   if (text) { say(text); return; }
   if (performance.now() < sayUntil) return;
   if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
-  if (ctl === "tilt" && !gotOrient) { $("status").textContent = "ما وصلنا ميلان الجوال — اسحبي يمين/يسار أو غيّري التحكم لأزرار"; return; }
+  if (ctl === "tilt" && !gotOrient) { $("status").textContent = "ننتظر حساس الميلان…"; return; }
   $("status").textContent = phase === "play" ? (ctl === "tilt" ? "ميّلي للممرات · قفز للأصفر · انزلاق تحت الأزرق" : "أزرار ⬅ ➡ للممرات · قفز للأصفر · انزلاق تحت الأزرق")
     : "امسكي الجوال بالطول وجرّبي تميّلينه";
 }
 
+let entered = false;
 async function enter() {
+  if (entered) return; entered = true;
   audio(); tone(523, 784, 0.15, "triangle", 0.2);
   myName = ($("name").value || "").trim().slice(0, 14) || "لاعب";
   localStorage.setItem("archerName", myName);
@@ -231,16 +232,18 @@ async function enter() {
   setInterval(() => status(), 1000);
   setTimeout(() => { tilt0 = tiltNow; }, 600);
   listen(); paint(); paintLanes(); setLane(0);
+  setTimeout(() => { if (!gotOrient) { ctl = "buttons"; paint(); status(); } }, 2500);
+  if (Calib.need()) Calib.run({ id, name: myName }).then(tested);
 }
 $("enter").onclick = enter;
 $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
 $("center").onclick = () => { tilt0 = tiltNow; setLane(0); status("تم التوسيط ✔"); };
-$("ctl").onclick = () => { ctl = ctl === "tilt" ? "buttons" : "tilt"; localStorage.setItem("runCtl", ctl); paint(); status(); };
+const tested = () => { tilt0 = tiltNow; setLane(0); };
+Calib.again($("center"), () => ({ id, name: myName }), tested);
 const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
 $("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
 paintMute();
-if (new URLSearchParams(location.search).get("auto") && myName &&
-    !(typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function")) enter();
+if (new URLSearchParams(location.search).get("auto") && myName) Calib.free().then(ok => { if (ok) enter(); });
 </script>
 </body>
 </html>
