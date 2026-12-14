@@ -106,6 +106,7 @@ html[data-game="screen"] { --scene: url("scenescreen.svg"); --edge2: #8f3406; }
 html[data-game="directions"] { --scene: url("scenedirections.svg"); --edge2: #8f2503; }
 html[data-game="runner"] { --scene: url("scenerunner.svg"); --edge2: #16021f; }
 html[data-game="tennis"] { --scene: url("scenetennis.svg"); --edge2: #6e2404; }
+html[data-game="cook"] { --scene: url("scenecook.svg"); --edge2: #0e3a5c; }
 html[data-game="munch"] { --scene: url("scenemunch.svg"); --edge2: #1d0f4a; }
 html[data-game="slice"] { --scene: url("sceneslice.svg"); --edge2: #052f2f; }
 html[data-game="cars"] { --scene: url("scenecars.svg"); --edge2: #4a1a3a; }

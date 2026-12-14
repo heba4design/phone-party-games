@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ألعاب الجوال — الرئيسية</title>
-<link rel="stylesheet" href="theme.css?v=1797273861">
+<link rel="stylesheet" href="theme.css?v=1797277775">
 <style>
   :root { --sky: #ff9d4d; }
   html, body { margin: 0; min-height: 100%; color: var(--ink); background: var(--orange); font-family: var(--text); }
   body { background: none; min-height: 100vh; display: flex; flex-direction: column; position: relative; overflow-x: hidden; }
   .bg { position: fixed; inset: -260px -310px; background: var(--pat-orange); animation: drift 60s linear infinite; z-index: -1; }
   @keyframes drift { to { transform: translate(300px, 250px); } }
-  main { flex: 1; width: 100%; max-width: 1380px; margin: 0 auto; padding: 12px 28px 22px; box-sizing: border-box; display: grid; grid-template: auto auto / minmax(0, 1fr) 286px; gap: 14px 24px; align-content: center; }
+  main { flex: 1; width: 100%; max-width: 1600px; margin: 0 auto; padding: 12px 28px 22px; box-sizing: border-box; display: grid; grid-template: auto auto / minmax(0, 1fr) 286px; gap: 14px 24px; align-content: center; }
   /* header: a big sticker title, with the phones that drive the games */
   .hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   h1 { font-family: var(--display); font-weight: 400; font-size: 84px; line-height: 1; margin: 0; padding-top: 6px; color: var(--cream); paint-order: stroke fill; -webkit-text-stroke: 10px var(--ink); text-shadow: 0 8px 0 var(--ink); white-space: nowrap; }
@@ -20,16 +20,16 @@
   .phones .p1 { animation: wig 2.6s ease-in-out infinite; } .phones .p2 { animation: wig 2.6s -.9s ease-in-out infinite; } .phones .p3 { animation: wig 2.6s -1.8s ease-in-out infinite; }
   .phones g { transform-box: fill-box; transform-origin: 50% 90%; }
   @keyframes wig { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
-  .games { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; }
+  .games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 18px; }
   a.game { position: relative; display: flex; flex-direction: column; text-decoration: none; color: var(--ink); background: var(--cream); border-radius: 24px; overflow: hidden; box-shadow: 0 8px 0 var(--edge); transition: transform .12s, box-shadow .12s; }
   a.game:hover, a.game:focus-visible { transform: translateY(-5px); box-shadow: 0 13px 0 var(--edge); }
   a.game:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--edge); }
   a.game:focus-visible { outline: 5px solid var(--ink); outline-offset: 3px; }
-  .art { height: 124px; position: relative; overflow: hidden; background: var(--ink); }
+  .art { height: clamp(124px, 19vh, 190px); position: relative; overflow: hidden; background: var(--ink); }
   .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--y, 50%); transition: transform .35s; }
   a.game:hover .art img { transform: scale(1.07); }
   .new { position: absolute; top: 12px; inset-inline-end: 12px; background: var(--red); color: #fff; font-family: var(--display); font-size: 21px; line-height: 1; padding: 7px 13px 5px; border-radius: 12px; transform: rotate(-5deg); }
-  .badge { position: absolute; top: 84px; inset-inline-end: 16px; width: 72px; height: 72px; border-radius: 50%; background: var(--cream); display: flex; align-items: center; justify-content: center; }
+  .badge { position: absolute; top: calc(clamp(124px, 19vh, 190px) - 40px); inset-inline-end: 16px; width: 72px; height: 72px; border-radius: 50%; background: var(--cream); display: flex; align-items: center; justify-content: center; }
   .badge svg.ln { font-size: 50px; stroke-width: 3; }
   a.game:hover .tilt svg { animation: tilt .7s ease-in-out; } a.game:hover .spin svg { animation: spin .8s ease-in-out; } a.game:hover .dash svg { animation: dash .6s ease-in-out; } a.game:hover .bonk svg { animation: bonk .5s ease-in; }
   @keyframes tilt { 30% { transform: rotate(-16deg) scale(1.08); } 65% { transform: rotate(12deg) scale(1.08); } }
@@ -43,8 +43,6 @@
   .game p { font-size: 16px; font-weight: 500; line-height: 1.5; margin: 4px 0 10px; }
   .play { margin-top: auto; font-family: var(--display); font-size: 25px; line-height: 1; text-align: center; background: var(--orange); border-radius: 14px; padding: 11px 10px 9px; box-shadow: 0 5px 0 var(--edge); }
   a.game:hover .play { background: var(--ink); color: var(--amber); box-shadow: 0 5px 0 #000; }
-  a.wide { grid-column: 1 / -1; } .wide .badge { top: 50%; margin-top: -46px; inset-inline-start: calc(42% - 46px); inset-inline-end: auto; width: 92px; height: 92px; } .wide .badge svg.ln { font-size: 62px; }
-  @media (min-width: 541px) { a.wide { flex-direction: row-reverse; min-height: 178px; } .wide .art { flex: 1; height: auto; } .wide .body { flex: 0 0 42%; box-sizing: border-box; padding: 16px 22px 18px 60px; justify-content: center; } .wide .play { margin-top: 0; } .wide h2 { font-size: 40px; } .wide .t { padding: 0; } .wide p { font-size: 18px; } .wide .np { inset-inline-start: auto; inset-inline-end: 12px; } .wide .new { top: 58px; inset-inline-end: 14px; } }
   /* the code sits on a little TV */
   .side { grid-area: 1 / 2 / 3 / 3; align-self: center; text-align: center; padding-top: 58px; position: relative; }
   .side::before { content: ""; position: absolute; top: 0; left: 50%; width: 130px; height: 62px; margin-left: -65px; background: linear-gradient(to top right, transparent 47%, var(--ink) 47% 53%, transparent 53%) right / 50% 100% no-repeat, linear-gradient(to top left, transparent 47%, var(--ink) 47% 53%, transparent 53%) left / 50% 100% no-repeat; }
@@ -58,7 +56,7 @@
   .note { font-size: 16.5px; font-weight: 700; line-height: 1.55; margin-top: 12px; }
   #count { margin-top: 8px; font-size: 16px; font-weight: 800; color: #8dff9f; }
   footer { background: var(--ink); color: #fff; }
-  footer > div { max-width: 1360px; margin: 0 auto; padding: 14px 28px; box-sizing: border-box; display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; font-size: 18px; font-weight: 700; }
+  footer > div { max-width: 1600px; margin: 0 auto; padding: 14px 28px; box-sizing: border-box; display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; font-size: 18px; font-weight: 700; }
   footer .k { font-family: var(--display); font-weight: 400; font-size: 22px; color: var(--amber); }
   footer a { color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; } footer a:hover { color: var(--amber); }
   @media (max-width: 1180px) { .games { grid-template-columns: repeat(2, minmax(0, 1fr)); } .phones { width: 240px; } h1 { font-size: 72px; } }
@@ -73,37 +71,42 @@
 <main>
   <header class="hero"><div><h1>ألعاب الجوال</h1><div class="sub">الشاشة هنا، والتحكم بجوالاتكم. اختاروا لعبة ويلا!</div></div><svg class="phones" viewBox="0 0 350 150" aria-hidden="true"><g transform="translate(72 78) rotate(-14)"><g class="p1"><rect x="-32" y="-58" width="64" height="116" rx="15" fill="#2b1206"/><rect x="-25" y="-48" width="50" height="90" rx="7" fill="#ffc23d"/><circle cy="50" r="3.5" fill="#fff4e4"/><g stroke="#2b1206" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 18V-24M-15 -9L0 -25L15 -9"/></g></g></g><g transform="translate(176 74) rotate(0)"><g class="p2"><rect x="-32" y="-58" width="64" height="116" rx="15" fill="#2b1206"/><rect x="-25" y="-48" width="50" height="90" rx="7" fill="#fff4e4"/><circle cy="50" r="3.5" fill="#fff4e4"/><g stroke="#2b1206" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cy="-3" r="16"/><circle cy="-3" r="4" fill="#2b1206"/></g></g></g><g transform="translate(280 78) rotate(14)"><g class="p3"><rect x="-32" y="-58" width="64" height="116" rx="15" fill="#2b1206"/><rect x="-25" y="-48" width="50" height="90" rx="7" fill="#ff8fb8"/><circle cy="50" r="3.5" fill="#fff4e4"/><g stroke="#2b1206" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-16 -3H16M-7 -13L-17 -3L-7 7M7 -13L17 -3L7 7"/></g></g></g><g stroke="#2b1206" stroke-width="5" fill="none" stroke-linecap="round"><path d="M14 40q-12 18-8 40M336 40q12 18 8 40M122 18q4-10 12-14M230 18q-4-10-12-14"/></g></svg></header>
   <div class="games">
-    <a class="game wide" href="munch.html?v=1797273861" style="--y: 50%">
-      <div class="art"><img src="scenemunch.svg" alt=""><span class="new">جديدة</span></div><div class="badge tilt"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 20C4 16 4 9 6 4c2 5 6 7 10 7M39 20c5-4 5-11 3-16-2 5-6 7-10 7"/><circle cx="24" cy="27" r="16"/><circle cx="18" cy="23" r="2"/><circle cx="30" cy="23" r="2"/><path d="M15 31h18l-3 5-3-5-3 5-3-5-3 5z"/></svg></div>
-      <div class="body"><div class="t"><h2>كُل واهرب</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–6</bdi> لاعبين</div></div>
-      <p>اسرقوا واهربوا من الوحوش! كل مرحلة عالم جديد وأصعب.</p><div class="play">العب</div></div>
+    <a class="game" href="cook.html?v=1797277775" style="--y: 56%">
+      <div class="art"><img src="scenecook.svg" alt=""><span class="new">جديدة</span></div><div class="badge tilt"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 28C6 28 4 17 12 14c1-9 14-11 18-5 9-3 15 8 8 14"/><path d="M14 27v14h22V24"/><path d="M14 35h22"/></svg></div>
+      <div class="body"><div class="t"><h2>اخطف الزبون</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–4</bdi> لاعبين</div></div>
+      <p>اطبخوا ونادوا الزباين، واخطفوهم من الجار!</p><div class="play">العب</div></div>
     </a>
-    <a class="game" href="slice.html?v=1797273861" style="--y: 50%">
+    <a class="game" href="munch.html?v=1797277775" style="--y: 50%">
+      <div class="art"><img src="scenemunch.svg" alt=""></div><div class="badge tilt"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 20C4 16 4 9 6 4c2 5 6 7 10 7M39 20c5-4 5-11 3-16-2 5-6 7-10 7"/><circle cx="24" cy="27" r="16"/><circle cx="18" cy="23" r="2"/><circle cx="30" cy="23" r="2"/><path d="M15 31h18l-3 5-3-5-3 5-3-5-3 5z"/></svg></div>
+      <div class="body"><div class="t"><h2>كُل واهرب</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–6</bdi> لاعبين</div></div>
+      <p>اسرقوا واهربوا من الوحوش بعوالم تتغيّر.</p><div class="play">العب</div></div>
+    </a>
+    <a class="game" href="slice.html?v=1797277775" style="--y: 50%">
       <div class="art"><img src="sceneslice.svg" alt=""></div><div class="badge tilt"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="36" r="6"/><circle cx="36" cy="36" r="6"/><path d="M16 31L34 6M32 31L14 6"/><path d="M4 18h6M38 18h6"/></svg></div>
       <div class="body"><div class="t"><h2>قصّ ولا تلمسه</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–2</bdi> لاعبين</div></div>
       <p>قصّوا الشكل بالليزر وانتبهوا من المخلوق.</p><div class="play">العب</div></div>
     </a>
-    <a class="game" href="cars.html?v=1797273861" style="--y: 62%">
+    <a class="game" href="cars.html?v=1797277775" style="--y: 62%">
       <div class="art"><img src="scenecars.svg" alt=""></div><div class="badge dash"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 31v-7l5-3 5-9h17l7 9 5 3v7h-5M14 31h19"/><circle cx="10" cy="32" r="4.5"/><circle cx="37" cy="32" r="4.5"/><path d="M11 21h27M23 12v9"/></svg></div>
       <div class="body"><div class="t"><h2>سباق السيارات</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–2</bdi> لاعبين</div></div>
       <p>سوقوا بالمقبض: لفّ وفحّط وسابق.</p><div class="play">العب</div></div>
     </a>
-    <a class="game" href="screen.html?v=1797273861" style="--y: 48%">
+    <a class="game" href="screen.html?v=1797277775" style="--y: 48%">
       <div class="art"><img src="scenescreen.svg" alt=""></div><div class="badge tilt"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 5c17 7 17 31 0 38"/><path d="M15 5v38"/><path d="M5 24h37"/><path d="M35 17l7 7-7 7"/><path d="M5 24l-2-4M5 24l-2 4M10 24l-2-4M10 24l-2 4"/></svg></div>
       <div class="body"><div class="t"><h2>رماية الأسهم</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–6</bdi> لاعبين</div></div>
       <p>صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق.</p><div class="play">العب</div></div>
     </a>
-    <a class="game" href="directions.html?v=1797273861" style="--y: 50%">
+    <a class="game" href="directions.html?v=1797277775" style="--y: 50%">
       <div class="art"><img src="scenedirections.svg" alt=""></div><div class="badge spin"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M32 16l-5 11-11 5 5-11z"/><path d="M24 5v4M24 39v4M5 24h4M39 24h4"/></svg></div>
       <div class="body"><div class="t"><h2>لعبة الاتجاهات</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–6</bdi> لاعبين</div></div>
       <p>حرّكوا الجوال بسرعة باتجاه السهم.</p><div class="play">العب</div></div>
     </a>
-    <a class="game" href="runner.html?v=1797273861" style="--y: 70%">
+    <a class="game" href="runner.html?v=1797277775" style="--y: 70%">
       <div class="art"><img src="scenerunner.svg" alt=""></div><div class="badge dash"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="31" cy="8" r="4.5"/><path d="M27 17l-7 12 9 5-3 11"/><path d="M20 29l-4 8H6"/><path d="M27 17l-10 1-5 8"/><path d="M27 17l6 8 9-2"/><path d="M4 14h7M3 21h5"/></svg></div>
       <div class="body"><div class="t"><h2>سباق النيون</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–4</bdi> لاعبين</div></div>
       <p>قفز وانزلاق ولفّات 360 بخمس عوالم.</p><div class="play">العب</div></div>
     </a>
-    <a class="game" href="tennis.html?v=1797273861" style="--y: 45%">
+    <a class="game" href="tennis.html?v=1797277775" style="--y: 45%">
       <div class="art"><img src="scenetennis.svg" alt=""></div><div class="badge tilt"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg></div>
       <div class="body"><div class="t"><h2>تنس الحركة</h2><div class="np"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="16" r="7"/><path d="M4 40c0-8 5-13 13-13s13 5 13 13"/><path d="M31 10a7 7 0 010 12M36 28c5 2 8 6 8 12"/></svg><bdi dir="ltr">1–2</bdi> لاعبات</div></div>
       <p>جوال مضرب بيدك، وجوال كاميرا يتابعك.</p><div class="play">العب</div></div>
@@ -125,8 +128,8 @@
   <span>هبه عبد الله</span>
   <a href="tel:+966557741080"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 6l6 10-5 5c2 5 6 9 11 11l5-5 10 6c0 6-4 9-9 9C18 42 6 30 6 15c0-5 3-9 9-9z"/></svg><bdi dir="ltr">+966557741080</bdi></a>
 </div></footer>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797273861";</script>
-<script src="net.js?v=1797273861"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797277775";</script>
+<script src="net.js?v=1797277775"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -136,7 +139,7 @@ send({ t: "game", game: "home" });
 // count the phones that are around
 const seen = new Map();
 new EventSource("/events").onmessage = e => {
-  try { const m = JSON.parse(e.data); if (m.id && (m.from === "bow" || m.from === "dirs" || m.from === "run" || m.from === "blade" || m.from === "wheel" || m.from === "stick" || m.from === "lobby")) seen.set(m.id, [performance.now(), m.name]); } catch (_) {}
+  try { const m = JSON.parse(e.data); if (m.id && (m.from === "bow" || m.from === "dirs" || m.from === "run" || m.from === "blade" || m.from === "wheel" || m.from === "stick" || m.from === "chef" || m.from === "lobby")) seen.set(m.id, [performance.now(), m.name]); } catch (_) {}
 };
 setInterval(() => {
   const now = performance.now(), names = [...seen.values()].filter(v => now - v[0] < 5000).map(v => v[1]).filter(Boolean);
@@ -149,6 +152,6 @@ fetch("/info").then(r => r.json()).then(info => {
   if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); document.getElementById("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
 }).catch(() => {});
 </script>
-<script src="calibtv.js?v=1797273861"></script>
+<script src="calibtv.js?v=1797277775"></script>
 </body>
 </html>

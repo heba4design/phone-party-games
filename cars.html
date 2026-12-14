@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>سباق السيارات — الشاشة</title>
-<link rel="stylesheet" href="kit.css?v=1797273861">
-<link rel="stylesheet" href="theme.css?v=1797273861">
+<link rel="stylesheet" href="kit.css?v=1797277775">
+<link rel="stylesheet" href="theme.css?v=1797277775">
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -38,14 +38,14 @@
     </div>
   </div>
 </div>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797273861";</script>
-<script src="net.js?v=1797273861"></script>
-<script src="theme.js?v=1797273861"></script>
-<script src="voice.js?v=1797273861"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1797277775";</script>
+<script src="net.js?v=1797277775"></script>
+<script src="theme.js?v=1797277775"></script>
+<script src="voice.js?v=1797277775"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="kit.js?v=1797273861"></script>
+<script src="kit.js?v=1797277775"></script>
 <script type="module">
-import { createRace, TRACKS, HALF, WALL } from "./cars3d.js?v=1797273861";
+import { createRace, TRACKS, HALF, WALL } from "./cars3d.js?v=1797277775";
 const TAU = Math.PI * 2, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // ------------------------------------------------------------------ settings
 // top: full speed in m/s, skill: how close the rivals get to it, help: how much the car straightens itself along the road
@@ -55,8 +55,8 @@ const ITEM_TXT = { rocket: "صاروخ", oil: "زيت", shield: "درع", turbo:
 let race = null, THREE = null, T = null, cars = [], things = [], shots = [], gt = 0, raceT = 0, countdownEnd = 0, lastSec = -1, firstDone = 0, overAt = 0, built = "", demoA = 0, lastTrack = "";
 
 const K = makeKit({
-  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1797273861",
-  phoneUrl: info => info.url.replace("phone.html", "wheel.html") + "&v=1797273861",
+  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1797277775",
+  phoneUrl: info => info.url.replace("phone.html", "wheel.html") + "&v=1797277775",
   defaults: { level: "easy", track: "any", laps: 3, rivals: 3 },
   opts: [
     { k: "track", label: "الحلبة", items: [["any", "مفاجأة"], ["desert", "الصحراء"], ["city", "المدينة"], ["snow", "الثلج"], ["island", "الجزيرة"], ["new", "طريق جديد كل مرة"]] },
@@ -410,8 +410,8 @@ async function load() {
 resize(); requestAnimationFrame(frame); load();
 window.__cars = { K, get race() { return race; }, get cars() { return cars; }, get T() { return T; }, get raceT() { return raceT; }, get things() { return things; }, step, draw, useItem, buildTrack, think, skip() { countdownEnd = 0; }, sim(s) { for (let i = 0; i < s * 120 && K.phase === "play"; i++) step(1 / 120); }, bendSpeed, preview };      // for testing
 </script>
-<script src="guide.js?v=1797273861"></script>
+<script src="guide.js?v=1797277775"></script>
 <script>holdGuide("cars", "260px 1fr");</script>
-<script src="calibtv.js?v=1797273861"></script>
+<script src="calibtv.js?v=1797277775"></script>
 </body>
 </html>

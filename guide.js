@@ -1,5 +1,5 @@
 // "How to hold the phone" panel for each game's setup screen: an animated picture and three short lines.
-// Usage: <script src="guide.js"></script> then holdGuide("archery" | "directions" | "runner" | "tennis" | "slice" | "cars" | "munch").
+// Usage: <script src="guide.js"></script> then holdGuide("archery" | "directions" | "runner" | "tennis" | "slice" | "cars" | "munch" | "cook").
 // It is added as one more column on the left of the setup box (#setup .box).
 (function () {
   "use strict";
@@ -99,6 +99,13 @@
         <svg viewBox="0 0 240 190" style="position:absolute;inset:0;width:100%;height:100%"><path d="M66 190L98 112H142L174 190Z" fill="#50545f"/><path d="M120 118V190" stroke="#fff4e4" stroke-width="4" stroke-dasharray="10 9"/>
           <g style="animation:hgDrive 5s ease-in-out infinite;transform-origin:120px 168px"><rect x="103" y="150" width="34" height="32" rx="9" fill="#ff4fa3"/><rect x="109" y="155" width="22" height="10" rx="4" fill="#9fdcf2"/><rect x="98" y="156" width="7" height="13" rx="3" fill="#17120f"/><rect x="135" y="156" width="7" height="13" rx="3" fill="#17120f"/></g></svg>`,
       steps: ["امسكوا الجوال <b>بالعرض</b>، وحطّوا إبهامكم على <b>الدائرة</b>.", "ادفعوها <b>لقدام تمشي</b>، <b>يمين ويسار تلف</b>، و<b>لورا</b> فرامل ورجوع.", "الإبهام الثاني: <b>نيترو</b> و<b>تفحيط</b> و<b>السلاح</b>. وتقدرون تبدّلون مكان المقبض يمين أو يسار."],
+    },
+    cook: {
+      icon: "", color: "#ffc23d", sub: "الجوال بالعرض: مقبض وزر واحد",
+      art: pad(btn(6, 8, 54, 59, "#2f9e44")) + `
+        <svg viewBox="0 0 240 190" style="position:absolute;inset:0;width:100%;height:100%"><rect x="30" y="122" width="70" height="56" rx="12" fill="#ffd3bd"/><rect x="140" y="122" width="70" height="56" rx="12" fill="#c6e6fb"/><rect x="100" y="122" width="40" height="56" fill="#6f7f8f"/><path d="M120 128v10M120 146v10M120 164v10" stroke="#ffe066" stroke-width="4"/><rect x="30" y="122" width="70" height="9" rx="4" fill="#ff5238"/><rect x="140" y="122" width="70" height="9" rx="4" fill="#2b9bff"/>
+          <g style="animation:hgDrive 5s ease-in-out infinite;transform-origin:120px 152px" stroke="#2b1206" stroke-width="3"><rect x="109" y="152" width="22" height="18" rx="8" fill="#fff"/><circle cx="120" cy="146" r="9" fill="#f3c08f"/><path d="M112 139v-11h16v11z" fill="#fff"/></g></svg>`,
+      steps: ["امسكوا الجوال <b>بالعرض</b>، وحرّكوا الشيف <b>بالدائرة</b>.", "<b>زر واحد</b> يتغيّر لحاله حسب اللي قدامكم: خذ، اشوِ، قدّم، أو نادِ الزبون.", "للخطف: قربوا من زبون الجار واضغطوا الزر <b>بسرعة</b> لين تشدّونه. وإذا شدّوا زبونكم، اضغطوا ورجّعوه!"],
     },
     munch: {
       icon: "", color: "#ffc23d", sub: "الجوال بالعرض، واللاعب يركض مع إبهامك",

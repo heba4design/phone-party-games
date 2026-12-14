@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<title>اخطف الزبون</title>
+<link rel="stylesheet" href="padkit.css?v=1797277775">
+<link rel="stylesheet" href="theme.css?v=1797277775">
+<link rel="stylesheet" href="stickpad.css?v=1797277775">
+<style>
+  #do { flex: 1; font-size: 42px; padding: 8px 12px; background: #5b3421; box-shadow: 0 8px 0 #180902; }
+  #do.go { background: #1f9cf0; box-shadow: 0 8px 0 #0f5c93; } #do.hit { background: #e03131; box-shadow: 0 8px 0 #7d1515; } #do.ok { background: #2f9e44; box-shadow: 0 8px 0 #175c25; }
+  #tray { width: 100%; max-width: 210px; height: 84px; display: block; } #vs { font-family: var(--display); font-size: 40px; line-height: 1; direction: ltr; } #vs i { font-style: normal; opacity: .55; font-size: 26px; }
+  body.lobby #tray, body.lobby #vs, body:not(.lobby) #pickT, body.lobby #acts { display: none; }
+  #pickT { display: none; order: 3; flex-direction: column; gap: 10px; direction: rtl; min-height: 0; } body.lobby #pickT { display: flex; } body.lefty #pickT { order: 1; }
+  #pickT b { font-size: 17px; text-align: center; } #pickT button { flex: 1; min-height: 0; font-family: var(--display); font-size: 25px; line-height: 1.15; border-radius: 20px; opacity: .45; padding: 4px 8px; } #pickT button small { display: block; font-family: var(--text); font-size: 14px; font-weight: 700; }
+  #t0 { background: #e8452b; } #t1 { background: #1f86e0; } #pickT button.on { opacity: 1; box-shadow: inset 0 0 0 5px #fff; }
+</style>
+</head>
+<body class="lobby">
+<main>
+  <div id="join">
+    <h1>اخطف الزبون</h1>
+    <p>اكتبوا اسمكم عشان يطلع على الشاشة</p>
+    <input id="name" maxlength="14" placeholder="الاسم" autocomplete="off">
+    <button id="enter">افتح المطعم</button>
+  </div>
+  <div id="play">
+    <div id="drive">
+      <div id="zone"><div id="base"><i></i><i></i><i></i><i></i><div id="knob"></div></div></div>
+      <div id="mid"><div id="me">…</div><div id="vs"></div><canvas id="tray"></canvas><div id="status">جارٍ الاتصال بالشاشة…</div></div>
+      <div id="acts"><button id="do">…</button></div>
+      <div id="pickT"><b>اختر فريقك</b><button id="t0"></button><button id="t1"></button></div>
+    </div>
+    <button id="ready">جاهز؟</button>
+    <div class="row"><button id="hand"></button><button id="mute">🔊</button></div>
+  </div>
+</main>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797277775";</script>
+<script src="net.js?v=1797277775"></script>
+<script src="theme.js?v=1797277775"></script>
+<script src="padkit.js?v=1797277775"></script>
+<script src="stickpad.js?v=1797277775"></script>
+<script src="munchdraw.js?v=1797277775"></script>
+<script src="cookdraw.js?v=1797277775"></script>
+<script>
+"use strict";
+const GAME_PAGE = { archery: "bow.html?v=1797277775&auto=1", directions: "dirs.html?v=1797277775&auto=1", runner: "run.html?v=1797277775&auto=1", tennis: "tpick.html?v=1797277775", slice: "blade.html?v=1797277775&auto=1", cars: "wheel.html?v=1797277775&auto=1", munch: "stick.html?v=1797277775&auto=1", cook: "chef.html?v=1797277775&auto=1" };
+let sent = "", lastSent = 0, tray = null, team = 0, evAt = 0;
+function step(force) {
+  const now = performance.now(), key = S.x.toFixed(1) + S.y.toFixed(1);
+  if (force || (now - lastSent > 30 && key !== sent) || now - lastSent > 300) { lastSent = now; sent = key; P.post({ t: "move", x: +S.x.toFixed(2), y: +S.y.toFixed(2) }); }
+}
+const S = makeStick((_, end) => step(end));
+const paintDo = (l, c) => { $("do").textContent = l || "لوّح بالمقلاة"; $("do").className = !l ? "" : c === "bonk" || c === "rob" ? "hit" : c === "serve" || c === "hold" ? "ok" : "go"; };
+function paintTray(s) {                                  // what is on the tray, big enough to see without looking for long
+  if (s === tray) return; tray = s; const cv = $("tray"), d = Math.min(devicePixelRatio || 1, 2), w = cv.width = 210 * d, h = cv.height = 84 * d, g = cv.getContext("2d"), l = s ? s.split(",") : [], dish = l.length ? dishOf(l) : null; Cook.use(g);
+  const put = (k, x, r) => { g.save(); g.translate(x, h * .5); g.scale(r, r); k ? Cook.food(k) : (g.beginPath(), g.arc(0, 0, .8, 0, TAU), g.strokeStyle = "rgba(255,255,255,.25)", g.lineWidth = .1, g.setLineDash([.25, .2]), g.stroke()); g.restore(); };
+  if (dish) put(dish, w / 2, h * .36); else for (let i = 0; i < 3; i++) put(l[i], w * (5 - i * 2) / 6, h * .3);
+}
+$("do").addEventListener("pointerdown", e => { e.preventDefault(); buzz(15); P.post({ t: "act" }); });
+for (const n of [0, 1]) $("t" + n).onclick = () => { audio(); buzz(15); P.post({ t: "team", n }); };
+const tune = (l, gap = .08) => l.forEach((f, i) => tone(f, f, .13, "triangle", .2, i * gap));
+const P = makePad({
+  from: "chef", game: "cook", pages: GAME_PAGE, tap: Land.full,
+  entered() { Land.fit(); S.size(); paintTray(""); paintDo(""); setInterval(step, 50); },
+  roster(me, phase) {
+    if (!me) return; team = me.team; for (const n of [0, 1]) { $("t" + n).classList.toggle("on", team === n); $("t" + n).innerHTML = TEAMS[n].name + "<small>" + (team === n ? "أنت هنا ✔" : me.n && me.n[n] === 2 ? "مكتمل" : "انضم لهم") + "</small>"; }
+    if (me.score === undefined) return; $("vs").innerHTML = "<span>" + me.score + "</span> <i>: " + me.them + "</i>"; if (performance.now() - evAt > 500) { paintTray(me.tray); paintDo(me.can, me.ck); }
+    if (phase === "over") paintTray("");
+  },
+  message(m) {
+    if (m.t !== "ev") return; evAt = performance.now();
+    if (m.k === "can") paintDo(m.l, m.c);
+    else if (m.k === "tray") paintTray(m.tray);
+    else if (m.k === "did") { if (m.c === "rob" || m.c === "hold") { buzz(30); tone(300, 420, .06, "sawtooth", .12); } else if (m.c === "bonk") { buzz([60, 30, 60]); tone(900, 400, .2, "square", .12); } else { buzz(18); tone(600, 900, .06, "triangle", .14); } }
+    else if (m.k === "box") { buzz([30, 30, 60]); tune([784, 988, 1319], .06); P.status(m.text, 3500); }
+    else if (m.k === "serve") { P.flash("good"); buzz([50, 30, 80]); tune([659, 880, 1175]); P.status(m.text, 2400); }
+    else if (m.k === "hit") { P.flash("bad"); buzz([160, 50, 90]); tone(900, 200, .4, "sawtooth", .14); P.status(m.text, 2400); }
+    else if (m.k === "bad") { P.flash("bad"); buzz([60, 40, 60]); tone(300, 150, .25, "sawtooth", .12); P.status(m.text, 2600); }
+    else if (m.k === "nope" || m.k === "wish") { buzz(40); tone(220, 160, .12, "square", .08); P.status(m.text, 2800); }
+    else if (m.k === "event") { P.flash("ice"); buzz([60, 40, 60]); P.status(m.text, 3200); }
+    else if (m.k === "done") { tune(m.win ? [523, 659, 784, 1047] : [523, 440, 349], .12); buzz([80, 40, 200]); P.status(m.text, 6000); }
+  },
+  hint: phase => phase === "play" ? "الزر يتغيّر حسب اللي جنبك. للخطف: اضغطه بسرعة!" : phase === "over" ? "اختر فريقك واضغط جاهز" : "العبوا ضد بعض، أو بنفس الفريق ضد الكمبيوتر",
+});
+handButton($("hand")); P.auto();
+window.__pad = { P, S, step };                           // for testing
+</script>
+</body>
+</html>
