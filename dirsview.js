@@ -1,6 +1,6 @@
 // What is seen of the directions game: the camera, how the players strike, the arrows, name plates, tricks. The rules are in dirsplay.js, the 3D world in dirs3d.js.
-import { createStage, FLOOR, POD } from "./dirs3d.js?v=1798226716";
-import { pacer } from "./toon3d.js?v=1798226716";
+import { createStage, FLOOR, POD } from "./dirs3d.js?v=1798226951";
+import { pacer } from "./toon3d.js?v=1798226951";
 const TAU = Math.PI * 2, soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), unit = a => { const n = len(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 let R = null, SK = null, W = 1, H = 1, U = 1, HD = 1, ctx = null; const pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.25), set: q => R.size(W, H, q), easy: n => R.easy(n) });
 const hex = c => parseInt(c.slice(1), 16), tint = (c, k) => "#" + [1, 3, 5].map(i => Math.round(clamp(k < 0 ? parseInt(c.slice(i, i + 2), 16) * (1 + k) : lerp(parseInt(c.slice(i, i + 2), 16), 255, k), 0, 255)).toString(16).padStart(2, "0")).join(""), VEC = d => [Math.cos(ANG[d] * Math.PI / 180), Math.sin(ANG[d] * Math.PI / 180)];

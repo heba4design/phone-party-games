@@ -5,7 +5,7 @@
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>القوس</title>
-<link rel="stylesheet" href="padkit.css?v=1798226716">
+<link rel="stylesheet" href="padkit.css?v=1798226951">
 <style>
   #left { font-size: 17px; font-weight: 800; opacity: .85; } #score { font-family: var(--display); font-size: 36px; line-height: 1; color: var(--c); }
   #bow { flex: 1; min-height: 0; position: relative; border-radius: 34px; border: 5px solid var(--c); background: radial-gradient(circle at 50% 38%, #8a4a20, #43200e 72%); touch-action: none; overflow: hidden; }
@@ -13,7 +13,7 @@
   #pop { position: absolute; inset-inline: 0; top: 16%; text-align: center; font-family: var(--display); font-size: 76px; line-height: 1; opacity: 0; pointer-events: none; text-shadow: .05em 0 0 #1c0d05, -.05em 0 0 #1c0d05, 0 .05em 0 #1c0d05, 0 -.05em 0 #1c0d05, .036em .036em 0 #1c0d05, -.036em .036em 0 #1c0d05, .036em -.036em 0 #1c0d05, -.036em -.036em 0 #1c0d05, 0 .1em 0 #1c0d05, 0 .12em .2em rgba(0,0,0,.45); transition: opacity .5s, transform .5s; } #pop.show { opacity: 1; transform: translateY(-14px) scale(1.06); transition: none; }
   body.lobby #bow { display: none; } body.lobby #play { justify-content: center; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1798226716">
+<link rel="stylesheet" href="theme.css?v=1798226951">
 </head>
 <body class="lobby">
 <main>
@@ -32,12 +32,12 @@
     <div class="row"><button id="center" class="mid">توسيط</button><button id="mute">🔊</button></div>
   </div>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798226716";</script>
-<script src="net.js?v=1798226716"></script>
-<script src="theme.js?v=1798226716"></script>
-<script src="motion.js?v=1798226716"></script>
-<script src="padkit.js?v=1798226716"></script>
-<script src="faces.js?v=1798226716"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798226951";</script>
+<script src="net.js?v=1798226951"></script>
+<script src="theme.js?v=1798226951"></script>
+<script src="motion.js?v=1798226951"></script>
+<script src="padkit.js?v=1798226951"></script>
+<script src="faces.js?v=1798226951"></script>
 <script>
 "use strict";
 // The sight on the TV goes where the phone points. Holding a finger on the bow pulls the string, letting go shoots.
@@ -88,7 +88,7 @@ function paint() {
   line([[cx - tip[0], tip[1]], nock, [cx + tip[0], tip[1]]], u * .2, "#fff6e4"); if (play && (t0 || load > .55 || since > 9000) && !(P.mine && P.mine.arrows === 0)) { const come = t0 ? 0 : (1 - clamp((load - .55) / .45, 0, 1)) * u * 5; for (const k of P.mine && P.mine.triple ? [-1, 1, 0] : [0]) { g.save(); g.translate(nock[0], nock[1] + come); g.rotate(k * .17); arrow(0, 0, H * .3 + u * 1.2, u, hot ? "#ff7a1a" : c); g.restore(); } } else if (since < 220) { g.globalAlpha = 1 - since / 220; arrow(cx, nock[1] - since * H * .006, H * .3, u, c); g.globalAlpha = 1; }
   for (const s of [-1, 1]) for (const [w, k] of [[u * 1.25, "#2b1206"], [u * .85, c], [u * .25, "rgba(255,255,255,.45)"]]) { g.strokeStyle = k; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(cx + s * u * 1.1, gy); g.bezierCurveTo(cx + s * half * .5, gy - u * (2 - pull * .8), cx + s * half * .82, gy - u * (.4 - pull * 1.2), cx + s * tip[0], tip[1]); g.stroke(); }
   line([[cx - u * 1.25, gy], [cx + u * 1.25, gy]], u * 1.7, "#2b1206"); line([[cx - u * 1.25, gy], [cx + u * 1.25, gy]], u * 1.25, "#8a5230"); for (const s of [-1, 1]) line([[cx + s * u * 1.5, gy - u * .45], [cx + s * u * 1.5, gy + u * .45]], u * .35, "#ffc23d");
-  const txt = !play ? (P.phase === "paused" ? ["وقفة", "اللعبة متوقفة شوي"] : P.phase === "won" ? ["خلصت!", "شوفوا الشاشة"] : ["استعد", "وجّه الجوال لنص الشاشة"]) : P.mine && P.mine.arrows === 0 ? ["خلصت أسهمك", "ننتظر الباقين"] : t0 ? (shake ? ["أفلت!", "يدك ترجف..."] : target >= 1 ? ["أفلت!", "قوة كاملة"] : ["شدّ...", Math.round(target * 100) + "%"]) : load < 1 ? [waitMs > 900 ? ((freeAt - t) / 1000).toFixed(1) : "", "سهم جديد"] : ["اضغط", "مطوّل وأفلت"];
+  const txt = !play ? (P.phase === "paused" ? ["وقفة", "اللعبة متوقفة شوي"] : P.phase === "won" ? ["خلصت!", "شوفوا الشاشة"] : ["استعد", P.touch ? "اسحب إصبعك عشان توجّه" : "وجّه الجوال لنص الشاشة"]) : P.mine && P.mine.arrows === 0 ? ["خلصت أسهمك", "ننتظر الباقين"] : t0 ? (shake ? ["أفلت!", "يدك ترجف..."] : target >= 1 ? ["أفلت!", "قوة كاملة"] : ["شدّ...", Math.round(target * 100) + "%"]) : load < 1 ? [waitMs > 900 ? ((freeAt - t) / 1000).toFixed(1) : "", "سهم جديد"] : ["اضغط", "مطوّل وأفلت"];
   g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl"; g.fillStyle = "#fff"; g.lineJoin = "round"; g.strokeStyle = "rgba(28,13,5,.8)"; let s = rr * .56; g.font = s + "px Lalezar, sans-serif"; const mw = rr * 1.75; if (g.measureText(txt[0]).width > mw) { s *= mw / g.measureText(txt[0]).width; g.font = s + "px Lalezar, sans-serif"; } g.lineWidth = s * .2; g.strokeText(txt[0], cx, ry - rr * .08); g.fillText(txt[0], cx, ry - rr * .08); let s2 = rr * .23; g.font = "800 " + s2 + "px Tajawal, sans-serif"; if (g.measureText(txt[1]).width > mw) { s2 *= mw / g.measureText(txt[1]).width; g.font = "800 " + s2 + "px Tajawal, sans-serif"; } g.lineWidth = s2 * .3; g.strokeText(txt[1], cx, ry + rr * .42); g.fillText(txt[1], cx, ry + rr * .42);
   if (run > 0 && play) for (let i = 0; i < 4; i++) { const x = cx + (i - 1.5) * u * 1.7, y = H - u * 1.3, on = i < Math.min(run, 4); g.fillStyle = on ? (hot ? "#ff7a1a" : "#ffc23d") : "rgba(255,244,228,.2)"; g.beginPath(); g.moveTo(x, y - u * .85); g.bezierCurveTo(x + u * .8, y - u * .1, x + u * .7, y + u * .7, x, y + u * .7); g.bezierCurveTo(x - u * .7, y + u * .7, x - u * .8, y - u * .1, x, y - u * .85); g.fill(); }
 }
@@ -111,7 +111,7 @@ const F = makeFaces(() => P), P = makePad({
     pop("+" + m.pts, "good"); noise(.08, .5, 500); if (m.gold) { tune([1047, 1175, 1319, 1568, 1760, 2093, 2349, 2637], .05, "sine", .2); buzz([60, 40, 60, 40, 60, 40, 300]); P.status(m.label || "ذهبي!", 2400); return; }
     const r = RING[m.ring ? Math.min(4, Math.ceil(m.ring / 2) - 1) : 3]; tune(r[1], .08, r[2], .26); buzz(m.bull ? [60, 40, 60, 40, 250] : r[3]); if (m.bull) tune([2093, 2637, 3136], .07, "sine", .15); P.status(m.label || (m.ring ? "اللون " + r[0] : "إصابة!"));
   },
-  hint: phase => phase === "play" ? (P.sensors ? "العلامة تمشي وين ما وجّهت الجوال" : "اسحب إصبعك وأنت ضاغط عشان توجّه") : phase === "setup" || phase === "over" ? "اختر شخصيتك واضغط «جاهز»" : phase === "won" ? "خلصت الجولة!" : "وجّه أعلى الجوال لنص الشاشة",
+  hint: phase => phase === "play" ? (P.touch ? "اسحب إصبعك وأنت ضاغط عشان توجّه" : "العلامة تمشي وين ما وجّهت الجوال") : phase === "setup" || phase === "over" ? "اختر شخصيتك واضغط «جاهز»" : phase === "won" ? "خلصت الجولة!" : P.touch ? "الجوال بدون حساس حركة: وجّه بإصبعك" : "وجّه أعلى الجوال لنص الشاشة",
 });
 P.auto();
 window.__pad = { P, get aim() { return [unit(P.aim.x), unit(P.aim.y)]; } };   // for testing

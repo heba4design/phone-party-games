@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const RAD = Math.PI / 180, axes = Motion.axes;
 // where a phone goes when the TV opens another game
-const GAME_PAGE = { archery: "bow.html?v=1798226716&auto=1", directions: "dirs.html?v=1798226716&auto=1", runner: "run.html?v=1798226716&auto=1", tennis: "tpick.html?v=1798226716", slice: "blade.html?v=1798226716&auto=1", cars: "wheel.html?v=1798226716&auto=1", munch: "stick.html?v=1798226716&auto=1", cook: "chef.html?v=1798226716&auto=1", home: "phone.html?v=1798226716" };
+const GAME_PAGE = { archery: "bow.html?v=1798226951&auto=1", directions: "dirs.html?v=1798226951&auto=1", runner: "run.html?v=1798226951&auto=1", tennis: "tpick.html?v=1798226951", slice: "blade.html?v=1798226951&auto=1", cars: "wheel.html?v=1798226951&auto=1", munch: "stick.html?v=1798226951&auto=1", cook: "chef.html?v=1798226951&auto=1", home: "phone.html?v=1798226951" };
 // between two games: this phone can call the TV back to the list of games (pressed twice, so that nobody does it by accident)
 function leaveButton(post, status, before = $("mute")) {
   const b = document.createElement("button"); b.id = "others"; let sure = 0; const paint = () => { b.textContent = sure ? "أكيد؟" : "لعبة ثانية"; b.classList.toggle("on", !!sure); }; paint(); before.before(b);
@@ -31,7 +31,7 @@ const tune = (notes, gap = .09, type = "triangle", vol = .2, len = .18) => notes
 function makePad(cfg) {
   let id = localStorage.getItem("archerId");
   if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
-  const P = { id, name: localStorage.getItem("archerName") || "", phase: "setup", ready: false, mine: null, sensors: false, entered: false, get gotOrient() { return P.sensors; } };
+  const P = { id, name: localStorage.getItem("archerName") || "", phase: "setup", ready: false, mine: null, sensors: false, entered: false, get gotOrient() { return P.sensors; }, get touch() { return document.body.classList.contains("touch"); } };      // touch: by now it is certain that this phone has no motion sensors, the finger does it
   $("name").value = P.name;
   let lastScreen = 0, ownGameAt = performance.now(), sayUntil = 0, readyAt = 0;
   const senses = !!(cfg.aim || cfg.flick || cfg.orient || cfg.motion);

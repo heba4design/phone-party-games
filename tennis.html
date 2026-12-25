@@ -5,7 +5,7 @@
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تنس الحركة — الملعب</title>
-<link rel="stylesheet" href="kit.css?v=1798226716">
+<link rel="stylesheet" href="kit.css?v=1798226951">
 <style>
   html, body { background: #0c1a2a; }
   #o { pointer-events: none; z-index: 1; }
@@ -38,7 +38,7 @@
   #pv button { background: #ffc23d; color: #2b1206; border: 0; border-radius: 14px; padding: 12px 30px; font-size: 20px; font-weight: 800; }
   #qrBig { position: fixed; inset: 0; z-index: 99; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; cursor: zoom-out; color: #111; font-size: 22px; direction: ltr; } #qrBig div { width: min(78vh, 90vw); height: min(78vh, 90vw); } #qrBig svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1798226716">
+<link rel="stylesheet" href="theme.css?v=1798226951">
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="o"></canvas>
@@ -81,12 +81,12 @@
     <div id="setupMsg"></div>
   </div>
 </div></div>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798226716";</script>
-<script src="net.js?v=1798226716"></script>
-<script src="theme.js?v=1798226716"></script>
-<script src="voice.js?v=1798226716"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798226951";</script>
+<script src="net.js?v=1798226951"></script>
+<script src="theme.js?v=1798226951"></script>
+<script src="voice.js?v=1798226951"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="tennisplay.js?v=1798226716"></script>
+<script src="tennisplay.js?v=1798226951"></script>
 <script>
 "use strict";
 // ---------------------------------------------------------------- menu
@@ -136,7 +136,7 @@ const resume = () => $("go").onclick(), togglePause = () => (paused ? resume() :
 $("menuBtn").onclick = () => { if (phase === "wait") $("setup").style.display = "flex"; else setPaused(true); }; $("pauseBtn").onclick = togglePause; $("pResume").onclick = resume; $("pMenu").onclick = () => setPaused(true); $("pRestart").onclick = () => { startMatch(); resume(); };
 addEventListener("keydown", e => { if ((e.code === "KeyP" || e.code === "Escape") && phase !== "wait") togglePause(); });
 fetch("/info").then(r => r.json()).then(info => {
-  if (!info.ips.length) { $("qr").textContent = "ما لقينا شبكة واي فاي. اتصلوا بالشبكة ثم شغّلوا اللعبة من جديد."; return; } const url = (info.url.replace("phone.html", "tpick.html") + "&v=1798226716"); $("url").textContent = url; if (!window.qrcode) { $("qr").textContent = "اكتبوا العنوان التالي في متصفح الجوال"; return; }
+  if (!info.ips.length) { $("qr").textContent = "ما لقينا شبكة واي فاي. اتصلوا بالشبكة ثم شغّلوا اللعبة من جديد."; return; } const url = (info.url.replace("phone.html", "tpick.html") + "&v=1798226951"); $("url").textContent = url; if (!window.qrcode) { $("qr").textContent = "اكتبوا العنوان التالي في متصفح الجوال"; return; }
   const q = qrcode(0, "M"); q.addData(url); q.make(); const svg = q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }), big = document.createElement("div"); $("qr").innerHTML = svg; $("qr").title = "اضغطوا للتكبير"; big.id = "qrBig"; big.innerHTML = "<div>" + svg + "</div><span></span>"; big.lastChild.textContent = url; document.body.appendChild(big); $("qr").style.cursor = "zoom-in"; $("qr").onclick = () => { big.style.display = "flex"; }; big.onclick = () => { big.style.display = "none"; };
 }).catch(() => { $("qr").textContent = "تعذر الاتصال بالخادم"; });
 setInterval(() => notify({ t: "game", game: "tennis" }), 1000);
@@ -150,8 +150,8 @@ function gotFrame(img) {
 }
 buildMenu();
 </script>
-<script type="module" src="./tennisview.js?v=1798226716"></script>
-<script src="guide.js?v=1798226716"></script>
+<script type="module" src="./tennisview.js?v=1798226951"></script>
+<script src="guide.js?v=1798226951"></script>
 <script>holdGuide("tennis", "260px 1fr");</script>
 </body>
 </html>
