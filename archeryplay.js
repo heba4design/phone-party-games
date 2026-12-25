@@ -18,8 +18,8 @@ const sfx = {
 };
 
 const K = makeKit({
-  game: "archery", from: "bow", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "archeryOpts2", home: "home.html?v=1798226389",
-  phoneUrl: info => (info.url.replace("phone.html", "bow.html") + "&v=1798226389"),
+  game: "archery", from: "bow", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "archeryOpts2", home: "home.html?v=1798226716",
+  phoneUrl: info => (info.url.replace("phone.html", "bow.html") + "&v=1798226716"),
   defaults: { mode: "fair", place: "auto", level: "easy", goal: "time", time: 90, points: 200, arrows: 15, more: 0, wind: 0, reload: .5 },
   opts: [
     { k: "mode", label: "اللعبة", items: Object.entries(MODES) },

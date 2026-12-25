@@ -1,6 +1,6 @@
 // What is seen of munch.html: the cameras, the display over the picture, the loop. The rules are in munchplay.js, the 3D world in munch3d.js.
-import { createWorld, S } from "./munch3d.js?v=1798226389";
-import { pacer } from "./toon3d.js?v=1798226389";
+import { createWorld, S } from "./munch3d.js?v=1798226716";
+import { pacer } from "./toon3d.js?v=1798226716";
 const TAU = Math.PI * 2, FONT = "Lalezar, Changa, 'Segoe UI', sans-serif", soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, turn = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k;
 let world = null, W = 1, H = 1, HD = 1, g = null, clock = 0, flash = 0, cut = "", joy = 0, wonAt = 0, cam = null, arrow = [], flying = [], waves = [], night = null, faceOf = new Map();
 const pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.25), set: q => world.size(W, H, q), easy: n => world.easy(n) });

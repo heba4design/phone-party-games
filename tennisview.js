@@ -1,7 +1,7 @@
 // What is shown of the tennis game and from where: the bodies' poses, the camera work, replays, and the writing over the picture.
 // The rules live in tennisplay.js (loaded before this, its names are used directly), the 3D world in tennis3d.js.
-import { createWorld, VENUES } from "./tennis3d.js?v=1798226389";
-import { pacer } from "./toon3d.js?v=1798226389";
+import { createWorld, VENUES } from "./tennis3d.js?v=1798226716";
+import { pacer } from "./toon3d.js?v=1798226716";
 const lerp = (a, b, t) => a + (b - a) * t, soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, damp = (dt, rate) => 1 - Math.exp(-dt * rate), TAU = Math.PI * 2;
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]), unit = a => { const n = len(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }, blend = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 let world = null, SK = null, gt = 0;                                               // gt: seconds of picture, slow motion included

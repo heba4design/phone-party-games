@@ -10,8 +10,8 @@ let race = null, T = null, cars = [], things = [], shots = [], gt = 0, raceT = 0
 const see = (k, ...a) => { if (window.VIEW && VIEW[k]) VIEW[k](...a); }, mode = () => K.opts.mode, humans = () => cars.filter(c => c.p), live = () => cars.filter(c => !c.gone), names = () => Object.keys(PLACES);
 
 const K = makeKit({
-  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1798226389",
-  phoneUrl: info => (info.url.replace("phone.html", "wheel.html") + "&v=1798226389"),
+  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1798226716",
+  phoneUrl: info => (info.url.replace("phone.html", "wheel.html") + "&v=1798226716"),
   defaults: { mode: "race", level: "easy", track: "any", laps: 3, rivals: 5, duo: 0 },
   opts: [
     { k: "mode", label: "اللعبة", items: Object.entries(MODES) },

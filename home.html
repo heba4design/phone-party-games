@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ألعاب الجوال — الرئيسية</title>
 <meta name="description" content="ألعاب جماعية: الشاشة على التلفزيون أو الكمبيوتر، والتحكم بجوالاتكم.">
-<link rel="stylesheet" href="theme.css?v=1798226389">
+<link rel="stylesheet" href="theme.css?v=1798226716">
 <style>
   /* Everything is measured in --u, a hundredth of the width of a 16:9 picture: the page looks the same on a laptop and on a big TV, and never needs scrolling there. */
   :root { --u: min(1vw, 1.7778vh); }
@@ -41,9 +41,10 @@
   .phone > div { background: var(--cream); border-radius: calc(var(--u) * 1.9) calc(var(--u) * 1.9) calc(var(--u) * 1.5) calc(var(--u) * 1.5); padding: calc(var(--u) * 1) calc(var(--u) * 1) calc(var(--u) * .9); text-align: center; }
   .phone h3 { margin: 0 0 calc(var(--u) * .5); font-family: var(--display); font-weight: 400; font-size: calc(var(--u) * 2.25); line-height: 1.1; }
   #qr { width: calc(var(--u) * 16.8); height: calc(var(--u) * 16.8); margin: 0 auto; background: #fff; border-radius: calc(var(--u) * .9); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * 1.3); } #qr svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
-  #url { direction: ltr; font-size: calc(var(--u) * .98); font-weight: 700; color: var(--edge); margin-top: calc(var(--u) * .45); white-space: nowrap; }
+  #url { direction: ltr; font-size: calc(var(--u) * 1.15); line-height: 1.15; font-weight: 700; color: var(--edge); margin-top: calc(var(--u) * .45); overflow-wrap: anywhere; }
   #url + div { font-size: calc(var(--u) * 1.4) !important; margin-top: calc(var(--u) * .1) !important; line-height: 1.35; } #url + div bdi { font-size: calc(var(--u) * 1.9) !important; }
-  #who { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * .45); margin-top: calc(var(--u) * .5); font-size: calc(var(--u) * 1.3); font-weight: 700; line-height: 1.45; max-height: calc(var(--u) * 5.2); overflow: hidden; }
+  #who { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * .45); margin-top: calc(var(--u) * .5); font-size: calc(var(--u) * 1.3); font-weight: 700; line-height: 1.45; max-height: 3.8em; overflow: hidden; }
+  .phone.many #qr { width: calc(var(--u) * 14.8); height: calc(var(--u) * 14.8); }
   #who b { display: inline-flex; align-items: center; background: var(--ink); color: #fff; border-radius: 99px; padding: .12em .75em; font-weight: 700; animation: pop .45s cubic-bezier(.2, 1.7, .4, 1); } #who b::before { content: ""; width: .6em; height: .6em; border-radius: 50%; background: #69db7c; margin-inline-end: .4em; }
 
   /* the shelf with all games */
@@ -61,13 +62,13 @@
   footer .k { font-family: var(--display); font-weight: 400; font-size: 1.2em; color: var(--amber); } footer a { display: inline-flex; align-items: center; gap: .4em; } footer a:hover { color: var(--amber); }
 
   /* an old projector or a tablet held sideways has height to spare: a larger code */
-  @media (max-aspect-ratio: 3/2) { main { grid-template-columns: minmax(0, 1fr) calc(var(--u) * 30); } .phone { width: calc(var(--u) * 28.5); } #qr { width: calc(var(--u) * 24.6); height: calc(var(--u) * 24.6); } .phone h3 { font-size: calc(var(--u) * 3); } h1 { font-size: calc(var(--u) * 6.4); } #url { font-size: calc(var(--u) * 1.3); } #url + div, #who { font-size: calc(var(--u) * 1.8) !important; } }
+  @media (max-aspect-ratio: 3/2) { .phone.many #qr { width: calc(var(--u) * 24.6); height: calc(var(--u) * 24.6); } main { grid-template-columns: minmax(0, 1fr) calc(var(--u) * 30); } .phone { width: calc(var(--u) * 28.5); } #qr { width: calc(var(--u) * 24.6); height: calc(var(--u) * 24.6); } .phone h3 { font-size: calc(var(--u) * 3); } h1 { font-size: calc(var(--u) * 6.4); } #url { font-size: calc(var(--u) * 1.3); } #url + div, #who { font-size: calc(var(--u) * 1.8) !important; } }
   /* a tall window, a tablet held upright, a phone used as the screen: one thing under the other */
   @media (max-aspect-ratio: 11/10), (max-width: 760px) {
     :root { --u: 1.75vw; } body { overflow: auto; display: block; min-height: 100%; height: auto; }
     main { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--u) * 2); } .side { order: -1; } h1 { margin: 0 0 calc(var(--u) * 1.6); font-size: calc(var(--u) * 7); } .view { flex: none; height: calc(var(--u) * 27); }
     .bar { flex-wrap: wrap; gap: calc(var(--u) * 1) calc(var(--u) * 2); } .bar p { font-size: max(15px, calc(var(--u) * 1.75)); flex: 1 0 40%; } #play { flex: 1 0 100%; text-align: center; box-sizing: border-box; }
-    .phone { width: calc(var(--u) * 28); } #qr { width: calc(var(--u) * 24); height: calc(var(--u) * 24); } #who, #url + div { font-size: max(14px, calc(var(--u) * 1.4)) !important; } #url { font-size: max(12px, var(--u)); white-space: normal; }
+    .phone { width: calc(var(--u) * 28); } #qr { width: calc(var(--u) * 24); height: calc(var(--u) * 24); } #who, #url + div { font-size: max(14px, calc(var(--u) * 1.4)) !important; } #url { font-size: max(12px, var(--u)); }
     #shelf > div { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 1.6); } .tile img { height: calc(var(--u) * 10); } .tile b { font-size: max(15px, calc(var(--u) * 2.3)); }
   }
   @media (max-width: 480px) { #shelf > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile img { height: 24vw; } .tile b { font-size: 20px; } .bar h2 { font-size: 34px; } #play { font-size: 28px; } }
@@ -79,7 +80,7 @@
 <main>
   <section class="tv" aria-live="off">
     <div class="view" id="view"><img alt=""><img alt=""><div id="cheer"><b></b><span></span></div></div>
-    <div class="bar"><div><h2 id="gName"></h2><span id="gN"></span></div><p id="gLine"></p><a id="play" href="cars.html?v=1798226389">العب</a></div>
+    <div class="bar"><div><h2 id="gName"></h2><span id="gN"></span></div><p id="gLine"></p><a id="play" href="cars.html?v=1798226716">العب</a></div>
   </section>
   <div class="side">
     <h1>ألعاب الجوال</h1>
@@ -92,14 +93,14 @@
   </div>
 </main>
 <nav id="shelf" aria-label="الألعاب"><div>
-  <a class="tile" href="screen.html?v=1798226389" data-g="archery" data-pic="screen" data-y="62%" data-n="1–6" data-line="صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق."><img src="cardscreen.webp" alt=""><b>رماية الأسهم</b></a>
-  <a class="tile" href="munch.html?v=1798226389" data-g="munch" data-pic="munch" data-y="45%" data-n="1–6" data-line="اسرقوا واهربوا من الوحوش بعوالم تتغيّر."><img src="cardmunch.webp" alt=""><b>كُل واهرب</b></a>
-  <a class="tile" href="cars.html?v=1798226389" data-g="cars" data-pic="cars" data-y="60%" data-n="1–2" data-line="سوقوا بالمقبض: لفّوا وفحّطوا وتسابقوا."><img src="cardcars.webp" alt=""><b>سباق السيارات</b></a>
-  <a class="tile" href="cook.html?v=1798226389" data-g="cook" data-pic="cook" data-y="38%" data-n="1–4" data-line="اطبخوا ونادوا الزباين، واخطفوهم من الجار!"><img src="cardcook.webp" alt=""><b>اخطف الزبون</b></a>
-  <a class="tile" href="tennis.html?v=1798226389" data-g="tennis" data-pic="tennis" data-y="70%" data-n="1–2" data-line="الجوال مضرب بيدك، والضربة على قد حركتك."><img src="cardtennis.webp" alt=""><b>تنس الحركة</b></a>
-  <a class="tile" href="directions.html?v=1798226389" data-g="directions" data-pic="directions" data-y="30%" data-n="1–6" data-line="حرّكوا الجوال بسرعة باتجاه السهم."><img src="carddirections.webp" alt=""><b>لعبة الاتجاهات</b></a>
-  <a class="tile" href="slice.html?v=1798226389" data-g="slice" data-pic="slice" data-y="50%" data-n="1–2" data-line="قصّوا الشكل بالليزر وانتبهوا من المخلوق."><img src="cardslice.webp" alt=""><b>قصّ ولا تلمسه</b></a>
-  <a class="tile" href="runner.html?v=1798226389" data-g="runner" data-pic="runner" data-y="45%" data-n="1–4" data-line="قفز وانزلاق ولفّات 360 بسبع عوالم."><img src="cardrunner.webp" alt=""><b>سباق النيون</b></a>
+  <a class="tile" href="screen.html?v=1798226716" data-g="archery" data-pic="screen" data-y="62%" data-n="1–6" data-line="صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق."><img src="cardscreen.webp" alt=""><b>رماية الأسهم</b></a>
+  <a class="tile" href="munch.html?v=1798226716" data-g="munch" data-pic="munch" data-y="45%" data-n="1–6" data-line="اسرقوا واهربوا من الوحوش بعوالم تتغيّر."><img src="cardmunch.webp" alt=""><b>كُل واهرب</b></a>
+  <a class="tile" href="cars.html?v=1798226716" data-g="cars" data-pic="cars" data-y="60%" data-n="1–2" data-line="سوقوا بالمقبض: لفّوا وفحّطوا وتسابقوا."><img src="cardcars.webp" alt=""><b>سباق السيارات</b></a>
+  <a class="tile" href="cook.html?v=1798226716" data-g="cook" data-pic="cook" data-y="38%" data-n="1–4" data-line="اطبخوا ونادوا الزباين، واخطفوهم من الجار!"><img src="cardcook.webp" alt=""><b>اخطف الزبون</b></a>
+  <a class="tile" href="tennis.html?v=1798226716" data-g="tennis" data-pic="tennis" data-y="70%" data-n="1–2" data-line="الجوال مضرب بيدك، والضربة على قد حركتك."><img src="cardtennis.webp" alt=""><b>تنس الحركة</b></a>
+  <a class="tile" href="directions.html?v=1798226716" data-g="directions" data-pic="directions" data-y="30%" data-n="1–6" data-line="حرّكوا الجوال بسرعة باتجاه السهم."><img src="carddirections.webp" alt=""><b>لعبة الاتجاهات</b></a>
+  <a class="tile" href="slice.html?v=1798226716" data-g="slice" data-pic="slice" data-y="50%" data-n="1–2" data-line="قصّوا الشكل بالليزر وانتبهوا من المخلوق."><img src="cardslice.webp" alt=""><b>قصّ ولا تلمسه</b></a>
+  <a class="tile" href="runner.html?v=1798226716" data-g="runner" data-pic="runner" data-y="45%" data-n="1–4" data-line="قفز وانزلاق ولفّات 360 بسبع عوالم."><img src="cardrunner.webp" alt=""><b>سباق النيون</b></a>
   
 </div></nav>
 <footer><div>
@@ -107,8 +108,8 @@
   <span>هبه عبد الله</span>
   <a href="tel:+966557741080"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 6l6 10-5 5c2 5 6 9 11 11l5-5 10 6c0 6-4 9-9 9C18 42 6 30 6 15c0-5 3-9 9-9z"/></svg><bdi dir="ltr">+966557741080</bdi></a>
 </div></footer>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798226389";</script>
-<script src="net.js?v=1798226389"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798226716";</script>
+<script src="net.js?v=1798226716"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -151,13 +152,13 @@ new EventSource("/events").onmessage = e => {
   if (m.t === "pick") { const t = tiles.find(q => q.dataset.g === m.game); if (t) open(t, m.name || "الجوال"); }
 };
 setInterval(() => {
-  const now = performance.now(), names = [...seen.values()].filter(v => now - v[0] < 6000).map(v => v[1]), html = names.length ? names.map(n => "<b>" + esc(n) + "</b>").join("") : "<span>مرة وحدة تكفي، والجوال ينتقل لحاله مع كل لعبة</span>";
-  if (html !== shown) { shown = html; $("who").innerHTML = html; }
+  const now = performance.now(), names = [...seen.values()].filter(v => now - v[0] < 6000).map(v => v[1]), html = names.length ? names.map(n => "<b>" + esc(n) + "</b>").join("") : "<span>مرة وحدة تكفي لكل الألعاب</span>";
+  if (html !== shown) { shown = html; $("who").innerHTML = html; document.querySelector(".phone").classList.toggle("many", names.length > 2); }
 }, 500);
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
   const url = info.url;
-  $("url").textContent = url.replace(/^https?:\/\//, "").replace(/\/?(phone\.html.*)?$/, "");       // short enough to be typed
+  const a = url.replace(/^https?:\/\//, "").replace(/\/?(phone\.html.*)?$/, ""), i = a.indexOf("/") + 1; $("url").textContent = i ? a.slice(0, i) : a; if (i) { const b = document.createElement("span"); b.style.whiteSpace = "nowrap"; b.textContent = a.slice(i); $("url").append(document.createElement("wbr"), b); }       // short enough to be typed
   if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
 }).catch(() => {});
 </script>

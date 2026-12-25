@@ -25,7 +25,10 @@
   if (scan) {
     scan.insertAdjacentHTML("afterbegin", '<h2 class="qh">امسحوا الرمز بالجوال</h2>'); scan.classList.add("scan");
     const who = document.getElementById("players") || document.querySelector("#setup .status"); if (who) scan.append(who);
-    const url = document.getElementById("url"), short = () => { const t = url.textContent, s = t.replace(/^https?:\/\//, "").replace(/\/\w+\.html\?.*$/, ""); if (s !== t) url.textContent = s; }; new MutationObserver(short).observe(url, { childList: true });
+    const url = document.getElementById("url"), short = () => {                                      // without https://, and if it needs two lines, broken after the slash
+      const t = url.textContent, s = t.replace(/^https?:\/\//, "").replace(/\/\w+\.html\?.*$/, ""), i = s.indexOf("/"), two = i > 0 && i < s.length - 1; if (s === t && (!two || url.querySelector("wbr"))) return;
+      url.textContent = two ? s.slice(0, i + 1) : s; if (two) { const b = document.createElement("span"); b.style.whiteSpace = "nowrap"; b.textContent = s.slice(i + 1); url.append(document.createElement("wbr"), b); }
+    }; new MutationObserver(short).observe(url, { childList: true });
   }
   // The start card always fills the screen as well as it can: smaller on a low laptop, larger on a big TV, never cut off.
   const fits = (out, box, most) => {
@@ -52,7 +55,7 @@ window.many = (n, one, two, few) => { n = Math.round(n); const r = n % 100; retu
   // Back to the games: with the button here, or from any phone while a menu or the results are up. The phones hear it first, so that they come along at once.
   if (!phone && name !== "home") {
     let going = false; const up = k => { const o = document.getElementById(k); return !!o && getComputedStyle(o).display !== "none"; };
-    const goHome = () => { if (going) return; going = true; fetch("/send", { method: "POST", body: JSON.stringify({ from: "screen", t: "open", game: "home" }), keepalive: true }).catch(() => {}); setTimeout(() => { location.href = "home.html?v=1798226389"; }, 150); };
+    const goHome = () => { if (going) return; going = true; fetch("/send", { method: "POST", body: JSON.stringify({ from: "screen", t: "open", game: "home" }), keepalive: true }).catch(() => {}); setTimeout(() => { location.href = "home.html?v=1798226716"; }, 150); };
     document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#homeBtn, [data-home]")) { e.preventDefault(); e.stopImmediatePropagation(); goHome(); } }, true);
     new EventSource("/events").onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t === "leave" && m.from !== "screen" && (up("setup") || up("over"))) goHome(); };
   }

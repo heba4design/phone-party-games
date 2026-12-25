@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const RAD = Math.PI / 180, axes = Motion.axes;
 // where a phone goes when the TV opens another game
-const GAME_PAGE = { archery: "bow.html?v=1798226389&auto=1", directions: "dirs.html?v=1798226389&auto=1", runner: "run.html?v=1798226389&auto=1", tennis: "tpick.html?v=1798226389", slice: "blade.html?v=1798226389&auto=1", cars: "wheel.html?v=1798226389&auto=1", munch: "stick.html?v=1798226389&auto=1", cook: "chef.html?v=1798226389&auto=1", home: "phone.html?v=1798226389" };
+const GAME_PAGE = { archery: "bow.html?v=1798226716&auto=1", directions: "dirs.html?v=1798226716&auto=1", runner: "run.html?v=1798226716&auto=1", tennis: "tpick.html?v=1798226716", slice: "blade.html?v=1798226716&auto=1", cars: "wheel.html?v=1798226716&auto=1", munch: "stick.html?v=1798226716&auto=1", cook: "chef.html?v=1798226716&auto=1", home: "phone.html?v=1798226716" };
 // between two games: this phone can call the TV back to the list of games (pressed twice, so that nobody does it by accident)
 function leaveButton(post, status, before = $("mute")) {
   const b = document.createElement("button"); b.id = "others"; let sure = 0; const paint = () => { b.textContent = sure ? "أكيد؟" : "لعبة ثانية"; b.classList.toggle("on", !!sure); }; paint(); before.before(b);
