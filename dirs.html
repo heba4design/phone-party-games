@@ -2,305 +2,88 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>الاتجاهات</title>
+<link rel="stylesheet" href="padkit.css?v=1798226389">
 <style>
-  :root { --c: #c084fc; }
-  html, body { margin: 0; height: 100%; background: #2b1206; color: #fff; overflow: hidden;
-    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
-    -webkit-touch-callout: none; touch-action: none; transition: background .25s; }
-  body.ok { background: #1f6b3a; transition: none; }
-  body.bad { background: #7a1f2e; transition: none; }
-  button { font: inherit; border: 0; border-radius: 14px; cursor: pointer; color: #fff; }
-  main { height: 100%; display: flex; flex-direction: column; padding: 14px; box-sizing: border-box; gap: 10px; }
-  #join { margin: auto 0; display: flex; flex-direction: column; gap: 14px; text-align: center; }
-  #join h1 { margin: 0; font-size: 30px; }
-  #join p { margin: 0; opacity: .75; font-size: 15px; line-height: 1.6; }
-  #name { font: inherit; font-size: 24px; padding: 16px; border-radius: 14px; border: 2px solid rgba(255,255,255,.2);
-    background: rgba(255,255,255,.08); color: #fff; text-align: center; outline: none; }
-  #enter { background: #c084fc; color: #2a0a4a; font-size: 26px; font-weight: 800; padding: 24px; }
-  #play { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
-  #top { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border-radius: 14px;
-    padding: 10px 14px; border-inline-start: 8px solid var(--c); }
-  #me { font-size: 20px; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #score { font-size: 30px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--c); }
-  #status { text-align: center; font-size: 15px; min-height: 21px; opacity: .85; }
-  #area { flex: 1; border-radius: 24px; background: rgba(255,255,255,.06); display: flex; flex-direction: column;
-    align-items: center; justify-content: center; text-align: center; position: relative; min-height: 0; }
-  #big { font-size: min(46vw, 34vh); line-height: 1; font-weight: 900; display: inline-block; transition: transform .12s; }
-  #hint { font-size: 15px; opacity: .75; padding: 0 16px; line-height: 1.6; }
-  #ready { display: none; background: #3ddc84; color: #06281a; font-size: 28px; font-weight: 900; padding: 26px; }
-  #ready.on { background: #ffd43b; color: #3a2c00; }
-  .row { display: flex; gap: 8px; }
-  .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
+  #hearts { font-size: 24px; letter-spacing: 2px; color: #ff6b81; line-height: 1; } #score { font-family: var(--display); font-size: 36px; line-height: 1; color: var(--c); }
+  #dial { flex: 1; min-height: 0; position: relative; border-radius: 34px; border: 5px solid var(--c); background: radial-gradient(circle at 50% 50%, #7a4320, #3b1a0b 74%); touch-action: none; overflow: hidden; }
+  #dial canvas { position: absolute; inset: 0; width: 100%; height: 100%; } #dial.hot { background: radial-gradient(circle at 50% 50%, #d8521a, #5a1c08 74%); } #dial.hexed { background: radial-gradient(circle at 50% 50%, #7a3fd0, #2b1250 74%); }
+  body.lobby #dial { display: none; } body.lobby #play { justify-content: center; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797277775">
+<link rel="stylesheet" href="theme.css?v=1798226389">
 </head>
-<body>
+<body class="lobby">
 <main>
   <div id="join">
-    <h1>🧭 لعبة الاتجاهات</h1>
-    <p>اكتبي اسمك عشان يطلع على الشاشة</p>
-    <input id="name" maxlength="14" placeholder="اسمك" autocomplete="off">
-    <button id="enter">ادخلي اللعبة</button>
+    <h1>لعبة الاتجاهات</h1>
+    <p>اكتبوا اسمكم عشان يطلع على الشاشة</p>
+    <input id="name" maxlength="14" placeholder="الاسم" autocomplete="off">
+    <button id="enter">يلا نلعب</button>
   </div>
   <div id="play">
-    <div id="top"><div id="me">…</div><div id="score">0</div></div>
-    <div id="status">جارٍ الاتصال بالشاشة…</div>
-    <div id="area">
-      <div id="big">🧭</div>
-      <div id="hint">امسكي الجوال وأعلاه موجه للشاشة، وحرّكيه بسرعة في الاتجاه اللي يطلع على الشاشة<br>(أو اسحبي بإصبعك هنا)</div>
-    </div>
+    <div id="top"><div id="me">...</div><div id="hearts"></div><div id="score">0</div></div>
+    <div id="status">جارٍ الاتصال بالشاشة...</div>
+    <div id="looks"><b>اختر شخصيتك</b><div id="faces"></div></div>
+    <div id="dial"><canvas id="art"></canvas></div>
     <button id="ready">جاهز؟</button>
-    <div class="row">
-      <button id="center" class="mid">توسيط<small>ضغطة طويلة = إعادة ضبط الجوال</small></button>
-      <button id="mute" style="flex:0 0 52px">🔊</button>
-    </div>
+    <div class="row"><button id="mute">🔊</button></div>
   </div>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797277775";</script>
-<script src="net.js?v=1797277775"></script>
-<script src="theme.js?v=1797277775"></script>
-<script src="calib.js?v=1797277775"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798226389";</script>
+<script src="net.js?v=1798226389"></script>
+<script src="theme.js?v=1798226389"></script>
+<script src="motion.js?v=1798226389"></script>
+<script src="padkit.js?v=1798226389"></script>
+<script src="faces.js?v=1798226389"></script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const wrap = d => ((d + 540) % 360) - 180;
-const RAD = Math.PI / 180;
-const ARROWS = { right: "➡", left: "⬅", up: "⬆", down: "⬇", ur: "↗", ul: "↖", dr: "↘", dl: "↙" };
-const ANG = { right: 0, ur: 45, up: 90, ul: 135, left: 180, dl: -135, down: -90, dr: -45 };
+// A quick flick of the phone is one direction. motion.js finds it by how far the phone turned, so it takes the same move on every phone; the way back does not count.
+const ALL = [0, 90, 180, -90], CORNERS = [45, 135, -135, -45], area = $("dial"), art = $("art"), now = () => performance.now(), turn = d => ((d + 540) % 360) - 180;
+let dirs = 4, mode = "classic", last = { a: 0, t: -9999, res: 0, back: false }, pop = { text: "", small: "", t: -9999, good: true }, run = 0, hexUntil = 0, out = false, mem = "";
+const nearest = a => (dirs === 8 ? ALL.concat(CORNERS) : ALL).reduce((b, k) => Math.abs(turn(a - k)) < Math.abs(turn(a - b)) ? k : b, 0);
+function whoosh() { if (!AC || muted) return; const n = Math.floor(AC.sampleRate * .2), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n); const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; f.type = "bandpass"; f.Q.value = 2; g.gain.value = .35; f.frequency.setValueAtTime(600, AC.currentTime); f.frequency.exponentialRampToValueAtTime(2600, AC.currentTime + .2); s.connect(f).connect(g).connect(AC.destination); s.start(); }
+function move(a) { P.post({ t: "move", ang: Math.round(turn(a)) }); last = { a: nearest(a), t: now(), res: 0, back: false }; whoosh(); buzz(22); }
 
-let id = localStorage.getItem("archerId");
-if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
-let myName = localStorage.getItem("archerName") || "";
-$("name").value = myName;
-let flipV = localStorage.getItem("dirFlipV") === "1", flipH = localStorage.getItem("dirFlipH") === "1";
-let needSpeed = Calib.get().flick;        // turning speed (deg/s) that counts as a move: measured from this player's own quick moves
-let gameMode = "classic", ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797277775&auto=1", directions: "dirs.html?v=1797277775&auto=1", runner: "run.html?v=1797277775&auto=1", tennis: "tpick.html?v=1797277775", slice: "blade.html?v=1797277775&auto=1", cars: "wheel.html?v=1797277775&auto=1", munch: "stick.html?v=1797277775&auto=1", cook: "chef.html?v=1797277775&auto=1" };
-const MODE_HINT = {
-  classic: "➡️ حرّكي الجوال باتجاه السهم",
-  reverse: "🔄 عكسي: حرّكي عكس السهم!",
-  traffic: "🚦 أخضر: تحرّكي · أحمر: اثبتي لا تتحركين",
-  memory: "🧠 احفظي السلسلة، وبعدين أعيديها بالترتيب",
-  chaos: "🌀 فوضى: برتقالي = عكس · أحمر = اثبتي · أخضر = باتجاهه",
-};
-let memText = "", phase = "setup", ready = false, mine = null, lastScreen = 0, dirCount = 4, gotMotion = false, gotOrient = false;
-
-function post(obj) {
-  obj.from = "dirs"; obj.id = id;
-  return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {});
+// ---------------------------------------------------------------- the picture: a dial with a knob that jumps where the phone was flicked
+let g = null, W = 0, H = 0;
+function fit() { const d = Math.min(devicePixelRatio || 1, 2), r = area.getBoundingClientRect(); if (!r.width) return; if (Math.abs(r.width - W) > .5 || Math.abs(r.height - H) > .5) { W = r.width; H = r.height; art.width = W * d; art.height = H * d; g = art.getContext("2d"); g.scale(d, d); } }
+const HEAD = [[.74, 0], [.08, -.62], [.08, -.27], [-.68, -.27], [-.68, .27], [.08, .27], [.08, .62]];
+function arrow(x, y, r, a, col, edge) { g.save(); g.translate(x, y); g.rotate(-a * RAD); g.lineJoin = "round"; g.beginPath(); HEAD.forEach(([p, q], i) => i ? g.lineTo(p * r, q * r) : g.moveTo(p * r, q * r)); g.closePath(); if (edge) { g.strokeStyle = edge; g.lineWidth = r * .3; g.stroke(); } g.strokeStyle = col; g.lineWidth = r * .14; g.stroke(); g.fillStyle = col; g.fill(); g.restore(); }
+function text(t, x, y, s, col, font = "Lalezar", max = W * .86) { g.font = s + "px " + font + ", sans-serif"; const w = g.measureText(t).width; if (w > max) { s *= max / w; g.font = (font === "Tajawal" ? "800 " : "") + s + "px " + font + ", sans-serif"; } g.textAlign = "center"; g.textBaseline = "middle"; g.direction = "rtl"; g.lineJoin = "round"; g.lineWidth = s * .2; g.strokeStyle = "rgba(28,13,5,.85)"; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
+function paint() {
+  requestAnimationFrame(paint); if (document.body.classList.contains("lobby")) return; fit(); if (!g) return; const t = now(), c = getComputedStyle(document.documentElement).getPropertyValue("--c").trim() || "#ff922b", play = P.phase === "play", cx = W / 2, cy = H / 2, R = Math.min(W * .47, H * .45), since = (t - last.t) / 1000, u = clamp(1 - since / .45, 0, 1);
+  g.clearRect(0, 0, W, H); g.fillStyle = "rgba(20,8,2,.35)"; g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill(); g.strokeStyle = "rgba(255,244,228,.14)"; g.lineWidth = R * .03; g.beginPath(); g.arc(cx, cy, R * .52, 0, 7); g.stroke();
+  for (const a of dirs === 8 ? ALL.concat(CORNERS) : ALL) { const on = u > 0 && a === last.a, k = on ? 1 + u * .25 : 1, big = dirs === 8 ? .2 : .27, d = R * (.74 + (on ? u * .05 : 0)); arrow(cx + Math.cos(a * RAD) * d, cy - Math.sin(a * RAD) * d, R * big * k, a, on ? (last.res > 0 ? "#7dffa0" : last.res < 0 ? "#ff7a7a" : "#fff") : "rgba(255,244,228,.3)", on ? "rgba(28,13,5,.8)" : ""); }
+  const kick = since < .45 ? Math.sin(clamp(since / .45, 0, 1) * Math.PI) * R * .2 : 0, kx = cx + Math.cos(last.a * RAD) * kick, ky = cy - Math.sin(last.a * RAD) * kick, r = R * .4 * (play ? 1 + Math.sin(t * .006) * .015 : 1); g.fillStyle = "#2b1206"; g.beginPath(); g.arc(kx, ky + r * .08, r * 1.1, 0, 7); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(kx, ky, r, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.25)"; g.beginPath(); g.ellipse(kx, ky - r * .45, r * .62, r * .3, 0, 0, 7); g.fill();
+  const p = (t - pop.t) / 1000; if (p < .75) { text(pop.text, kx, ky - (pop.small ? r * .14 : 0), r * .78 * (p < .1 ? .6 + p * 5 : 1), pop.good ? "#fff" : "#ffd0d0", "Lalezar", r * 1.75); if (pop.small) text(pop.small, kx, ky + r * .45, r * .3, "#fff", "Tajawal", r * 1.7); }
+  else { const w = !play ? (P.phase === "paused" ? "وقفة" : P.phase === "countdown" ? "استعد" : "خلصت!") : out ? "خرجت" : mode === "memory" ? mem : P.sensors ? "انفض" : "اسحب"; if (w) text(w, kx, ky + r * .04, r * .6, "#fff", "Lalezar", r * 1.6); }
+  if (run > 1 && play) { const n = Math.min(run, 10), s = Math.min(W / 26, H * .022); for (let i = 0; i < 10; i++) { const x = cx + (4.5 - i) * s * 2.1, y = H - s * 1.9; g.fillStyle = i < n ? (run >= 10 ? "#ff7a1a" : "#ffc23d") : "rgba(255,244,228,.18)"; g.beginPath(); g.arc(x, y, s * .75, 0, 7); g.fill(); } }
 }
 
-// ---------------------------------------------------------------- sound + vibration
-let AC = null, muted = localStorage.getItem("archerMute") === "1";
-function audio() {
-  if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } }
-  if (AC.state === "suspended") AC.resume();
-}
-const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
-function tone(f0, f1, dur, type, vol, delay = 0) {
-  if (!AC || muted) return;
-  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
-}
-function whoosh() {
-  if (!AC || muted) return;
-  const n = Math.floor(AC.sampleRate * 0.25), buf = AC.createBuffer(1, n, AC.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / n);
-  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-  s.buffer = buf; f.type = "bandpass"; f.Q.value = 2; g.gain.value = 0.35;
-  f.frequency.setValueAtTime(600, AC.currentTime); f.frequency.exponentialRampToValueAtTime(2400, AC.currentTime + 0.25);
-  s.connect(f).connect(g).connect(AC.destination); s.start();
-}
+// phones without motion sensors: the finger swipes
+let s0 = null; area.addEventListener("pointerdown", e => { audio(); s0 = [e.clientX, e.clientY]; }); area.addEventListener("contextmenu", e => e.preventDefault());
+area.addEventListener("pointermove", e => { if (!s0 || P.sensors) return; const dx = e.clientX - s0[0], dy = s0[1] - e.clientY; if (Math.hypot(dx, dy) < 7 * Motion.mm) return; s0 = null; move(Math.atan2(dy, dx) / RAD); }); for (const t of ["pointerup", "pointercancel"]) area.addEventListener(t, () => { s0 = null; });
 
-// ---------------------------------------------------------------- where the top of the phone points
-let yaw0 = null, yawAbs = 0, cur = { x: 0, z: 0 };
-const hist = [];
-function onOrient(e) {
-  if (e.alpha == null || e.beta == null) return;
-  gotOrient = true;
-  const a = e.alpha * RAD, b = e.beta * RAD;
-  const vx = -Math.sin(a) * Math.cos(b), vy = Math.cos(a) * Math.cos(b), vz = Math.sin(b);
-  const el = Math.asin(clamp(vz, -1, 1)) / RAD;
-  if (Math.hypot(vx, vy) > 0.25) yawAbs = Math.atan2(-vx, vy) / RAD;
-  if (yaw0 == null) yaw0 = yawAbs;
-  const yaw = wrap(yawAbs - yaw0);
-  cur = { x: -Math.sin(yaw * RAD) * Math.cos(el * RAD), z: vz };
-  const now = performance.now();
-  hist.push({ t: now, x: cur.x, z: cur.z });
-  while (hist.length && now - hist[0].t > 800) hist.shift();
-}
-function pointAt(t) { let old = hist[0]; for (const h of hist) { if (h.t <= t) old = h; else break; } return old; }
-
-// ---------------------------------------------------------------- a quick flick = one direction
-let tracking = false, peak = 0, tStart = 0, lastMove = -1e9;
-const recent = [];
-// Telling a move from the way back: after a move, "home" is the spot that move started from. The next
-// flick that brings the phone back towards that spot is the way back and does not count (however long
-// you held the phone out). As a second guard, a flick straight against the last move within 1.5 s is
-// also the way back.
-let home = null, lastAng = null, lastCounted = -1e9;
-const homeReset = () => { home = null; lastAng = null; };
-function onMotion(e) {
-  const r = e.rotationRate;
-  if (!r || r.alpha == null || Calib.busy()) return;
-  if (!gotMotion) { gotMotion = true; status(); }
-  let m = Math.hypot(r.alpha || 0, r.beta || 0, r.gamma || 0);
-  recent.push(m); if (recent.length > 3) recent.shift();
-  m = recent.reduce((a, b) => a + b, 0) / recent.length;
-  const now = performance.now(), th = needSpeed;
-  if (!tracking) {
-    if (m > th && now - lastMove > 320) { tracking = true; peak = m; tStart = now; }
-  } else {
-    peak = Math.max(peak, m);
-    const past = now - tStart;
-    if ((past >= 60 && m < peak * 0.45) || past >= 380) {
-      tracking = false; lastMove = now;
-      const from = pointAt(tStart - 90);
-      if (!from) return;
-      let dx = cur.x - from.x, dz = cur.z - from.z;
-      if (Math.hypot(dx, dz) < 0.12) { status("حركة غير واضحة — حرّكي أعلى الجوال أكثر"); return; }
-      const ang = Math.atan2(dz, dx) / RAD;
-      let backAlready = false;     // the phone already came back slowly: this is a fresh move
-      if (home) {
-        const dStart = Math.hypot(from.x - home.x, from.z - home.z), dEnd = Math.hypot(cur.x - home.x, cur.z - home.z);
-        if (dStart > 0.1 && dEnd < dStart * 0.6) { home = null; lastAng = null; backHome(); return; }
-        backAlready = dStart <= 0.1;
-      }
-      if (!home && !backAlready && lastAng !== null && now - lastCounted < 1500 && Math.abs(wrap(ang - lastAng)) > 130) { home = null; lastAng = null; backHome(); return; }
-      home = { x: from.x, z: from.z }; lastAng = ang; lastCounted = now;
-      move(ang, "motion", peak);
-    }
-  }
-}
-
-function backHome() { $("big").style.opacity = ".45"; setTimeout(() => { $("big").style.opacity = ""; }, 150); }
-
-// finger swipe (always works, and the only way on phones without motion sensors)
-let sw = null;
-$("area").addEventListener("pointerdown", e => { audio(); sw = [e.clientX, e.clientY, performance.now()]; });
-$("area").addEventListener("pointerup", e => {
-  if (!sw) return;
-  const dx = e.clientX - sw[0], dy = -(e.clientY - sw[1]); sw = null;
-  if (Math.hypot(dx, dy) < 40) return;
-  move(Math.atan2(dy, dx) / RAD, "swipe", 0, true);
+const F = makeFaces(() => P), P = makePad({
+  from: "dirs", game: "directions",
+  flick(a, back) { if (back) { last.back = true; return; } if (P.phase === "play" || P.phase === "countdown") move(a); },
+  entered() { F.hello(); requestAnimationFrame(paint); },
+  roster(me, phase) {
+    if (me) { $("score").textContent = me.score; run = me.run; out = me.out; mode = me.mode; dirs = me.dirs; if (P.flick) P.flick.eight = dirs === 8; const h = mode === "last" && phase !== "setup" ? "♥".repeat(Math.max(0, me.hearts)) : ""; if ($("hearts").textContent !== h) $("hearts").textContent = h; area.classList.toggle("hot", run >= 10); } if (phase !== "play") mem = "";
+    area.classList.toggle("hexed", now() < hexUntil); F.roster(me, phase);
+  },
+  message(m) {
+    if (m.t === "result") { last.res = m.ok ? 1 : -1; if (m.late) last.t = -9999; pop = { text: m.ok ? (m.pts ? "+" + m.pts : "صح") : m.late ? "تأخرت" : "غلط", small: m.ok ? "" : m.word === "تأخرت" ? "" : m.word || "", t: now(), good: m.ok }; run = m.ok ? m.run || run : 0; if (m.ok) { const f = 660 * Math.pow(1.06, Math.min(m.run || 0, 14)); tone(f, f * 1.5, .12, "triangle", .3); buzz(45); P.status(m.word || "صح!", 900); } else { P.flash("bad"); tone(220, 110, .25, "sawtooth", .2); buzz([60, 40, 60]); P.status(m.word || "غلط!", 1200); } }
+    else if (m.t === "mem") { mem = { ok: "أحسنت", fail: "", new: "ركّز", watch: "احفظ", go: "دورك!" }[m.st] || ""; if (m.st === "go") { buzz([30, 30, 60]); tone(880, 1320, .12, "triangle", .25); } P.status(m.text, 2400); }
+    else if (m.t === "hex") { hexUntil = now() + 4500; area.classList.add("hexed"); buzz([80, 40, 80, 40, 160]); tone(600, 160, .5, "sine", .25); P.status(m.word, 3000); }
+    else if (m.t === "out") { out = true; buzz([200, 80, 300]); tone(400, 60, .8, "sawtooth", .2); P.status("خلصت قلوبك! شجّع الباقين", 4000); }
+  },
+  hint: phase => phase === "play" ? (out ? "خلصت قلوبك! شجّع الباقين" : P.sensors ? { classic: "انفض الجوال باتجاه السهم", reverse: "انفض الجوال عكس السهم!", traffic: "أخضر: انفض معه · أحمر: اثبت", memory: "احفظ السلسلة وأعدها بالترتيب", chaos: "أخضر معه · برتقالي عكسه · أحمر اثبت", last: "3 قلوب بس. لا تغلط!" }[mode] : "اسحب إصبعك على الدائرة باتجاه السهم") : phase === "setup" || phase === "over" ? "اختر شخصيتك واضغط «جاهز»" : phase === "won" ? "خلصت الجولة!" : "امسك الجوال مثل الريموت",
 });
-
-function quantize(ang) {
-  if (dirCount === 8) {
-    let best = "right", bd = 999;
-    for (const [k, a] of Object.entries(ANG)) { const d = Math.abs(wrap(ang - a)); if (d < bd) { bd = d; best = k; } }
-    return best;
-  }
-  const a = wrap(ang);
-  return a > -45 && a <= 45 ? "right" : a > 45 && a <= 135 ? "up" : a < -45 && a >= -135 ? "down" : "left";
-}
-function move(ang, how, speed, noFlip) {
-  if (!noFlip) { if (flipH) ang = 180 - ang; if (flipV) ang = -ang; }
-  ang = wrap(ang);
-  const d = quantize(ang);
-  post({ t: "move", ang: Math.round(ang), how, speed: Math.round(speed || 0) });
-  $("big").textContent = ARROWS[d];
-  $("big").style.transform = "scale(1.15)"; setTimeout(() => $("big").style.transform = "", 120);
-  whoosh(); buzz(25);
-}
-
-// ---------------------------------------------------------------- screen messages
-function flash(cls) { document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), 200); }
-function listen() {
-  const es = new EventSource("/events");
-  es.onmessage = e => {
-    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
-    if (m.from !== "screen") return;
-    lastScreen = performance.now();
-    // Follow the computer to another game only when it really moved: the home page never pulls a phone out,
-    // and while this game's screen is still talking (another screen left open somewhere) the phone stays.
-    if (m.t === "game") {
-      if (m.game === "directions") ownGameAt = performance.now();
-      else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) { location.href = GAME_PAGE[m.game]; return; }
-      return;
-    }
-    if (m.to && m.to !== id) return;
-    if (m.t === "roster" && m.game === "directions") {
-      const before = phase; phase = m.phase; dirCount = m.dirs || 4; gameMode = m.mode || "classic";
-      mine = (m.players || []).find(p => p.id === id) || null;
-      if (mine) {
-        document.documentElement.style.setProperty("--c", mine.color);
-        $("me").textContent = mine.name; $("score").textContent = mine.score;
-        if (phase !== "play" && typeof mine.ready === "boolean") ready = mine.ready;
-      } else $("me").textContent = myName + " (بانتظار الشاشة)";
-      if (before !== phase) { memText = ""; paintReady(); }
-      paintReady(); status();
-    } else if (m.t === "result") {
-      if (m.ok) { flash("ok"); tone(880, 1320, 0.12, "triangle", 0.3); buzz(50); status("صح! +" + m.pts); }
-      else { flash("bad"); tone(220, 110, 0.25, "sawtooth", 0.2); buzz([60, 40, 60]); status(m.timeout ? "تأخرتي! " + m.pts : "غلط! " + m.pts); }
-    } else if (m.t === "mem") {            // memory mode: which part of the chain we are in
-      $("big").textContent = { ok: "✅", fail: "❌", new: "🧠", watch: "👀", go: "👉" }[m.st] || "•";
-      memText = m.text || "";
-      if (m.st === "go") buzz(40);
-      status(memText);
-    } else if (m.t === "check") {
-      $("big").textContent = m.dir ? ARROWS[m.dir] : "✔";
-      status(m.dir ? "فحص: حرّكي الجوال بهذا الاتجاه" : (m.msg || "انتهى الفحص"));
-    } else if (m.t === "ping") {
-      post({ t: "pong", n: m.n, motion: gotMotion, orient: gotOrient });
-    } else if (m.t === "fix") {
-      if ("flipV" in m) { flipV = m.flipV ? !flipV : flipV; localStorage.setItem("dirFlipV", flipV ? "1" : "0"); }
-      if ("flipH" in m) { flipH = m.flipH ? !flipH : flipH; localStorage.setItem("dirFlipH", flipH ? "1" : "0"); }
-      status("تم تصحيح الاتجاهات ✔"); buzz([30, 30, 30]);
-    } else if (m.t === "recenter") { yaw0 = yawAbs; homeReset(); }
-    else if (m.t === "kicked") { status("تم إخراجك — اضغطي «جاهز» للرجوع"); mine = null; }
-  };
-}
-function paintReady() {
-  const show = phase === "setup" || phase === "over";
-  $("ready").style.display = show ? "block" : "none";
-  $("ready").classList.toggle("on", ready);
-  $("ready").textContent = ready ? "جاهزة ✔ ننتظر الباقين" : "جاهز؟ اضغطي هنا";
-}
-$("ready").onclick = () => { audio(); ready = !ready; post({ t: "ready", on: ready, rejoin: true, name: myName }); buzz(30); paintReady(); };
-
-function status(text) {
-  if (text) { $("status").textContent = text; return; }
-  if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
-  if (!gotMotion) { $("status").textContent = "ما تصلنا حركة الجوال — اسحبي بإصبعك على المربع"; return; }
-  $("status").textContent = phase === "play" && gameMode === "memory" && memText ? memText : phase === "play" ? MODE_HINT[gameMode] || MODE_HINT.classic : "حرّكي الجوال لتجربة الاتجاهات";
-}
-
-let entered = false;
-async function enter() {
-  if (entered) return; entered = true;
-  audio(); tone(523, 784, 0.15, "triangle", 0.2);
-  myName = ($("name").value || "").trim().slice(0, 14) || "لاعب";
-  localStorage.setItem("archerName", myName);
-  try {
-    if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") await DeviceMotionEvent.requestPermission();
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") await DeviceOrientationEvent.requestPermission();
-  } catch (_) {}
-  addEventListener("devicemotion", onMotion);
-  addEventListener("deviceorientation", onOrient);
-  $("join").style.display = "none"; $("play").style.display = "flex";
-  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
-  post({ t: "hello", name: myName, rejoin: true });
-  setInterval(() => post({ t: "hello", name: myName }), 1500);
-  setInterval(() => status(), 1000);
-  listen(); paintReady();
-  if (Calib.need()) Calib.run({ id, name: myName }).then(tested);
-}
-$("enter").onclick = enter;
-$("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
-$("center").onclick = () => { yaw0 = yawAbs; homeReset(); status("تم التوسيط ✔ — خلي أعلى الجوال موجه للشاشة"); };
-const tested = c => { needSpeed = c.flick; yaw0 = yawAbs; homeReset(); };
-Calib.again($("center"), () => ({ id, name: myName }), tested);
-const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
-$("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
-paintMute();
-// Sent here by the screen when the game changed: on phones that need no permission tap, go straight in.
-if (new URLSearchParams(location.search).get("auto") && myName) Calib.free().then(ok => { if (ok) enter(); });
+P.auto();
+window.__pad = { P, get last() { return last; } };       // for testing
 </script>
 </body>
 </html>

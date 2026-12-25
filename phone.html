@@ -2,62 +2,98 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ألعاب الجوال</title>
-<link rel="stylesheet" href="theme.css?v=1797277775">
+<link rel="stylesheet" href="theme.css?v=1798226389">
 <style>
-  html, body { margin: 0; min-height: 100%; background: var(--orange) var(--pat-orange); color: var(--ink); font-family: var(--text); }
-  main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 18px 26px; box-sizing: border-box; }
-  h1 { margin: 0; text-align: center; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1; }
-  #wait, main > p { text-align: center; font-size: 17px; font-weight: 500; line-height: 1.55; margin: 0 0 4px; }
-  a { display: flex; align-items: stretch; text-decoration: none; color: inherit; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 0 var(--edge); transition: transform .08s, box-shadow .08s; }
-  a:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge); }
-  a > svg { font-size: 46px; box-sizing: content-box; padding: 14px 16px; background: var(--amber); align-self: stretch; height: auto !important; }
-  a > div { padding: 10px 14px; align-self: center; }
-  a b { display: block; font-family: var(--display); font-weight: 400; font-size: 25px; line-height: 1.15; }
-  a span { font-size: 15px; font-weight: 500; }
-  #redo { align-self: center; border: 0; background: none; color: inherit; font: 700 16px var(--text); text-decoration: underline; padding: 8px 14px; }
+  html, body { margin: 0; min-height: 100%; background: var(--orange); color: var(--ink); font-family: var(--text); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--orange) var(--pat-orange); }
+  main { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 14px 18px; box-sizing: border-box; width: 100%; max-width: 900px; margin: 0 auto; }
+  h1 { margin: 0; padding-top: 8px; text-align: center; font-family: var(--display); font-weight: 400; font-size: 50px; line-height: 1; color: var(--cream); paint-order: stroke fill; -webkit-text-stroke: 8px var(--ink); text-shadow: 0 5px 0 var(--ink); }
+  /* the first time: a name, and one tap that also lets the games feel the phone move */
+  #first { display: none; flex-direction: column; gap: 14px; margin: auto 0; background: var(--cream); border-radius: 30px; padding: 26px 22px 30px; box-shadow: 0 10px 0 var(--edge); text-align: center; }
+  #first p { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.6; }
+  #name { font: 700 24px var(--text); color: var(--ink); text-align: center; background: #fff; border: 3px solid var(--sand); border-radius: 18px; padding: 14px; outline: 0; width: 100%; box-sizing: border-box; -webkit-user-select: text; user-select: text; } #name:focus { border-color: var(--orange); }
+  #enter { font: 400 32px var(--display); line-height: 1; color: var(--ink); background: var(--orange); border: 0; border-radius: 20px; padding: 20px 10px 15px; box-shadow: 0 7px 0 var(--edge); } #enter:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--edge); }
+  body.first #first { display: flex; } body.first #lobby { display: none; }
+  /* after that: the games, to choose for the TV */
+  #lobby { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+  #bar { display: flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; border-radius: 18px; padding: 10px 14px; }
+  #bar i { width: 13px; height: 13px; flex: none; border-radius: 50%; background: #ff8787; } body.tv #bar i { background: #69db7c; }
+  #say { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.45; } #me { font: 700 15px var(--text); color: var(--ink); background: var(--amber); border: 0; border-radius: 12px; padding: 9px 12px; max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #games { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(104px, 1fr); gap: 12px; }
+  a { position: relative; display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 5px 0 var(--edge); transition: transform .08s, box-shadow .08s, opacity .2s; }
+  a:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
+  a img { flex: 1; min-height: 0; height: 0; width: 100%; object-fit: cover; background: #000; }
+  a b { font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1; text-align: center; padding: 10px 4px 7px; white-space: nowrap; }
+  body.busy a { opacity: .45; } body.busy a.on { opacity: 1; outline: 5px solid var(--ink); }
+  @media (min-width: 560px) { #games { grid-template-columns: repeat(4, minmax(0, 1fr)); } h1 { font-size: 40px; } }
+  @media (max-height: 460px) { h1 { display: none; } #first { flex-direction: row; flex-wrap: wrap; padding: 16px 20px 22px; } #first p { flex: 1 0 100%; } #name { flex: 1; width: auto; } #enter { flex: 1; } #games { grid-auto-rows: minmax(96px, 1fr); } a b { font-size: 18px; } }
+  @media (max-width: 370px) { a b { font-size: 18px; } }
 </style>
 </head>
-<body>
+<body class="first">
 <main>
   <h1>ألعاب الجوال</h1>
-  <div id="wait"><b>بانتظار اختيار اللعبة على الشاشة…</b><br>لما تختارون لعبة على الكمبيوتر ينتقل جوالك لها تلقائياً. أو اختاري بنفسك:</div>
-  <a href="chef.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M14 28C6 28 4 17 12 14c1-9 14-11 18-5 9-3 15 8 8 14"/><path d="M14 27v14h22V24"/><path d="M14 35h22"/></svg><div><b>اخطف الزبون</b><span>اطبخوا، واخطفوا زباين الجار</span></div></a>
-  <a href="stick.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M9 20C4 16 4 9 6 4c2 5 6 7 10 7M39 20c5-4 5-11 3-16-2 5-6 7-10 7"/><circle cx="24" cy="27" r="16"/><circle cx="18" cy="23" r="2"/><circle cx="30" cy="23" r="2"/><path d="M15 31h18l-3 5-3-5-3 5-3-5-3 5z"/></svg><div><b>كُل واهرب</b><span>اسرقوا واهربوا، والوحوش تلحقكم</span></div></a>
-  <a href="bow.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 5c17 7 17 31 0 38"/><path d="M15 5v38"/><path d="M5 24h37"/><path d="M35 17l7 7-7 7"/><path d="M5 24l-2-4M5 24l-2 4M10 24l-2-4M10 24l-2 4"/></svg><div><b>رماية الأسهم</b><span>تصوّبين بالجوال وتطلقين بالزر الكبير</span></div></a>
-  <a href="dirs.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19"/><path d="M32 16l-5 11-11 5 5-11z"/><path d="M24 5v4M24 39v4M5 24h4M39 24h4"/></svg><div><b>لعبة الاتجاهات</b><span>تحرّكين الجوال باتجاه السهم اللي يطلع</span></div></a>
-  <a href="run.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="31" cy="8" r="4.5"/><path d="M27 17l-7 12 9 5-3 11"/><path d="M20 29l-4 8H6"/><path d="M27 17l-10 1-5 8"/><path d="M27 17l6 8 9-2"/><path d="M4 14h7M3 21h5"/></svg><div><b>سباق النيون</b><span>ميّلي الجوال بين الممرات واضغطي قفز</span></div></a>
-  <a href="tpick.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>تنس الحركة</b><span>مضرب بيدك أو كاميرا تتابعكم</span></div></a>
-  <a href="blade.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="36" r="6"/><circle cx="36" cy="36" r="6"/><path d="M16 31L34 6M32 31L14 6"/><path d="M4 18h6M38 18h6"/></svg><div><b>قصّ ولا تلمسه</b><span>أشّري بالجوال وقصّي الشكل بالليزر</span></div></a>
-  <a href="wheel.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 31v-7l5-3 5-9h17l7 9 5 3v7h-5M14 31h19"/><circle cx="10" cy="32" r="4.5"/><circle cx="37" cy="32" r="4.5"/><path d="M11 21h27M23 12v9"/></svg><div><b>سباق السيارات</b><span>سوقوا بمقبض مثل يد البلايستيشن</span></div></a>
-  <button id="redo">إعادة ضبط الجوال</button>
+  <section id="first">
+    <p>جوالك هو يد التحكم.<br>اكتب اسمك مرة وحدة لكل الألعاب.</p>
+    <input id="name" placeholder="اسمك" maxlength="14" autocomplete="off" enterkeyhint="go" aria-label="اسمك">
+    <button id="enter">دخول</button>
+  </section>
+  <section id="lobby">
+    <div id="bar"><i></i><span id="say"></span><button id="me" title="تغيير الاسم"></button></div>
+    <div id="games">
+      <a href="bow.html?v=1798226389&auto=1" data-g="archery"><img src="cardscreen.webp" alt=""><b>رماية الأسهم</b></a>
+      <a href="stick.html?v=1798226389&auto=1" data-g="munch"><img src="cardmunch.webp" alt=""><b>كُل واهرب</b></a>
+      <a href="wheel.html?v=1798226389&auto=1" data-g="cars"><img src="cardcars.webp" alt=""><b>سباق السيارات</b></a>
+      <a href="chef.html?v=1798226389&auto=1" data-g="cook"><img src="cardcook.webp" alt=""><b>اخطف الزبون</b></a>
+      <a href="tpick.html?v=1798226389" data-g="tennis"><img src="cardtennis.webp" alt=""><b>تنس الحركة</b></a>
+      <a href="dirs.html?v=1798226389&auto=1" data-g="directions"><img src="carddirections.webp" alt=""><b>لعبة الاتجاهات</b></a>
+      <a href="blade.html?v=1798226389&auto=1" data-g="slice"><img src="cardslice.webp" alt=""><b>قصّ ولا تلمسه</b></a>
+      <a href="run.html?v=1798226389&auto=1" data-g="runner"><img src="cardrunner.webp" alt=""><b>سباق النيون</b></a>
+      
+    </div>
+  </section>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797277775";</script>
-<script src="net.js?v=1797277775"></script>
-<script src="calib.js?v=1797277775"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798226389";</script>
+<script src="net.js?v=1798226389"></script>
+<script src="motion.js?v=1798226389"></script>
+<script src="padkit.js?v=1798226389"></script>
 <script>
-// Follow the computer: when it opens a game, go to that game's controller.
+"use strict";
+// The phone as the remote of the whole site: choose a game here and the TV opens it; when the TV opens one, this page goes to its controller.
+let id = localStorage.getItem("archerId"), name = localStorage.getItem("archerName") || ""; if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
+let homeAt = -1e9, tvAt = -1e9, tvGame = "", asked = 0, gone = false, typing = false, note = "", noteTill = 0;
+const links = [...document.querySelectorAll("#games a")], post = o => fetch("/send", { method: "POST", body: JSON.stringify(Object.assign({ from: "lobby", id, name: name || "جوال جديد" }, o)), keepalive: true }).catch(() => {});
+const needAsk = [window.DeviceOrientationEvent, window.DeviceMotionEvent].some(E => typeof E !== "undefined" && typeof E.requestPermission === "function");
+const atHome = () => performance.now() - homeAt < 4000, say = (t, ms = 5000) => { note = t; noteTill = performance.now() + ms; paint(); };
+function go(game) { const page = GAME_PAGE[game]; if (!page || game === "home" || gone) return; gone = true; location.href = page; }
+function paint() {
+  document.body.classList.toggle("tv", atHome()); $("me").textContent = name;
+  $("say").textContent = performance.now() < noteTill ? note : asked ? "نفتحها على الشاشة..." : atHome() ? "اختاروا لعبة، وتفتح على الشاشة" : performance.now() < 5000 ? "لحظة، نوصّلكم بالشاشة..." : "افتحوا الموقع على التلفزيون أو الكمبيوتر";
+}
+const first = on => { document.body.classList.toggle("first", on); if (on) { typing = false; $("name").value = name; } paint(); };
+async function enter() {
+  audio(); tone(523, 784, .15, "triangle", .2); name = $("name").value.trim().slice(0, 14) || "لاعب"; localStorage.setItem("archerName", name); $("name").blur(); typing = false;
+  await Motion.ask(); first(false); post({}); if (tvGame && tvGame !== "home" && performance.now() - tvAt < 4000) go(tvGame);      // a game is already open
+}
+$("enter").onclick = enter; $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); }); $("name").addEventListener("focus", () => { typing = true; }); $("me").onclick = () => { first(true); typing = true; $("name").focus(); };
+links.forEach(a => a.addEventListener("click", e => {
+  e.preventDefault(); audio(); buzz(20); tone(660, 880, .1, "triangle", .2); if (needAsk) Motion.ask(); if (asked) return;
+  if (!atHome()) { if (performance.now() - tvAt < 4000) return go(tvGame); gone = true; location.href = a.href; return; }     // no TV in sight: the controller itself, it waits for the TV
+  asked = performance.now(); links.forEach(q => q.classList.toggle("on", q === a)); document.body.classList.add("busy"); post({ t: "pick", game: a.dataset.g }); paint();
+}));
 new EventSource("/events").onmessage = e => {
-  try {
-    const m = JSON.parse(e.data);
-    if (m.from !== "screen" || m.t !== "game" || Calib.busy()) return;       // the test first, the game right after it
-    if (m.game === "archery") location.href = "bow.html?v=1797277775&auto=1";
-    else if (m.game === "directions") location.href = "dirs.html?v=1797277775&auto=1";
-    else if (m.game === "runner") location.href = "run.html?v=1797277775&auto=1";
-    else if (m.game === "tennis") location.href = "tpick.html?v=1797277775";
-    else if (m.game === "slice") location.href = "blade.html?v=1797277775&auto=1";
-    else if (m.game === "cars") location.href = "wheel.html?v=1797277775&auto=1";
-    else if (m.game === "munch") location.href = "stick.html?v=1797277775&auto=1";
-    else if (m.game === "cook") location.href = "chef.html?v=1797277775&auto=1";
-  } catch (_) {}
+  let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.from !== "screen") return;
+  if (m.t === "open") { if (!typing) go(m.game); else { tvGame = m.game; tvAt = performance.now(); } return; }              // the TV is on its way there: so are we
+  if (m.t !== "game") return; tvAt = performance.now(); tvGame = m.game; if (m.game === "home") { homeAt = tvAt; paint(); } else if (!typing) go(m.game);
 };
-let id = localStorage.getItem("archerId"); const name = localStorage.getItem("archerName");
-if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
-const setUp = () => Calib.run({ id, name: name || "جوال جديد" });
-if (Calib.need()) setUp();                               // the first time this phone is here
-document.getElementById("redo").onclick = setUp;
-setInterval(() => fetch("/send", { method: "POST", body: JSON.stringify({ from: "lobby", id, name }) }).catch(() => {}), 2000);
+setInterval(() => { if (asked && performance.now() - asked > 6000) { asked = 0; document.body.classList.remove("busy"); links.forEach(q => q.classList.remove("on")); say("ما ردّت الشاشة، جرّبوا مرة ثانية"); } paint(); }, 500);
+setInterval(() => post({}), 2000); post({});
+if (name) { if (!needAsk) first(false); else Motion.free().then(ok => first(!ok)); } $("name").value = name; paint();
+addEventListener("pageshow", e => { if (e.persisted) { gone = false; asked = 0; document.body.classList.remove("busy"); } });
+(async () => { try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {} })();
 </script>
 </body>
 </html>

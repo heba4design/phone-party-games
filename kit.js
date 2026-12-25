@@ -37,10 +37,14 @@ addEventListener("pointerdown", audio); addEventListener("keydown", audio);
 
 // ------------------------------------------------------------------ players, menus, phones
 // cfg: game, from (the phone page's name in messages), max, colors, opts, defaults, store, home, phoneUrl(info),
+//      view() -> [half width, half height] in pixels of what the phones point at (the whole screen without it),
 //      make(p) adds the game's own fields, extra(p) what the phone is told about its player, message(p, m), start(), menu(), pause(on)
 function makeKit(cfg) {
   const K = { phase: "setup", paused: false, players: new Map(), opts: Object.assign({}, cfg.defaults), dirty: true, over0: 0 };
-  const kicked = new Set(), players = K.players;
+  const kicked = new Set(), players = K.players, queue = K.queue = new Map();      // queue: phones that found no free place, id -> {name, seen}
+  const waiting = () => { for (const [id, q] of queue) if (performance.now() - q.seen > 5000 || players.has(id)) queue.delete(id); return [...queue]; };
+  // who gives the place away: whoever has played the most rounds in a row, and of those the one who came last
+  const leaver = () => K.ordered().filter(p => !p.kb).sort((a, b) => (b.turns || 0) - (a.turns || 0) || (b.rank || 0) - (a.rank || 0))[0];
   try { Object.assign(K.opts, JSON.parse(localStorage.getItem(cfg.store) || "{}")); } catch (_) {}
   for (const o of cfg.opts) if (!o.items.some(i => i[0] === K.opts[o.k])) K.opts[o.k] = cfg.defaults[o.k];
   K.refresh = () => { K.dirty = true; };
@@ -79,15 +83,19 @@ function makeKit(cfg) {
       '<div class="pchip" style="border-color:' + p.color + '"><b>' + esc(p.name) + "</b>" +
       '<span class="st' + (p.ready ? " ok" : "") + '">' + (p.kb ? "الكيبورد" : !K.online(p) ? "غير متصل" : p.ready ? "✔ جاهز" : "متصل") + "</span>" +
       '<button class="x" data-rm="' + esc(p.id) + '" title="إزالة">✕</button></div>').join("") ||
-      '<div class="empty">بانتظار اللاعبين… امسحوا الرمز بالجوالات</div>');
+      '<div class="empty">بانتظار اللاعبين... امسحوا الرمز بالجوالات</div>');
+    const w = waiting().map(q => q[1].name).join(" و "); let el = $("queue"); if (!el && w) { const o = $("over").querySelector(".obox"); if (o) { el = document.createElement("div"); el.id = "queue"; o.append(el); } } if (el) setHTML(el, w ? "<b>ينتظرون دورهم: " + esc(w) + "</b> زر «دوري» بجوالهم يدخّلهم" : "");
   }
   document.addEventListener("pointerdown", e => {
     const rm = e.target.closest && e.target.closest("[data-rm]");
     if (!rm) return;
     e.preventDefault(); K.remove(rm.dataset.rm); kicked.add(rm.dataset.rm); K.send({ t: "kicked", to: rm.dataset.rm });
   });
+  // how far the phones have to turn to reach the edges of what they point at: 18 degrees for half the width of the TV, in every game
+  const view = () => { const [w, h] = cfg.view ? cfg.view() : [innerWidth / 2, innerHeight / 2], k = 36 / innerWidth; return [+(w * k).toFixed(1), +(h * k).toFixed(1)]; };
   function roster() {
-    K.send({ t: "roster", game: cfg.game, phase: K.paused ? "paused" : K.phase,
+    const out = players.size >= cfg.max && waiting().length && K.phase === "over" ? leaver() : null;
+    K.send({ t: "roster", game: cfg.game, phase: K.paused ? "paused" : K.phase, view: view(), full: players.size >= cfg.max ? cfg.max : 0, out: out ? out.name : "",
       players: K.ordered().filter(p => !p.kb).map(p => Object.assign({ id: p.id, name: p.name, color: p.color, ready: p.ready }, cfg.extra(p))) });
   }
   setInterval(roster, 800);
@@ -99,7 +107,8 @@ function makeKit(cfg) {
     let p = players.get(m.id);
     if (!p) {
       if (m.t !== "hello" && !m.rejoin) return;
-      p = K.add(m.id, m.name);
+      p = K.add(m.id, m.name); if (!p) queue.set(m.id, { name: String(m.name || "لاعب").slice(0, 14), seen: performance.now() });
+      if (!p && m.t === "turn" && K.phase === "over") { const o = leaver(); if (o) { players.delete(o.id); p = K.add(m.id, m.name); K.send({ t: "swap", to: o.id, name: p.name }); } }      // a round is over: the next one in the queue takes a place
       if (!p) { if (K.phase === "setup") $("setupMsg").textContent = "اللعبة لـ" + (cfg.max === 2 ? "لاعبين اثنين" : cfg.max + " لاعبين") + " — احذفوا لاعب عشان يدخل غيره"; return; }
     }
     p.seen = performance.now();
@@ -129,15 +138,16 @@ function makeKit(cfg) {
     if (!players.size) { K.refresh(); return; }
     $("setupMsg").textContent = ""; K.paused = false; cfg.start();
     for (const p of players.values()) p.ready = !!p.kb;
+    for (const p of players.values()) p.turns = (p.turns || 0) + 1;
     K.refresh(); roster();
   };
   K.setPaused = on => { if (K.phase !== "play") return; K.paused = on; if (on) VO.stop(); if (cfg.pause) cfg.pause(on); K.overlay(on ? "pause" : null); K.refresh(); };
   K.toMenu = () => { VO.stop(); K.phase = "setup"; K.paused = false; $("msg").innerHTML = ""; cfg.menu(); K.overlay("setup"); K.refresh(); };
   // rows: [{color, name, note, score}]
   K.results = (title, color, rows) => {
-    const medals = ["🥇", "🥈", "🥉"];
-    $("winner").textContent = title; $("winner").style.color = color || "";
-    $("ranks").innerHTML = rows.map((r, i) => '<div class="rank" style="border-inline-start:6px solid ' + r.color + '"><span class="md">' + (r.md !== undefined ? r.md : medals[i] || i + 1) +
+    const medals = ["🥇", "🥈", "🥉"], place = []; rows.forEach((r, i) => { place[i] = i && typeof r.score === "number" && r.score === rows[i - 1].score ? place[i - 1] : i; });      // the same points, the same medal
+    $("winner").textContent = title; $("winner").style.color = color || ""; for (const p of players.values()) p.rank = rows.findIndex(r => r.color === p.color);
+    $("ranks").innerHTML = rows.map((r, i) => '<div class="rank" style="border-inline-start:6px solid ' + r.color + '"><span class="md">' + (r.md !== undefined ? r.md : medals[place[i]] || place[i] + 1) +
       '</span><span class="nm">' + esc(r.name) + '<div class="st">' + esc(r.note || "") + '</div></span><span class="sc">' + esc(r.score) + "</span></div>").join("");
     K.phase = "over"; setTimeout(() => { if (K.phase === "over") K.overlay("over"); }, 600); K.refresh();
   };
@@ -162,7 +172,7 @@ function makeKit(cfg) {
     if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
     const url = cfg.phoneUrl(info); $("url").textContent = url;
     if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
-    else $("qr").textContent = "اكتبي العنوان التالي في متصفح الجوال";
+    else $("qr").textContent = "اكتبوا العنوان التالي في متصفح الجوال";
   }).catch(() => { $("qr").textContent = "تعذر الاتصال بالخادم"; });
   K.buildOpts(); renderDom();
   return K;

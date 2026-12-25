@@ -1,4 +1,4 @@
-/* Shared look of the newer phone pages (blade, wheel); colours come from theme.css */
+/* Shared layout of the phone pages; colours come from theme.css */
 :root { --c: #ff922b; }
 html, body { margin: 0; height: 100%; background: #2b1206; color: #fff; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; transition: background .25s; }
 body.good { background: #2b6b1f; transition: none; } body.bad { background: #8a1622; transition: none; } body.ice { background: #1c4f7a; transition: none; }
@@ -7,15 +7,31 @@ main { height: 100%; display: flex; flex-direction: column; padding: 14px; box-s
 #join { display: flex; flex-direction: column; text-align: center; } #join h1, #join p { margin: 0; line-height: 1.6; }
 #name { font: inherit; font-size: 24px; padding: 14px; text-align: center; outline: none; width: 100%; box-sizing: border-box; }
 #enter { padding: 18px; }
-#play { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
+#play { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; position: relative; }
 #top { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-inline-start: 8px solid var(--c); }
 #me { font-size: 20px; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #status { text-align: center; min-height: 22px; }
 #ready { display: none; padding: 20px; } body.lobby #ready { display: block; }
-.row { display: flex; gap: 8px; } .row button { flex: 1; padding: 12px 4px; }
+#others { display: none; } body.lobby #others { display: block; }
+/* a phone that found no free place */
+#wait { display: none; position: absolute; inset: 0; z-index: 8; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px 24px 70px; box-sizing: border-box; text-align: center; background: #2b1206; direction: rtl; } body.wait #wait { display: flex; } body.wait #play > :not(#wait, .row, #foot) { visibility: hidden; } body.wait #foot { display: flex !important; }
+#wait b { font: 400 34px/1.2 var(--display); color: #ffc23d; } #wait p { margin: 0; max-width: 460px; font-size: 19px; line-height: 1.6; } #wait button { padding: 16px 44px; font: 400 28px/1.2 var(--display); background: #ff7a1a; box-shadow: 0 6px 0 #c24a06; border-radius: 22px; }
+body.wait #play .row { display: flex !important; position: absolute; z-index: 9; left: 16px; right: 16px; bottom: 14px; } body.wait #ready { display: none !important; } body.wait .row > * { display: none; } body.wait .row #others, body.wait .row #mute { display: block; }
+.row { display: flex; gap: 8px; } .row button { flex: 1; padding: 12px 4px; } .row #mute { flex: 0 0 56px; }
 /* a phone held sideways: the name card has to fit a low screen */
 @media (max-height: 460px) {
   html.ph body #join { padding: 10px !important; } html.ph body #join .jc { padding: 12px 22px 18px !important; gap: 8px !important; }
   html.ph body #join h1 svg.ln { display: none; } html.ph body #join h1 { font-size: 30px !important; } html.ph body #join p { font-size: 15px !important; }
   html.ph body #name { padding: 9px !important; font-size: 21px !important; } html.ph body #enter { padding: 12px !important; font-size: 24px !important; }
+}
+/* choosing a figure (faces.js) */
+#looks { display: none; flex-direction: column; gap: 8px; } body.lobby #looks { display: flex; } #looks b { text-align: center; font-size: 18px; }
+#faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } #faces button { padding: 6px; background: rgba(255,244,228,.12); border: 4px solid transparent; border-radius: 22px; } #faces button.on { background: #fff4e4; border-color: var(--c); } #faces canvas { display: block; width: 100%; max-width: 104px; margin: 0 auto; aspect-ratio: 1; }
+@media (max-height: 460px) { #faces { grid-template-columns: repeat(6, 1fr); } #faces canvas { max-width: 64px; } }
+/* the upright pages (bow, directions, scissors) on a phone held sideways: the big thing on one side, the rest beside it */
+@media (max-height: 460px) and (orientation: landscape) {
+  html.ph:not(.land) main { padding: 10px 16px; } html.ph:not(.land) #play[style*="flex"] { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(200px, 34%); grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 8px 14px; }
+  html.ph:not(.land) #play > * { grid-column: 2; } html.ph:not(.land) #play > #status { align-self: center; font-size: 17px; line-height: 1.5; } html.ph:not(.land) #play > .row { grid-row: 4; } html.ph:not(.land) #play > #ready { grid-row: 3; padding: 14px 4px; font-size: clamp(19px, 3.4vw, 27px) !important; white-space: nowrap; } html.ph:not(.land) #play > .row { gap: 6px; min-width: 0; } html.ph:not(.land) #play > .row button { white-space: nowrap; min-width: 0; font-size: clamp(12px, 2.05vw, 17px) !important; padding: 11px 1px; } html.ph:not(.land) #play > .row #mute { flex: 0 0 44px; }
+  html.ph:not(.land) #play > #looks, html.ph:not(.land) #play > #bow, html.ph:not(.land) #play > #dial, html.ph:not(.land) #play > #cut, html.ph:not(.land) #play > #face { grid-column: 1; grid-row: 1 / 5; } html.ph:not(.land) #play > #game { grid-row: 3; } html.ph:not(.land) #looks { justify-content: center; }
+  html.ph:not(.land) #faces { grid-template-columns: repeat(3, 1fr); gap: 8px; } html.ph:not(.land) #faces canvas { max-width: min(104px, calc((100vh - 96px) / 2 - 20px)); } html.ph:not(.land) #play > #wait { grid-area: 1 / 1 / 5 / 3; }
 }

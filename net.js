@@ -127,15 +127,15 @@
     if (!document.body) return;
     if (!pill) {
       pill = document.createElement("div");
-      pill.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:98;background:#2b1405;color:#fff;border:2px solid #ff922b;border-radius:16px;padding:12px 14px;" +
-        "font:700 16px/1.6 Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl;box-shadow:0 6px 24px rgba(0,0,0,.5)";
-      pill.innerHTML = '<div></div><button style="display:none;margin-top:8px;font:inherit;border:0;border-radius:10px;padding:8px 18px;background:#ff922b;color:#2b1405">تغيير رمز الغرفة</button>';
+      pill.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:98;background:var(--ink);color:#fff;border:3px solid var(--orange);border-radius:18px;padding:12px 14px;" +
+        "font:700 16px/1.6 var(--text),Tahoma,sans-serif;text-align:center;direction:rtl";
+      pill.innerHTML = '<div></div><button style="display:none;margin-top:8px;font:inherit;border:0;border-radius:12px;padding:8px 18px;background:var(--orange);color:var(--ink)">تغيير رمز الغرفة</button>';
       pill.lastChild.onclick = () => { pill.style.display = "none"; pill = null; stopped = true; askRoom(); };
       document.body.appendChild(pill);
     }
     const long = down > 12000;
-    const text = !long ? "🔄 نوصلك بالشاشة…" : noScreen ? "ما لقينا الشاشة (رمز الغرفة " + ROOM + "). افتحي اللعبة على الكمبيوتر وامسحي الرمز اللي عليها." :
-      "🔄 الاتصال ضعيف، نحاول مرة ثانية… تأكدي من الإنترنت.";
+    const text = !long ? "نوصّل الجوال بالشاشة..." : noScreen ? "ما لقينا الشاشة (رمز الغرفة " + ROOM + "). افتحوا الموقع على التلفزيون أو الكمبيوتر وامسحوا الرمز اللي عليه." :
+      "الاتصال ضعيف، ونحاول مرة ثانية. تأكدوا من الإنترنت.";
     if (pill.firstChild.textContent !== text) pill.firstChild.textContent = text;
     pill.lastChild.style.display = long ? "inline-block" : "none"; pill.style.display = "block";
   }
@@ -166,9 +166,9 @@
       stopped = true; conns.clear(); dropPeer();
       if (other || !document.body) return;
       other = document.createElement("div");
-      other.style.cssText = "position:fixed;inset:0;z-index:99;background:rgba(43,20,5,.95);color:#fff;display:flex;flex-direction:column;gap:20px;align-items:center;justify-content:center;font:800 28px Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
-      other.innerHTML = '<div>اللعبة مفتوحة في نافذة ثانية، والجوالات متصلة هناك</div><button style="font:inherit;font-size:22px;padding:14px 36px;border:0;border-radius:14px;background:#ff922b;color:#2b1405;cursor:pointer">شغّلها هنا</button>';
-      other.lastChild.onclick = () => takeOver();
+      other.style.cssText = WALL;
+      other.innerHTML = CARD + '<div style="' + TITLE + '">اللعبة مفتوحة بنافذة ثانية</div><div style="font-size:18px;line-height:1.6">الجوالات متصلة هناك الحين.</div><button style="' + BTN + '">نكمّل هنا</button></div>';
+      other.firstChild.lastChild.onclick = () => takeOver();
       document.body.appendChild(other);
     };
     bc.postMessage("mine");
@@ -182,7 +182,7 @@
     }
     if (link && link.open) {
       // on a weak connection skip aim updates instead of piling them up: only the newest matters
-      if (text.includes('"t":"aim"') && link.dataChannel && link.dataChannel.bufferedAmount > 4000) return;
+      if ((text.includes('"t":"aim"') || text.includes('"st":1')) && link.dataChannel && link.dataChannel.bufferedAmount > 500) return;
       try { link.send(text); } catch (_) {}
       return;
     }
@@ -211,15 +211,21 @@
     return es;
   };
 
+  // full-screen questions, in the look of the site
+  const WALL = "position:fixed;inset:0;z-index:99;background:var(--orange) var(--pat-orange);color:var(--ink);display:flex;align-items:center;justify-content:center;padding:18px;box-sizing:border-box;overflow:auto;font-family:var(--text),Tahoma,sans-serif;font-weight:700;direction:rtl";
+  const CARD = '<div style="background:var(--cream);border-radius:28px;box-shadow:0 10px 0 var(--edge);padding:26px 22px 30px;box-sizing:border-box;width:min(420px,100%);display:flex;flex-direction:column;gap:14px;text-align:center">';
+  const BTN = "font:400 30px/1 var(--display);border:0;border-radius:18px;padding:20px 14px 16px;cursor:pointer;color:var(--ink);background:var(--orange);box-shadow:0 7px 0 var(--edge)", BTN2 = "font:800 19px/1.3 var(--text);border:0;border-radius:16px;padding:15px 14px;cursor:pointer;color:var(--ink);background:#fff;box-shadow:0 5px 0 #eebf8c";
+  const TITLE = "font:400 32px/1.15 var(--display);color:var(--ink)";
   // a phone that was not sent here by the TV's QR asks for the room code shown on the TV
   function askRoom() {
     const box = document.createElement("div");
-    box.style.cssText = "position:fixed;inset:0;z-index:99;background:#2b1405;color:#fff;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;padding:24px;font-family:Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
-    box.innerHTML = '<div style="font-size:24px;font-weight:800">اكتبي رمز الغرفة اللي على الشاشة</div>' +
-      '<div style="font-size:16px;opacity:.8">أو امسحي رمز QR اللي على الكمبيوتر أو التلفزيون</div>' +
-      '<input id="__room" maxlength="6" autocomplete="off" style="font-size:34px;text-align:center;letter-spacing:6px;padding:12px;border-radius:12px;border:0;width:200px;text-transform:uppercase;user-select:text;-webkit-user-select:text">' +
-      '<button id="__go" style="font-size:22px;padding:14px 40px;border:0;border-radius:12px;background:#ff922b;color:#2b1405;font-weight:800">دخول</button>';
+    box.style.cssText = WALL;
+    box.innerHTML = CARD + '<div style="' + TITLE + '">اكتبوا رمز الغرفة</div>' +
+      '<div style="font-size:17px;line-height:1.6">تلقونه على الشاشة تحت المربع الكبير. أو امسحوا المربع بكاميرا الجوال وتدخلون على طول.</div>' +
+      '<input id="__room" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="رمز الغرفة" style="font:800 36px var(--text);text-align:center;letter-spacing:6px;padding:12px;border-radius:16px;border:3px solid var(--sand);background:#fff;color:var(--ink);width:100%;box-sizing:border-box;outline:none;direction:ltr;text-transform:uppercase;user-select:text;-webkit-user-select:text">' +
+      '<button id="__go" style="' + BTN + '">دخول</button></div>';
     document.body.appendChild(box);
+    document.getElementById("__room").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("__go").click(); });
     document.getElementById("__go").onclick = () => {
       const v = document.getElementById("__room").value.trim().toUpperCase();
       if (!v) return;
@@ -235,19 +241,18 @@
     const url = document.getElementById("url");
     if (url) {
       const el = document.createElement("div");
-      el.style.cssText = "text-align:center;font-weight:800;font-size:17px;margin-top:6px;direction:rtl";
+      el.style.cssText = "text-align:center;font-weight:800;font-size:17px;margin-top:4px;direction:rtl";
       el.innerHTML = 'رمز الغرفة: <bdi dir="ltr" style="letter-spacing:3px;font-size:22px">' + ROOM + "</bdi>";
       url.after(el);
     }
     // the site's own link opened on a phone: it would silently become a second screen that no phone is connected to
     if (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600 && !sessionStorage.getItem("asScreen")) {
       const box = document.createElement("div");
-      box.style.cssText = "position:fixed;inset:0;z-index:100;background:#2b1405;color:#fff;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:24px;font:800 24px Segoe UI,Tahoma,sans-serif;text-align:center;direction:rtl";
-      const b = "font:inherit;width:min(320px,90%);padding:22px;border:0;border-radius:16px;";
-      box.innerHTML = '<div>كيف تستخدمين هذا الجوال؟</div><button style="' + b + 'background:#3ddc84;color:#06281a">📱 ألعب فيه (يد تحكم)</button>' +
-        '<button style="' + b + 'background:rgba(255,255,255,.14);color:#fff;font-size:18px">📺 هو الشاشة</button>';
-      box.children[1].onclick = () => { location.href = "phone.html?v=1797277775"; };
-      box.children[2].onclick = () => { sessionStorage.setItem("asScreen", "1"); box.remove(); };
+      box.style.cssText = WALL + ";z-index:100";
+      box.innerHTML = CARD + '<div style="' + TITLE + '">وش يكون هذا الجوال؟</div><button style="' + BTN + '">يد تحكم ألعب فيها</button><button style="' + BTN2 + '">هو الشاشة اللي نطالعها</button></div>';
+      const pick = box.firstChild.children;
+      pick[1].onclick = () => { location.href = "phone.html?v=1798226389"; };
+      pick[2].onclick = () => { sessionStorage.setItem("asScreen", "1"); box.remove(); };
       document.body.appendChild(box);
     }
   });

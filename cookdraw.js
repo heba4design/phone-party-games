@@ -1,7 +1,21 @@
 // Everything cook.html draws: the street, the two restaurants, the food, the chefs, the customers and the pests.
-// Shapes come from Draw (munchdraw.js). A figure is about two units tall and stands on y = 1; an icon fits in a circle of radius 1.
+// A figure is about two units tall and stands on y = 1; an icon fits in a circle of radius 1.
 "use strict";
-const COLS = 28, ROWS = 13;
+const INK = "#2b1206", TAU = Math.PI * 2;
+const Draw = (() => {                                    // the shapes everything is made of: a filled form with a dark edge
+  let g = null;
+  const fs = (f, s) => { if (f) { g.fillStyle = f; g.fill(); } if (s) { g.strokeStyle = INK; g.lineWidth = s; g.stroke(); } };
+  const circ = (x, y, r, f, s = .1) => { g.beginPath(); g.arc(x, y, r, 0, TAU); fs(f, s); };
+  const oval = (x, y, a, b, f, s = .1) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, TAU); fs(f, s); };
+  const rr = (x, y, w, h, r, f, s = .1) => { g.beginPath(); g.roundRect(x, y, w, h, r); fs(f, s); };
+  const poly = (pts, f, s = .1) => { g.beginPath(); for (const p of pts) g.lineTo(p[0], p[1]); g.closePath(); fs(f, s); };
+  const line = (pts, c, w) => { g.beginPath(); for (const p of pts) g.lineTo(p[0], p[1]); g.strokeStyle = c; g.lineWidth = w; g.stroke(); };
+  const star = (r, f, s) => { const l = []; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * TAU / 10, q = i % 2 ? r * .46 : r; l.push([Math.cos(a) * q, Math.sin(a) * q]); } poly(l, f, s); };
+  const ICON = { banana() { g.beginPath(); g.arc(0, -.5, 1.1, .25, Math.PI - .25); g.arc(0, -1, 1.15, Math.PI - .55, .55, true); g.closePath(); fs("#ffe066", .1); line([[1.02, -.24], [1.08, -.5]], "#8a5a00", .16); } };
+  return { circ, oval, rr, line, poly, star, icon: k => ICON[k](), use: ctx => { g = ctx; g.lineCap = g.lineJoin = "round"; } };
+})();
+// The place is small on purpose: 20 by 9 tiles fill the TV, so a tile, and everything on it, is big enough to be read from the sofa.
+const COLS = 20, ROWS = 9, KW = 6.4;                     // KW: how wide a restaurant is; the street is what is left between the two
 const TEAMS = [
   { name: "مطعم أبو شطة", color: "#ff5238", dark: "#a81f0d", soft: "#ffe6d8", soft2: "#ffd3bd", wall: "#c93a20", cols: ["#ff5238", "#ff9d2e"] },
   { name: "مطعم أبو ثلجة", color: "#2b9bff", dark: "#0e5ba6", soft: "#e0f3ff", soft2: "#c6e6fb", wall: "#1e74c4", cols: ["#2b9bff", "#1fc7b6"] },
@@ -11,10 +25,12 @@ const CRATES = ["bread", "lettuce", "tomato", "rice", "chicken", "beef"], RAW = 
 const DISH = {                                           // "+" after a name: it has to come off the grill
   salad: { name: "سلطة", need: ["lettuce", "tomato"] }, burger: { name: "برجر", need: ["bread", "beef+"] }, shawarma: { name: "شاورما", need: ["bread", "chicken+"] },
   kabsa: { name: "كبسة", need: ["rice", "chicken+"] }, royal: { name: "برجر ملكي", need: ["bread", "beef+", "tomato"] },
+  mandi: { name: "مندي", need: ["rice", "beef+"] },
 };
 const THEMES = [
   { id: "day", name: "حارتنا", road: "#6f7f8f", road2: "#64748a", line: "#ffe066", walk: "#ecd9b2", walk2: "#e0c995", back: "#5da84f" },
   { id: "night", name: "سوق الليل", road: "#3b3560", road2: "#353058", line: "#ffc23d", walk: "#6f5f97", walk2: "#63548a", back: "#1c1836", night: true },
+  { id: "lamps", name: "ليالي الفوانيس", road: "#4a2a6b", road2: "#432561", line: "#ffc23d", walk: "#c9975f", walk2: "#bb8850", back: "#2a1244", night: true, lamps: true },
   { id: "beach", name: "الكورنيش", road: "#f3d795", road2: "#eccc82", line: "#ffffff", walk: "#bfe6df", walk2: "#a9d9d1", back: "#1fa3b5", beach: true },
 ];
 const Cook = (() => {
@@ -41,6 +57,8 @@ const Cook = (() => {
     shawarma() { g.save(); g.rotate(.5); for (const [x, c] of [[-.3, "#74d25f"], [0, "#c9752b"], [.28, "#f03e3e"]]) circ(x, -.62, .25, c, .07); rr(-.48, -.62, .96, 1.5, .36, "#f3cf95", .1); poly([[-.48, .05], [.48, -.2], [.48, .7], [-.48, .7]], "#fff", .07); line([[-.4, .3], [.42, .08]], "#ee4a12", .12); g.restore(); },
     kabsa() { plate(); g.beginPath(); g.ellipse(0, .3, .74, .56, 0, Math.PI, 0); g.closePath(); g.fillStyle = "#ffcf5c"; g.fill(); g.strokeStyle = INK; g.lineWidth = .08; g.stroke(); for (const [x, y] of [[-.45, .1], [.42, .05], [-.2, .2], [.2, .2]]) oval(x, y, .09, .05, "#fff4e4", 0); g.save(); g.translate(.02, -.28); g.scale(.58, .58); leg("#c9752b", "#eda659"); g.restore(); },
   };
+  FOOD.flame = () => { for (const [k, c] of [[1, "#ff5238"], [.68, "#ff9d2e"], [.38, "#ffe066"]]) { g.beginPath(); g.moveTo(0, -1.1 * k + (1 - k) * .55); g.bezierCurveTo(.25 * k, -.55 * k + (1 - k) * .5, .85 * k, -.1 * k + (1 - k) * .4, .62 * k, .5 * k + (1 - k) * .6); g.bezierCurveTo(.4 * k, .98, -.4 * k, .98, -.62 * k, .5 * k + (1 - k) * .6); g.bezierCurveTo(-.8 * k, .05 * k + (1 - k) * .4, -.3 * k, -.2 * k + (1 - k) * .4, 0, -1.1 * k + (1 - k) * .55); g.closePath(); g.fillStyle = c; g.fill(); if (k === 1) { g.strokeStyle = INK; g.lineWidth = .12; g.stroke(); } } };
+  FOOD.mandi = () => { plate(); g.beginPath(); g.ellipse(0, .3, .78, .5, 0, Math.PI, 0); g.closePath(); g.fillStyle = "#ffe08a"; g.fill(); g.strokeStyle = INK; g.lineWidth = .08; g.stroke(); for (const [x, y, c] of [[-.55, .14, "#e8590c"], [.5, .1, "#e8590c"], [-.32, .22, "#fff4e4"], [.28, .22, "#fff4e4"]]) oval(x, y, .1, .05, c, 0); g.save(); g.translate(0, -.24); g.scale(.6, .54); steak("#8f4a22", "#b86b3a"); grid(); g.restore(); };
   const food = k => (FOOD[k] || FOOD.burnt)();
   const TRICK = {
     banana: () => Draw.icon("banana"),
@@ -109,16 +127,28 @@ const Cook = (() => {
   function inspector(p, t) { person(Object.assign({ kind: "man", skin: "#e0a873", shirt: "#2b8a3e", look: 3, hair: "#1c5d27", mood: 1 }, p), t); g.save(); g.scale(p.face, 1); rr(.5, -.28, .52, .66, .06, "#fff4e4", .07); for (const y of [-.1, .06, .22]) line([[.6, y], [.92, y]], "#868e96", .05); g.restore(); }
 
   // ---------------------------------------------------------------- the place itself, painted once for every match
+  const lamp = (c, x, y, k, on) => { c.save(); c.translate(x, y); c.scale(k, k); if (on) { const q = c.createRadialGradient(0, 0, .1, 0, 0, 2.6); q.addColorStop(0, "rgba(255,214,110,.6)"); q.addColorStop(1, "transparent"); c.fillStyle = q; c.fillRect(-2.6, -2.6, 5.2, 5.2); } c.restore(); };
+  function lantern(x, y, k, col) { g.save(); g.translate(x, y); g.scale(k, k); line([[0, -1.5], [0, -.8]], INK, .1); poly([[-.3, -.75], [0, -1.05], [.3, -.75]], "#ffc23d", .08); poly([[-.45, -.7], [.45, -.7], [.6, .1], [.32, .65], [-.32, .65], [-.6, .1]], col, .1); poly([[-.2, -.5], [.2, -.5], [.28, .05], [.14, .45], [-.14, .45], [-.28, .05]], "#fff1b8", 0); rr(-.36, .62, .72, .2, .06, "#ffc23d", .08); g.restore(); }
+  function plant(x, y, k) { g.save(); g.translate(x, y); g.scale(k, k); for (const [a, b, c] of [[-.45, -.55, "#2f9e44"], [.45, -.5, "#2f9e44"], [0, -.85, "#51cf66"], [-.2, -.35, "#40c057"], [.25, -.3, "#40c057"]]) oval(a, b, .34, .4, c, .08); poly([[-.45, 0], [.45, 0], [.32, .75], [-.32, .75]], "#e8703a", .09); rr(-.52, -.12, 1.04, .24, .08, "#ff8f56", .08); g.restore(); }
   function street(TH, T, dpr) {
-    const cv = document.createElement("canvas"); cv.width = Math.round(COLS * T * dpr); cv.height = Math.round(ROWS * T * dpr); const was = g, c = cv.getContext("2d"); use(c); c.scale(T * dpr, T * dpr); c.lineCap = c.lineJoin = "round";
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const team = x < 9 ? 0 : x > 18 ? 1 : -1; c.fillStyle = team >= 0 ? ((x + y) % 2 ? TEAMS[team].soft : TEAMS[team].soft2) : x < 11 || x > 16 ? ((x + y) % 2 ? TH.walk : TH.walk2) : (y % 2 ? TH.road : TH.road2); c.fillRect(x, y, 1.02, 1.02); }
-    for (const x of [11, 17]) { c.fillStyle = "rgba(0,0,0,.22)"; c.fillRect(x - .08, 0, .16, ROWS); }
-    if (TH.beach) { for (let i = 0; i < 60; i++) circ(11.3 + Math.random() * 5.4, Math.random() * ROWS, .05, "rgba(160,110,40,.4)", 0); for (const [x, y] of [[12, 3], [16, 8.6], [12.4, 10.6]]) star(.24, "#ff8a5c", .05, x, y); } else for (let y = .4; y < ROWS; y += 1.7) { c.fillStyle = TH.line; c.beginPath(); c.roundRect(13.88, y, .24, .95, .1); c.fill(); }
-    if (TH.night) for (let y = 1; y < ROWS; y += 3) for (const x of [10.6, 17.4]) { const q = c.createRadialGradient(x, y, .1, x, y, 2.2); q.addColorStop(0, "rgba(255,194,61,.5)"); q.addColorStop(1, "transparent"); c.fillStyle = q; c.fillRect(x - 2.2, y - 2.2, 4.4, 4.4); }
-    for (const k of [0, 1]) { c.save(); if (k) { c.translate(COLS, 0); c.scale(-1, 1); } const Q = TEAMS[k];                       // a rug in front of the seats, the walls, the crates
-      c.fillStyle = Q.color; c.globalAlpha = .28; c.beginPath(); c.roundRect(9.15, 2.1, 1.7, 8.9, .5); c.fill(); c.globalAlpha = 1;
-      c.fillStyle = Q.dark; c.fillRect(0, 0, 9, 1); c.fillRect(0, 12, 9, 1); c.fillRect(0, 0, 1, ROWS); c.fillStyle = Q.wall; c.fillRect(0, 0, 9, .5); c.fillStyle = "rgba(0,0,0,.18)"; c.fillRect(1, 1, 8, .2); c.fillRect(1, 1, .18, 11);
+    const cv = document.createElement("canvas"); cv.width = Math.round(COLS * T * dpr); cv.height = Math.round(ROWS * T * dpr); const was = g, c = cv.getContext("2d"), M = COLS / 2, w0 = KW, w1 = COLS - KW, r0 = KW + 1.7, r1 = COLS - KW - 1.7; use(c); c.scale(T * dpr, T * dpr); c.lineCap = c.lineJoin = "round";
+    c.fillStyle = TH.road; c.fillRect(0, 0, COLS, ROWS); for (let y = 0; y < ROWS * 2; y++) if (y % 2) { c.fillStyle = TH.road2; c.fillRect(r0, y / 2, r1 - r0, .5); }
+    for (const [a, b] of [[w0, r0], [r1, w1]]) { const n = Math.round((b - a) / .57); for (let y = 0; y < ROWS / .57; y++) for (let x = 0; x < n; x++) { c.fillStyle = (x + y) % 2 ? TH.walk : TH.walk2; c.fillRect(a + x * (b - a) / n, y * .57, (b - a) / n + .02, .59); } }
+    for (const x of [r0, r1]) { c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(x - .08, 0, .16, ROWS); c.fillStyle = "rgba(255,255,255,.35)"; c.fillRect(x + (x < M ? -.16 : .08), 0, .08, ROWS); }
+    if (TH.beach) { for (let i = 0; i < 70; i++) circ(r0 + .2 + Math.random() * (r1 - r0 - .4), Math.random() * ROWS, .05, "rgba(160,110,40,.4)", 0); for (const [x, y] of [[M - 1.2, 2.2], [M + 1.3, 6.3], [M - 1, 7.6]]) star(.24, "#ff8a5c", .05, x, y); }
+    else { for (let y = .3; y < ROWS; y += 1.5) if (Math.abs(y + .4 - ROWS / 2) > 1.4) { c.fillStyle = TH.line; c.beginPath(); c.roundRect(M - .11, y, .22, .85, .1); c.fill(); }
+      for (let x = r0 + .22; x < r1 - .3; x += .56) { c.fillStyle = "rgba(255,255,255,.72)"; c.beginPath(); c.roundRect(x, ROWS / 2 - .85, .34, 1.7, .08); c.fill(); }                                                      // the crossing between the two doors
+      circ(M + 1.25, 7.1, .34, "rgba(0,0,0,.28)", 0); arc(M + 1.25, 7.1, .24, 0, TAU, .05, "rgba(255,255,255,.18)"); }
+    if (TH.night) for (const y of [1.2, 4.5, 7.8]) for (const x of [w0 + .85, w1 - .85]) lamp(c, x, y, 1, true);
+    for (const k of [0, 1]) { c.save(); if (k) { c.translate(COLS, 0); c.scale(-1, 1); } const Q = TEAMS[k];
+      for (let y = 0; y < 10; y++) for (let x = 0; x < 7; x++) { c.fillStyle = (x + y) % 2 ? Q.soft : Q.soft2; c.fillRect(x * w0 / 7, y * .92, w0 / 7 + .02, .94); }                                                     // tiles
+      c.strokeStyle = "rgba(255,255,255,.55)"; c.lineWidth = .05; for (let y = 1; y < 10; y++) { c.beginPath(); c.moveTo(0, y * .92); c.lineTo(w0, y * .92); c.stroke(); } for (let x = 1; x < 7; x++) { c.beginPath(); c.moveTo(x * w0 / 7, 1); c.lineTo(x * w0 / 7, ROWS); c.stroke(); }
+      c.fillStyle = Q.color; c.globalAlpha = .3; c.beginPath(); c.roundRect(1.6, 2.95, 2.55, 4.1, .5); c.fill(); c.globalAlpha = .5; c.strokeStyle = "#fff"; c.lineWidth = .07; c.setLineDash([.22, .18]); c.beginPath(); c.roundRect(1.8, 3.15, 2.15, 3.7, .36); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;      // a rug to run on
+      c.fillStyle = Q.dark; c.fillRect(0, 0, w0, 1); c.fillStyle = Q.wall; c.fillRect(0, 0, w0, .55); c.fillStyle = "rgba(0,0,0,.2)"; c.fillRect(0, 1, w0, .16); c.fillRect(w0 - .07, 1, .07, ROWS);
+      for (let i = 0; i < 11; i++) { c.fillStyle = i % 2 ? "#fff" : Q.color; c.beginPath(); c.moveTo(w0 + .02 - 0, 0); c.rect(i * w0 / 11, .82, w0 / 11 + .01, .2); c.fill(); c.beginPath(); c.arc((i + .5) * w0 / 11, 1.02, w0 / 22, 0, Math.PI); c.fill(); }                                              // the awning
       c.restore(); }
+    for (const [x, y] of [[w0 + .5, .85], [w1 - .5, .85], [w0 + .5, 8.45], [w1 - .5, 8.45]]) plant(x, y, .5);
+    if (TH.lamps) { c.strokeStyle = INK; c.lineWidth = .05; c.beginPath(); c.moveTo(w0, .12); c.quadraticCurveTo(M, .75, w1, .12); c.stroke(); for (let i = 0; i < 5; i++) { const x = r0 + .35 + i * (r1 - r0 - .7) / 4; lantern(x, .98 - Math.abs(i - 2) * .1, .44, ["#e64980", "#20c997", "#fd7e14", "#4c6ef5", "#e64980"][i]); } }
     if (was) use(was); return cv;
   }
   function use(c) { g = c; Draw.use(c); }

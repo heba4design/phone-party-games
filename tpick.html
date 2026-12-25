@@ -2,16 +2,21 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>تنس الحركة</title>
-<link rel="stylesheet" href="theme.css?v=1797277775">
+<link rel="stylesheet" href="theme.css?v=1798226389">
 <style>
-  html, body { margin: 0; min-height: 100%; background: url("scenetennis.svg") center / cover fixed; color: var(--ink); font-family: var(--text); }
+  html, body { margin: 0; min-height: 100%; background: #0d1748 var(--scene) var(--sx) 50% / cover no-repeat fixed; overflow-x: hidden; color: var(--ink); font-family: var(--text); }
   main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 18px 26px; box-sizing: border-box; }
   h1, main > p { background: var(--cream); border-radius: 18px; padding: 12px 18px; margin: 0 !important; }
   main > p { font-weight: 800 !important; }
   h1 { margin: 0; text-align: center; font-family: var(--display); font-weight: 400; font-size: 48px; line-height: 1; }
   #wait, main > p { text-align: center; font-size: 17px; font-weight: 500; line-height: 1.55; margin: 0 0 4px; }
+  a, #others { box-shadow: 0 6px 0 var(--edge2) !important; } a:active, #others:active { box-shadow: 0 1px 0 var(--edge2) !important; }
+  #others { align-self: center; font: 800 17px var(--text); color: var(--cream); background: var(--ink); border: 0; border-radius: 16px; padding: 13px 26px; margin-top: 4px; } #others.on { background: var(--red); }
+  @media (max-height: 460px) { main { display: grid; grid-template-columns: 1fr 1fr 1fr; align-content: center; } h1, main > p { grid-column: 1 / -1; padding: 7px 14px; } h1 { font-size: 30px; } a { flex-direction: column; } a > svg { width: auto; padding: 8px; font-size: 38px; } a > div { align-self: stretch; text-align: center; } #others { grid-column: 1 / -1; justify-self: center; margin: 0; padding: 9px 22px; } }
+  @media (max-height: 370px) { main { gap: 8px; padding: 10px 14px; } h1 { display: none; } a > svg { font-size: 28px; padding: 5px; } a > div { padding: 6px 8px; } a b { font-size: 21px; } a span { font-size: 13px; line-height: 1.4; display: block; } }
   a { display: flex; align-items: stretch; text-decoration: none; color: inherit; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 6px 0 var(--edge); transition: transform .08s, box-shadow .08s; }
   a:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--edge); }
   a > svg { font-size: 46px; box-sizing: content-box; padding: 14px 16px; background: var(--amber); align-self: stretch; height: auto !important; }
@@ -24,21 +29,26 @@
 <body>
 <main>
   <h1>تنس الحركة</h1>
-  <p>وش دور هذا الجوال؟</p>
-  <a class="r1" href="racket.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعبة 1</b><span>تمسكينه بيدك وتأرجحينه (اللون الوردي)</span></div></a>
-  <a class="r2" href="racket.html?v=1797277775&p=2"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعبة 2</b><span>للعب لاعبتين (اللون الأزرق)</span></div></a>
-  <a class="cam" href="tcam.html?v=1797277775"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h9l4-6h12l4 6h9v26H5z"/><circle cx="24" cy="26" r="8"/></svg><div><b>كاميرا</b><span>يتسنّد قدامكم، والكاميرا الخلفية تتابعكم وتقرّب على كل وحدة</span></div></a>
+  <p id="say">وش دور هذا الجوال؟</p>
+  <a class="r1" href="racket.html?v=1798226389&p=1&auto=1"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعب 1</b><span>ينمسك باليد ويتأرجح — اللون الوردي</span></div></a>
+  <a class="r2" href="racket.html?v=1798226389&p=2&auto=1"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعب 2</b><span>إذا كنتم اثنين — اللون الأزرق</span></div></a>
+  <a class="cam" href="tcam.html?v=1798226389"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h9l4-6h12l4 6h9v26H5z"/><circle cx="24" cy="26" r="8"/></svg><div><b>كاميرا الملعب</b><span>جوال يتسنّد قدامكم، وشخصياتكم تتحرك مثل أجسامكم بالضبط</span></div></a>
+  <i id="end" hidden></i>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797277775";</script>
-<script src="net.js?v=1797277775"></script>
-<script src="theme.js?v=1797277775"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798226389";</script>
+<script src="net.js?v=1798226389"></script>
+<script src="theme.js?v=1798226389"></script>
+<script src="motion.js?v=1798226389"></script>
+<script src="padkit.js?v=1798226389"></script>
 <script>
 // follow the TV to another game
+leaveButton(m => { m.from = "tpick"; return fetch("/send", { method: "POST", body: JSON.stringify(m), keepalive: true }).catch(() => {}); }, t => { $("say").textContent = t; setTimeout(() => { $("say").textContent = "وش دور هذا الجوال؟"; }, 3000); }, $("end"));
 let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797277775&auto=1", directions: "dirs.html?v=1797277775&auto=1", runner: "run.html?v=1797277775&auto=1", tennis: "tpick.html?v=1797277775", slice: "blade.html?v=1797277775&auto=1", cars: "wheel.html?v=1797277775&auto=1", munch: "stick.html?v=1797277775&auto=1", cook: "chef.html?v=1797277775&auto=1" };
 new EventSource("/events").onmessage = e => {
   let m; try { m = JSON.parse(e.data); } catch (_) { return; }
-  if (m.from !== "screen" || m.t !== "game") return;
+  if (m.from !== "screen") return;
+  if (m.t === "open" && m.game !== "tennis" && GAME_PAGE[m.game]) { location.href = GAME_PAGE[m.game]; return; }
+  if (m.t !== "game") return;
   if (m.game === "tennis") ownGameAt = performance.now();
   else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) location.href = GAME_PAGE[m.game];
 };

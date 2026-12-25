@@ -42,6 +42,7 @@
   .obox { text-align: center; min-width: 420px; padding: 26px 34px; max-width: calc(100% - 40px); box-sizing: border-box; }
   #winner { font-size: 48px; font-weight: 900; margin: 6px 0 16px; }
   .rank { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 12px; background: rgba(255, 255, 255, .06); margin-bottom: 7px; font-size: 19px; text-align: start; }
+  #queue { margin-top: 10px; font-size: 17px; line-height: 1.5; text-align: center; } #queue:empty { display: none; } #queue b { display: block; }
   .rank .md { width: 34px; font-size: 24px; text-align: center; }
   .rank .nm { flex: 1; font-weight: 700; } .rank .st { font-size: 13px; opacity: .7; }
   .rank .sc { font-size: 26px; font-weight: 900; min-width: 50px; text-align: center; }
@@ -49,5 +50,5 @@
   @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
 
   #hud2 { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
-  #msg { font-size: 120px; line-height: 1.05; }
-  #msg small { font-family: var(--text); font-size: 30px; }
+  #msg { font-size: 120px; line-height: 1.05; text-shadow: .05em 0 0 #1c0d05, -.05em 0 0 #1c0d05, 0 .05em 0 #1c0d05, 0 -.05em 0 #1c0d05, .036em .036em 0 #1c0d05, -.036em .036em 0 #1c0d05, .036em -.036em 0 #1c0d05, -.036em -.036em 0 #1c0d05, 0 .1em 0 #1c0d05, 0 .12em .2em rgba(0,0,0,.45); }
+  #msg small { font-family: var(--text); font-size: 30px; text-shadow: .07em 0 0 #1c0d05, -.07em 0 0 #1c0d05, 0 .07em 0 #1c0d05, 0 -.07em 0 #1c0d05, .05em .05em 0 #1c0d05, -.05em .05em 0 #1c0d05, .05em -.05em 0 #1c0d05, -.05em -.05em 0 #1c0d05, 0 .12em .3em rgba(0,0,0,.5); }

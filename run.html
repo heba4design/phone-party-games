@@ -2,248 +2,148 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>سباق النيون</title>
+<link rel="stylesheet" href="padkit.css?v=1798226389">
+<link rel="stylesheet" href="theme.css?v=1798226389">
+<link rel="stylesheet" href="stickpad.css?v=1798226389">
 <style>
-  :root { --c: #ff4fa3; }
-  html, body { margin: 0; height: 100%; background: #2b1206; color: #fff; overflow: hidden;
-    font-family: "Segoe UI", Tahoma, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
-    -webkit-touch-callout: none; touch-action: none; transition: background .25s; }
-  body.hit { background: #7a1f2e; transition: none; }
-  body.coin { background: #4a3a05; transition: none; }
-  button { font: inherit; border: 0; border-radius: 14px; cursor: pointer; color: #fff; }
-  main { height: 100%; display: flex; flex-direction: column; padding: 14px; box-sizing: border-box; gap: 10px; }
-  #join { margin: auto 0; display: flex; flex-direction: column; gap: 14px; text-align: center; }
-  #join h1 { margin: 0; font-size: 30px; }
-  #join p { margin: 0; opacity: .75; font-size: 15px; line-height: 1.6; }
-  #name { font: inherit; font-size: 24px; padding: 16px; border-radius: 14px; border: 2px solid rgba(255,255,255,.2);
-    background: rgba(255,255,255,.08); color: #fff; text-align: center; outline: none; }
-  #enter { background: #ff4fa3; color: #3a0a24; font-size: 26px; font-weight: 800; padding: 24px; }
-  #play { display: none; flex: 1; flex-direction: column; gap: 10px; min-height: 0; }
-  #top { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,.07); border-radius: 14px;
-    padding: 10px 14px; border-inline-start: 8px solid var(--c); }
-  #me { font-size: 20px; font-weight: 800; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #lives { font-size: 18px; }
-  #score { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--c); }
-  #status { text-align: center; font-size: 15px; min-height: 21px; opacity: .85; }
-  /* the three lanes, showing where the tilt puts you */
-  #lanes { display: flex; gap: 8px; direction: ltr; height: 70px; }
-  #lanes div { flex: 1; border-radius: 14px; background: rgba(255,255,255,.07); display: flex; align-items: center; justify-content: center; font-size: 30px; transition: background .12s, transform .12s; }
-  #lanes div.on { background: var(--c); transform: scale(1.05); }
-  #jump { flex: 1; min-height: 0; border-radius: 44px; font-family: var(--display); width: 100%;
-    background: radial-gradient(circle at 50% 35%, #ff8fc8, var(--c) 55%, #7a1050); color: #fff; font-size: 64px; font-weight: 400;
-    box-shadow: 0 12px 0 #5a0b3a, 0 18px 40px rgba(0,0,0,.5); display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  #jump small { font-size: 16px; font-weight: 700; opacity: .85; }
-  #jump:active, #jump.down { transform: translateY(8px); box-shadow: 0 4px 0 #5a0b3a, 0 8px 20px rgba(0,0,0,.5); }
-  #slide { display: none; font-family: var(--display); font-size: 34px; padding: 16px; border-radius: 24px; background: #3be8ff; color: #04232a; box-shadow: 0 8px 0 #12889a; margin: 12px 0 8px; }
-  #slide:active, #slide.down { transform: translateY(6px); box-shadow: 0 2px 0 #12889a; }
-  #ready { display: none; background: #3ddc84; color: #06281a; font-size: 28px; font-weight: 900; padding: 22px; }
-  #ready.on { background: #ffd43b; color: #3a2c00; }
-  .row { display: flex; gap: 8px; }
-  .row button { flex: 1; padding: 12px 4px; background: rgba(255,255,255,.1); font-size: 14px; }
-  /* button mode: left / right buttons on both sides of the jump */
-  #btnRow { display: none; gap: 10px; direction: ltr; }
-  #btnRow button { flex: 1; font-size: 40px; padding: 18px 0; background: rgba(255,255,255,.14); }
-  #btnRow button:active { background: var(--c); }
-  #out { display: none; text-align: center; font-size: 22px; font-weight: 800; padding: 10px; }
+  /* the whole glass is four buttons that touch each other: there is no gap for a thumb to land in, so nobody has to look at the phone */
+  #play { padding: 0; gap: 0; } body.lobby #play { padding: 10px 22px 12px; gap: 9px; }
+  #pads { flex: 1; min-height: 0; position: relative; direction: ltr; touch-action: none; overflow: hidden; background: #150803; }
+  body.lobby #pads { border-radius: 26px; }
+  .z { position: absolute; box-sizing: border-box; pointer-events: none; border: 3px solid #150803; border-radius: 26px; display: flex; align-items: center; justify-content: center; transition: left .35s, top .35s, width .35s, height .35s, filter .1s; }
+  .z b { font-family: var(--display); font-weight: 400; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; position: relative; transition: transform .08s; }
+  .z svg { width: var(--ic); height: var(--ic); fill: currentColor; display: block; }
+  #zL, #zR { background: color-mix(in srgb, var(--c) 82%, #2b1206); color: #fff; } #zJ { background: #ffd43b; color: #2b1206; } #zS { background: #35d6f0; color: #06262e; }
+  #zJ b, #zS b { font-size: calc(var(--ic) * .62); } #zJ svg, #zS svg { width: calc(var(--ic) * .72); height: calc(var(--ic) * .72); }
+  .z.on { filter: brightness(1.35) saturate(1.1); } .z.on b { transform: scale(.88); }
+  #swipe { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; pointer-events: none; background: color-mix(in srgb, var(--c) 34%, #150803); }
+  #swipe .c { position: relative; width: calc(var(--ic) * 5.4); height: calc(var(--ic) * 3.1); font-family: var(--display); font-size: calc(var(--ic) * .5); }
+  #swipe span { position: absolute; display: flex; align-items: center; justify-content: center; gap: 6px; line-height: 1; } #swipe svg { width: calc(var(--ic) * .8); height: calc(var(--ic) * .8); fill: currentColor; }
+  #swipe .u { left: 0; right: 0; top: 0; color: #ffd43b; flex-direction: column; } #swipe .d { left: 0; right: 0; bottom: 0; color: #35d6f0; flex-direction: column-reverse; } #swipe .l { left: 0; top: 0; bottom: 0; } #swipe .r { right: 0; top: 0; bottom: 0; }
+  body.swipe .z { display: none; } body.swipe #swipe { display: flex; }
+  #info { position: absolute; left: 50%; top: 7px; transform: translateX(-50%); z-index: 2; pointer-events: none; display: flex; align-items: center; gap: 10px; background: rgba(21,8,3,.86); border-radius: 999px; padding: 5px 16px; max-width: 78%; direction: rtl; white-space: nowrap; }
+  #info #me { font-size: 17px; flex: 0 1 auto; } #lives { color: #ff5d73; font-size: 16px; letter-spacing: 1px; } #info #status { font-size: 14px !important; min-height: 0; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-height: 340px) { body.lobby #zJ svg, body.lobby #zS svg { display: none; } }
+  #ready { margin-bottom: 0 !important; padding: 8px !important; font-size: 25px !important; } .row button { padding: 8px 4px; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1797277775">
 </head>
-<body>
+<body class="lobby">
 <main>
   <div id="join">
-    <h1>🏃 سباق النيون</h1>
-    <p>اكتبي اسمك عشان يطلع على الشاشة</p>
-    <input id="name" maxlength="14" placeholder="اسمك" autocomplete="off">
-    <button id="enter">ادخلي السباق</button>
+    <h1>سباق النيون</h1>
+    <p>اكتب اسمك عشان يطلع على الشاشة</p>
+    <input id="name" maxlength="14" placeholder="الاسم" autocomplete="off">
+    <button id="enter">يلا نركض</button>
   </div>
   <div id="play">
-    <div id="top"><div id="me">…</div><div id="lives"></div><div id="score">0</div></div>
-    <div id="status">جارٍ الاتصال بالشاشة…</div>
-    <div id="lanes"><div>⬅</div><div>⬆</div><div>➡</div></div>
-    <div id="btnRow"><button id="bL">⬅</button><button id="bR">➡</button></div>
-    <div id="out"></div>
-    <button id="jump">قفز<small>مرتين = شقلبة</small></button>
-    <button id="slide">انزلاق</button>
-    <button id="ready">جاهز؟</button>
-    <div class="row">
-      <button id="center" class="mid">توسيط<small>ضغطة طويلة = إعادة ضبط الجوال</small></button>
-      <button id="mute" style="flex:0 0 52px">🔊</button>
+    <div id="pads">
+      <div class="z" id="zL"><b><svg viewBox="0 0 48 48"><path d="M33 6.5v35a3.4 3.4 0 01-5.4 2.8L6.2 27a3.8 3.8 0 010-6L27.6 3.700A3.400 3.400 0 0133 6.500z"/></svg></b></div>
+      <div class="z" id="zR"><b><svg viewBox="0 0 48 48"><path d="M15 6.500v35a3.400 3.400 0 005.400 2.800L41.800 27a3.800 3.800 0 000-6L20.400 3.700A3.400 3.400 0 0015 6.500z"/></svg></b></div>
+      <div class="z" id="zJ"><b><svg viewBox="0 0 48 48"><path d="M24 5l19 19H32v18H16V24H5z"/></svg>قفز</b></div>
+      <div class="z" id="zS"><b><svg viewBox="0 0 48 48"><path d="M24 43L5 24h11V6h16v18h11z"/></svg>انزلاق</b></div>
+      <div id="swipe"><div class="c"><span class="u"><svg viewBox="0 0 48 48"><path d="M24 5l19 19H32v18H16V24H5z"/></svg>قفز</span><span class="d"><svg viewBox="0 0 48 48"><path d="M24 43L5 24h11V6h16v18h11z"/></svg>انزلاق</span><span class="l"><svg viewBox="0 0 48 48"><path d="M33 6.500v35L6 24z"/></svg></span><span class="r"><svg viewBox="0 0 48 48"><path d="M15 6.500v35L42 24z"/></svg></span></div></div>
+      <div id="info"><div id="me">...</div><div id="lives"></div><div id="status">جارٍ الاتصال بالشاشة...</div></div>
     </div>
+    <button id="ready">جاهز؟</button>
+    <div class="row"><button id="hand"></button><button id="ctl"></button><button id="mute">🔊</button></div>
   </div>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797277775";</script>
-<script src="net.js?v=1797277775"></script>
-<script src="theme.js?v=1797277775"></script>
-<script src="calib.js?v=1797277775"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798226389";</script>
+<script src="net.js?v=1798226389"></script>
+<script src="theme.js?v=1798226389"></script>
+<script src="motion.js?v=1798226389"></script>
+<script src="padkit.js?v=1798226389"></script>
+<script src="stickpad.js?v=1798226389"></script>
 <script>
 "use strict";
-const $ = id => document.getElementById(id);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pads = $("pads"), MM = Motion.mm, Z = { L: $("zL"), R: $("zR"), J: $("zJ"), S: $("zS") };
+document.documentElement.style.setProperty("--ic", 13 * MM + "px");
 
-let id = localStorage.getItem("archerId");
-if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
-let myName = localStorage.getItem("archerName") || "";
-$("name").value = myName;
-let ownGameAt = performance.now();
-const GAME_PAGE = { archery: "bow.html?v=1797277775&auto=1", directions: "dirs.html?v=1797277775&auto=1", runner: "run.html?v=1797277775&auto=1", tennis: "tpick.html?v=1797277775", slice: "blade.html?v=1797277775&auto=1", cars: "wheel.html?v=1797277775&auto=1", munch: "stick.html?v=1797277775&auto=1", cook: "chef.html?v=1797277775&auto=1" };
-let phase = "setup", ready = false, mine = null, lastScreen = 0, gotOrient = false;
-let ctl = "tilt";          // tilt, or buttons by itself on a phone without motion sensors
+// ---------------------------------------------------------------- what the thumbs do
+const ACT = {
+  L() { P.post({ t: "step", d: -1 }); tone(420, 340, .06, "triangle", .1); buzz(14); }, R() { P.post({ t: "step", d: 1 }); tone(420, 520, .06, "triangle", .1); buzz(14); },
+  J() { P.post({ t: "jump" }); tone(300, 700, .14, "triangle", .16); buzz(30); }, S() { P.post({ t: "slide" }); tone(520, 160, .2, "sawtooth", .08); buzz([14, 24, 14]); },
+};
+function act(k) { ACT[k](); const el = Z[k]; el.classList.add("on"); clearTimeout(el._t); el._t = setTimeout(() => { if (!Object.values(held).some(h => h.k === k)) el.classList.remove("on"); }, 130); }
 
-function post(obj) {
-  obj.from = "run"; obj.id = id;
-  return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {});
+// ---------------------------------------------------------------- four buttons, measured in millimetres from the edge the hand holds
+// The line between two neighbours sits halfway between the places where this player's thumb really lands for each of them, and moves there by itself.
+const held = {}, HOME = { out: 14, in: 39, J: .3, S: .8 };          // outer and inner arrow: mm from the edge; jump and slide: parts of the height
+let at = Object.assign({}, HOME); try { Object.assign(at, JSON.parse(localStorage.getItem("runPads") || "{}")); } catch (_) {}
+let W = 1, H = 1, lefty = false, cut = 0, level = 0;                // cut: where the arrows part (from the left), level: where jump and slide part (from the top)
+function place() {
+  W = pads.offsetWidth; H = pads.offsetHeight; lefty = document.body.classList.contains("lefty"); const half = W / 2, edge = (at.out + at.in) / 2 * MM;
+  cut = lefty ? W - Math.min(edge, half * .55) : Math.min(edge, half * .55); level = (at.J + at.S) / 2 * H;
+  const set = (el, x, y, w, h) => { el.style.left = x + "px"; el.style.top = y + "px"; el.style.width = w + "px"; el.style.height = h + "px"; }, x0 = lefty ? half : 0, xb = lefty ? 0 : half;
+  set(Z.L, x0, 0, cut - x0, H); set(Z.R, cut, 0, x0 + half - cut, H); set(Z.J, xb, 0, half, level); set(Z.S, xb, level, half, H - level);
+  const g = lefty ? Z.L : Z.R, mid = lefty ? x0 + (cut - x0) / 2 : cut + (x0 + half - cut) / 2, want = lefty ? W - at.in * MM : at.in * MM; g.firstElementChild.style.left = clamp(want - mid, -half * .2, half * .2) + "px";      // the inner arrow is drawn where the thumb reaches it
+}
+const zoneAt = (x, y, slack = 0, now = "") => {                     // slack: a finger that slides over has to really mean it
+  if (x < W / 2 !== lefty) return x < cut + (now === "L" ? slack : now === "R" ? -slack : 0) ? "L" : "R";
+  return y < level + (now === "J" ? slack : now === "S" ? -slack : 0) ? "J" : "S";
+};
+function learn(k, x, y) {
+  if (document.body.classList.contains("lobby")) return;             // there the buttons are smaller and somewhere else
+  const near = (v, home, d) => clamp(v, home - d, home + d), mix = (a, b) => a + (b - a) * .1;
+  if (k === "J" || k === "S") at[k] = near(mix(at[k], y / H), HOME[k], .13); else { const mm = (lefty ? W - x : x) / MM, o = k === "L" !== lefty ? "out" : "in"; at[o] = near(mix(at[o], mm), HOME[o], 7); }
+  place(); clearTimeout(learn.t); learn.t = setTimeout(() => localStorage.setItem("runPads", JSON.stringify(at)), 800);
+}
+const local = e => { const b = pads.getBoundingClientRect(), [x, y] = Land.turn(e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2); return [x + pads.offsetWidth / 2, y + pads.offsetHeight / 2]; };
+
+// ---------------------------------------------------------------- or one finger that swipes anywhere: right, left, up, down, one after the other without lifting
+const NEED = 5 * MM, swiping = () => document.body.classList.contains("swipe");
+function swipe(h, x, y) {
+  const now = performance.now(), dx = x - h.x, dy = y - h.y, d = Math.hypot(dx, dy), k = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : dy < 0 ? "J" : "S";
+  if (Math.hypot(x - h.lx, y - h.ly) > .8 * MM) { h.lx = x; h.ly = y; h.still = now; } else if (now - h.still > 130) h.last = "";          // a short rest: the same direction counts again
+  if (h.last && k === h.last) { if (d > .5 * MM) { h.x = x; h.y = y; } return; }                                                            // still the same long swipe
+  if (d > NEED) { h.last = k; h.x = x; h.y = y; h.done = true; act(k); }
 }
 
-// ---------------------------------------------------------------- sound + vibration
-let AC = null, muted = localStorage.getItem("archerMute") === "1";
-function audio() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } } if (AC.state === "suspended") AC.resume(); }
-const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (_) {} };
-function tone(f0, f1, dur, type, vol, delay = 0) {
-  if (!AC || muted) return;
-  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
-  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + dur);
-  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-  o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur + 0.02);
-}
-
-// ---------------------------------------------------------------- lane from the phone's left/right tilt
-// Held upright in portrait, gamma is the sideways tilt. Hysteresis so the lane does not flicker at the edge.
-let lane = 0, sentLane = null, tilt0 = 0, tiltNow = 0;
-const IN = 16, OUT = 9;      // degrees to enter a side lane / to come back to the middle
-function onOrient(e) {
-  if (e.gamma == null) return;
-  if (!gotOrient) { gotOrient = true; if (ctl !== "tilt") { ctl = "tilt"; paint(); } }
-  // in landscape the sideways tilt is beta instead
-  const ang = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
-  let g = ang === 90 ? -e.beta : ang === -90 || ang === 270 ? e.beta : e.gamma;
-  tiltNow = g;
-  if (Calib.busy()) return;
-  const d = g - tilt0;
-  let l = lane;
-  if (lane === 0) { if (d > IN) l = 1; else if (d < -IN) l = -1; }
-  else if (lane === 1) { if (d < OUT) l = d < -IN ? -1 : 0; }
-  else if (lane === -1) { if (d > -OUT) l = d > IN ? 1 : 0; }
-  setLane(l);
-}
-function setLane(l) {
-  l = clamp(l, -1, 1);
-  if (l !== lane) { lane = l; tone(440 + l * 120, 520 + l * 120, 0.06, "triangle", 0.12); buzz(15); }
-  paintLanes();
-  if (sentLane !== lane) { sentLane = lane; post({ t: "lane", v: lane }); }
-}
-function paintLanes() { [...$("lanes").children].forEach((el, i) => el.classList.toggle("on", i - 1 === lane)); }
-setInterval(() => { if (sentLane !== null) post({ t: "lane", v: lane }); }, 700);   // in case a message got lost
-
-// swipe on the lanes strip or anywhere outside the jump button also changes lane (or jumps if upwards)
-let sw = null;
-document.addEventListener("pointerdown", e => { audio(); if (e.target.closest("button")) return; sw = [e.clientX, e.clientY]; });
-document.addEventListener("pointerup", e => {
-  if (!sw) return;
-  const dx = e.clientX - sw[0], dy = e.clientY - sw[1]; sw = null;
-  if (Math.hypot(dx, dy) < 35) return;
-  if (Math.abs(dx) > Math.abs(dy)) setLane(lane + (dx > 0 ? 1 : -1)); else if (dy < 0) doJump(); else doSlide();
+pads.addEventListener("pointerdown", e => {
+  e.preventDefault(); audio(); try { pads.setPointerCapture(e.pointerId); } catch (_) {}
+  const [x, y] = local(e), now = performance.now();
+  if (swiping()) { held[e.pointerId] = { k: "", x, y, lx: x, ly: y, t: now, still: now, last: "", done: false }; return; }
+  const k = zoneAt(x, y); held[e.pointerId] = { k }; act(k); learn(k, x, y);
 });
-$("bL").addEventListener("pointerdown", e => { e.preventDefault(); audio(); setLane(lane - 1); });
-$("bR").addEventListener("pointerdown", e => { e.preventDefault(); audio(); setLane(lane + 1); });
+pads.addEventListener("pointermove", e => {
+  const h = held[e.pointerId]; if (!h) return; const [x, y] = local(e);
+  if (swiping()) { swipe(h, x, y); return; }
+  const k = zoneAt(x, y, 3.5 * MM, h.k); if (k !== h.k && "LR".includes(k) === "LR".includes(h.k)) { const old = h.k; h.k = k; Z[old].classList.remove("on"); act(k); }
+});
+for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) pads.addEventListener(t, e => {
+  const h = held[e.pointerId]; if (!h) return; delete held[e.pointerId];
+  if (h.k) Z[h.k].classList.remove("on"); else if (t === "pointerup" && !h.done && performance.now() - h.t < 260) act("J");       // a tap jumps
+});
 
-function doJump() {
-  post({ t: "jump" });
-  tone(300, 700, 0.15, "triangle", 0.2); buzz(35);
-  $("jump").classList.add("down"); setTimeout(() => $("jump").classList.remove("down"), 120);
-}
-function doSlide() {
-  post({ t: "slide" });
-  tone(520, 140, 0.25, "sawtooth", 0.12); buzz(45);
-  $("slide").classList.add("down"); setTimeout(() => $("slide").classList.remove("down"), 160);
-}
-$("slide").addEventListener("pointerdown", e => { e.preventDefault(); audio(); doSlide(); });
-$("jump").addEventListener("pointerdown", e => { e.preventDefault(); audio(); doJump(); });
-
-// ---------------------------------------------------------------- screen messages
-const POWER = { turbo: "توربو! كسّري الجدران", shield: "معك درع يحميك مرة", magnet: "مغناطيس يجمع العملات", save: "الدرع حماك!", trick: "شقلبة حلوة!" };
-let sayUntil = 0;
-function say(text) { sayUntil = performance.now() + 2200; $("status").textContent = text; }
-function flash(cls) { document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), 220); }
-function listen() {
-  const es = new EventSource("/events");
-  es.onmessage = e => {
-    let m; try { m = JSON.parse(e.data); } catch (_) { return; }
-    if (m.from !== "screen") return;
-    lastScreen = performance.now();
-    if (m.t === "game") {
-      if (m.game === "runner") ownGameAt = performance.now();
-      else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) { location.href = GAME_PAGE[m.game]; return; }
-      return;
-    }
-    if (m.to && m.to !== id) return;
-    if (m.t === "roster" && m.game === "runner") {
-      phase = m.phase;
-      mine = (m.players || []).find(p => p.id === id) || null;
-      if (mine) {
-        document.documentElement.style.setProperty("--c", mine.color);
-        $("me").textContent = mine.name; $("score").textContent = mine.score;
-        $("lives").textContent = phase === "play" || phase === "paused" ? "❤️".repeat(Math.max(0, mine.lives || 0)) : "";
-        if (phase !== "play" && typeof mine.ready === "boolean") ready = mine.ready;
-        $("out").style.display = mine.out && phase === "play" ? "block" : "none";
-        $("out").textContent = "💥 خلصت أرواحك — شجّعي الباقين!";
-      } else $("me").textContent = myName + " (بانتظار الشاشة)";
-      paint(); status();
-    } else if (m.t === "ev") {
-      if (m.kind === "crash") { flash("hit"); tone(160, 40, 0.35, "sawtooth", 0.3); buzz([120, 50, 120]); status("💥 ارتطمتي! انتبهي"); }
-      else if (m.kind === "out") { flash("hit"); [523, 440, 349, 262].forEach((f, i) => tone(f, f, 0.2, "triangle", 0.2, i * 0.12)); buzz([300, 100, 300]); }
-      else if (POWER[m.kind]) { flash("coin"); tone(660, 1320, 0.2, "triangle", 0.25); buzz([40, 30, 40]); say(POWER[m.kind]); }
-    } else if (m.t === "recenter") { tilt0 = tiltNow; }
-    else if (m.t === "kicked") { status("تم إخراجك — اضغطي «جاهز» للرجوع"); mine = null; }
-  };
-}
-function paint() {
-  const show = phase === "setup" || phase === "over";
-  $("ready").style.display = show ? "block" : "none";
-  $("ready").classList.toggle("on", ready);
-  $("ready").textContent = ready ? "جاهزة ✔ ننتظر الباقين" : "جاهز؟ اضغطي هنا";
-  $("jump").style.display = show ? "none" : "flex"; $("slide").style.display = show ? "none" : "block";
-  $("btnRow").style.display = ctl === "buttons" ? "flex" : "none";
-}
-$("ready").onclick = () => { audio(); ready = !ready; post({ t: "ready", on: ready, rejoin: true, name: myName }); buzz(30); paint(); };
-function status(text) {
-  if (text) { say(text); return; }
-  if (performance.now() < sayUntil) return;
-  if (!lastScreen || performance.now() - lastScreen > 4000) { $("status").textContent = "لا يوجد اتصال بالشاشة…"; return; }
-  if (ctl === "tilt" && !gotOrient) { $("status").textContent = "ننتظر حساس الميلان…"; return; }
-  $("status").textContent = phase === "play" ? (ctl === "tilt" ? "ميّلي للممرات · قفز للأصفر · انزلاق تحت الأزرق" : "أزرار ⬅ ➡ للممرات · قفز للأصفر · انزلاق تحت الأزرق")
-    : "امسكي الجوال بالطول وجرّبي تميّلينه";
-}
-
-let entered = false;
-async function enter() {
-  if (entered) return; entered = true;
-  audio(); tone(523, 784, 0.15, "triangle", 0.2);
-  myName = ($("name").value || "").trim().slice(0, 14) || "لاعب";
-  localStorage.setItem("archerName", myName);
-  try {
-    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") await DeviceOrientationEvent.requestPermission();
-  } catch (_) {}
-  addEventListener("deviceorientation", onOrient);
-  $("join").style.display = "none"; $("play").style.display = "flex";
-  try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {}
-  post({ t: "hello", name: myName, rejoin: true });
-  setInterval(() => post({ t: "hello", name: myName }), 1500);
-  setInterval(() => status(), 1000);
-  setTimeout(() => { tilt0 = tiltNow; }, 600);
-  listen(); paint(); paintLanes(); setLane(0);
-  setTimeout(() => { if (!gotOrient) { ctl = "buttons"; paint(); status(); } }, 2500);
-  if (Calib.need()) Calib.run({ id, name: myName }).then(tested);
-}
-$("enter").onclick = enter;
-$("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
-$("center").onclick = () => { tilt0 = tiltNow; setLane(0); status("تم التوسيط ✔"); };
-const tested = () => { tilt0 = tiltNow; setLane(0); };
-Calib.again($("center"), () => ({ id, name: myName }), tested);
-const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
-$("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
-paintMute();
-if (new URLSearchParams(location.search).get("auto") && myName) Calib.free().then(ok => { if (ok) enter(); });
+// ---------------------------------------------------------------- messages
+const SAY = { turbo: "توربو! كسّر الجدران", shield: "معك درع يحميك مرة", magnet: "مغناطيس يجمع العملات", save: "الدرع حماك!", trick: "شقلبة حلوة!", close: "بالمللي!", first: "صرت الأول!" };
+const P = makePad({
+  from: "run", game: "runner", tap: Land.full,
+  entered() { Land.fit(); place(); },
+  roster(me, phase) {
+    const play = phase === "play" || phase === "paused" || phase === "countdown";
+    $("lives").textContent = me && play && me.lives > 0 ? "♥".repeat(me.lives) : me && play && me.place ? "المركز " + me.place : "";
+    if (roster.was !== play) { roster.was = play; requestAnimationFrame(place); setTimeout(place, 60); }
+  },
+  message(m) {
+    if (m.t !== "ev") return;
+    if (m.kind === "crash") { P.flash("bad"); tone(160, 40, .35, "sawtooth", .28); buzz([120, 50, 120]); P.status("ارتطمت! انتبه"); }
+    else if (m.kind === "out") { P.flash("bad"); tune([523, 440, 349, 262], .12); buzz([300, 100, 300]); P.status("خلصت أرواحك، شجّع الباقين!", 5000); }
+    else if (m.kind === "done") { P.flash("good"); tune([523, 659, 784, 1047], .1); buzz([80, 40, 80, 40, 200]); P.status(m.text, 6000); }
+    else if (SAY[m.kind]) { if (m.kind !== "close") P.flash("good"); tone(660, 1320, .2, "triangle", .2); buzz([40, 30, 40]); P.status(SAY[m.kind], 2200); }
+  },
+  hint: phase => phase === "play" ? (swiping() ? "اسحب إصبعك بأي مكان" : "أصفر = قفز · أزرق = انزلاق") : "امسك الجوال بالعرض وجرّب الأزرار",
+});
+const roster = { was: null };
+handButton($("hand"), "الأسهم"); $("hand").addEventListener("click", place);
+const paintCtl = () => { const s = localStorage.getItem("runCtl") === "swipe"; document.body.classList.toggle("swipe", s); $("ctl").textContent = "التحكم: " + (s ? "سحب بالإصبع" : "أزرار"); };
+$("ctl").onclick = () => { localStorage.setItem("runCtl", swiping() ? "buttons" : "swipe"); paintCtl(); P.status(); }; paintCtl();
+addEventListener("resize", () => { setTimeout(place, 30); setTimeout(place, 160); });
+P.auto();
+window.__pad = { P, at, place, zoneAt, get cut() { return cut; }, get level() { return level; }, get size() { return [W, H]; } };      // for testing
 </script>
 </body>
 </html>

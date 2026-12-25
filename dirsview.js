@@ -1,0 +1,135 @@
+// What is seen of the directions game: the camera, how the players strike, the arrows, name plates, tricks. The rules are in dirsplay.js, the 3D world in dirs3d.js.
+import { createStage, FLOOR, POD } from "./dirs3d.js?v=1798226389";
+import { pacer } from "./toon3d.js?v=1798226389";
+const TAU = Math.PI * 2, soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), unit = a => { const n = len(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+let R = null, SK = null, W = 1, H = 1, U = 1, HD = 1, ctx = null; const pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.25), set: q => R.size(W, H, q), easy: n => R.easy(n) });
+const hex = c => parseInt(c.slice(1), 16), tint = (c, k) => "#" + [1, 3, 5].map(i => Math.round(clamp(k < 0 ? parseInt(c.slice(i, i + 2), 16) * (1 + k) : lerp(parseInt(c.slice(i, i + 2), 16), 255, k), 0, 255)).toString(16).padStart(2, "0")).join(""), VEC = d => [Math.cos(ANG[d] * Math.PI / 180), Math.sin(ANG[d] * Math.PI / 180)];
+
+// ------------------------------------------------------------------ the players
+function bend(A, B, l1, l2, pole) {                      // two bones from A to B: where the joint goes, bulging towards pole
+  let L = len(sub(B, A)); const dir = unit(sub(B, A)), max = (l1 + l2) * .998; if (L > max) { L = max; B = add(A, dir, L); } L = Math.max(L, Math.abs(l1 - l2) + .02); const a = (l1 * l1 - l2 * l2 + L * L) / (2 * L), h = Math.sqrt(Math.max(0, l1 * l1 - a * a)); return [add(add(A, dir, a), unit(add(pole, dir, -dot(pole, dir))), h), B];
+}
+// A pose, seen from the camera (x to its right, z up, y away from it): [hip x, hip z, turned, leaning sideways, bent forward, hand on the picture's right (3), hand on its left (3), foot right (3), foot left (3)]
+const guard = t => [0, -.07 + Math.sin(t * 7) * .022, .28, 0, .08, .2, -.31, -.02, -.17, -.33, -.06, .2, .04, 0, -.21, -.06, 0];
+const mirror = p => [-p[0], p[1], -p[2], -p[3], p[4], -p[8], p[9], p[10], -p[5], p[6], p[7], -p[14], p[15], p[16], -p[11], p[12], p[13]];
+const PUNCH = {
+  right: [.3, -.13, .85, .2, .05, .66, -.12, .1, .02, -.3, .02, .56, -.04, 0, -.3, .04, 0], rightK: [-.1, -.03, .55, -.42, 0, .12, -.36, .1, -.42, -.12, .05, .82, -.12, .86, -.14, .02, 0],
+  up: [0, .5, .05, 0, -.1, .16, -.06, .7, -.2, -.3, .02, .16, .16, .5, -.14, .02, .36], upK: [0, .46, 0, 0, -.12, .2, -.08, .68, -.2, -.08, .68, .3, .02, .5, -.3, .02, .5],
+  down: [0, -.42, 0, 0, .5, .2, -.42, -.4, -.2, -.42, -.4, .38, -.02, 0, -.38, -.02, 0], downK: [0, -.44, .1, .05, .42, .1, -.5, -.42, -.42, .02, .28, .42, -.02, 0, -.34, .02, 0],
+  ur: [.2, .34, .55, .08, -.05, .54, -.1, .5, -.1, -.34, 0, .36, .1, .42, -.1, .02, .22], dr: [.24, -.36, .6, .18, .3, .5, -.3, -.36, -.28, -.1, .2, .5, -.02, 0, -.34, .04, 0],
+};
+const poseOf = (d, kick) => d === "right" ? PUNCH[kick ? "rightK" : "right"] : d === "left" ? mirror(PUNCH[kick ? "rightK" : "right"]) : d === "up" ? PUNCH[kick ? "upK" : "up"] : d === "down" ? PUNCH[kick ? "downK" : "down"] : d === "ur" ? PUNCH.ur : d === "ul" ? mirror(PUNCH.ur) : d === "dr" ? PUNCH.dr : mirror(PUNCH.dr);
+const BODY = new Map(), SIZE = 1.3;
+function pose(p, a, dt, i) {
+  let B = BODY.get(p.id); if (!B) BODY.set(p.id, B = { q: guard(0), x: stand(p), up: 0, heat: 0 }); const t = clock * (1 + (p.fever ? .35 : 0)) + p.slot * 1.3, k = r => 1 - Math.exp(-dt * r), hop = R.hop, act = p.act, since = act ? clock - act.t : 9, stop = K.phase === "play" && mode() !== "memory" && !p.out && seq[p.i] && seq[p.i].k === "stop"; let want = guard(stop ? 0 : t), rate = 11, face = 0, zz = 0;
+  B.x += (stand(p) - B.x) * k(6); B.up += ((p.out ? .12 : 1) - B.up) * k(p.out ? 2.2 : 5); B.heat += ((p.fever ? 1 : K.phase === "won" && p.mood > 0 ? .8 : p.run >= 5 ? .35 : 0) - B.heat) * k(4);
+  if (K.phase === "won" || K.phase === "over") {
+    if (p.mood > 0) { const s = Math.sin(t * 7), c = Math.sin(t * 3.5); want = [c * .12, Math.abs(s) * .24 * hop, c * .5, c * .1, -.06, .34 + s * .06, -.1, .66, -.34 + s * .06, -.1, .66, .2, 0, Math.max(0, Math.abs(s) * .24 * hop - .03), -.2, 0, Math.max(0, Math.abs(s) * .24 * hop - .03)]; rate = 26; } else { const s = Math.sin(t * 9) * .07; want = [0, -.03, -.15, 0, .05, .06 + s, -.36, .06, -.06 - s, -.36, .06, .15, 0, 0, -.15, 0, 0]; rate = 14; }      // the others clap
+  } else if (p.out) { want = [0, -.5, .1, 0, .34, .24, -.3, -.24, -.24, -.3, -.24, .2, -.46, 0, -.2, -.46, 0]; rate = 6; face = -1; }
+  else if (act && act.k === "hit" && since < (act.d === "up" ? .46 * Math.sqrt(hop) : .42)) { want = poseOf(act.d, act.kick); if (want[1] > .1) { want = want.slice(); const f = act.soft ? .4 : hop; for (const j of [1, 13, 16]) want[j] *= f; } rate = since < .1 ? 46 : 22; face = .5; }
+  else if (act && act.k === "hold" && since < .6) { want = [0, 0, 0, 0, -.04, .1, -.26, -.1, -.1, -.24, -.06, .18, 0, 0, -.18, 0, 0]; rate = 24; face = 1; }
+  else if (act && (act.k === "trip" || act.k === "late") && since < .7) { const s = Math.sin(since * 26) * (1 - since / .7); want = act.k === "late" ? [0, -.12, 0, s * .15, .3, .3, -.2, -.36, -.3, -.2, -.36, .2, 0, 0, -.2, 0, 0] : [s * .16, -.05, s * .6, s * .5, -.1, .46, -.05, .3 + s * .2, -.46, -.05, .3 - s * .2, .24, 0, Math.max(0, s) * .3, -.24, 0, Math.max(0, -s) * .3]; rate = 24; }
+  else if (stop) { want = [0, -.05, .1, 0, .04, .1, -.3, -.02, -.1, -.3, -.04, .2, 0, 0, -.2, 0, 0]; rate = 9; face = .5; }
+  if (K.phase === "countdown") { const s = Math.abs(Math.sin(t * 4)); want = guard(t); want[1] += s * .05; }
+  B.q = mixv(B.q, want, k(rate)); if (p.hex && p.hex.k === "dizzy") zz = Math.sin(clock * 6) * .12;
+  const q = B.q, Z = (FLOOR + POD - (1 - B.up) * (POD + .05)) / SIZE, X = B.x, lean = q[3] + zz, up = unit([Math.sin(lean), -Math.sin(q[4]) * .9, 1]), front0 = [Math.sin(q[2]), -Math.cos(q[2]), 0], right = unit(cross(front0, up)), front = unit(cross(up, right)), hip = [q[0], 0, SK.hip + q[1]], chest = add(hip, up, SK.torso);      // the figure's own right hand is on the picture's left
+  const shR = add(add(chest, right, SK.shw), up, -.05), shL = add(add(chest, right, -SK.shw), up, -.05), [elL, wrL] = bend(shL, add(chest, [q[5], q[6], q[7]]), SK.ua, SK.fa, [.7, .4, -.8]), [elR, wrR] = bend(shR, add(chest, [q[8], q[9], q[10]]), SK.ua, SK.fa, [-.7, .4, -.8]), leg = (s, x, y, z) => { const h = add(add(hip, right, -s * SK.hpw), [0, 0, -.04]), [kn, an] = bend(h, [x, y, z + .09], SK.th, SK.sn, [s * .35 + front0[0] * .8, -1, .1]); return [h, kn, an]; }, l = leg(1, q[11], q[12], q[13]), r = leg(-1, q[14], q[15], q[16]);
+  const head = add(add(chest, up, .12), add([0, 0, .205], front, .03)), won = K.phase === "won" || K.phase === "over", hf = unit(p.out ? [0, -.9, -.6] : act && act.k === "hit" && since < .3 ? [VEC(act.d)[0] * .55, -1, VEC(act.d)[1] * .35] : [Math.sin(t * .6) * .16 + zz * 2, -1, won ? .1 : .16]), J = new Float32Array(63);      // now and then a look at the arrow above
+  [hip, chest, head, shL, elL, wrL, shR, elR, wrR, ...l, ...r, wrR].forEach((v, j) => { J[j * 3] = X + v[0]; J[j * 3 + 1] = v[1]; J[j * 3 + 2] = v[2] + Z; }); [[0, 0, 1], [0, -1, 0], front, hf].forEach((v, j) => J.set(v, (16 + j) * 3));
+  const L = R.LOOKS[p.look % 6]; a.dress(Object.assign({}, L, { shirt: [p.color, tint(p.color, -.42)], band: L.girl ? 0xffffff : undefined, cap: L.hair === "cap" ? hex(p.color) : undefined, crown: won && p.mood > 0 ? 1 : undefined, name: p.name, num: "" })); a.set(J, dt, p.mood > 0 || face === 1 ? 1 : p.mood < 0 || face < 0 ? -1 : face); a.scale(SIZE);
+  R.pod(i, X, B.up, p.color, B.heat, p.out); if (p.fever && Math.random() < dt * 40) R.burst(X + rnd(-.9, .9), rnd(-.6, .6), FLOOR + POD, 1, 0xff8a2a, .8, { size: .38, up: 2.6, life: .6, g: -1 });
+}
+
+// ------------------------------------------------------------------ the camera: always wide enough for everybody, with room for the arrows above their heads
+let shot = null, from = null, cutT = 0, cutD = 1, winner = null;
+const goTo = (name, secs) => { if (shot && shot.name === name) return; from = shot ? shot.now : null; shot = { name, t: 0, now: from }; cutT = 0; cutD = from ? secs : 0; };
+function front() { const n = Math.max(1, people().length), fov = 34, tv = Math.tan(fov * Math.PI / 360), D = Math.max(10.2, (n * gap(n) + .5) / (2 * tv * W / H)), V = 2 * D * tv, z = FLOOR + POD + V * .345; return { pos: [0, -D, z + .5], at: [0, 0, z], fov }; }      // the feet at 84% of the height
+function director(dt) {
+  if (K.phase === "setup" || (K.phase === "over" && !winner)) goTo("menu", 1.2); else if (K.phase === "countdown") goTo("open", .01); else if (K.phase === "play") goTo("play", .6); else goTo("won", .9);
+  shot.t += dt; cutT += dt; const t = shot.t, F = front(); let c;
+  if (shot.name === "menu") { const a = Math.sin(clock * .13) * .55; c = { pos: [Math.sin(a) * 17, -Math.cos(a) * 17, 4.4 + Math.sin(clock * .19)], at: [0, 2, 3.6], fov: 42 }; }
+  else if (shot.name === "open") { const u = soft(t / 3.3), a = lerp(-1.15, 0, u), r = lerp(15, -F.pos[1], u); c = { pos: [Math.sin(a) * r, -Math.cos(a) * r, lerp(1.2, F.pos[2], u) + 3.4 * Math.sin(Math.PI * u)], at: mixv([0, 6, 5], F.at, soft((t - .5) / 2.5)), fov: lerp(52, F.fov, u) }; }
+  else if (shot.name === "won") { const a = Math.sin(t * .45) * .55 - .2, x = winner ? stand(winner) : 0, r = 5.4; c = { pos: [x + Math.sin(a) * r, -Math.cos(a) * r, 2.5], at: [x, 0, 1.95], fov: 40 }; }
+  else c = { pos: [Math.sin(clock * .3) * .22, F.pos[1], F.pos[2] + Math.sin(clock * .23) * .08], at: F.at, fov: F.fov };
+  let now = c; if (cutT < cutD && from) { const k = soft(cutT / cutD); now = { pos: mixv(from.pos, c.pos, k), at: mixv(from.at, c.at, k), fov: lerp(from.fov, c.fov, k) }; }
+  shot.now = now; if (quake > 0) { const q = quake * .1; now = { pos: add(now.pos, [Math.sin(clock * 61) * q, 0, Math.cos(clock * 53) * q]), at: add(now.at, [Math.sin(clock * 47) * q, 0, Math.cos(clock * 59) * q]), fov: now.fov, roll: Math.sin(clock * 43) * quake * .008 }; } R.look(now);
+}
+
+// ------------------------------------------------------------------ what the rules ask for
+window.VIEW = {
+  get at() { return R.at; }, place(i, fresh) { R.place(i); if (fresh) { BODY.clear(); winner = null; } },
+  strike(p, d) { const [x, z] = VEC(d), X = stand(p) + x * 1.15, Z = FLOOR + POD + 1.55 + z * 1.05; R.burst(X, -.5, Math.max(.4, Z), 20, hex(p.color), 4.5, { size: .26, life: .5 }); R.burst(X, -.5, Math.max(.4, Z), 8, 0xffffff, 3, { size: .4, life: .3 }); },
+  fever(p) { const x = stand(p); R.burst(x, 0, 1.2, 60, 0xff8a2a, 7, { size: .4, up: 3 }); R.burst(x, 0, 1.2, 30, 0xffe08a, 5, { size: .4, up: 4 }); }, cold(p) { R.burst(stand(p), 0, 1.4, 24, 0xc8d4e8, 2.4, { size: .6, up: 1.5, life: .8, g: -.6 }); },
+  hexed(p) { R.burst(stand(p), -.4, 3.4, 40, 0xb06bff, 5, { size: .36 }); }, out(p) { const x = stand(p); R.burst(x, 0, 1, 60, 0xd8dbe6, 4, { size: .8, life: 1, g: -.5 }); R.smash(x, -.6, 1.2, 12, [p.color, "#ffffff"], 5, .8); },
+  win(p) { winner = p; R.confetti(6, p ? stand(p) : 0, 0); const x = stand(p); for (let i = 0; i < 4; i++) setTimeout(() => R.burst(x + rnd(-2.4, 2.4), 1, rnd(3.4, 5.4), 70, pick([0xffd23b, 0xff4f6d, 0x3aa0ff, hex(p.color)]), 7, { size: .3, life: 1 }), 300 + i * 420); },
+};
+
+// ------------------------------------------------------------------ over the picture
+const FONT = "Lalezar, Changa, 'Segoe UI', sans-serif", TEXT = "Tajawal, 'Segoe UI', sans-serif";
+function word(t, x, y, s, col, o = {}) { ctx.font = (o.bold || "") + " " + s + "px " + (o.font || FONT); if (o.max) { const w = ctx.measureText(t).width; if (w > o.max) { s *= o.max / w; ctx.font = (o.bold || "") + " " + s + "px " + (o.font || FONT); } } ctx.textAlign = o.align || "center"; ctx.textBaseline = "middle"; ctx.direction = /[\u0600-\u06FF]/.test(t) ? "rtl" : "ltr"; if (o.edge !== 0) { ctx.lineJoin = "round"; ctx.lineWidth = o.edge || s * .22; ctx.strokeStyle = o.ink || "rgba(28,13,5,.88)"; ctx.strokeText(t, x, y); } ctx.fillStyle = col; ctx.fillText(t, x, y); }
+const slab = (x, y, w, h, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill(); }, ring = (x, y, r, w, c, a0 = 0, a1 = TAU) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, a0, a1); ctx.stroke(); }, ball = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); };
+const flame = (x, y, s) => { const k = 1 + Math.sin(clock * 15 + x) * .07; s *= k; ctx.fillStyle = "#ff6a1a"; ctx.beginPath(); ctx.moveTo(x, y - 17 * s); ctx.bezierCurveTo(x + 16 * s, y - 4 * s, x + 15 * s, y + 15 * s, x, y + 15 * s); ctx.bezierCurveTo(x - 15 * s, y + 15 * s, x - 15 * s, y, x - 7 * s, y - 7 * s); ctx.bezierCurveTo(x - 5 * s, y - s, x + s, y - 5 * s, x, y - 17 * s); ctx.fill(); ctx.fillStyle = "#ffd43b"; ctx.beginPath(); ctx.ellipse(x, y + 8 * s, 6 * s, 7 * s, 0, 0, 7); ctx.fill(); };
+function heart(x, y, s, c) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x, y + s * .9); ctx.bezierCurveTo(x - s * 1.5, y - s * .1, x - s * .9, y - s * 1.15, x, y - s * .45); ctx.bezierCurveTo(x + s * .9, y - s * 1.15, x + s * 1.5, y - s * .1, x, y + s * .9); ctx.fill(); }
+const HEAD = [[.74, 0], [.08, -.62], [.08, -.27], [-.68, -.27], [-.68, .27], [.08, .27], [.08, .62]];
+function arrow(x, y, r, deg, col, o = {}) {              // a fat arrow with a dark edge: readable from across the room
+  ctx.save(); ctx.translate(x, y); ctx.rotate(-deg * Math.PI / 180 + (o.turn || 0)); ctx.lineJoin = "round"; ctx.beginPath(); HEAD.forEach(([a, b], i) => i ? ctx.lineTo(a * r, b * r) : ctx.moveTo(a * r, b * r)); ctx.closePath(); if (o.edge !== 0) { ctx.strokeStyle = o.ink || "rgba(28,13,5,.9)"; ctx.lineWidth = r * .3; ctx.stroke(); } ctx.strokeStyle = col; ctx.lineWidth = r * .13; ctx.stroke(); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+}
+const KIND = { go: ["#2fae4b", "#1c7f35"], rev: ["#ff8f24", "#d86405"], stop: ["#ee3b4b", "#b3192c"], mem: ["#8b5cf0", "#5f34c4"], ok: ["#2fae4b", "#1c7f35"], bad: ["#8d3440", "#641c28"], wait: ["#6a5a78", "#4a3c58"] };
+function plateDisc(x, y, r, kind, p) { const c = kind === "own" ? [tint(p.color, -.06), tint(p.color, -.4)] : KIND[kind], g = ctx.createRadialGradient(x - r * .3, y - r * .4, r * .1, x, y, r * 1.05); g.addColorStop(0, tint(c[0], .22)); g.addColorStop(.55, c[0]); g.addColorStop(1, c[1]); ball(x, y + r * .07, r * 1.17, "rgba(20,8,2,.45)"); ball(x, y, r * 1.17, "#2a1208"); ball(x, y, r * .97, g); }
+const ribbon = (x, y, r, text, col) => { const h = r * .42; ctx.font = h * .8 + "px " + FONT; const w = Math.min(r * 2.3, ctx.measureText(text).width + h * .9); slab(x - w / 2, y - h / 2 + r * .04, w, h, h * .42, "rgba(20,8,2,.55)"); slab(x - w / 2, y - h / 2, w, h, h * .42, col); word(text, x, y + h * .04, h * .78, "#fff", { edge: 0, max: w - h * .4 }); };
+function cloud(x, y, r) { ctx.save(); ctx.globalAlpha = .96; for (let i = 0; i < 6; i++) { const a = clock * .9 + i * 1.9, d = r * (.36 + .3 * Math.sin(clock * .7 + i * 2.2)), q = r * (.36 + .07 * Math.sin(clock * 2 + i)); ball(x + Math.cos(a) * d, y + Math.sin(a * 1.3) * d * .8, q, i % 2 ? "#e9e4f4" : "#d3cbe6"); } ctx.restore(); }
+
+// the arrow of one player: a round sign with the time running around it
+function sign(p) {
+  const at = where(p), S = at.r; if (p.out) return; let x = at.x, y = at.y, r = S, tilt = 0; const age = clock - (p.born || 0), wait = K.phase === "countdown", h = p.hex;
+  if (h) { const u = clamp((h.until - gt) * 3, 0, 1); if (h.k === "dizzy") { x += Math.cos(clock * 4.2) * r * .34 * u; y += Math.sin(clock * 5.6) * r * .2 * u; tilt = Math.sin(clock * 5) * (K.opts.dirs === 8 ? .2 : .42) * u; r *= .92; } else if (h.k === "tiny") r *= lerp(1, .42 + .05 * Math.sin(clock * 9), u); }
+  const lastBad = p.fly.find(f => !f.ok && clock - f.t < .3); if (lastBad) x += Math.sin((clock - lastBad.t) * 60) * r * .12 * (1 - (clock - lastBad.t) / .3);
+  if (wait) { plateDisc(x, y, r, "own", p); word("استعد", x, y, r * .56, "#fff"); return; }
+  const mem = mode() === "memory" ? p.mem : null; let kind = "own", part = 1, late = false;
+  if (mode() === "memory") {
+    const st = mem ? memStep(mem) : "soon", u = mem ? clamp((clock - (mem.born || 0)) / .13, 0, 1) : 1; kind = st === "was" ? (mem.was.ok ? "ok" : "bad") : "mem"; part = st === "go" ? clamp(1 - (gt - mem.since) / memLimit(p), 0, 1) : 1; late = part < .3; time(x, y, r, part, late ? "#ff4d5e" : st === "go" ? "#ffd43b" : "#b99bff"); plateDisc(x, y, r, kind, p);
+    if (!mem || st === "soon") { word("سلسلة", x, y - r * .22, r * .44, "#fff"); word(mem ? mem.n + " أسهم" : "", x, y + r * .28, r * .44, "#ffd43b"); }
+    else if (st === "was") { if (mem.was.ok) { ctx.strokeStyle = "#fff"; ctx.lineWidth = r * .24; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x - r * .42, y + r * .02); ctx.lineTo(x - r * .1, y + r * .36); ctx.lineTo(x + r * .46, y - r * .34); ctx.stroke(); } else { const c = mem.was.chain, z = Math.min(r * .5, r * 1.75 / c.n); for (let i = 0; i < c.n; i++) arrow(x + (i - (c.n - 1) / 2) * z, y - r * .05, z * .42, ANG[seq[c.at + i].d], i === c.pos ? "#ffd43b" : "#fff"); } ribbon(x, y + r * .72, r, mem.was.title, mem.was.ok ? "#1c7f35" : "#c22a3a"); }
+    else if (st === "watch") { const it = seq[mem.at + mem.last]; if (it) { arrow(x, y, r * .82 * (.7 + .3 * soft(u)), ANG[it.d], "#fff"); } ribbon(x, y + r * .8, r, "احفظ", "#5f34c4"); }
+    else { word("؟", x, y - r * .02, r * 1.15 * (1 + .04 * Math.sin(clock * 6)), "#fff"); ribbon(x, y + r * .8, r, "دورك!", "#d8430c"); }
+    if (mem && st !== "was") { const n = mem.n, g = Math.min(r * .3, r * 2.1 / n), done = st === "go" ? mem.pos : st === "watch" ? mem.last + 1 : 0; for (let i = 0; i < n; i++) { const X = x + (i - (n - 1) / 2) * g, Y = y + r * 1.42; ball(X, Y, g * .4, "#2a1208"); ball(X, Y, g * .29, i < done ? (st === "go" ? "#59e07a" : "#ffd43b") : "rgba(255,255,255,.35)"); } }
+  } else {
+    const it = seq[p.i]; if (!it) return; kind = it.k === "go" ? (mode() === "classic" || mode() === "last" ? "own" : "go") : it.k; const full = limit(p) * (it.k === "stop" ? .85 : 1); part = clamp(1 - (gt - p.t0) / full, 0, 1); late = part < .32 && it.k !== "stop"; time(x, y, r, part, it.k === "stop" ? "#fff" : late ? "#ff4d5e" : "#ffd43b", late); plateDisc(x, y, r, kind, p);
+    const u = soft(age / .13), v = VEC(it.d), k = (1 - u) * r * .4; if (it.k === "stop") { arrow(x - v[0] * k, y + v[1] * k, r * .6 * (.7 + .3 * u), ANG[it.d], "rgba(255,255,255,.6)", { turn: tilt, edge: 0 }); ring(x, y, r * .7, r * .15, "#fff"); ctx.lineCap = "butt"; ctx.strokeStyle = "#fff"; ctx.lineWidth = r * .15; ctx.beginPath(); ctx.moveTo(x - r * .5, y - r * .5); ctx.lineTo(x + r * .5, y + r * .5); ctx.stroke(); ribbon(x, y + r * .92, r, "اثبت!", "#b3192c"); }
+    else { arrow(x - v[0] * k, y + v[1] * k, r * .84 * (.7 + .3 * u), ANG[it.d], "#fff", { turn: tilt }); if (it.k === "rev") ribbon(x, y + r * .92, r, "عكسه!", "#c24a06"); }
+    if (h && h.k === "cloud") cloud(x, y, r);
+  }
+  for (const f of p.fly) {                               // the answered arrow leaves: with the strike, or it breaks and drops
+    const u = (clock - f.t) / (f.ok ? .36 : .6); if (u >= 1) continue; ctx.globalAlpha = 1 - u * u; if (f.hold) { ring(at.x, at.y, S * (1.1 + u * .8), S * .16 * (1 - u), "#8dff9e"); } else if (f.ok) { const v = VEC(f.d), e = 1 - Math.pow(1 - u, 3); arrow(at.x + v[0] * S * 2.3 * e, at.y - v[1] * S * 1.5 * e, S * .84 * (1 + e * .35), ANG[f.d], "#fff"); } else for (const s of [-1, 1]) { ctx.save(); ctx.translate(at.x + s * S * .5 * u, at.y + S * 2.2 * u * u); ctx.rotate(s * u * 1.1); ctx.beginPath(); ctx.rect(s < 0 ? -S * 1.2 : 0, -S * 1.2, S * 1.2, S * 2.4); ctx.clip(); arrow(0, 0, S * .8, ANG[f.it.d], "#ffb3b3"); ctx.restore(); } ctx.globalAlpha = 1;
+  }
+  const m = times(p.run); if (m > 1) { const X = at.x + S * 1.0, Y = at.y - S * .86, k = 1 + (p.run % 5 === 0 && age < .25 ? (1 - age / .25) * .4 : 0); if (p.fever) flame(X, Y - S * .05, S / 30 * k); else ball(X, Y, S * .34 * k, "#2a1208"), ball(X, Y, S * .28 * k, "#ffc93d"); word("×" + m, X, Y + (p.fever ? S * .12 : 0), S * .36 * k, p.fever ? "#fff" : "#2b1206", { edge: p.fever ? undefined : 0 }); }
+}
+function time(x, y, r, part, col, late) { const q = r * 1.31, k = late ? 1 + .035 * Math.sin(clock * 26) : 1; ring(x, y, q * k, r * .2, "rgba(20,8,2,.6)"); ctx.lineCap = "round"; if (part > .01) ring(x, y, q * k, r * .14, col, -Math.PI / 2, -Math.PI / 2 + part * TAU); }
+function where(p) { const l = people(), n = Math.max(1, l.length), a = R.project(BODY.get(p.id) ? BODY.get(p.id).x : stand(p), 0, 2.4), col = Math.abs((R.project(gap(n), 0, 2.4) || { x: 0 }).x - (R.project(0, 0, 2.4) || { x: 0 }).x); return { x: a ? a.x : W / 2, y: H * .315, r: Math.min(H * .118, (n > 1 ? col : W) * .345) }; }
+function plate(p, lead) {                                // a name with its score, under the podium
+  const at = R.project(BODY.get(p.id) ? BODY.get(p.id).x : stand(p), 0, 0); if (!at) return; const n = people().length, w = Math.min(214 * U, W / n - 10 * U), h = 60 * U, x = at.x - w / 2, y = H - h - 8 * U, off = !K.online(p), last = mode() === "last"; ctx.globalAlpha = off || p.out ? .62 : 1; slab(x, y + 4 * U, w, h, 18 * U, "rgba(20,8,2,.45)"); slab(x, y, w, h, 18 * U, "#fff4e4"); slab(x, y, w, 9 * U, [18 * U, 18 * U, 0, 0], p.color);
+  let s = 22 * U; ctx.font = "800 " + s + "px " + TEXT; while (ctx.measureText(p.name).width > w * .54 && s > 9 * U) { s -= U; ctx.font = "800 " + s + "px " + TEXT; } word(p.name, x + w - 13 * U, y + 26 * U, s, "#2b1206", { font: TEXT, bold: "800", edge: 0, align: "right" }); word(String(Math.round(p.shown)), x + 13 * U, y + 36 * U, 37 * U, "#d8430c", { edge: 0, align: "left" });
+  if (last && !p.out) { for (let i = 0; i < 3; i++) heart(x + w - 21 * U - i * 21 * U, y + 47 * U, 8 * U, i < p.hearts ? "#ff4f6d" : "#e4cdb2"); } else { const t = p.out ? "خرج" : off ? "غير متصل" : p.run > 2 ? p.run + " ورا بعض" : lead ? "المتصدر" : ""; if (t) word(t, x + w - 13 * U, y + 47 * U, 16 * U, p.fever ? "#d8430c" : "#7a5a48", { font: TEXT, bold: "800", edge: 0, align: "right" }); } ctx.globalAlpha = 1;
+}
+function hud() {
+  ctx.setTransform(HD, 0, 0, HD, 0, 0); ctx.clearRect(0, 0, W, H); const l = people(); if (K.phase === "setup" || K.phase === "over" || K.phase === "won") return; if (K.phase === "countdown" && !(shot && shot.t > 3)) return;
+  const top = Math.max(1, ...l.map(p => p.score)); for (const p of l) plate(p, l.length > 1 && p.score === top && mode() !== "last"); if (K.phase === "countdown") return; for (const p of l) if (K.online(p)) sign(p);
+  for (const c of comets) { const a = where(c.from), b = where(c.to), u = soft(c.t), x = lerp(a.x, b.x, u), y = lerp(a.y, b.y, u) - Math.sin(Math.PI * u) * H * .17; for (let i = 6; i > 0; i--) { const q = soft(Math.max(0, c.t - i * .035)); ctx.globalAlpha = .5 - i * .07; ball(lerp(a.x, b.x, q), lerp(a.y, b.y, q) - Math.sin(Math.PI * q) * H * .17, a.r * (.34 - i * .03), "#d79bff"); } ctx.globalAlpha = 1; ctx.save(); ctx.translate(x, y); ctx.rotate(clock * 9); ctx.fillStyle = "#fff"; ctx.strokeStyle = "#7a2fd8"; ctx.lineWidth = a.r * .1; ctx.lineJoin = "round"; ctx.beginPath(); for (let i = 0; i < 10; i++) { const g = i * Math.PI / 5, q = a.r * (i % 2 ? .2 : .44); ctx.lineTo(Math.cos(g) * q, Math.sin(g) * q); } ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }
+  const row = new Map(); for (const f of floats) { const a = where(f.p), u = f.t / 1.25, n = row.get(f.p) || 0; row.set(f.p, n + 1); const num = /^[+\d]/.test(f.text), fly = num ? soft((f.t - .34) / .42) : 0, s = a.r * .5 * f.size * (f.t < .12 ? .5 + f.t / .12 * .7 : 1.2 - Math.min(.2, (f.t - .12) * 1.4)) * (1 - fly * .45); if (fly >= 1) continue; ctx.globalAlpha = clamp((1 - u) * 3, 0, 1); const y0 = a.y + a.r * 1.42 + (num ? 0 : a.r * .42 - a.r * .3 * u); word(f.text, a.x, lerp(y0, H - 40 * U, fly), s, f.color, { max: a.r * 2.7 }); if (f.small && !fly) word(f.small, a.x, y0 + s * .7, a.r * .27, "#fff", { max: a.r * 2.7 }); ctx.globalAlpha = 1; }
+}
+function bar() {
+  const o = K.opts, big = $("bigLine"), last = mode() === "last"; $("modeLine").textContent = MODES[mode()][0]; const s = Math.max(0, Math.ceil(K.phase === "countdown" ? o.time : left)); big.textContent = last ? (people().length > 1 ? "باقي " + alive().length : "المستوى " + (1 + Math.floor(Math.max(0, ...people().map(p => p.i)) / 10))) : o.goal === "time" ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : Math.max(0, ...people().map(p => p.score)) + " / " + o.points; big.className = !last && o.goal === "time" && K.phase === "play" && left < 10.5 ? "low" : "";
+}
+
+// ------------------------------------------------------------------ every frame
+let prev = 0;
+function resize() { W = innerWidth; H = innerHeight; U = Math.min(W / 1280, H / 720); HD = Math.min(devicePixelRatio || 1, 1.5); const h = $("hud"); h.width = W * HD; h.height = H * HD; ctx = h.getContext("2d"); if (R) R.size(W, H, pace.ratio); }
+function picture(dt) { const l = people(); director(dt); R.figures.forEach((a, i) => { if (l[i] && K.phase !== "setup") pose(l[i], a, dt, i); else a.hide(); }); R.noPods(K.phase === "setup" ? 0 : l.length); R.draw(dt, clock, K.phase === "won" ? 1 : joy + (K.phase === "play" && left < 10 && K.opts.goal === "time" && mode() !== "last" ? .25 : 0)); hud(); }
+function loop(now) { requestAnimationFrame(loop); const real = Math.min(.1, (now - prev) / 1000 || 0); prev = now; K.tick(); if (K.paused) { picture(0); return; } tick(real); bar(); picture(real); pace.step(real); }
+window.__dirs = { K, get R() { return R; }, get seq() { return seq; }, BODY, tick, picture, bar, answer, wanted, limit, memStep, hex, finish, where, ANG, get state() { return { phase: K.phase, gt, left, slow: pace.slow, qual: pace.ratio, ease: pace.ease, rest: pace.rest, comets: comets.length, floats: floats.length }; }, set clock(v) { clock = v; } };      // for testing
+(async () => {
+  let THREE = null; for (const u of ["https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "https://unpkg.com/three@0.160.0/build/three.module.min.js"]) { try { THREE = await import(u); break; } catch (_) {} }
+  if (!THREE) { $("setupMsg").textContent = "ما قدرنا نحمّل الرسوم ثلاثية الأبعاد، تأكدوا من الإنترنت وحدّثوا الصفحة"; return; } try { await Promise.race([Promise.all([document.fonts.load("40px Lalezar", "سهم 123"), document.fonts.load("800 30px Tajawal", "سهم 123")]), new Promise(r => setTimeout(r, 2500))]); } catch (_) {}
+  try { R = createStage(THREE, $("gl")); SK = R.SK; } catch (e) { console.error(e); $("setupMsg").textContent = "المتصفح هذا ما يدعم الرسوم ثلاثية الأبعاد، جرّبوا كروم"; return; }
+  resize(); addEventListener("resize", resize); idle(); $("go").disabled = false; requestAnimationFrame(loop);
+})();

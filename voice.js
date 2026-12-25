@@ -1,4 +1,4 @@
-// The commentator: 42 funny recorded lines (voice01.mp3 … voice42.mp3) shared by all the games.
+// The commentator: 42 funny recorded lines (voice01.mp3 ... voice42.mp3) shared by all the games.
 // Only one line is ever heard at a time, comments are spaced out, and a line is not repeated until its group has been used up.
 (function () {
   "use strict";
@@ -11,7 +11,7 @@
     turn: [37], memory: [38], forgot: [39], lost: [40], ghost: [41], exit: [42],
   };
   const COMMON = ["start", "good", "bad", "ten", "timeup", "win", "tie", "again"];
-  const USES = { cook: ["turbo", "coins"], cars: ["wall", "turbo"], slice: [], runner: ["wall", "trick", "loop", "turbo", "coins"], munch: ["turbo", "ghost", "coins", "loop"], screen: ["bull", "miss"],
+  const USES = { hands: ["memory"], cook: ["turbo", "coins"], cars: ["wall", "turbo"], slice: [], runner: ["wall", "trick", "loop", "turbo", "coins"], munch: ["turbo", "ghost", "coins", "loop"], screen: ["bull", "miss"],
     tennis: ["smash", "whiff", "net"], directions: ["turn", "memory", "forgot"] };
   const game = (location.pathname.split("/").pop() || "").replace(".html", "");
   const clips = {}, bags = {}, lastOf = {};

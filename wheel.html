@@ -2,17 +2,26 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>سباق السيارات</title>
-<link rel="stylesheet" href="padkit.css?v=1797277775">
-<link rel="stylesheet" href="theme.css?v=1797277775">
-<link rel="stylesheet" href="stickpad.css?v=1797277775">
+<link rel="stylesheet" href="padkit.css?v=1798226389">
+<link rel="stylesheet" href="theme.css?v=1798226389">
+<link rel="stylesheet" href="stickpad.css?v=1798226389">
 <style>
-  #acts .two { flex: 1; display: flex; gap: 12px; min-height: 0; } #acts .two button { flex: 1; font-size: 25px; }
-  #nitro { flex: 1.35; font-size: 36px; background: #1f9cf0; box-shadow: 0 8px 0 #0c5a94; position: relative; overflow: hidden; } #nitro i { position: absolute; inset: 0 auto 0 0; background: rgba(255,255,255,.32); width: 0; } #nitro b { position: relative; font-weight: 400; }
-  #item { background: #43200e; box-shadow: 0 6px 0 #180902; } #item.has { background: #ffc23d; color: #2b1206; box-shadow: 0 6px 0 #b98208; }
-  #drift { background: #e0362c; box-shadow: 0 6px 0 #8a1711; }
-  #horn { background: #43200e; box-shadow: 0 5px 0 #180902; font-size: 20px; padding: 9px 20px; }
+  #drive { grid-template-columns: minmax(0, 1.2fr) minmax(0, .62fr) minmax(0, 1.3fr); } body.lefty #drive { grid-template-columns: minmax(0, 1.3fr) minmax(0, .62fr) minmax(0, 1.2fr); }
+  #acts { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1.12fr; gap: 12px; } #acts button { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 27px; padding: 4px; }
+  #acts button canvas { width: 54%; max-width: 84px; aspect-ratio: 1; max-height: 58%; object-fit: contain; pointer-events: none; position: relative; } #acts b { position: relative; font-weight: 400; }
+  #item { background: #43200e; box-shadow: 0 7px 0 #180902; } #item.has { background: #fff4e4; color: #2b1206; box-shadow: 0 7px 0 #b98208, inset 0 0 0 6px #ffc23d; animation: hop .5s ease-in-out infinite alternate; } @keyframes hop { to { transform: scale(1.035); } } #item:not(.has) canvas { opacity: .3; }
+  #nitro { background: #17699f; box-shadow: 0 7px 0 #0b4067; } #nitro i { position: absolute; inset: auto 0 0 0; height: 0; background: #1fa4f7; transition: height .25s; } #nitro.full { box-shadow: 0 7px 0 #0b4067, 0 0 0 5px #8fe2ff; }
+  #drift { grid-column: 1 / 3; background: #e0362c; box-shadow: 0 8px 0 #8a1711; font-size: 42px !important; } #drift.fly { background: #ffc23d; color: #2b1206; box-shadow: 0 8px 0 #b98208; }
+  #horn { background: #43200e; box-shadow: 0 5px 0 #180902; font-size: 19px; padding: 10px 18px; } #mid { gap: 6px; } #place { font-size: 22px; } #place big { display: block; font-size: 66px; line-height: .95; color: #ffc23d; } #me { font-size: 19px !important; } #status { font-size: 14px !important; min-height: 38px; }
+  /* before the race: who drives, and in what */
+  #garage { display: none; flex: 1; min-height: 0; grid-template-columns: 1.25fr 1fr; gap: 18px; } body.lobby #garage { display: grid; } body.lobby #drive { display: none; }
+  #looks, #rides { display: flex !important; flex-direction: column; gap: 6px; min-height: 0; min-width: 0; } #looks b, #rides b { text-align: center; font-size: 17px; line-height: 1.2; } #faces, #cars { flex: 1; min-height: 0; display: grid; gap: 8px; }
+  #faces { grid-template-columns: repeat(3, 1fr) !important; grid-template-rows: 1fr 1fr; } #cars { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; } #faces button, #cars button { min-height: 0; min-width: 0; padding: 3px; border-radius: 18px; background: rgba(255,244,228,.12); border: 4px solid transparent; display: flex; align-items: center; justify-content: center; }
+  #faces canvas, #cars canvas { height: 100%; width: 100%; max-width: none; object-fit: contain; min-height: 0; } #faces button.on, #cars button.on { background: #fff4e4; border-color: var(--c); }
+  #foot { display: none; gap: 10px; } body.lobby #foot { display: flex; } #foot #ready { flex: 1; margin: 0 0 8px; } #foot .row { flex: 0 0 auto; } #foot .row button { flex: none; padding: 9px 12px; }
 </style>
 </head>
 <body class="lobby">
@@ -24,62 +33,69 @@
     <button id="enter">يلا نسوق</button>
   </div>
   <div id="play">
+    <div id="garage"><div id="looks"><b>مين يسوق؟</b><div id="faces"></div></div><div id="rides"><b>السيارة (كلها نفس السرعة)</b><div id="cars"></div></div></div>
     <div id="drive">
       <div id="zone"><div id="base"><i></i><i></i><i></i><i></i><div id="knob"></div></div></div>
-      <div id="mid"><div id="me">…</div><div id="place"></div><div id="status">جارٍ الاتصال بالشاشة…</div><button id="horn">بيب بيب</button></div>
-      <div id="acts"><div class="two"><button id="item">السلاح</button><button id="drift">تفحيط</button></div><button id="nitro"><i></i><b>نيترو</b></button></div>
+      <div id="mid"><div id="me">...</div><div id="place"></div><div id="status">جارٍ الاتصال بالشاشة...</div><button id="horn">بيب بيب</button></div>
+      <div id="acts"><button id="item"><canvas width="160" height="160"></canvas><b>السلاح</b></button><button id="nitro"><i></i><canvas width="160" height="160"></canvas><b>نيترو</b></button><button id="drift"><b>تفحيط</b></button></div>
     </div>
-    <button id="ready">جاهز؟</button>
-    <div class="row"><button id="hand"></button><button id="mute">🔊</button></div>
+    <div id="foot"><button id="ready">جاهز؟</button><div class="row"><button id="hand"></button><button id="mute">🔊</button></div></div>
   </div>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1797277775";</script>
-<script src="net.js?v=1797277775"></script>
-<script src="theme.js?v=1797277775"></script>
-<script src="padkit.js?v=1797277775"></script>
-<script src="stickpad.js?v=1797277775"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798226389";</script>
+<script src="net.js?v=1798226389"></script>
+<script src="theme.js?v=1798226389"></script>
+<script src="motion.js?v=1798226389"></script>
+<script src="padkit.js?v=1798226389"></script>
+<script src="stickpad.js?v=1798226389"></script>
+<script src="faces.js?v=1798226389"></script>
+<script src="carart.js?v=1798226389"></script>
 <script>
 "use strict";
-const GAME_PAGE = { archery: "bow.html?v=1797277775&auto=1", directions: "dirs.html?v=1797277775&auto=1", runner: "run.html?v=1797277775&auto=1", tennis: "tpick.html?v=1797277775", slice: "blade.html?v=1797277775&auto=1", cars: "wheel.html?v=1797277775&auto=1", munch: "stick.html?v=1797277775&auto=1", cook: "chef.html?v=1797277775&auto=1" };
 // ---------------------------------------------------------------- the stick drives the whole car:
 // push it anywhere and the car goes, left and right steer, pulling it back brakes and then reverses
-const on = { nitro: false, drift: false };
-let sent = "", lastSent = 0, back = false;
+const on = { nitro: false, drift: false }, ITEMS = { rocket: "صاروخ", oil: "زيت", shield: "درع", turbo: "توربو", bolt: "صاعقة", giant: "عملاق" };
+let sent = "", lastSent = 0, back = false, held = "?", place = "";
 function step(force) {
-  const now = performance.now(), a = Math.hypot(S.x, S.y);
-  back = S.y < (back ? -.35 : -.55);                     // a little slack, so it does not flicker between gas and brake
+  const now = performance.now(), a = Math.hypot(S.x, S.y); back = S.y < (back ? -.35 : -.55);                     // a little slack, so it does not flicker between gas and brake
   const gas = a > .12 && !back, brake = a > .12 && back, s = S.x, key = s.toFixed(2) + gas + brake + on.nitro + on.drift;
-  if (force || (now - lastSent > 30 && key !== sent) || now - lastSent > 300) {
-    lastSent = now; sent = key; P.post({ t: force ? "pedal" : "aim", s: +s.toFixed(3), g: gas ? 1 : 0, b: brake ? 1 : 0, n: on.nitro ? 1 : 0, d: on.drift ? 1 : 0 });
-  }
+  if (force || (now - lastSent > 30 && key !== sent) || now - lastSent > 300) { lastSent = now; sent = key; P.post({ t: force ? "pedal" : "aim", s: +s.toFixed(3), g: gas ? 1 : 0, b: brake ? 1 : 0, n: on.nitro ? 1 : 0, d: on.drift ? 1 : 0 }); }
 }
 const S = makeStick((_, end) => step(end));
 holdButton($("nitro"), v => { on.nitro = v; step(true); }); holdButton($("drift"), v => { on.drift = v; step(true); });
 $("item").addEventListener("pointerdown", e => { e.preventDefault(); buzz(25); P.post({ t: "item" }); });
 $("horn").addEventListener("pointerdown", () => { P.post({ t: "horn" }); buzz(40); tone(420, 420, .22, "square", .12); tone(530, 530, .22, "square", .1); });
+const draw = (id, k) => { const c = $(id).querySelector("canvas"), g = c.getContext("2d"); g.clearRect(0, 0, 160, 160); CarArt.item(g, k, 80, 80, 66); };
+function weapon(k) { if (k === held) return; held = k; draw("item", k || "rocket"); $("item").lastChild.textContent = k ? ITEMS[k] : "السلاح"; $("item").classList.toggle("has", !!k); }
 
-const ITEMS = { rocket: "صاروخ!", oil: "زيت!", shield: "درع!", turbo: "توربو!" };
+// ---------------------------------------------------------------- the garage
+let ride = +(localStorage.getItem("carRide") ?? -1);
+const cars = [0, 1, 2, 3].map(i => { const b = document.createElement("button"), c = document.createElement("canvas"); c.width = 240; c.height = 144; b.appendChild(c); b.setAttribute("aria-label", "سيارة " + (i + 1)); b.onclick = () => { ride = i; localStorage.setItem("carRide", i); audio(); tone(180, 420, .3, "sawtooth", .1); buzz(20); P.post({ t: "ride", n: i }); garage(); }; $("cars").appendChild(b); return b; });
+function garage() { const col = (P.mine && P.mine.color) || "#ff4fa3"; cars.forEach((b, i) => { b.classList.toggle("on", i === ride); if (b.__c === col) return; b.__c = col; const g = b.firstChild.getContext("2d"); g.clearRect(0, 0, 240, 144); CarArt.ride(g, i, 6, 4, 2.28, col); }); }
+
 const P = makePad({
-  from: "wheel", game: "cars", pages: GAME_PAGE, tap: Land.full,
-  entered() { Land.fit(); S.size(); setInterval(step, 50); },
-  roster(me) {
-    if (!me) return;
-    $("place").textContent = me.place ? "المركز " + me.place + " · لفّة " + me.lap : ""; $("nitro").firstElementChild.style.width = Math.round((me.nitro || 0) * 100) + "%";
-    $("item").textContent = me.item ? ITEMS[me.item] : "السلاح"; $("item").classList.toggle("has", !!me.item);
+  from: "wheel", game: "cars", tap: Land.full,
+  entered() { Land.fit(); S.size(); setInterval(step, 50); F.hello(); garage(); if (ride >= 0) setTimeout(() => P.post({ t: "ride", n: ride }), 800); },
+  roster(me, phase) {
+    F.roster(me, phase); if (!me) { garage(); return; } if (ride < 0) ride = me.ride; else if (me.ride !== ride && (phase === "setup" || phase === "over")) P.post({ t: "ride", n: ride }); garage();
+    const html = me.out ? "طلعت" : me.place ? "<big>" + me.place + "</big>" + (me.mode === "last" ? "من " + me.of : "لفّة " + me.lap + " من " + me.laps) : ""; if (html !== place) { place = html; $("place").innerHTML = html; }
+    const n = Math.round((me.nitro || 0) * 100); $("nitro").firstElementChild.style.height = n + "%"; $("nitro").classList.toggle("full", n > 60); weapon(me.item || "");
   },
   message(m) {
     if (m.t !== "ev") return;
     if (m.k === "bump") { buzz(Math.round(30 + 90 * (m.s || .5))); tone(140, 60, .12, "square", .15); }
     else if (m.k === "spin") { P.flash("bad"); buzz([120, 40, 120, 40, 120]); tone(700, 120, .6, "sawtooth", .15); P.status(m.text || "لفّت السيارة!"); }
-    else if (m.k === "item") { P.flash("good"); buzz([30, 30, 60]); tone(880, 1320, .2, "triangle", .2); P.status("معك " + ITEMS[m.item] + " اضغط الزر الأصفر", 2600); $("item").textContent = ITEMS[m.item]; $("item").classList.add("has"); }
-    else if (m.k === "used") { $("item").textContent = "السلاح"; $("item").classList.remove("has"); }
+    else if (m.k === "item") { P.flash("good"); buzz([30, 30, 60]); tone(880, 1320, .2, "triangle", .2); weapon(m.item); P.status("معك " + ITEMS[m.item] + "! اضغط عليه", 2600); }
+    else if (m.k === "used") weapon("");
     else if (m.k === "boost") { P.flash("ice"); buzz([40, 20, 100]); tone(200, 900, .5, "sawtooth", .12); }
+    else if (m.k === "air") { const b = $("drift"); b.classList.add("fly"); b.firstChild.textContent = "شقلبة!"; buzz([20, 30, 20]); setTimeout(() => { b.classList.remove("fly"); b.firstChild.textContent = "تفحيط"; }, 900); }
+    else if (m.k === "last") { P.flash("bad"); buzz(70); tone(620, 620, .1, "square", .12); P.status("أنت الأخير! باقي " + m.n, 1100); }
     else if (m.k === "lap") { tone(784, 1175, .25, "triangle", .2); buzz(80); P.status(m.text, 2600); }
     else if (m.k === "done") { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, .18, "triangle", .22, i * .1)); buzz([80, 40, 80, 40, 200]); P.status(m.text, 6000); }
   },
-  hint: phase => phase === "play" ? "ادفع المقبض والسيارة تمشي" : "امسك الجوال بالعرض، وحرّك الدائرة بإبهامك",
+  hint: phase => phase === "play" ? "ادفع المقبض والسيارة تمشي" : phase === "countdown" ? "ادفع المقبض لقدام لمّا يطلع 1" : "",
 });
-handButton($("hand")); P.auto();
+const F = makeFaces(() => P); handButton($("hand")); weapon(""); draw("nitro", "turbo"); garage(); P.auto();
 window.__pad = { P, S, step };                           // for testing
 </script>
 </body>
