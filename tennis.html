@@ -5,7 +5,7 @@
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تنس الحركة — الملعب</title>
-<link rel="stylesheet" href="kit.css?v=1798227446">
+<link rel="stylesheet" href="kit.css?v=1798227881">
 <style>
   html, body { background: #0c1a2a; }
   #o { pointer-events: none; z-index: 1; }
@@ -38,7 +38,7 @@
   #pv button { background: #ffc23d; color: #2b1206; border: 0; border-radius: 14px; padding: 12px 30px; font-size: 20px; font-weight: 800; }
   #qrBig { position: fixed; inset: 0; z-index: 99; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; cursor: zoom-out; color: #111; font-size: 22px; direction: ltr; } #qrBig div { width: min(78vh, 90vw); height: min(78vh, 90vw); } #qrBig svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
 </style>
-<link rel="stylesheet" href="theme.css?v=1798227446">
+<link rel="stylesheet" href="theme.css?v=1798227881">
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="o"></canvas>
@@ -81,12 +81,12 @@
     <div id="setupMsg"></div>
   </div>
 </div></div>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798227446";</script>
-<script src="net.js?v=1798227446"></script>
-<script src="theme.js?v=1798227446"></script>
-<script src="voice.js?v=1798227446"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798227881";</script>
+<script src="net.js?v=1798227881"></script>
+<script src="theme.js?v=1798227881"></script>
+<script src="voice.js?v=1798227881"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="tennisplay.js?v=1798227446"></script>
+<script src="tennisplay.js?v=1798227881"></script>
 <script>
 "use strict";
 // ---------------------------------------------------------------- menu
@@ -94,7 +94,7 @@ const PLACE_NAMES = ["الحارة", "الشاطئ", "النادي", "الصحر
 function buildMenu() {
   const fill = (id, items) => { $(id).innerHTML = ""; for (const it of items) { const b = document.createElement("button"); b.textContent = it.label; b.className = it.on ? "on" : ""; b.disabled = !!it.off; b.onclick = () => { it.pick(); buildMenu(); if (phase !== "wait") startMatchNames(); }; $(id).appendChild(b); } };
   const g = male(GEN.ai) ? "m" : "f", looks = (id, key, name) => fill(id, LOOKS.map(([v, label]) => ({ label, on: GEN[key] === v, pick: () => { GEN[key] = v; store.set(name, v); } })));
-  fill("pMode", [["solo", "ضد الكمبيوتر"], ["duo", "لاعبين ضد بعض"], ["team", "فريق: 2 ضد 2"]].map(([v, label]) => ({ label, on: mode === v, pick: () => { mode = v; } })));
+  fill("pMode", [["solo", "ضد الكمبيوتر"], ["duo", "لاعبين ضد بعض"], ["team", "فريق: 2 ضد 2"]].map(([v, label]) => ({ label, on: mode === v, pick: () => { mode = v; auto = false; } })));
   fill("pDiff", Object.keys(DIFFS).map(k => ({ label: DIFFS[k].label, on: diff === k, pick: () => { diff = k; store.set("diff", k); stage = unlocked(k); } })));
   fill("pStage", STAGES.map((s, i) => ({ label: (i + 1) + " · " + s[g], on: stage === i, off: i > unlocked(diff), pick: () => { stage = i; } })));
   fill("pPlace", [["auto", mode === "duo" ? "مفاجأة" : "حسب المرحلة"], ...PLACE_NAMES.map((n, i) => [String(i), n])].map(([v, label]) => ({ label, on: place === v, pick: () => { place = v; store.set("tennisPlace", v); } })));
@@ -117,7 +117,14 @@ function readyPaint() {
   const el = $("readyLine"), need = needed(); el.classList.toggle("count", !!countT); if (countT) { el.textContent = "تبدأ المباراة بعد " + countN + "..."; return; }
   el.textContent = !need.some(p => RD[p]) ? "أو اضغطوا «جاهز» في جوال المضرب وتبدأ اللعبة لحالها" : need.length === 1 ? "المضرب جاهز ✔" : need.map(p => pname(p) + (RD[p] ? " ✔" : ": ننتظره")).join(" · ");
 }
-const sendState = () => notify({ t: "state", setup: setupOpen(), ready: { 1: RD[1], 2: RD[2] }, count: countT ? countN : 0, mode });
+const sendState = () => notify({ t: "state", setup: setupOpen(), ready: { 1: RD[1], 2: RD[2] }, count: countT ? countN : 0, mode, seats: { 1: held(1) ? SEAT[1].id : "", 2: held(2) ? SEAT[2].id : "" } });
+// two rackets in the menu: two people who want to play each other. What is chosen here by hand after that stays.
+let hadTwo = false, auto = false;
+function seeTwo() {
+  if (!setupOpen()) return; const two = held(1, 8000) && held(2, 8000); if (two === hadTwo) return; hadTwo = two;
+  if (two && mode === "solo") { mode = "duo"; auto = true; } else if (!two && auto && mode === "duo" && (phase === "wait" || phase === "over")) { mode = "solo"; auto = false; } else return;
+  buildMenu(); if (phase !== "wait") startMatchNames(); readyCheck();
+}
 // who is connected: in the menu always, over the game only what is missing
 // what the camera phone asks for: its own screen looks away from the players, so the TV says it
 const CAM_TIP = { turn: () => mode === "solo" ? "خلّوا جوال الكاميرا بالطول" : "اقلبوا جوال الكاميرا بالعرض", dark: () => "الإضاءة ضعيفة على الكاميرا", nobody: () => "الكاميرا ما تشوف أحد", one: () => "الكاميرا تشوف لاعب واحد بس", near: () => "ارجعوا خطوة عن الكاميرا", far: () => "قرّبوا من الكاميرا شوي", edge: () => "تعالوا لنص صورة الكاميرا" };
@@ -126,7 +133,7 @@ function paintLinks() {
   on("dRacket", R.every(r => r[1]) ? "on" : R.some(r => r[1]) ? "warn" : ""); $("tRacket").textContent = R.length === 1 ? (R[0][1] ? "المضرب متصل" : "المضرب غير متصل") : "المضارب المتصلة: " + R.filter(r => r[1]).length + " من 2"; on("dCam", cam ? (sees && !camTip ? "on" : "warn") : ""); $("tCam").textContent = cam ? (CAM_TIP[camTip] ? CAM_TIP[camTip]() : sees ? "الكاميرا تشوفكم" : "الكاميرا متصلة") : "بدون كاميرا";
   const lost = R.filter(r => !r[1]).map(r => R.length === 1 ? "المضرب غير متصل" : "مضرب " + r[0] + " غير متصل"), t = phase === "wait" || now - lastKey < 9000 ? [] : lost.concat(cam && phase !== "over" && (!sees || camTip === "dark" || camTip === "turn") ? [CAM_TIP[camTip] ? CAM_TIP[camTip]() : "الكاميرا ما تشوفكم كاملين"] : []); $("chips").innerHTML = t.map(x => '<div class="chip"><span class="dot warn"></span>' + x + "</div>").join("");
 }
-setInterval(() => { readyPaint(); sendState(); paintLinks(); }, 1000);
+setInterval(() => { seeTwo(); readyPaint(); sendState(); paintLinks(); }, 1000);
 // while the camera tells a story of its own, the score steps aside
 setInterval(() => { const s = window.__tennis && __tennis.show; document.body.classList.toggle("quiet", !!s && (s.kind === "intro" || s.kind === "server" || s.kind === "replay")); document.body.classList.toggle("won", !!s && s.kind === "win"); }, 80);
 addEventListener("pointerdown", () => initAudio(), { once: true }); addEventListener("keydown", () => initAudio(), { once: true });      // browsers allow sound only after a click or a key
@@ -136,7 +143,7 @@ const resume = () => $("go").onclick(), togglePause = () => (paused ? resume() :
 $("menuBtn").onclick = () => { if (phase === "wait") $("setup").style.display = "flex"; else setPaused(true); }; $("pauseBtn").onclick = togglePause; $("pResume").onclick = resume; $("pMenu").onclick = () => setPaused(true); $("pRestart").onclick = () => { startMatch(); resume(); };
 addEventListener("keydown", e => { if ((e.code === "KeyP" || e.code === "Escape") && phase !== "wait") togglePause(); });
 fetch("/info").then(r => r.json()).then(info => {
-  if (!info.ips.length) { $("qr").textContent = "ما لقينا شبكة واي فاي. اتصلوا بالشبكة ثم شغّلوا اللعبة من جديد."; return; } const url = (info.url.replace("phone.html", "tpick.html") + "&v=1798227446"); $("url").textContent = url; if (!window.qrcode) { $("qr").textContent = "اكتبوا العنوان التالي في متصفح الجوال"; return; }
+  if (!info.ips.length) { $("qr").textContent = "ما لقينا شبكة واي فاي. اتصلوا بالشبكة ثم شغّلوا اللعبة من جديد."; return; } const url = (info.url.replace("phone.html", "tpick.html") + "&v=1798227881"); $("url").textContent = url; if (!window.qrcode) { $("qr").textContent = "اكتبوا العنوان التالي في متصفح الجوال"; return; }
   const q = qrcode(0, "M"); q.addData(url); q.make(); const svg = q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }), big = document.createElement("div"); $("qr").innerHTML = svg; $("qr").title = "اضغطوا للتكبير"; big.id = "qrBig"; big.innerHTML = "<div>" + svg + "</div><span></span>"; big.lastChild.textContent = url; document.body.appendChild(big); $("qr").style.cursor = "zoom-in"; $("qr").onclick = () => { big.style.display = "flex"; }; big.onclick = () => { big.style.display = "none"; };
 }).catch(() => { $("qr").textContent = "تعذر الاتصال بالخادم"; });
 setInterval(() => notify({ t: "game", game: "tennis" }), 1000);
@@ -150,8 +157,8 @@ function gotFrame(img) {
 }
 buildMenu();
 </script>
-<script type="module" src="./tennisview.js?v=1798227446"></script>
-<script src="guide.js?v=1798227446"></script>
+<script type="module" src="./tennisview.js?v=1798227881"></script>
+<script src="guide.js?v=1798227881"></script>
 <script>holdGuide("tennis", "260px 1fr");</script>
 </body>
 </html>

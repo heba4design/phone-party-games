@@ -324,14 +324,22 @@ function assignPoses(list, now) {
     feed("p", pHi ? hi : lo, now); feed(second, pHi ? lo : hi, now);               // whichever pairing moves the two the least from where they were
   } else { const q = list[0]; feed(Math.abs(q.x - seenAt("p")) <= Math.abs(q.x - seenAt("a")) ? "p" : second, q, now); }       // only one visible: whoever was last seen nearest
 }
+// Which phone holds which racket. Two phones never share one: whoever comes second to a racket gets the other one, and somebody who came alone always plays as the first.
+const SEAT = { 1: { id: "", name: "", t: -1e9 }, 2: { id: "", name: "", t: -1e9 } }, held = (n, ms = 5000) => performance.now() - SEAT[n].t < ms;
+function seat(m, now) {
+  const id = String(m.id || "racket" + (m.p === 2 ? 2 : 1)); let n = m.p === 2 ? 2 : 1; const o = 3 - n, mine = q => SEAT[q].id === id;
+  if (!mine(n) && held(n)) { if (!mine(o) && held(o)) return 0; n = o; } else if (n === 2 && mode === "solo" && m.t !== "hello" && m.t !== "o" && !held(1, setupOpen() ? 4000 : 20000)) n = 1;
+  const S = SEAT[n], other = SEAT[3 - n], came = S.id !== id || now - S.t > 5000; if (other.id === id) { other.id = ""; other.t = -1e9; RD[n] = RD[3 - n]; RD[3 - n] = false; }
+  S.id = id; S.t = now; if (m.name) S.name = String(m.name).slice(0, 14); if (came) setTimeout(sendState, 0); return n;
+}
 function onMessage(m) {
   const now = performance.now(); if (m.from === "camera" && m.t === "frame") { gotFrame(m.img); return; } if (m.from === "racket" && m.t === "preview") { pvRemote = now + 3000; return; }
   if (m.from === "racket") {
-    const who = m.p === 2 ? (mode === "team" ? "p2" : "a") : "p", Hm = HUM[who]; Hm.lastRacket = now; if (m.hand === "auto" || m.hand === "L" || m.hand === "R") Hm.handPref = m.hand;
+    const n = seat(m, now); if (!n) return; const who = n === 2 ? (mode === "team" ? "p2" : "a") : "p", Hm = HUM[who]; Hm.lastRacket = now; if (m.hand === "auto" || m.hand === "L" || m.hand === "R") Hm.handPref = m.hand;
     if (m.name && m.name !== Hm.name) { Hm.name = String(m.name).slice(0, 14); if (window.named) named(); }
-    if (m.t === "pause") { togglePause(); return; } if (m.t === "menu") { setPaused(true); return; } if (m.t === "ready") { readyMsg(m.p === 2 ? 2 : 1, !!m.on); return; }
-    if (m.p === 2 && mode === "solo") return;                                      // a second racket only plays in the two-player modes
-    if (m.t === "swing") { notify({ t: "swung", p: m.p === 2 ? 2 : 1 }); playerSwing(m, who); } else if (m.t === "cal") measure(who, m.which);
+    if (m.t === "pause") { togglePause(); return; } if (m.t === "menu") { setPaused(true); return; } if (m.t === "ready") { readyMsg(n, !!m.on); return; }
+    if (n === 2 && mode === "solo") return;                                      // a second racket only plays in the two-player modes
+    if (m.t === "swing") { notify({ t: "swung", p: n }); playerSwing(m, who); } else if (m.t === "cal") measure(who, m.which);
     else if (m.t === "o" && Array.isArray(m.d) && Array.isArray(m.n) && m.d.length === 3 && m.n.length === 3) { Hm.lastOrient = now; Hm.rk.td = m.d.map(v => (+v || 0) / 100); Hm.rk.tn = m.n.map(v => (+v || 0) / 100); }      // where the phone's top points and where its screen looks: right, forward, up
   } else if (m.from === "camera") {
     lastCamHello = now; if (m.tip !== undefined) camTip = m.tip; if (m.t === "pose" && m.ok) assignPoses(Array.isArray(m.P) ? m.P : [m], now);
@@ -341,7 +349,7 @@ function onMessage(m) {
 new EventSource("/events").onmessage = e => { try { onMessage(JSON.parse(e.data)); } catch (_) {} };
 function notify(obj) { obj.from = "screen"; fetch("/send", { method: "POST", body: JSON.stringify(obj) }).catch(() => {}); }
 // The camera phone needs to know the mode: upright for one player, on its side for two.
-setInterval(() => notify({ t: "mode", mode: mode === "solo" ? "solo" : "duo", names: { 1: HUM.p.name, 2: HUM.a.name } }), 2000);
+setInterval(() => notify({ t: "mode", mode: mode === "solo" ? "solo" : "duo", names: { 1: HUM.p.name, 2: HUM.a.name }, held: { 1: held(1) ? SEAT[1].name : "", 2: held(2) ? SEAT[2].name : "", cam: performance.now() - lastCamHello < 5000 } }), 2000);
 const handOf = w => { const Hm = HUM[w]; return !Hm ? "R" : Hm.handPref !== "auto" ? Hm.handPref : Hm.hand || "R"; };      // set on the racket phone, else what the camera saw
 
 // ---------------------------------------------------------------- update

@@ -5,8 +5,8 @@
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>المضرب</title>
-<link rel="stylesheet" href="padkit.css?v=1798227446">
-<link rel="stylesheet" href="theme.css?v=1798227446">
+<link rel="stylesheet" href="padkit.css?v=1798227881">
+<link rel="stylesheet" href="theme.css?v=1798227881">
 <style>
   :root { --c: #ff4f93; }
   #top #heatT { font-family: var(--display); font-size: 19px; color: #ffc23d; }
@@ -48,20 +48,22 @@
   </div>
 </main>
 <div id="pv"><div class="t" id="pvT">جارٍ طلب الصورة من جوال الكاميرا...</div><img id="pvImg" alt=""><button id="pvClose">تمام، إغلاق</button></div>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798227446";</script>
-<script src="net.js?v=1798227446"></script>
-<script src="theme.js?v=1798227446"></script>
-<script src="motion.js?v=1798227446"></script>
-<script src="padkit.js?v=1798227446"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798227881";</script>
+<script src="net.js?v=1798227881"></script>
+<script src="theme.js?v=1798227881"></script>
+<script src="motion.js?v=1798227881"></script>
+<script src="padkit.js?v=1798227881"></script>
 <script>
 "use strict";
-const Q = new URLSearchParams(location.search), PLAYER = Q.get("p") === "2" ? 2 : 1, COL = PLAYER === 2 ? "#2f9bff" : "#ff4f93";
-document.documentElement.style.setProperty("--c", COL); document.querySelector("#join h1").lastChild.textContent = "مضرب اللاعب " + PLAYER; $("name").value = localStorage.getItem("archerName") || "";
+const Q = new URLSearchParams(location.search); let PLAYER = 1, COL = "", RID = "", tvMode = "", out = false, watch = false;          // out: both rackets are with others · watch: the second racket while the first plays the computer
+try { RID = sessionStorage.getItem("racketId") || ""; } catch (_) {} if (!RID) { RID = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem("racketId", RID); } catch (_) {} }
+function become(n) { PLAYER = n; COL = n === 2 ? "#2f9bff" : "#ff4f93"; document.documentElement.style.setProperty("--c", COL); document.querySelector("#join h1").lastChild.textContent = "مضرب اللاعب " + n; }
+become(Q.get("p") === "2" ? 2 : 1); $("name").value = localStorage.getItem("archerName") || "";
 let name = "", hand = localStorage.getItem("racketHand") || "auto", lastScreen = 0, ownGameAt = performance.now(), menuShown = true, ready = false, readyAt = 0, count = 0, sensors = false, heat = 0, shown = 0, glow = 0, sayUntil = 0;
-function post(obj) { obj.from = "racket"; obj.p = PLAYER; obj.hand = hand; return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {}); }
+function post(obj) { obj.from = "racket"; obj.p = PLAYER; obj.id = RID; obj.hand = hand; return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {}); }
 function status(text, ms = 2200) {
   if (text) { $("status").textContent = text; sayUntil = performance.now() + ms; return; } if (performance.now() < sayUntil) return;
-  $("status").textContent = !lastScreen || performance.now() - lastScreen > 4500 ? "لا يوجد اتصال بشاشة التنس..." : menuShown ? (count ? "تبدأ المباراة بعد " + count + "..." : sensors ? "جرّب أرجحة وشوف قوتها، وبعدها اضغط «جاهز»" : "اسحب على المضرب للضرب") : sensors ? "أرجح لما تنطبق الدائرتين على الأرض" : "اسحب على المضرب للضرب: لفوق، لتحت، أو على جنب";
+  $("status").textContent = !lastScreen || performance.now() - lastScreen > 4500 ? "لا يوجد اتصال بشاشة التنس..." : out ? "أول ما يفضى مضرب يصير لك" : watch ? (menuShown ? "اللعبة ضد الكمبيوتر. للعب اثنين اختاروا «لاعبين ضد بعض»" : "يلعبون ضد الكمبيوتر. اضغط «القائمة» وتدخل معهم") : menuShown ? (count ? "تبدأ المباراة بعد " + count + "..." : sensors ? "جرّب أرجحة وشوف قوتها، وبعدها اضغط «جاهز»" : "اسحب على المضرب للضرب") : sensors ? "أرجح لما تنطبق الدائرتين على الأرض" : "اسحب على المضرب للضرب: لفوق، لتحت، أو على جنب";
 }
 function say(big, small, pop) { const s = $("say"); s.children[0].textContent = big; s.children[1].textContent = small || ""; if (pop) { s.classList.remove("pop"); void s.offsetWidth; s.classList.add("pop"); } }
 function flash(cls) { document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), 190); }
@@ -103,7 +105,12 @@ function draw() {
 
 // ---------------------------------------------------------------- the TV
 function paint() {
-  const show = menuShown || !lastScreen; document.body.classList.toggle("lobby", show); $("ready").classList.toggle("on", ready); $("ready").textContent = count ? "تبدأ بعد " + count + "..." : ready ? "جاهز ✔ اضغط للإلغاء" : "جاهز؟ اضغط هنا"; $("heatT").textContent = heat > .985 ? "ضربة النار جاهزة!" : ""; $("hand").textContent = hand === "auto" ? "اليد: تلقائي" : hand === "L" ? "اليد: اليسرى" : "اليد: اليمنى";
+  const show = menuShown || !lastScreen; document.body.classList.toggle("lobby", show); $("ready").style.visibility = watch || out ? "hidden" : ""; $("ready").classList.toggle("on", ready); $("ready").textContent = count ? "تبدأ بعد " + count + "..." : ready ? "جاهز ✔ اضغط للإلغاء" : "جاهز؟ اضغط هنا"; $("heatT").textContent = heat > .985 ? "ضربة النار جاهزة!" : ""; $("hand").textContent = hand === "auto" ? "اليد: تلقائي" : hand === "L" ? "اليد: اليسرى" : "اليد: اليمنى";
+}
+// the TV says which racket this phone is: never the same one as somebody else
+function sit(S) {
+  const n = S[1] === RID ? 1 : S[2] === RID ? 2 : 0, full = !n && !!S[1] && !!S[2]; if (full !== out) { out = full; say(out ? "تفرّج!" : "", out ? "المضربين مع غيرك" : ""); }
+  if (!n || n === PLAYER) return; if (name === "لاعب " + PLAYER) name = "لاعب " + n; become(n); $("me").textContent = name + " · مضرب " + n; buzz([30, 40, 30]); status("صار معك المضرب " + n, 2600); try { history.replaceState(null, "", location.pathname + location.search.replace(/([?&]p=)\d/, "$1" + n)); } catch (_) {} paint();
 }
 function listen() {
   new EventSource("/events").onmessage = e => {
@@ -113,7 +120,7 @@ function listen() {
     if (m.t === "open") { if (m.game !== "tennis" && GAME_PAGE[m.game]) location.href = GAME_PAGE[m.game]; return; }
     if (m.t === "game") { if (m.game === "tennis") ownGameAt = lastScreen = performance.now(); else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) location.href = GAME_PAGE[m.game]; return; }
     if (m.to && m.to !== PLAYER) return;
-    if (m.t === "state") { const was = menuShown; lastScreen = performance.now(); menuShown = !!m.setup; count = m.count || 0; if (performance.now() - readyAt > 1200) ready = !!(m.ready && m.ready[PLAYER]); if (was && !menuShown) { heat = 0; say("يلا!", ""); setTimeout(() => say("", ""), 1400); if ($("more").open) $("more").open = false; } if (menuShown && !was) say("", ""); paint(); status(); }
+    if (m.t === "state") { const was = menuShown; lastScreen = performance.now(); tvMode = m.mode; if (m.seats) { sit(m.seats); watch = PLAYER === 2 && tvMode === "solo" && !!m.seats[1]; } menuShown = !!m.setup; count = m.count || 0; if (performance.now() - readyAt > 1200) ready = !!(m.ready && m.ready[PLAYER]); if (was && !menuShown && !out && !watch) { heat = 0; say("يلا!", ""); setTimeout(() => say("", ""), 1400); if ($("more").open) $("more").open = false; } if (menuShown && !was) say("", ""); paint(); status(); }
     else if (m.t === "paused") { $("pause").textContent = m.on ? "متابعة" : "إيقاف مؤقت"; $("pause").classList.toggle("on", !!m.on); if (m.on) status("اللعبة متوقفة مؤقتاً", 3000); }
     else if (m.t === "cal") { status(m.msg || "", 6000); const b = document.querySelector('[data-cal="' + m.which + '"]'); if (b) b.classList.toggle("on", !!m.ok); buzz(m.ok ? 60 : [40, 60, 40]); }
     else if (m.t === "hit") {
