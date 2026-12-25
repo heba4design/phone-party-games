@@ -18,8 +18,8 @@ const sfx = {
 };
 
 const K = makeKit({
-  game: "archery", from: "bow", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "archeryOpts2", home: "home.html?v=1798226951",
-  phoneUrl: info => (info.url.replace("phone.html", "bow.html") + "&v=1798226951"),
+  game: "archery", from: "bow", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "archeryOpts2", home: "home.html?v=1798227446",
+  phoneUrl: info => (info.url.replace("phone.html", "bow.html") + "&v=1798227446"),
   defaults: { mode: "fair", place: "auto", level: "easy", goal: "time", time: 90, points: 200, arrows: 15, more: 0, wind: 0, reload: .5 },
   opts: [
     { k: "mode", label: "اللعبة", items: Object.entries(MODES) },
@@ -185,7 +185,7 @@ function finish(won) {
   if (K.phase !== "play") return; K.phase = "won"; const l = people().sort((a, b) => b.score - a.score || b.bulls - a.bulls), castle = mode() === "castle", tie = !castle && l.length > 1 && l[0].score === l[1].score; for (const p of l) { p.draw = 0; p.mood = castle ? (won ? 1 : -1) : p.score === l[0].score ? 1 : 0; }
   if (won) sfx.end(); else jingle([523, 466, 392, 294], .17, "triangle", .16, .3); K.overlay(null); VIEW.win(castle ? null : l[0], won); const note = p => "أصاب " + p.hits + " من " + p.shots + " · أطول سلسلة " + p.best + (p.bulls ? " · عين الثور ×" + p.bulls : "");
   const title = castle ? (won ? "القلعة بخير!" : "وصلوا القلعة!") : tie ? "تعادل!" : l.length === 1 ? (l[0].score > +(localStorage.getItem("archeryBest" + mode() + o2()) || 0) ? "رقم قياسي جديد!" : "انتهى التحدي") : "الفايز: " + l[0].name; K.big(title, castle ? (won ? "صدّيتوا كل الموجات" : "وصلتوا الموجة " + waveNo + " من " + SIEGE.length) : many(l[0].score, "نقطة", "نقطتين", "نقاط"), castle ? (won ? "#ffd23b" : "#ff6b6b") : l[0].color);
-  const rows = l.map(p => ({ color: p.color, name: p.name, note: castle ? "طيّح " + p.kills + " وحش · " + note(p) : note(p), score: p.score })), sum = l.reduce((s, p) => s + p.score, 0), key = "archeryBest" + mode() + o2(), best = +(localStorage.getItem(key) || 0), top = castle ? sum : l[0].score; if (top > best) localStorage.setItem(key, top);
+  const rows = l.map(p => ({ color: p.color, name: p.name, note: castle ? (p.kills ? "طيّح " + many(p.kills, "وحش", "وحشين", "وحوش") : "ما طيّح وحوش") + " · " + note(p) : note(p), score: p.score })), sum = l.reduce((s, p) => s + p.score, 0), key = "archeryBest" + mode() + o2(), best = +(localStorage.getItem(key) || 0), top = castle ? sum : l[0].score; if (top > best) localStorage.setItem(key, top);
   rows.push({ color: "#2b1206", name: top > best ? "رقم قياسي جديد!" : "أعلى نتيجة هنا", note: MODES[mode()] + " · " + { easy: "سهلة", mid: "متوسطة", hard: "صعبة" }[K.opts.level], score: Math.max(top, best), md: "" }); K.refresh();
   setTimeout(() => { if (K.phase !== "won") return; K.clearMsg(); K.results(title, castle ? "" : l[0].color, rows); VO.finish({ timeup: !castle && K.opts.goal === "time", tie, players: l.length, still: () => K.phase === "over" }); }, 5200);
 }

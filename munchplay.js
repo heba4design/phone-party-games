@@ -29,8 +29,8 @@ let M = null, WD = WORLDS[0], worlds = [], layouts = {}, foes = [], things = [],
 let freeze = 0, gt = 0, over = true, countdownEnd = 0, lastSec = -1, crownOf = null, crownAt = 0, shakeT = 0, beatIn = 0, beatN = 0, final = null;
 const see = (w, ...a) => window.VIEW && VIEW[w] && VIEW[w](...a);
 const K = makeKit({
-  game: "munch", from: "stick", max: 6, colors: ["#ff4fa3", "#35c8ff", "#ffd43b", "#51cf66", "#ff922b", "#c48bff"], store: "munchOpts3", home: window.NET_ROLE ? "home.html" : "home.html?v=1798226951",
-  phoneUrl: info => (info.url.replace("phone.html", "stick.html") + "&v=1798226951"),
+  game: "munch", from: "stick", max: 6, colors: ["#ff4fa3", "#35c8ff", "#ffd43b", "#51cf66", "#ff922b", "#c48bff"], store: "munchOpts3", home: window.NET_ROLE ? "home.html" : "home.html?v=1798227446",
+  phoneUrl: info => (info.url.replace("phone.html", "stick.html") + "&v=1798227446"),
   defaults: { level: "easy", stages: 5, fun: "many" },
   opts: [
     { k: "level", label: "الوحوش", items: [["easy", "كسلانين"], ["mid", "جوعانين"], ["hard", "مفجوعين"]] },
@@ -420,7 +420,7 @@ function finish(won) {                                   // first the scene with
   if (over) return; over = true; ev = null; const l = team().sort((a, b) => b.score - a.score), w = l[0], tie = l.length > 1 && l[1].score === w.score; let rec = false; won ? sfx.win() : jingle([523, 440, 349, 262], .16, "triangle", .14, .25);
   if (l.length === 1) { const k = "munchBest3" + K.opts.level + K.opts.stages, old = +(localStorage.getItem(k) || 0); if (w.score > old) { localStorage.setItem(k, w.score); rec = old > 0; } }
   for (const m of l) { tell(m, { k: "near", n: 0 }); tell(m, { k: "done", text: l.length > 1 ? (m.score === w.score ? (tie ? "تعادل!" : "أنت الفايز!") : "المركز " + m.place) : "نقاطك " + m.score }); }
-  final = { won, rec, tie, list: l, title: awards(l) }; wonT = 6; K.phase = "won"; $("topBar").classList.remove("hot"); K.overlay(null); see("won", final); $("msg").classList.remove("event"); K.big(l.length === 1 ? (won ? "هربت منهم كلهم!" : "مسكوك!") : !won ? "مسكوكم كلكم!" : tie ? "تعادل!" : "الفايز: " + w.name, l.length === 1 ? (rec ? "رقم قياسي جديد: " + w.score : "نقاطك " + w.score) : won ? w.score + " نقطة" : "أكثر واحد جمع: " + w.name, tie || !won ? "" : w.color); K.refresh();
+  final = { won, rec, tie, list: l, title: awards(l) }; wonT = 6; K.phase = "won"; $("topBar").classList.remove("hot"); K.overlay(null); see("won", final); $("msg").classList.remove("event"); K.big(l.length === 1 ? (won ? "هربت منهم كلهم!" : "مسكوك!") : !won ? "مسكوكم كلكم!" : tie ? "تعادل!" : "الفايز: " + w.name, l.length === 1 ? (rec ? "رقم قياسي جديد: " + w.score : "نقاطك " + w.score) : won ? many(w.score, "نقطة", "نقطتين", "نقاط") : "أكثر واحد جمع: " + w.name, tie || !won ? "" : w.color); K.refresh();
   VO.finish({ timeup: true, tie, players: l.length, still: () => K.phase === "won" || K.phase === "over" });
 }
 function results() {

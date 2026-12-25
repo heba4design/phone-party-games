@@ -45,8 +45,8 @@ const fullOf = b => clamp((1 - b.area) / (1 - b.goal), 0, 1);      // how full t
 const at = (l, t) => [l.L.A[0] + l.L.d[0] * t, l.L.A[1] + l.L.d[1] * t];
 
 const K = makeKit({
-  game: "slice", from: "blade", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "sliceOpts2", home: "home.html?v=1798226951",
-  phoneUrl: info => (info.url.replace("phone.html", "blade.html") + "&v=1798226951"),
+  game: "slice", from: "blade", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "sliceOpts2", home: "home.html?v=1798227446",
+  phoneUrl: info => (info.url.replace("phone.html", "blade.html") + "&v=1798227446"),
   defaults: { level: "easy", duo: "vs", place: "s" },
   opts: [
     { k: "level", label: "الصعوبة", items: [["easy", "سهلة"], ["mid", "متوسطة"], ["hard", "صعبة"]] },
@@ -201,7 +201,7 @@ function nextOrEnd() {
   const sum = team.reduce((s, p) => s + p.score, 0), key = "sliceBest" + K.opts.level, best = +(localStorage.getItem(key) || 0); if (sum > best) localStorage.setItem(key, sum);
   const rows = team.map(p => ({ color: p.color, name: p.name, note: note(p), score: p.score, md: "" }));
   if (team.length > 1) rows.unshift({ color: "#ffc23d", name: "مجموعكم", score: sum, md: "" });
-  rows.push({ color: "#2b1206", name: sum > best ? "رقم قياسي جديد!" : "أعلى نتيجة", note: "شبّعتوا الوحش من " + (round - (won ? 0 : 1)) + " من " + SHAPES_N + " أشكال", score: Math.max(sum, best), md: "" });
+  rows.push({ color: "#2b1206", name: sum > best ? "رقم قياسي جديد!" : "أعلى نتيجة", note: "خلّصتوا " + (round - (won ? 0 : 1)) + " من " + SHAPES_N + " أشكال", score: Math.max(sum, best), md: "" });
   K.results(won ? ["", "كسبتوا على الحافة!", "قصّ محترف!", "ملوك القص!"][b.hearts] : "وصلتوا للشكل " + round, "", rows);
   if (won) { jingle([392, 523, 659, 784, 1047], .12); VO.say("good", { must: true }); } else VO.finish({ players: 1, still });
 }

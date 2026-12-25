@@ -1,6 +1,6 @@
 // What is seen of the cutting game: the camera, the aiming line, the laser, the signs. The rules are in sliceplay.js, the 3D world in slice3d.js.
-import { createKitchen, S, Z0, HALF } from "./slice3d.js?v=1798226951";
-import { pacer } from "./toon3d.js?v=1798226951";
+import { createKitchen, S, Z0, HALF } from "./slice3d.js?v=1798227446";
+import { pacer } from "./toon3d.js?v=1798227446";
 const soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], hex = c => parseInt(c.slice(1), 16);
 let R = null, W = 1, H = 1, U = 1, HD = 1, ctx = null, push = 0, night = 0; const pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.5), set: q => R.size(W, H, q), easy: n => R.easy(n) }), shade = document.createElement("canvas");
 
@@ -72,7 +72,7 @@ function plates(b, i) {
     for (let k = 0; k < 3; k++) heart(x - w / 2 + (24 + k * 33) * u, y + 34 * u, 12 * u * (k === 0 ? last : 1), k < b.hearts ? "#ff3d62" : "#e4cdb2"); for (let k = 0; k < 2; k++) { const q = { x: x - w / 2 + (132 + k * 24) * u, y: y + 34 * u }; dot(q, 9 * u, INK); dot(q, 6 * u, k < p.wins ? "#ffc23d" : "#fff4e4"); } ctx.globalAlpha = 1; return;
   }
   const w = 210 * u, x = Math.min(W - w - 18 * u, (R.project(1.26 * S + .5, 0, Z0) || { x: 0 }).x + 14 * u); let y = 150 * u; for (let k = 0; k < 3; k++) heart(x + w - (30 + k * 58) * u, y, 23 * u * (k === 0 ? last : 1), k < b.hearts ? "#ff3d62" : "rgba(43,18,6,.55)", 1); y += 44 * u;
-  for (const p of b.team) { const off = !K.online(p); ctx.globalAlpha = off ? .6 : 1; box(x, y + 4 * u, w, 74 * u, 18 * u, "rgba(20,8,2,.45)"); box(x, y, w, 74 * u, 18 * u, "#fff4e4"); box(x, y, w, 9 * u, [18 * u, 18 * u, 0, 0], p.color); word(p.name, x + w - 15 * u, y + 32 * u, 26 * u, INK, { edge: 0, align: "right", max: w * .55 }); word(String(p.score), x + 15 * u, y + 44 * u, 38 * u, "#d8430c", { edge: 0, align: "left" }); word(off ? "غير متصل" : p.fast > 0 ? "ليزر سريع ×" + p.fast : p.combo > 1 ? "سلسلة " + p.combo : p.cuts + " قصّة", x + w - 15 * u, y + 57 * u, 16 * u, p.fast > 0 || p.combo > 1 ? "#d8430c" : "#7a5a48", { edge: 0, align: "right", font: TEXT, bold: "800" }); ctx.globalAlpha = 1; y += 92 * u; }
+  for (const p of b.team) { const off = !K.online(p); ctx.globalAlpha = off ? .6 : 1; box(x, y + 4 * u, w, 74 * u, 18 * u, "rgba(20,8,2,.45)"); box(x, y, w, 74 * u, 18 * u, "#fff4e4"); box(x, y, w, 9 * u, [18 * u, 18 * u, 0, 0], p.color); word(p.name, x + w - 15 * u, y + 32 * u, 26 * u, INK, { edge: 0, align: "right", max: w * .55 }); word(String(p.score), x + 15 * u, y + 44 * u, 38 * u, "#d8430c", { edge: 0, align: "left" }); word(off ? "غير متصل" : p.fast > 0 ? "ليزر سريع ×" + p.fast : p.combo > 1 ? "سلسلة " + p.combo : p.cuts === 1 ? "قصّة وحدة" : p.cuts ? many(p.cuts, "قصّة", "قصّتين", "قصّات") : "", x + w - 15 * u, y + 57 * u, 16 * u, p.fast > 0 || p.combo > 1 ? "#d8430c" : "#7a5a48", { edge: 0, align: "right", font: TEXT, bold: "800" }); ctx.globalAlpha = 1; y += 92 * u; }
 }
 function bubble(b) {                                     // what the monster asks for
   const w0 = b.wish; if (!w0 || K.phase !== "play") return; const u = U, m = R.project(xOf(b), -1, 1.7); if (!m) return; const [t, s] = WISHES[w0.k], w = 246 * u, h = 82 * u, k = soft(w0.t * 5), x = Math.min(W - w - 12 * u, m.x + 92 * u), y = Math.min(H - h - 14 * u, m.y - 10 * u); ctx.save(); ctx.translate(x, y + h / 2); ctx.scale(k, k); ctx.translate(-x, -y - h / 2);

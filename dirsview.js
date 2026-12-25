@@ -1,6 +1,6 @@
 // What is seen of the directions game: the camera, how the players strike, the arrows, name plates, tricks. The rules are in dirsplay.js, the 3D world in dirs3d.js.
-import { createStage, FLOOR, POD } from "./dirs3d.js?v=1798226951";
-import { pacer } from "./toon3d.js?v=1798226951";
+import { createStage, FLOOR, POD } from "./dirs3d.js?v=1798227446";
+import { pacer } from "./toon3d.js?v=1798227446";
 const TAU = Math.PI * 2, soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), unit = a => { const n = len(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 let R = null, SK = null, W = 1, H = 1, U = 1, HD = 1, ctx = null; const pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.25), set: q => R.size(W, H, q), easy: n => R.easy(n) });
 const hex = c => parseInt(c.slice(1), 16), tint = (c, k) => "#" + [1, 3, 5].map(i => Math.round(clamp(k < 0 ? parseInt(c.slice(i, i + 2), 16) * (1 + k) : lerp(parseInt(c.slice(i, i + 2), 16), 255, k), 0, 255)).toString(16).padStart(2, "0")).join(""), VEC = d => [Math.cos(ANG[d] * Math.PI / 180), Math.sin(ANG[d] * Math.PI / 180)];
@@ -88,7 +88,7 @@ function sign(p) {
   const mem = mode() === "memory" ? p.mem : null; let kind = "own", part = 1, late = false;
   if (mode() === "memory") {
     const st = mem ? memStep(mem) : "soon", u = mem ? clamp((clock - (mem.born || 0)) / .13, 0, 1) : 1; kind = st === "was" ? (mem.was.ok ? "ok" : "bad") : "mem"; part = st === "go" ? clamp(1 - (gt - mem.since) / memLimit(p), 0, 1) : 1; late = part < .3; time(x, y, r, part, late ? "#ff4d5e" : st === "go" ? "#ffd43b" : "#b99bff"); plateDisc(x, y, r, kind, p);
-    if (!mem || st === "soon") { word("سلسلة", x, y - r * .22, r * .44, "#fff"); word(mem ? mem.n + " أسهم" : "", x, y + r * .28, r * .44, "#ffd43b"); }
+    if (!mem || st === "soon") { word("سلسلة", x, y - r * .22, r * .44, "#fff"); word(mem ? many(mem.n, "سهم", "سهمين", "أسهم") : "", x, y + r * .28, r * .44, "#ffd43b"); }
     else if (st === "was") { if (mem.was.ok) { ctx.strokeStyle = "#fff"; ctx.lineWidth = r * .24; ctx.lineCap = ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(x - r * .42, y + r * .02); ctx.lineTo(x - r * .1, y + r * .36); ctx.lineTo(x + r * .46, y - r * .34); ctx.stroke(); } else { const c = mem.was.chain, z = Math.min(r * .5, r * 1.75 / c.n); for (let i = 0; i < c.n; i++) arrow(x + (i - (c.n - 1) / 2) * z, y - r * .05, z * .42, ANG[seq[c.at + i].d], i === c.pos ? "#ffd43b" : "#fff"); } ribbon(x, y + r * .72, r, mem.was.title, mem.was.ok ? "#1c7f35" : "#c22a3a"); }
     else if (st === "watch") { const it = seq[mem.at + mem.last]; if (it) { arrow(x, y, r * .82 * (.7 + .3 * soft(u)), ANG[it.d], "#fff"); } ribbon(x, y + r * .8, r, "احفظ", "#5f34c4"); }
     else { word("؟", x, y - r * .02, r * 1.15 * (1 + .04 * Math.sin(clock * 6)), "#fff"); ribbon(x, y + r * .8, r, "دورك!", "#d8430c"); }

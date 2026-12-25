@@ -38,7 +38,7 @@ for (const k in GEN) if (!LOOKS.some(l => l[0] === GEN[k])) GEN[k] = "f";
 const male = g => g === "m" || g === "c";
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), rand = (a, b) => a + Math.random() * (b - a), wrap = d => ((d + 540) % 360) - 180;
-const gamesToWin = () => mode === "duo" ? 3 : DIFFS[diff].games;
+const gamesToWin = () => mode === "duo" ? 3 : DIFFS[diff].games, toWin = () => { const n = gamesToWin(); return "الفوز " + (n === 1 ? "بشوط واحد" : n === 2 ? "بشوطين" : "بـ " + n + " أشواط"); };
 const foe = () => STAGES[stage][male(GEN.ai) ? "m" : "f"];
 const pname = n => (HUM[n === 1 ? "p" : "a"].name || "لاعب " + n);
 
@@ -122,7 +122,7 @@ function startMatchNames() {
 function startMatch() {
   score.p = score.a = score.gp = score.ga = 0; server = "p"; wonLast = null; for (const w of ["p", "a"]) HUM[w].heat = 0;
   applyStage(); played = mode + "/" + diff + "/" + stage; if (mode === "duo") { ai.x = 0; ai.y = CL + 0.5; } if (window.newMatch) newMatch(); startMatchNames();
-  $("stageLine").textContent = mode === "duo" ? "الفوز بـ " + gamesToWin() + " أشواط" : "المرحلة " + (stage + 1) + " من " + STAGES.length + " · الفوز بـ " + gamesToWin() + " أشواط";
+  $("stageLine").textContent = (mode === "duo" ? "" : "المرحلة " + (stage + 1) + " من " + STAGES.length + " · ") + toWin();
   VO.stop(); VO.say("start", { must: true }); startServe();
 }
 
