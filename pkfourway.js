@@ -2,7 +2,7 @@
 export default P => {
   const T = () => performance.now(), WC = ["#57d16b", "#ff9a3d", "#5cc4ff", "#ee6a3a", "#9a6cff"], WN = ["الواحة", "السوق", "الثلج", "القلعة", "الأحلام"], DN = ["فوق", "يمين", "تحت", "يسار"]; let root = null, dirs = [], map = null, view = "", down = {}, beat = 0, shown = 0, tab = -1;
   if (!document.getElementById("fpcss")) document.head.insertAdjacentHTML("beforeend", `<style id="fpcss">
-  .fp{position:absolute;inset:0;overflow:hidden;--k:var(--p);background:color-mix(in srgb,var(--me) 60%,#fff4e4)}
+  .fp{position:absolute;inset:0;overflow:hidden;--k:var(--p);background:linear-gradient(#fff4e466,#fff4e466),var(--me)}
   .fp .pad{position:absolute;left:calc(var(--k)*3);right:calc(var(--k)*3);top:calc(var(--k)*16);bottom:calc(var(--k)*21)}
   .fp .ar{position:absolute;background:var(--me);border:calc(var(--k)*1.600) solid #2b1206;border-radius:calc(var(--k)*9);box-shadow:0 calc(var(--k)*2.600) 0 #2b1206;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;transition:transform .05s}
   .fp .ar svg{width:min(70%,calc(var(--k)*66));height:72%;transform:rotate(var(--r));transition:transform .08s;overflow:visible}.fp .ar b{font:400 calc(var(--k)*12)/1 var(--display);color:#fff4e4;-webkit-text-stroke:calc(var(--k)*2.400) #2b1206;paint-order:stroke fill}

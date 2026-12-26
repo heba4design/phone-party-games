@@ -1,6 +1,6 @@
 // What is seen of the car race: the cameras, the display over the picture, the loop. The rules are in carsplay.js, the 3D world in cars3d.js.
-import { createRace } from "./cars3d.js?v=1798248427";
-import { pacer } from "./toon3d.js?v=1798248427";
+import { createRace } from "./cars3d.js?v=1798251014";
+import { pacer } from "./toon3d.js?v=1798251014";
 const TAU = Math.PI * 2, soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, FONT = "Lalezar, Changa, 'Segoe UI', sans-serif", STEPS = 20;
 let W = 1, H = 1, HD = 1, g = null, V = null, clock = 0, mini = null, flash = 0, joy = 0, wonAt = 0, warmed = ""; const CAM = new Map(), pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.25), set: q => race.size(W, H, q), easy: n => race.easy(n) });
 

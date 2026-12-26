@@ -1,6 +1,11 @@
 // The players' faces: twelve characters to choose from, drawn as stickers (SVG). Used on the TV and on the phones.
 // The 3D figures (stage3d.js) are built from the same list, so a player looks the same everywhere.
 "use strict";
+// iPhones before iOS 16 and the browsers of TVs up to 2023 cannot draw a box with round corners by themselves
+for (const C of [window.CanvasRenderingContext2D, window.OffscreenCanvasRenderingContext2D, window.Path2D]) if (C && !C.prototype.roundRect) C.prototype.roundRect = function (x, y, w, h, r) {
+  if (w < 0) { x += w; w = -w; } if (h < 0) { y += h; h = -h; } r = Math.min(Math.abs(+r || 0), w / 2, h / 2);
+  this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
+};
 const Faces = (() => {
   const INK = "#2b1206";
   // skin, hair colour, kind of head: the same words are understood by stage3d.js
