@@ -6,26 +6,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ألعاب الجوال — الرئيسية</title>
 <meta name="description" content="ألعاب جماعية: الشاشة على التلفزيون أو الكمبيوتر، والتحكم بجوالاتكم.">
-<link rel="stylesheet" href="theme.css?v=1798227881">
+<link rel="stylesheet" href="theme.css?v=1798248427">
 <style>
   /* Everything is measured in --u, a hundredth of the width of a 16:9 picture: the page looks the same on a laptop and on a big TV, and never needs scrolling there. */
   :root { --u: min(1vw, 1.7778vh); }
   html, body { margin: 0; height: 100%; color: var(--ink); background: var(--orange); font-family: var(--text); }
-  body { background: none; overflow: hidden; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; }
+  body { background: none; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
   .bg { position: fixed; inset: -260px -310px; background: var(--pat-orange); animation: drift 60s linear infinite; z-index: -1; }
   @keyframes drift { to { transform: translate(300px, 250px); } }
   a { color: inherit; text-decoration: none; }
 
   /* the wall: a TV with the game that is chosen, and a phone with the code */
   main { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u) * 22.4); gap: calc(var(--u) * 2.8); padding: calc(var(--u) * 1.5) calc(var(--u) * 3) 0; width: 100%; max-width: calc(var(--u) * 122); margin: 0 auto; box-sizing: border-box; min-height: 0; }
-  .tv { position: relative; display: flex; flex-direction: column; min-height: 0; background: var(--ink); border-radius: calc(var(--u) * 2.6); padding: calc(var(--u) * .95); margin-bottom: calc(var(--u) * 1.3); }
-  .tv::before, .tv::after { content: ""; position: absolute; top: calc(100% - 2px); width: calc(var(--u) * 5); height: calc(var(--u) * 1.3 + 3px); background: var(--ink); } .tv::before { right: 14%; border-radius: 0 0 0 calc(var(--u) * 1.2); } .tv::after { left: 14%; border-radius: 0 0 calc(var(--u) * 1.2) 0; }
+  .wall { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+  .tv { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 0; background: var(--ink); border-radius: calc(var(--u) * 2.6); padding: calc(var(--u) * .95); }
+  .tv::before, .tv::after { content: ""; position: absolute; top: calc(100% - 2px); width: calc(var(--u) * 3.6); height: calc(var(--u) * 4.3 + 4px); background: var(--ink); } .tv::before { right: 3%; } .tv::after { left: 3%; }
   .view { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: calc(var(--u) * 1.8); background: #000; }
   .view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .5s; } .view img.on { opacity: 1; animation: near 10s ease-out both; }
   @keyframes near { from { transform: scale(1); } to { transform: scale(1.07); } }
   .bar { display: flex; align-items: center; gap: calc(var(--u) * 2.4); color: var(--cream); padding: calc(var(--u) * .9) calc(var(--u) * 1.6) calc(var(--u) * .35); }
   .bar h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: calc(var(--u) * 4.3); line-height: 1; color: var(--amber); white-space: nowrap; padding-top: .1em; }
-  #gN { display: flex; align-items: center; gap: .35em; margin-top: calc(var(--u) * .1); font-size: calc(var(--u) * 1.45); font-weight: 700; line-height: 1.3; color: #ffd9ad; } #gN .ln { stroke-width: 4; font-size: 1.25em; }
+  #gN { position: absolute; top: calc(var(--u) * 1); left: calc(var(--u) * 1); display: flex; align-items: center; gap: .35em; padding: .22em .8em; border-radius: 99px; background: var(--ink); color: var(--cream); font-size: calc(var(--u) * 1.7); font-weight: 700; line-height: 1.5; } #gN .ln { stroke-width: 4; font-size: 1.25em; }
   .bar p { flex: 1; margin: 0; font-size: calc(var(--u) * 1.85); font-weight: 700; line-height: 1.4; text-wrap: balance; }
   #play { font-family: var(--display); font-size: calc(var(--u) * 3.2); line-height: 1; color: var(--ink); background: var(--orange); border-radius: calc(var(--u) * 1.3); padding: .42em 1.05em .3em; margin-bottom: calc(var(--u) * .5); box-shadow: 0 calc(var(--u) * .55) 0 var(--edge); transition: transform .1s, box-shadow .1s, background .1s; }
   #play:hover, #play:focus-visible { background: var(--amber); } #play:active { transform: translateY(calc(var(--u) * .45)); box-shadow: 0 1px 0 var(--edge); }
@@ -47,15 +48,24 @@
   .phone.many #qr { width: calc(var(--u) * 14.8); height: calc(var(--u) * 14.8); }
   #who b { display: inline-flex; align-items: center; background: var(--ink); color: #fff; border-radius: 99px; padding: .12em .75em; font-weight: 700; animation: pop .45s cubic-bezier(.2, 1.7, .4, 1); } #who b::before { content: ""; width: .6em; height: .6em; border-radius: 50%; background: #69db7c; margin-inline-end: .4em; }
 
-  /* the shelf with all games */
+  /* what kind of game: labels that stand on the shelf, under the TV */
+  #kinds { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: calc(var(--u) * .7); height: calc(var(--u) * 4.3); padding: 0 calc(var(--u) * 7); }
+  #kinds button { font: 400 calc(var(--u) * 1.95)/1 var(--display); color: var(--cream); background: var(--ink); border: 0; border-radius: calc(var(--u) * 1.1) calc(var(--u) * 1.1) 0 0; padding: .6em 1em .4em; white-space: nowrap; cursor: pointer; transition: font-size .16s, background .16s; }
+  #kinds button:hover { color: var(--amber); } #kinds button.on { background: var(--amber); color: var(--ink); font-size: calc(var(--u) * 2.3); } #kinds button:focus-visible { outline: calc(var(--u) * .35) solid var(--cream); outline-offset: calc(var(--u) * -.55); }
+
+  /* the shelf with all games: one row that slides */
   #shelf { position: relative; border-top: calc(var(--u) * .85) solid var(--ink); background: var(--edge); }
-  #shelf > div { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: calc(var(--u) * 1.1); width: 100%; max-width: calc(var(--u) * 122); margin: 0 auto; box-sizing: border-box; padding: calc(var(--u) * 1.15) calc(var(--u) * 3) calc(var(--u) * 1.1); }
-  .tile { position: relative; display: block; background: var(--cream); border-radius: calc(var(--u) * 1.2); overflow: hidden; outline: 0 solid var(--amber); transition: transform .18s, outline-width .18s; }
+  #row { display: grid; grid-auto-flow: column; grid-auto-columns: calc(var(--u) * 10.75); justify-content: safe center; gap: calc(var(--u) * 1.1); box-sizing: border-box; padding: calc(var(--u) * 1.75) calc(var(--u) * 3) calc(var(--u) * 1.15); overflow-x: auto; overflow-y: hidden; scrollbar-width: none; overscroll-behavior-x: contain; } #row::-webkit-scrollbar { display: none; }
+  #row.all { justify-content: start; }
+  .tile { position: relative; display: block; background: var(--cream); border-radius: calc(var(--u) * 1.2); overflow: hidden; outline: 0 solid var(--amber); transition: transform .18s, outline-width .18s; } .tile[hidden] { display: none; }
   .tile img { display: block; width: 100%; height: calc(var(--u) * 6.4); object-fit: cover; object-position: 50% var(--y, 50%); background: #000; }
   .tile b { display: block; text-align: center; font-family: var(--display); font-weight: 400; font-size: calc(var(--u) * 1.7); line-height: 1; padding: .5em .2em .36em; white-space: nowrap; }
-  .tile.on { transform: translateY(calc(var(--u) * -.75)) scale(1.06); outline-width: calc(var(--u) * .5); z-index: 2; }
+  .tile.on { transform: translateY(calc(var(--u) * -.6)) scale(1.06); outline-width: calc(var(--u) * .5); z-index: 2; }
   .tile:active { transform: scale(.98); }
-  .new { position: absolute; top: .4em; inset-inline-end: .4em; background: var(--red); color: #fff; font-family: var(--display); font-size: calc(var(--u) * 1.35); line-height: 1; padding: .35em .55em .22em; border-radius: .5em; }
+  .new { position: absolute; top: .4em; inset-inline-end: .4em; background: var(--red); color: #fff; font-family: var(--display); font-size: calc(var(--u) * 1.35); line-height: 1; padding: .35em .55em .22em; border-radius: .5em; } .tried .new { display: none; }
+  .deal .tile { animation: deal .34s cubic-bezier(.2, 1.5, .4, 1) backwards; animation-delay: calc(var(--i, 0) * 28ms); } @keyframes deal { from { transform: translateY(calc(var(--u) * 3)) scale(.8); opacity: 0; } }
+  .step { position: absolute; top: 50%; width: calc(var(--u) * 4.6); height: calc(var(--u) * 4.6); margin-top: calc(var(--u) * -2.5); padding: 0; border: calc(var(--u) * .4) solid var(--ink); border-radius: 50%; background: var(--amber); color: var(--ink); z-index: 4; cursor: pointer; display: grid; place-items: center; box-shadow: 0 calc(var(--u) * .4) 0 var(--ink); transition: transform .1s, box-shadow .1s, opacity .2s; }
+  .step svg { width: 56%; height: 56%; fill: none; stroke: currentColor; stroke-width: 8; stroke-linecap: round; stroke-linejoin: round; } .step:active { transform: translateY(calc(var(--u) * .35)); box-shadow: 0 0 0 var(--ink); } .step[hidden] { display: grid; opacity: 0; pointer-events: none; } #back { right: calc(var(--u) * .7); } #more { left: calc(var(--u) * .7); }
 
   footer { background: var(--ink); color: #fff; }
   footer > div { max-width: calc(var(--u) * 122); margin: 0 auto; padding: calc(var(--u) * .5) calc(var(--u) * 3); box-sizing: border-box; display: flex; align-items: center; gap: 0 calc(var(--u) * 1.8); flex-wrap: wrap; font-size: max(14px, calc(var(--u) * 1.35)); font-weight: 700; line-height: 1.6; }
@@ -69,19 +79,23 @@
     main { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--u) * 2); } .side { order: -1; } h1 { margin: 0 0 calc(var(--u) * 1.6); font-size: calc(var(--u) * 7); } .view { flex: none; height: calc(var(--u) * 27); }
     .bar { flex-wrap: wrap; gap: calc(var(--u) * 1) calc(var(--u) * 2); } .bar p { font-size: max(15px, calc(var(--u) * 1.75)); flex: 1 0 40%; } #play { flex: 1 0 100%; text-align: center; box-sizing: border-box; }
     .phone { width: calc(var(--u) * 28); } #qr { width: calc(var(--u) * 24); height: calc(var(--u) * 24); } #who, #url + div { font-size: max(14px, calc(var(--u) * 1.4)) !important; } #url { font-size: max(12px, var(--u)); }
-    #shelf > div { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 1.6); } .tile img { height: calc(var(--u) * 10); } .tile b { font-size: max(15px, calc(var(--u) * 2.3)); }
+    .wall { display: block; } .tv::before, .tv::after, .step { display: none !important; } #kinds { height: auto; flex-wrap: wrap; padding: calc(var(--u) * 1.6) 0; gap: calc(var(--u) * 1); } #kinds button, #kinds button.on { font-size: max(16px, calc(var(--u) * 2.3)); border-radius: 12px; } #gN { font-size: max(14px, calc(var(--u) * 1.6)); }
+    #row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--u) * 1.6); } .tile img { height: calc(var(--u) * 10); } .tile b { font-size: max(15px, calc(var(--u) * 2.3)); }
   }
-  @media (max-width: 480px) { #shelf > div { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile img { height: 24vw; } .tile b { font-size: 20px; } .bar h2 { font-size: 34px; } #play { font-size: 28px; } }
+  @media (max-width: 480px) { #row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile img { height: 24vw; } .tile b { font-size: 20px; } .bar h2 { font-size: 34px; } #play { font-size: 28px; } }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 <div class="bg"></div>
 <main>
+  <div class="wall">
   <section class="tv" aria-live="off">
-    <div class="view" id="view"><img alt=""><img alt=""><div id="cheer"><b></b><span></span></div></div>
-    <div class="bar"><div><h2 id="gName"></h2><span id="gN"></span></div><p id="gLine"></p><a id="play" href="cars.html?v=1798227881">العب</a></div>
+    <div class="view" id="view"><img alt=""><img alt=""><span id="gN"></span><div id="cheer"><b></b><span></span></div></div>
+    <div class="bar"><h2 id="gName"></h2><p id="gLine"></p><a id="play" href="cars.html?v=1798248427">العب</a></div>
   </section>
+  <div id="kinds" role="group" aria-label="أنواع الألعاب"><button type="button" data-k="">الكل</button><button type="button" data-k="move">حركة ورياضة</button><button type="button" data-k="race">سباق ومغامرة</button><button type="button" data-k="team">تعاون</button><button type="button" data-k="think">تفكير وكلام</button></div>
+  </div>
   <div class="side">
     <h1>ألعاب الجوال</h1>
     <div class="phone"><div>
@@ -92,15 +106,37 @@
     </div></div>
   </div>
 </main>
-<nav id="shelf" aria-label="الألعاب"><div>
-  <a class="tile" href="screen.html?v=1798227881" data-g="archery" data-pic="screen" data-y="62%" data-n="1–6" data-line="صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق."><img src="cardscreen.webp" alt=""><b>رماية الأسهم</b></a>
-  <a class="tile" href="munch.html?v=1798227881" data-g="munch" data-pic="munch" data-y="45%" data-n="1–6" data-line="اسرقوا واهربوا من الوحوش بعوالم تتغيّر."><img src="cardmunch.webp" alt=""><b>كُل واهرب</b></a>
-  <a class="tile" href="cars.html?v=1798227881" data-g="cars" data-pic="cars" data-y="60%" data-n="1–2" data-line="سوقوا بالمقبض: لفّوا وفحّطوا وتسابقوا."><img src="cardcars.webp" alt=""><b>سباق السيارات</b></a>
-  <a class="tile" href="cook.html?v=1798227881" data-g="cook" data-pic="cook" data-y="38%" data-n="1–4" data-line="اطبخوا ونادوا الزباين، واخطفوهم من الجار!"><img src="cardcook.webp" alt=""><b>اخطف الزبون</b></a>
-  <a class="tile" href="tennis.html?v=1798227881" data-g="tennis" data-pic="tennis" data-y="70%" data-n="1–2" data-line="الجوال مضرب بيدك، والضربة على قد حركتك."><img src="cardtennis.webp" alt=""><b>تنس الحركة</b></a>
-  <a class="tile" href="directions.html?v=1798227881" data-g="directions" data-pic="directions" data-y="30%" data-n="1–6" data-line="حرّكوا الجوال بسرعة باتجاه السهم."><img src="carddirections.webp" alt=""><b>لعبة الاتجاهات</b></a>
-  <a class="tile" href="slice.html?v=1798227881" data-g="slice" data-pic="slice" data-y="50%" data-n="1–2" data-line="قصّوا الشكل بالليزر وانتبهوا من المخلوق."><img src="cardslice.webp" alt=""><b>قصّ ولا تلمسه</b></a>
-  <a class="tile" href="runner.html?v=1798227881" data-g="runner" data-pic="runner" data-y="45%" data-n="1–4" data-line="قفز وانزلاق ولفّات 360 بسبع عوالم."><img src="cardrunner.webp" alt=""><b>سباق النيون</b></a>
+<nav id="shelf" aria-label="الألعاب">
+<button type="button" class="step" id="back" aria-label="اللي قبل" tabindex="-1" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M18 8l16 16-16 16"/></svg></button><button type="button" class="step" id="more" aria-label="اللي بعد" tabindex="-1" hidden><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M30 8L14 24l16 16"/></svg></button>
+<div id="row">
+  <a class="tile" href="fish.html?v=1798248427" data-k="move" data-g="fish" data-pic="fish" data-y="42%" data-n="1–4" data-line="ارموا الصنارة، وأول ما تعض السمكة اسحبوا!"><img src="cardfish.webp" alt=""><b>ارمِ الصنارة</b><span class="new">جديدة</span></a>
+  <a class="tile" href="screen.html?v=1798248427" data-k="move" data-g="archery" data-pic="screen" data-y="62%" data-n="1–6" data-line="صوّبوا بالجوال واضغطوا الزر الكبير للإطلاق."><img src="cardscreen.webp" alt=""><b>رماية الأسهم</b></a>
+  <a class="tile" href="diff.html?v=1798248427" data-k="think" data-g="diff" data-pic="diff" data-y="30%" data-n="1–8" data-line="وجّهوا الجوال ودوّروا الفرق بين الصورتين."><img src="carddiff.webp" alt=""><b>أوجد الاختلافات</b><span class="new">جديدة</span></a>
+  <a class="tile" href="munch.html?v=1798248427" data-k="race" data-g="munch" data-pic="munch" data-y="45%" data-n="1–6" data-line="اسرقوا واهربوا من الوحوش بعوالم تتغيّر."><img src="cardmunch.webp" alt=""><b>كُل واهرب</b></a>
+  <a class="tile" href="box.html?v=1798248427" data-k="move" data-g="box" data-pic="box" data-y="50%" data-n="1–8" data-line="الجوال قفاز: الكموا وميلوا وصدّوا."><img src="cardbox.webp" alt=""><b>ملاكمة الهوا</b><span class="new">جديدة</span></a>
+  <a class="tile" href="cars.html?v=1798248427" data-k="race" data-g="cars" data-pic="cars" data-y="60%" data-n="1–2" data-line="سوقوا بالمقبض: لفّوا وفحّطوا وتسابقوا."><img src="cardcars.webp" alt=""><b>سباق السيارات</b></a>
+  <a class="tile" href="fourway.html?v=1798248427" data-k="team" data-g="fourway" data-pic="fourway" data-y="45%" data-n="1–8" data-line="اتجاه واحد لكل جوال، وأربعين مرحلة سوا."><img src="cardfourway.webp" alt=""><b>متاهة الأربعة</b><span class="new">جديدة</span></a>
+  <a class="tile" href="sketch.html?v=1798248427" data-k="think" data-g="sketch" data-pic="sketch" data-y="45%" data-n="3–8" data-line="ارسموا بالجوال، والباقين يخمّنون."><img src="cardsketch.webp" alt=""><b>ارسمها لي</b><span class="new">جديدة</span></a>
+  <a class="tile" href="goal.html?v=1798248427" data-k="move" data-g="goal" data-pic="goal" data-y="20%" data-n="1–8" data-line="سدّدوا بإصبعكم، والحارس يصد بجواله."><img src="cardgoal.webp" alt=""><b>ضربة جزاء</b><span class="new">جديدة</span></a>
+  <a class="tile" href="cook.html?v=1798248427" data-k="race" data-g="cook" data-pic="cook" data-y="38%" data-n="1–4" data-line="اطبخوا ونادوا الزباين، واخطفوهم من الجار!"><img src="cardcook.webp" alt=""><b>اخطف الزبون</b></a>
+  <a class="tile" href="tower.html?v=1798248427" data-k="team" data-g="tower" data-pic="tower" data-y="8%" data-n="1–4" data-line="نزّلوا الغرف فوق بعض وثبّتوا البرج."><img loading="lazy" src="cardtower.webp" alt=""><b>ابنوا البرج</b><span class="new">جديدة</span></a>
+  <a class="tile" href="tennis.html?v=1798248427" data-k="move" data-g="tennis" data-pic="tennis" data-y="70%" data-n="1–2" data-line="الجوال مضرب بيدك، والضربة على قد حركتك."><img loading="lazy" src="cardtennis.webp" alt=""><b>تنس الحركة</b></a>
+  <a class="tile" href="pearl.html?v=1798248427" data-k="race" data-g="pearl" data-pic="pearl" data-y="50%" data-n="1–4" data-line="اسبحوا ولمّوا اللؤلؤ قبل ما يخلص النفَس."><img loading="lazy" src="cardpearl.webp" alt=""><b>غوص اللؤلؤ</b><span class="new">جديدة</span></a>
+  <a class="tile" href="spy.html?v=1798248427" data-k="think" data-g="spy" data-pic="spy" data-y="60%" data-n="4–8" data-line="كلكم تعرفون السر إلا واحد. اكشفوه!"><img loading="lazy" src="cardspy.webp" alt=""><b>الدخيل</b><span class="new">جديدة</span></a>
+  <a class="tile" href="bowl.html?v=1798248427" data-k="move" data-g="bowl" data-pic="bowl" data-y="55%" data-n="1–4" data-line="مرجحوا يدكم ودحرجوا الكورة على القوارير."><img loading="lazy" src="cardbowl.webp" alt=""><b>دحرجها</b><span class="new">جديدة</span></a>
+  <a class="tile" href="directions.html?v=1798248427" data-k="move" data-g="directions" data-pic="directions" data-y="30%" data-n="1–6" data-line="حرّكوا الجوال بسرعة باتجاه السهم."><img loading="lazy" src="carddirections.webp" alt=""><b>لعبة الاتجاهات</b></a>
+  <a class="tile" href="odd.html?v=1798248427" data-k="think" data-g="odd" data-pic="odd" data-y="28%" data-n="1–8" data-line="صورة لشي غريب أو قديم، وش فايدته؟"><img loading="lazy" src="cardodd.webp" alt=""><b>خمّن فايدة الشي</b><span class="new">جديدة</span></a>
+  <a class="tile" href="row.html?v=1798248427" data-k="team" data-g="row" data-pic="row" data-y="50%" data-n="1–8" data-line="كل جوال مجداف: جدّفوا بنفس اللحظة."><img loading="lazy" src="cardrow.webp" alt=""><b>جدّفوا مع بعض</b><span class="new">جديدة</span></a>
+  <a class="tile" href="slice.html?v=1798248427" data-k="move" data-g="slice" data-pic="slice" data-y="50%" data-n="1–2" data-line="قصّوا الشكل بالليزر وانتبهوا من المخلوق."><img loading="lazy" src="cardslice.webp" alt=""><b>قصّ ولا تلمسه</b></a>
+  <a class="tile" href="snap.html?v=1798248427" data-k="think" data-g="snap" data-pic="snap" data-y="55%" data-n="2–6" data-line="الروبوت يطلب أشياء من البيت، صوّروها أول."><img loading="lazy" src="cardsnap.webp" alt=""><b>دوّر عليه</b><span class="new">جديدة</span></a>
+  <a class="tile" href="tray.html?v=1798248427" data-k="move" data-g="tray" data-pic="tray" data-y="50%" data-n="1–4" data-line="الجوال صينية شاهي: امشوا ولا تكبّون شي."><img loading="lazy" src="cardtray.webp" alt=""><b>شيل الصينية</b><span class="new">جديدة</span></a>
+  <a class="tile" href="runner.html?v=1798248427" data-k="race" data-g="runner" data-pic="runner" data-y="45%" data-n="1–4" data-line="قفز وانزلاق ولفّات 360 بسبع عوالم."><img loading="lazy" src="cardrunner.webp" alt=""><b>سباق النيون</b></a>
+  <a class="tile" href="buzz.html?v=1798248427" data-k="think" data-g="buzz" data-pic="buzz" data-y="50%" data-n="2–8" data-line="أسئلة سريعة، والأسرع على الجرس يجاوب."><img loading="lazy" src="cardbuzz.webp" alt=""><b>اضغط أول</b><span class="new">جديدة</span></a>
+  <a class="tile" href="balloon.html?v=1798248427" data-k="move" data-g="balloon" data-pic="balloon" data-y="35%" data-n="1–4" data-line="انفخوا على المايك، بس لا تفجّرونه!"><img loading="lazy" src="cardballoon.webp" alt=""><b>انفخ البالون</b><span class="new">جديدة</span></a>
+  <a class="tile" href="bid.html?v=1798248427" data-k="think" data-g="bid" data-pic="bid" data-y="50%" data-n="3–6" data-line="زايدوا على الكنوز وانتبهوا من المقلّد!"><img loading="lazy" src="cardbid.webp" alt=""><b>المزاد</b><span class="new">جديدة</span></a>
+  <a class="tile" href="bridge.html?v=1798248427" data-k="team" data-g="bridge" data-pic="bridge" data-y="45%" data-n="2–8" data-line="الأمر عندكم والزر عند غيركم، صارخوا!"><img loading="lazy" src="cardbridge.webp" alt=""><b>غرفة القيادة</b><span class="new">جديدة</span></a>
+  <a class="tile" href="quick.html?v=1798248427" data-k="move" data-g="quick" data-pic="quick" data-y="45%" data-n="2–8" data-line="ثبّتوا الجوال، وأول ما تطلع الإشارة ارفعوه!"><img loading="lazy" src="cardquick.webp" alt=""><b>مين أسرع؟</b><span class="new">جديدة</span></a>
+  <a class="tile" href="hush.html?v=1798248427" data-k="think" data-g="hush" data-pic="hush" data-y="55%" data-n="4–8" data-line="وصّفوا الكلمة بدون الكلمات الممنوعة."><img loading="lazy" src="cardhush.webp" alt=""><b>لا تقولها!</b><span class="new">جديدة</span></a>
   
 </div></nav>
 <footer><div>
@@ -108,8 +144,8 @@
   <span>هبه عبد الله</span>
   <a href="tel:+966557741080"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M15 6l6 10-5 5c2 5 6 9 11 11l5-5 10 6c0 6-4 9-9 9C18 42 6 30 6 15c0-5 3-9 9-9z"/></svg><bdi dir="ltr">+966557741080</bdi></a>
 </div></footer>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798227881";</script>
-<script src="net.js?v=1798227881"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798248427";</script>
+<script src="net.js?v=1798248427"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
 "use strict";
@@ -119,30 +155,53 @@ const PEOPLE = '<svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle c
 setInterval(() => send({ t: "game", game: "home" }), 1000); send({ t: "game", game: "home" });
 
 // ------------------------------------------------------------------ the TV shows one game; the shelf chooses which
-const tiles = [...document.querySelectorAll(".tile")], pics = [...$("view").querySelectorAll("img")]; let cur = -1, front = 0, holdUntil = 0, leaving = false;
+const tiles = [...document.querySelectorAll(".tile")], pics = [...$("view").querySelectorAll("img")], row = $("row"), kinds = [...$("kinds").children]; let cur = -1, front = 0, holdUntil = 0, leaving = false, kind = "";
 const hold = () => { holdUntil = performance.now() + 25000; }, again = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
-function show(i) {
-  i = (i + tiles.length) % tiles.length; if (i === cur) return; cur = i; const t = tiles[i], d = t.dataset; tiles.forEach(q => q.classList.toggle("on", q === t));
-  front = 1 - front; const a = pics[front], b = pics[1 - front], src = "scene" + d.pic + ".webp"; a.style.objectPosition = "50% " + d.y; a.onload = () => { if (tiles[cur] !== t) return; a.classList.add("on"); b.classList.remove("on"); }; a.classList.remove("on"); a.src = src; if (a.complete && a.naturalWidth) a.onload();
+const keep = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)) || {}; localStorage.setItem(k, JSON.stringify(v)); } catch (_) { return {}; } };
+const open_ = () => tiles.filter(t => !t.hidden), scene = t => "scene" + t.dataset.pic + ".webp", have = new Set(), fetchSoon = t => { if (t && !have.has(t)) { have.add(t); new Image().src = scene(t); } };
+const middle = (t, how = "smooth") => { const a = row.getBoundingClientRect(), b = t.getBoundingClientRect(); row.scrollBy({ left: (b.left + b.right - a.left - a.right) / 2, behavior: how }); };
+const ends = () => { const s = Math.abs(row.scrollLeft), most = row.scrollWidth - row.clientWidth; $("back").hidden = s < 12; $("more").hidden = s > most - 12; };
+function show(i, move) {
+  i = (i + tiles.length) % tiles.length; const t = tiles[i], d = t.dataset; if (move) middle(t); if (i === cur) return; cur = i; tiles.forEach(q => q.classList.toggle("on", q === t));
+  front = 1 - front; const a = pics[front], b = pics[1 - front]; a.style.objectPosition = "50% " + d.y; a.onload = () => { if (tiles[cur] !== t) return; a.classList.add("on"); b.classList.remove("on"); }; a.classList.remove("on"); a.src = scene(t); have.add(t); if (a.complete && a.naturalWidth) a.onload();
   $("gName").textContent = t.querySelector("b").textContent; $("gLine").textContent = d.line; $("gN").innerHTML = PEOPLE + '<bdi dir="ltr">' + d.n + "</bdi> لاعبين"; $("play").href = t.href; again($("gName"), "swap"); again($("gLine"), "swap");
+  const L = open_(), k = L.indexOf(t); if (loaded) [1, 2, -1].forEach(o => fetchSoon(L[(k + o + L.length) % L.length]));      // so that the next one is there at once
+}
+const step = d => { const L = open_(); show(tiles.indexOf(L[(L.indexOf(tiles[cur]) + d + L.length) % L.length]), true); };
+function choose(k, quiet) {                                                      // one kind of game, or all of them
+  kind = kinds.some(b => b.dataset.k === k) ? k : ""; kinds.forEach(b => { b.classList.toggle("on", b.dataset.k === kind); b.setAttribute("aria-pressed", b.dataset.k === kind); }); let n = 0;
+  tiles.forEach(t => { t.hidden = !!kind && t.dataset.k !== kind; if (!t.hidden) t.style.setProperty("--i", Math.min(n++, 9)); }); row.classList.toggle("all", !kind); if (!quiet) again(row, "deal");
+  if (cur < 0 || tiles[cur].hidden) { row.scrollLeft = 0; show(tiles.indexOf(open_()[0])); } else middle(tiles[cur], "auto"); ends();
 }
 function open(t, who) {
-  if (leaving) return; leaving = true; show(tiles.indexOf(t)); send({ t: "open", game: t.dataset.g });
+  if (leaving) return; leaving = true; if (t.hidden) choose("", true); show(tiles.indexOf(t), true); send({ t: "open", game: t.dataset.g });
+  const tried = keep("homeTried"); tried[t.dataset.g] = 1; keep("homeTried", tried); keep("homeLast", { g: t.dataset.g, k: kind });
   if (who) { $("cheer").innerHTML = "<b>" + esc(t.querySelector("b").textContent) + "</b><span>اختيار " + esc(who) + "</span>"; $("cheer").classList.add("on"); }
   setTimeout(() => { location.href = t.href; }, who ? 1100 : 140);
 }
 tiles.forEach((t, i) => {
-  t.addEventListener("pointerenter", () => { hold(); show(i); }); t.addEventListener("focus", () => { hold(); show(i); });
+  t.addEventListener("focus", () => { hold(); show(i, t.matches(":focus-visible")); });
   t.addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); open(t); });
 });
+kinds.forEach(b => b.addEventListener("click", () => { hold(); choose(b.dataset.k); }));
 $("play").addEventListener("click", e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return; e.preventDefault(); open(tiles[cur]); });
-addEventListener("pointermove", hold); addEventListener("pageshow", e => { if (e.persisted) { leaving = false; $("cheer").classList.remove("on"); } });
-addEventListener("keydown", e => {
-  const step = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (step) { e.preventDefault(); hold(); show(cur + step); tiles[cur].focus({ preventScroll: true }); }
-  else if (e.key === "Enter" && (document.activeElement === document.body || !document.activeElement)) open(tiles[cur]);
+$("back").onclick = () => { hold(); row.scrollBy({ left: row.clientWidth * .7, behavior: "smooth" }); }; $("more").onclick = () => { hold(); row.scrollBy({ left: -row.clientWidth * .7, behavior: "smooth" }); };
+row.addEventListener("scroll", ends, { passive: true }); addEventListener("resize", ends); row.addEventListener("wheel", e => { if (row.scrollWidth <= row.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return; e.preventDefault(); hold(); row.scrollBy({ left: -e.deltaY }); }, { passive: false });
+// the mouse chooses only when it really moves: the shelf also slides along under one that lies still
+let mx = -1, my = -1; addEventListener("pointermove", e => { if (e.clientX === mx && e.clientY === my) return; const first = mx < 0; mx = e.clientX; my = e.clientY; if (first) return; hold(); const t = e.pointerType !== "touch" && e.target.closest && e.target.closest(".tile"); if (t) show(tiles.indexOf(t)); });
+addEventListener("pageshow", e => { if (e.persisted) { leaving = false; $("cheer").classList.remove("on"); } });
+addEventListener("keydown", e => {                                               // arrows: along the shelf, up to the kinds of games and down again
+  const at = document.activeElement, d = { ArrowLeft: 1, ArrowRight: -1 }[e.key], onKinds = kinds.includes(at);
+  if (d && onKinds) { e.preventDefault(); hold(); const b = kinds[(kinds.indexOf(at) + d + kinds.length) % kinds.length]; b.focus(); choose(b.dataset.k); }
+  else if (d) { e.preventDefault(); hold(); step(d); tiles[cur].focus({ preventScroll: true }); }
+  else if (e.key === "ArrowUp" && !onKinds) { e.preventDefault(); hold(); kinds.find(b => b.dataset.k === kind).focus(); }
+  else if (e.key === "ArrowDown" && at !== $("play")) { e.preventDefault(); hold(); tiles[cur].focus({ preventScroll: true }); middle(tiles[cur]); }
+  else if (e.key === "Enter" && (at === document.body || !at)) open(tiles[cur]);
 });
-show(0); setInterval(() => { if (performance.now() > holdUntil && !leaving && !document.hidden) show(cur + 1); }, 7000);
-addEventListener("load", () => tiles.forEach(t => { new Image().src = "scene" + t.dataset.pic + ".webp"; }));      // so that the next one is there at once
+let loaded = false; const last = keep("homeLast"), was = tiles.findIndex(t => t.dataset.g === last.g); { const tried = keep("homeTried"); tiles.forEach(t => t.classList.toggle("tried", !!tried[t.dataset.g])); }
+if (was >= 0) show(was); choose(last.k || "", true);
+setInterval(() => { if (performance.now() > holdUntil && !leaving && !document.hidden) step(1); }, 7000);
+addEventListener("load", () => { loaded = true; const L = open_(), k = L.indexOf(tiles[cur]); [1, 2, -1].forEach(o => fetchSoon(L[(k + o + L.length) % L.length])); if (was >= 0) middle(tiles[cur], "auto"); ends(); });
 
 // ------------------------------------------------------------------ the phones around: who is here, and what they choose
 const seen = new Map(); let shown = "";

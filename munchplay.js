@@ -29,8 +29,8 @@ let M = null, WD = WORLDS[0], worlds = [], layouts = {}, foes = [], things = [],
 let freeze = 0, gt = 0, over = true, countdownEnd = 0, lastSec = -1, crownOf = null, crownAt = 0, shakeT = 0, beatIn = 0, beatN = 0, final = null;
 const see = (w, ...a) => window.VIEW && VIEW[w] && VIEW[w](...a);
 const K = makeKit({
-  game: "munch", from: "stick", max: 6, colors: ["#ff4fa3", "#35c8ff", "#ffd43b", "#51cf66", "#ff922b", "#c48bff"], store: "munchOpts3", home: window.NET_ROLE ? "home.html" : "home.html?v=1798227881",
-  phoneUrl: info => (info.url.replace("phone.html", "stick.html") + "&v=1798227881"),
+  game: "munch", from: "stick", max: 6, colors: ["#ff4fa3", "#35c8ff", "#ffd43b", "#51cf66", "#ff922b", "#c48bff"], store: "munchOpts3", home: window.NET_ROLE ? "home.html" : "home.html?v=1798248427",
+  phoneUrl: info => (info.url.replace("phone.html", "stick.html") + "&v=1798248427"),
   defaults: { level: "easy", stages: 5, fun: "many" },
   opts: [
     { k: "level", label: "الوحوش", items: [["easy", "كسلانين"], ["mid", "جوعانين"], ["hard", "مفجوعين"]] },

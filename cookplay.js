@@ -69,8 +69,8 @@ function stepTo(e, x, y) {                               // the next few steps f
 
 // ------------------------------------------------------------------ players and teams
 const K = makeKit({
-  game: "cook", from: "chef", max: 4, colors: ["#ff5238", "#2b9bff", "#ff9d2e", "#1fc7b6"], store: "cookOpts", home: window.NET_ROLE ? "home.html" : "home.html?v=1798227881",
-  phoneUrl: info => (info.url.replace("phone.html", "chef.html") + "&v=1798227881"),
+  game: "cook", from: "chef", max: 4, colors: ["#ff5238", "#2b9bff", "#ff9d2e", "#1fc7b6"], store: "cookOpts", home: window.NET_ROLE ? "home.html" : "home.html?v=1798248427",
+  phoneUrl: info => (info.url.replace("phone.html", "chef.html") + "&v=1798248427"),
   defaults: { time: 3, level: "easy", fun: "many" },
   opts: [
     { k: "level", label: "الصعوبة", items: [["easy", "على مهلكم"], ["mid", "حامية"], ["hard", "نار"]] },

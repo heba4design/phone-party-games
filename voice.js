@@ -12,7 +12,7 @@
   };
   const COMMON = ["start", "good", "bad", "ten", "timeup", "win", "tie", "again"];
   const USES = { hands: ["memory"], cook: ["turbo", "coins"], cars: ["wall", "turbo"], slice: [], runner: ["wall", "trick", "loop", "turbo", "coins"], munch: ["turbo", "ghost", "coins", "loop"], screen: ["bull", "miss"],
-    tennis: ["smash", "whiff", "net"], directions: ["turn", "memory", "forgot"] };
+    tennis: ["smash", "whiff", "net"], directions: ["turn", "memory", "forgot"], fish: ["boss", "bossdown"] };
   const game = (location.pathname.split("/").pop() || "").replace(".html", "");
   const clips = {}, bags = {}, lastOf = {};
   let ctx = null, now = null, next = null, quietUntil = 0, timer = 0, lastId = 0;
