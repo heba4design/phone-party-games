@@ -1,6 +1,6 @@
 // What is seen of the archery game: the camera, the archers, sights, name plates, numbers that fly up. The rules are in archeryplay.js, the 3D world in archery3d.js.
-import { createRange } from "./archery3d.js?v=1798251014";
-import { pacer } from "./toon3d.js?v=1798251014";
+import { createRange } from "./archery3d.js?v=1798251827";
+import { pacer } from "./toon3d.js?v=1798251827";
 const TAU = Math.PI * 2, soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mixv = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(...a), unit = a => { const n = len(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 let R = null, SK = null, W = 1, H = 1, U = 1, ctx = null; const pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.25), set: q => R.size(W, H, q), easy: n => R.easy(n) });
 
