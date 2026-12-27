@@ -1,5 +1,5 @@
 // The phone in «حقيقي ولا مفبرك؟»: a small newspaper that leans with the phone. To the right = true, to the left = fake; pressing a side works as well.
-import { quizPad } from "./pkquiz.js?v=1798380721";
+import { quizPad } from "./pkquiz.js?v=1798390882";
 export default P => {
   let W = null; const N = quizPad(P, { tick: dt => { if (W) W(dt); } }), { V, U, esc, q, press, wrap, head, INK } = N;
   if (!document.getElementById("pkfcss")) document.head.insertAdjacentHTML("beforeend", `<style id="pkfcss">

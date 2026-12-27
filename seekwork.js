@@ -1,6 +1,6 @@
 // The place finder on a second track of the phone, so the picture stays smooth. Without workers it runs on the first track.
 //   const E = eyes(); E.set("lama", [{ d, x, y, h, a }…]); const r = await E.see(rgba, w, h, { mark: [x, y, r], pack: true, only: id }) → { feats, lum, hits: [{ id, n, x, y, h, a, k }], worth, d }
-import { seekCore } from "./seekcore.js?v=1798380721";
+import { seekCore } from "./seekcore.js?v=1798390882";
 // what it does with a message. K: the places by name, each a few pictures with the point where the character is (x, y), its height h and its turn a
 function desk(C) {
   const K = new Map(); return m => {

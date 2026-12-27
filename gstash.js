@@ -1,10 +1,10 @@
 // Where did you hide it? One hides a real thing in the room and takes three photos of the place, from the hardest to the easiest, while the others close their eyes.
 // Then all run and search. Everybody sees the hardest photo; the easier ones cost points on the own phone. A find is confirmed by the one who hid it.
-import { game, fit, hex, INK, TAU } from "./pickkit.js?v=1798380721";
-import { gather } from "./pickaudio.js?v=1798380721";
-import { post } from "./pickpost.js?v=1798380721";
-import { stash } from "./stashthings.js?v=1798380721";
-import { LOOK, stroll, walkWith } from "./houseset.js?v=1798380721";
+import { game, fit, hex, INK, TAU } from "./pickkit.js?v=1798390882";
+import { gather } from "./pickaudio.js?v=1798390882";
+import { post } from "./pickpost.js?v=1798390882";
+import { stash } from "./stashthings.js?v=1798390882";
+import { LOOK, stroll, walkWith } from "./houseset.js?v=1798390882";
 const VAL = [5, 3, 1], NTH = ["الأصعب", "أسهل شوي", "الأسهل"];
 export default async function () {
   let album = [], K = null, run = 0, R = null, walkers = [], thing = null, mini = null, night = 0, nightTo = 0, jobs = []; const got = gather(40);
@@ -65,7 +65,9 @@ export default async function () {
   async function pics(h) { for (let j = 0; j < R.set.length; j++) { const q = X.shot(T.make(R.set[j], { to: null }), { w: 200, h: 200, dir: [.5, .4, 1], pad: 1.12, type: "image/webp", q: .8 }); mail.to(h, "th", q, { j, i: R.set[j] }); } }
   function take(r, i, nm) { r.i = i; r.name = nm || T.name(i); }
   // the one who hides creeps through the dark room with the thing and tries places. It is only for show
-  function creep(my, h) { if (!h.fig) return; const f = h.fig; f.root.scale.setScalar(.8); f.base("sly"); if (mini) S.drop(mini); mini = make(R.i, { size: .42, to: null }); f.hold(mini, "R", [0, .02, .1], [0, 0, 0]); f.root.position.set(0, 0, .6); const w = stroll(f, SPOTS.filter(s => s[1] < 1.2), 1.35, true); w.p = h; w.on = k => { sfx.thud && sfx.thud(.3); S.puff([SPOTS[k][0], .3, SPOTS[k][1] - .2], { n: 6, v: .8, size: .25 }); }; walkers = [w]; void my; }
+  // noises that cover up what the hider really does
+  const cover = () => pick([() => sfx.thud(.3), () => sfx.drawer(.6), () => sfx.cloth(.7), () => sfx.zip(.5), () => sfx.lock(.6), () => sfx.steps(.6, 3), () => sfx.paper(.6)])();
+  function creep(my, h) { if (!h.fig) return; const f = h.fig; f.root.scale.setScalar(.8); f.base("sly"); if (mini) S.drop(mini); mini = make(R.i, { size: .42, to: null }); f.hold(mini, "R", [0, .02, .1], [0, 0, 0]); f.root.position.set(0, 0, .6); const w = stroll(f, SPOTS.filter(s => s[1] < 1.2), 1.35, true); w.p = h; w.on = k => { cover(); S.puff([SPOTS[k][0], .3, SPOTS[k][1] - .2], { n: 6, v: .8, size: .25 }); }; walkers = [w]; void my; }
   const rows = () => K.team.filter(p => p !== R.h).map(p => { const n = R.open.get(p) || 1; return { p, score: p.score, text: n === 1 ? "صورة وحدة" : n === 2 ? "صورتين" : "3 صور" }; }).concat([{ p: R.h, score: R.h.score, text: "التخبية", dim: true }]);
   const hunt = (p, r) => { K.tell(p, { t: "q", k: "hunt", n: r.id, name: r.name, s: Math.max(1, Math.round(K.opts.s - (r.live ? S.t - r.t0 : 0))), m: r.P.length, o: r.open.get(p) || 1, v: VAL }); send(p, r); }, send = (p, r) => { for (let j = 0; j < (r.open.get(p) || 1); j++) mail.to(p, "pic", r.url[r.P[j]], { j, n: r.id }); }, watch = (h, r) => K.tell(h, { t: "q", k: "watch", n: r.id, name: r.name, s: Math.max(1, Math.round(K.opts.s - (r.live ? S.t - r.t0 : 0))), L: K.team.filter(p => p !== h).map(p => ({ w: p.slot, n: p.name, c: p.color, look: p.look })) });
   // the search. A claim stops the clock until the one who hid it says yes or no

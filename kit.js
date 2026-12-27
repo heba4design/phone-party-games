@@ -147,7 +147,7 @@ function makeKit(cfg) {
   // whoever has won gets a present, a piece of clothes for their character (gift.js): it comes down on the TV and on the phone at the same time, and the phone opens it
   let kit = null; function presents(L, why, rows) {
     const mine = K.over0 = {}, ms = 1500; kit = null; L = L.filter(p => p && !p.kb && !p.bot && players.get(p.id) === p); if (!L.length) return; const no = Date.now().toString(36); for (const p of L) K.tell(p, { t: "gift", no, ms, why: why || "" });
-    kit = import("./gift.js?v=1798380721").then(() => Gift.award(L, { ms, tone, still: () => K.phase === "over" && K.over0 === mine, free: Gift.beside($("over")), side: cfg.side || "left", row: p => { let i = rows.length - 1; while (i >= 0 && rows[i].color !== p.color) i--; return $("ranks").children[i]; } })).catch(e => console.error(e));
+    kit = import("./gift.js?v=1798390882").then(() => Gift.award(L, { ms, tone, still: () => K.phase === "over" && K.over0 === mine, free: Gift.beside($("over")), side: cfg.side || "left", row: p => { let i = rows.length - 1; while (i >= 0 && rows[i].color !== p.color) i--; return $("ranks").children[i]; } })).catch(e => console.error(e));
   }
   // rows: [{color, name, note, score}]; win: the players who get a present, why: "" for the first place, "co" all of them together, "rec" for a new record, "solo" for a game won alone
   K.results = (title, color, rows, win = [], why = "") => {

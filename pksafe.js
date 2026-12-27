@@ -1,6 +1,6 @@
 // The phone as the dial of a lock, held at the ear. Everything that is heard is decided here, without delay.
-import { pad, INK, TAU } from "./pickpad.js?v=1798380721";
-import { STEP, HOLD, next } from "./safecore.js?v=1798380721";
+import { pad, INK, TAU } from "./pickpad.js?v=1798390882";
+import { STEP, HOLD, next } from "./safecore.js?v=1798390882";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.sg{flex:1 1 0;min-height:0;width:100%;position:relative;touch-action:none}.tw{display:flex;gap:${U(3)};width:100%}.tw .go{flex:1;font-size:${U(7.6)};line-height:1.15}`);
   let on = false, ang = 0, mid = 0, cell = 0, dir = 1, goal = null, pins = 0, n = 2, d = 0, b = 0, of = 5, r = 0, hold = 0, wrong = 0, block = 0, inside = false, near = -9, pq = null, pr = null, cv = null, spd = 0, hand = false, lastHum = 0, flash = 0, stop = 0, txt = "", bar = document.getElementById("bar"); const now = () => performance.now() / 1000, sens = () => P.M.live() && !P.noMotion && !hand;

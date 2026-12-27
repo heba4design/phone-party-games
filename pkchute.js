@@ -1,6 +1,6 @@
 // The phone: first the handle of the parachute (one big button, the height until it breaks), then the steering by tilting.
-import { pad, rr, INK, TAU } from "./pickpad.js?v=1798380721";
-import { TOP, BLIND, high } from "./chutecore.js?v=1798380721";
+import { pad, rr, INK, TAU } from "./pickpad.js?v=1798390882";
+import { TOP, BLIND, high } from "./chutecore.js?v=1798390882";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.fa{position:absolute;inset:0;touch-action:none;overflow:hidden;background:linear-gradient(#2f8ae0,#9adcfa)}.fa .kn2{position:absolute;left:50%;bottom:${U(20)};transform:translateX(-50%);width:${U(76)};height:${U(76)};border-radius:50%;border:${U(2.2)} solid #2b1206;background:#e5382c;color:#fff4e4;font:400 ${U(17)}/1 var(--display);box-shadow:0 ${U(5)} 0 #2b1206,inset 0 ${U(4)} 0 rgba(255,255,255,.35);-webkit-text-stroke:${U(2.6)} #2b1206;paint-order:stroke fill;padding-top:${U(3)}}.fa .kn2.dn{transform:translateX(-50%) translateY(${U(4)});box-shadow:0 ${U(1)} 0 #2b1206}.fa .h2{position:absolute;top:${U(19)};left:0;right:0;text-align:center;font:400 ${U(24)}/1 var(--display);color:#fff2b0;-webkit-text-stroke:${U(4)} #0d3a5a;paint-order:stroke fill}.fa .h2.bad{color:#ff5a3a;-webkit-text-stroke-color:#fff4e4}.sr{flex:1;min-height:0;width:100%;position:relative;touch-action:none}`);
   let t0 = 0, open = true, cv = null, x = 0, y = 0, st = null, bl = false; const lines = Array.from({ length: 26 }, () => ({ x: Math.random(), y: Math.random(), l: .05 + Math.random() * .12, v: 1.4 + Math.random() * 1.6 }));

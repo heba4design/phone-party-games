@@ -1,6 +1,6 @@
 // The little scenes of «قلّدوا الصوت»: every sound has one. They follow the loudness, so they fit the original and the players' own voices.
 // const g = gags(X, put, T): T is the small stage (x -2.4 … 2.4, floor y 0, 2.9 high). const r = g.start(id, looks); r.act(e 0 … 1, level 0 … 1, seconds, dt); r.off()
-import { TAU } from "./pickkit.js?v=1798380721";
+import { TAU } from "./pickkit.js?v=1798390882";
 export function gags(X, put, T) {
   const { S, G, THREE, v3, Ease, Acts } = X, C = Math.max, L = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k)), sin = Math.sin, abs = Math.abs;
   const DAY = [0x58bfe0, 0xc9f0ff], WARM = [0xff9a6a, 0xffe2b0], VIO = [0x8468d8, 0xdccfff], MINT = [0x4db98a, 0xcdf5dc], PINK = [0xf0709c, 0xffd8e6], GOLD = [0xf0ab22, 0xfff0b0], NIGHT = [0x171b46, 0x3c4a96], RED = [0xb3202c, 0xff8a70];

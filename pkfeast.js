@@ -1,6 +1,6 @@
 // The phone: my plate. A flick to the right or left (or a swipe over the plate) throws the top bite to the neighbour on that side, a tap eats it.
-import { pad, INK, TAU, own } from "./pickpad.js?v=1798380721";
-import { SETS, BIG, HEAVY, RAD, SHEET, slots, weight } from "./feastcore.js?v=1798380721";
+import { pad, INK, TAU, own } from "./pickpad.js?v=1798390882";
+import { SETS, BIG, HEAVY, RAD, SHEET, slots, weight } from "./feastcore.js?v=1798390882";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.fe{gap:${U(2.4)};padding-left:${U(3)};padding-right:${U(3)};transition:background-color .15s}.fe.see{background-color:#ff9a1f}.fe.bad{background-color:#e8322c}.fe.go1{background-color:#2fae57}
 .fe .nbs{flex:none;display:flex;gap:${U(3)};width:100%;direction:ltr}.fe .nbs div{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:${U(2)};background:var(--cream);color:var(--ink);border:${U(1)} solid var(--c);border-radius:${U(4.6)};padding:${U(1.4)} ${U(2.4)} ${U(.8)};box-shadow:0 0 0 ${U(.7)} var(--ink)}.fe .nbs div:last-child{flex-direction:row-reverse}.fe .nbs i{font:400 ${U(7)}/1 var(--display);font-style:normal;color:var(--c);-webkit-text-stroke:${U(1)} var(--ink);paint-order:stroke fill}.fe .nbs b{flex:1;min-width:0;font:800 ${U(5)}/1.3 var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:center}.fe .nbs em{font:400 ${U(9)}/1 var(--display);font-style:normal;padding-top:${U(1)}}.fe .nbs div.hit{animation:fehit .4s}@keyframes fehit{40%{transform:scale(1.12)}}

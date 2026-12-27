@@ -1,8 +1,8 @@
 // The things of the toy box (diffthings.js, diffthings2.js) standing in a scene, and small helpers many of the newer games share.
-import { toyBox } from "./diffthings.js?v=1798380721";
-import { moreToys } from "./diffthings2.js?v=1798380721";
-import { fitText } from "./quizkit.js?v=1798380721";
-export { faceImg } from "./faceimg.js?v=1798380721";
+import { toyBox } from "./diffthings.js?v=1798390882";
+import { moreToys } from "./diffthings2.js?v=1798390882";
+import { fitText } from "./quizkit.js?v=1798390882";
+export { faceImg } from "./faceimg.js?v=1798390882";
 // toys(S) → put("camel", { c: 0xdca35a }, { at, turn, size, to, ink }); a missing parameter takes the first of its values. put.parts(name, P) gives the list of solids
 export function toys(S) {
   const X = toyBox(S); moreToys(X, S); const full = (n, P = {}) => { const d = X.T[n], p = {}; for (const k in d.p || {}) p[k] = P[k] !== undefined ? P[k] : d.p[k][0]; return Object.assign({}, P, p); }, parts = (n, P) => { const L = X.T[n].m(full(n, P)), sp = L.spin && L.spin.at; return L.filter(Boolean).map(([g, c, at, turn, size, f]) => [g, c, f && sp ? [0, 1, 2].map(i => (at ? at[i] : 0) + sp[i]) : at || [0, 0, 0], turn || [0, 0, 0], size || 1, f]); };      // f: a part that turns in the picture game, here it stands still

@@ -1,6 +1,6 @@
 // The phone in the copying game: hold the button and make the sound; the others clap.
-import { pad } from "./pickpad.js?v=1798380721";
-import { ears, askMic, MICCSS, pack, loudest, trim, ship } from "./pickaudio.js?v=1798380721";
+import { pad } from "./pickpad.js?v=1798390882";
+import { ears, askMic, MICCSS, pack, loudest, trim, ship } from "./pickaudio.js?v=1798390882";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, MICCSS + `.mb{position:relative;flex:none;width:${U(74)};height:${U(74)};touch-action:none;display:grid;place-items:center}.mb svg.rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.mb .kn{width:${U(58)};height:${U(58)};font-size:${U(11.5)}}.mb.on .kn{background:#e5322c;transform:none}.mb .lv{position:absolute;inset:0;border-radius:50%;background:#fff4e4;opacity:.28;transform:scale(.7)}.bg{font:400 ${U(17)}/1 var(--display)}`), E = ears();
   let st = null, t0 = 0, aim = 0, n = 0; const now = () => performance.now() / 1000, C = 2 * Math.PI * 46;

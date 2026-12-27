@@ -1,7 +1,7 @@
 // The phone in «كم حجمه؟»: the thing by itself, always drawn equally large, and a measuring tape that is pulled out of its case until it says the right number. Nothing to compare with.
-import { quizPad } from "./pkquiz.js?v=1798380721";
-import { pieces } from "./snapkit.js?v=1798380721";
-import { fmt } from "./sizethings.js?v=1798380721";
+import { quizPad } from "./pkquiz.js?v=1798390882";
+import { pieces } from "./snapkit.js?v=1798390882";
+import { fmt } from "./sizethings.js?v=1798390882";
 export default P => {
   const PIC = pieces(8); let M = null, asked = 0, pulled = 0; const N = quizPad(P, { tick: dt => { if (M) M(dt); }, msg: m => { if (m.t === "pic") { PIC.take(m); return true; } return false; } }), { V, U, q, qa, press, wrap, head, INK } = N;
   if (!document.getElementById("pzcss")) document.head.insertAdjacentHTML("beforeend", `<style id="pzcss">.nq .sz{position:relative;flex:1;width:100%;min-height:0;border:${U(1.2)} solid ${INK};border-radius:${U(6)};overflow:hidden;background:#8fd4ff;touch-action:none;box-shadow:0 ${U(2)} 0 ${INK}}.nq .sz canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.nq .sz .vl{position:absolute;left:34%;top:${U(2.6)};transform:translateX(-50%);white-space:nowrap;background:${INK};color:#ffd23d;border-radius:${U(4)};font:400 ${U(11.5)}/1 var(--display);padding:.24em .5em .06em;pointer-events:none}.nq .sz .vl.no{color:#fff4e4;opacity:.85}

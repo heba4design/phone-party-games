@@ -1,10 +1,10 @@
 // The phone is the window to the hidden characters. First everybody hides the own one: a position, a size, a place seen by the camera. Then all look for the others:
 // the camera knows the places again by their corners, and there the character shows up. No photo leaves the phone, only the corners do.
-import { pad, INK, TAU, hexa } from "./pickpad.js?v=1798380721";
-import { camera, askCam, CAMCSS } from "./pickcam.js?v=1798380721";
-import { eyes, drift } from "./seekwork.js?v=1798380721";
-import { ship } from "./pickaudio.js?v=1798380721";
-import { inbox } from "./pickpost.js?v=1798380721";
+import { pad, INK, TAU, hexa } from "./pickpad.js?v=1798390882";
+import { camera, askCam, CAMCSS } from "./pickcam.js?v=1798390882";
+import { eyes, drift } from "./seekwork.js?v=1798390882";
+import { ship } from "./pickaudio.js?v=1798390882";
+import { inbox } from "./pickpost.js?v=1798390882";
 const AH = 384, OK = 12, NEAR = 7, GOOD = .3;
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, CAMCSS + `.hv{gap:${U(2.2)};background:#17100c;background-image:none}.hv .vf,.hv .ov{position:absolute;inset:0;overflow:hidden}.hv .ov{touch-action:none}.hv>.hd,.hv>.bt,.hv>.fa,.hv>.sp{position:relative;z-index:2}.hv .sp{flex:1;pointer-events:none;width:100%}.hv .hd{min-height:${U(14)}}

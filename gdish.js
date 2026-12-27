@@ -1,7 +1,7 @@
 // وش الطبخة؟: things fall into the pot one by one. Who knows the dish first? Early = more points, and the last thing often changes everything.
-import { game, photo, fit, TAU } from "./pickkit.js?v=1798380721";
-import { food } from "./dishfood.js?v=1798380721";
-import { DISHES, credit } from "./dishthings.js?v=1798380721";
+import { game, photo, fit, TAU } from "./pickkit.js?v=1798390882";
+import { food } from "./dishfood.js?v=1798390882";
+import { DISHES, credit } from "./dishthings.js?v=1798390882";
 export default async function () {
   let K = null; const X = await game({
     game: "dish", title: "وش الطبخة؟", people: "1–8", min: 1, max: 8, bots: true,

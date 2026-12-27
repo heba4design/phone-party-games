@@ -1,10 +1,10 @@
 // Look for my character: one after the other everybody hides the own figure somewhere in the real house, through the camera of the phone, while the others close their eyes. Then all search.
 // The phones do the seeing; the TV leads the turns, passes on the places (corners only, never a photo), shows a doll's house with everybody inside and counts.
-import { game, TAU } from "./pickkit.js?v=1798380721";
-import { gather } from "./pickaudio.js?v=1798380721";
-import { post } from "./pickpost.js?v=1798380721";
-import { house, ROOMS } from "./houseset.js?v=1798380721";
-import { POSES, poser, strike } from "./hideposes.js?v=1798380721";
+import { game, TAU } from "./pickkit.js?v=1798390882";
+import { gather } from "./pickaudio.js?v=1798390882";
+import { post } from "./pickpost.js?v=1798390882";
+import { house, ROOMS } from "./houseset.js?v=1798390882";
+import { POSES, poser, strike } from "./hideposes.js?v=1798390882";
 export default async function () {
   let K = null, run = 0, now = null, H = [], T = 0, t0 = 0, live = false, ag = [], dolls = [], jobs = [], order = [], hints = 0, card = null, set = null; const got = gather(60);
   const X = await game({ air: ["room", 0.9],
@@ -40,11 +40,13 @@ export default async function () {
   const view = (one, s = 1.2) => { const a = one ? [-.9, 3, 11.4] : [0, 4.7, 16.2], b = one ? [-1.1, 2.2, -2] : [0, 3.75, -2]; if (s) S.glide(a, b, 40, s); else S.cut(a, b, 40); };
 
   // ---------------------------------------------------------------- one hides, the others close their eyes
+  // noises from everywhere cover up where it happens
+  const cover = () => pick([() => sfx.thud(.3), () => sfx.drawer(.6), () => sfx.cloth(.7), () => sfx.zip(.5), () => sfx.lock(.6), () => sfx.steps(.6, 3), () => sfx.paper(.6)])();
   async function turn(my, p, i, n, one) {
     now = p; p.spot = null; p.lost = false; const id = p.turn = Math.floor(Math.random() * 1e8), secs = K.opts.h; X.cast.place(); K.team.forEach(q => { if (q !== p && q.fig) { away(q.fig); q.fig.feel("neutral", 0); X.mark(q, q.done ? "✔" : undefined); } });
     const f = p.fig; if (f) { X.mark(p); f.root.scale.setScalar(.62); f.size = .62; if (f.name) f.name.visible = true; f.base("sly"); const a = set.agent(f, { room: "living", one, sneak: true, sp: 1.25 }); a.p = p; set.put(a, "living", -1.4); ag = [a]; lit = ""; }
     for (const q of K.team) if (q !== p) K.tell(q, { t: "q", k: "eyes", ti: "غمّضوا!", tx: "شخصية " + p.name + " تختبي الحين", s: secs + 3 }); K.tell(p, { t: "q", k: "hide", n: id, s: secs, one, po: POSES.map(o => o[1]) });
-    const t = X.title("الكل يغمّض!", "الدور على " + p.name, "itm"); K.clock("", (i + 1) + " من " + n); sfx.bell && sfx.bell(1); const step = S.t; await X.time(secs, () => my !== run || p.spot || p.lost || K.away(p) || !K.team.includes(p), { line: (i + 1) + " من " + n, hurry: 5, silent: false }); if (my !== run) return; void step;
+    const t = X.title("الكل يغمّض!", "الدور على " + p.name, "itm"); K.clock("", (i + 1) + " من " + n); sfx.bell && sfx.bell(1); const step = S.t; let next = S.t + 2.5; const noises = S.on(() => { if (S.t > next) { next = S.t + rnd(2.2, 4.4); cover(); } }); await X.time(secs, () => my !== run || p.spot || p.lost || K.away(p) || !K.team.includes(p), { line: (i + 1) + " من " + n, hurry: 5, silent: false }); noises(); if (my !== run) return; void step;
     if (!p.spot && !p.lost && K.team.includes(p)) { K.tell(p, { t: "f", k: "now" }); await Promise.race([S.wait(5), S.until(() => my !== run || p.spot || p.lost || K.away(p))]); if (my !== run) return; }
     K.clock(null); torch.position.y = -50; if (p.fig && K.team.includes(p)) { const q = p.fig.root.position; S.puff([q.x, q.y + .4, q.z + .3], { n: 14, v: 1.6, size: .4 }); } if (p.spot) { p.done = true; t.set("اختبت!", "شخصية " + p.name + " صارت بمكانها"); sfx.magic ? sfx.magic() : sfx.good(); X.note("مخبّاة!", "غمّضوا مع الباقين", "", [p]); for (const q of K.team) if (q !== p) mail.to(q, "spot", p.spot, { w: p.slot }); } else { t.set("ما لحقت تختبي!", "شخصية " + p.name); sfx.aww(); }
     ag = []; now = null; set.dark("*", .6); X.cast.place(); if (p.fig) { away(p.fig); p.fig.base("happy"); } await S.wait(1.7); t.off();

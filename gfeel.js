@@ -1,8 +1,8 @@
 // قولوها كأنكم..: a small theatre. Everybody says the same sentence, each with a secret feeling; the others sit in the boxes and guess.
 // The voice comes out of the mouth of one's own figure; when it is revealed the curtain opens on a set that goes with the feeling. At the end of a round: all of them one after the other.
-import { game, HUES, TAU, hex } from "./pickkit.js?v=1798380721";
-import { LINES, FEEL, IDS, others } from "./feelings.js?v=1798380721";
-import { trim, unpack, loudest, play as playPcm, gather, RATE } from "./pickaudio.js?v=1798380721";
+import { game, HUES, TAU, hex } from "./pickkit.js?v=1798390882";
+import { LINES, FEEL, IDS, others } from "./feelings.js?v=1798390882";
+import { trim, unpack, loudest, play as playPcm, gather, RATE } from "./pickaudio.js?v=1798390882";
 export default async function () {
   let K = null, take = null; const got = gather(20); const SEAT = i => { const l = i % 2 ? 1 : -1, up = i > 3 ? 1 : 0, k = Math.floor(i / 2) % 2; return { at: [l * (5.72 - k * 1.08), up ? 3.62 : .86, .1], turn: -l * .42, size: .8 }; };
   const X = await game({ air: ["talk", 0.6],

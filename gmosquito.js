@@ -1,6 +1,6 @@
 // الناموسة: everybody sleeps in one row, mosquitoes hum from phone to phone. Loud at yours = slap, before it bites and flies on.
 // First one with the lamp on, then two in the moonlight, then three and only the sound is left. The firefly must not be hit. At the end the queen comes to all.
-import { game, TAU } from "./pickkit.js?v=1798380721";
+import { game, TAU } from "./pickkit.js?v=1798390882";
 export default async function () {
   let K = null, T = null; const X = await game({
     game: "mosquito", title: "الناموسة", people: "2–8", min: 2, max: 8, bots: true,

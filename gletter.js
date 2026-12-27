@@ -1,7 +1,7 @@
 // إنسان حيوان جماد: a letter falls on the desk, everybody writes on the own phone, and every answer flies up to the huge note book as a slip of paper. A word nobody else has is worth more.
-import { quizKit, fitText } from "./quizkit.js?v=1798380721";
-import { toys, faceImg } from "./toys.js?v=1798380721";
-import { LETTERS, CATS, check, starts, keyOf, same } from "./lettwords.js?v=1798380721";
+import { quizKit, fitText } from "./quizkit.js?v=1798390882";
+import { toys, faceImg } from "./toys.js?v=1798390882";
+import { LETTERS, CATS, check, starts, keyOf, same } from "./lettwords.js?v=1798390882";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, INK = "#2b1206", BLUE = "#2f5fb0", BW = 15.2, BH = 7.6, PW = 2048, PH = 1024, SW = 1200, SH = 240, put = toys(S), smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };

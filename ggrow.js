@@ -1,6 +1,6 @@
 // وش يطلع منها؟: a photo of something raw: a strange flower, a stone, a trunk. What does it become? Then the machine shows it.
-import { game, photo, fit, TAU } from "./pickkit.js?v=1798380721";
-import { GROWN, credit } from "./growthings.js?v=1798380721";
+import { game, photo, fit, TAU } from "./pickkit.js?v=1798390882";
+import { GROWN, credit } from "./growthings.js?v=1798390882";
 export default async function () {
   let K = null; const X = await game({ air: ["wind", 0.5],
     game: "grow", title: "وش يطلع منها؟", people: "1–8", min: 1, max: 8, bots: true,

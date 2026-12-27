@@ -1,6 +1,6 @@
 // The archery range in 3D: four places, what is shot at, the arrows and the archers. archery.js decides what happens and from where it is seen.
 // Coordinates: x sideways, y away from the archers, z up. The archers stand at y = 0 and look at three rows, each higher than the one before it.
-import { toolkit } from "./toon3d.js?v=1798380721";
+import { toolkit } from "./toon3d.js?v=1798390882";
 export const PLACES = [["meadow", "مرج القلعة"], ["desert", "واحة الغروب"], ["forest", "الغابة المسحورة"], ["snow", "قمة الثلج"]];
 export const ROWS = [{ y: 15, z: 0.12, r: 1.15 }, { y: 24, z: 2.9, r: 1.25 }, { y: 34, z: 5.9, r: 1.45 }];      // on rails in the grass, on the wooden bridge, on top of the wall
 

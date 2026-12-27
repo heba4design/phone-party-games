@@ -1,8 +1,8 @@
 // قضية الليلة: one story in eight nights. Every phone holds other papers, the answers are only found by telling each other what is on them.
 // The board shows three questions; everybody sticks the own face on the answer they believe in. When all are sure it is checked: a wrong answer costs a star and gives a hint.
-import { game, fit, rr0, TAU, INK } from "./pickkit.js?v=1798380721";
-import { WHO, CASES } from "./cluecases.js?v=1798380721";
-import { paper } from "./cluepapers.js?v=1798380721";
+import { game, fit, rr0, TAU, INK } from "./pickkit.js?v=1798390882";
+import { WHO, CASES } from "./cluecases.js?v=1798390882";
+import { paper } from "./cluepapers.js?v=1798390882";
 const SAVE = "pk.clue", load = () => { try { const o = JSON.parse(localStorage.getItem(SAVE)) || {}; return { i: Math.min(7, Math.max(0, o.i | 0)), s: o.s || {} }; } catch (_) { return { i: 0, s: {} }; } }, save = o => { try { localStorage.setItem(SAVE, JSON.stringify(o)); } catch (_) {} };
 const em = e => '<span style="display:block;font:400 calc(var(--p)*25)/1.35 sans-serif">' + e + "</span>", ORD = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة", "السادسة", "السابعة", "الثامنة"], BY = 3.28, BZ = -2.84, ROW = [1.66, -.5, -2.12], DESK = -26, DOOR = 26, PARTY = 54;
 export default async function () {

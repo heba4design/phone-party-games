@@ -1,7 +1,7 @@
 // The phone: one sees the tidy room for ten seconds and tells the others; the others push and turn their own things on a plan of the room.
-import { pad, rr, hexa, INK, TAU, own } from "./pickpad.js?v=1798380721";
-import { GW, GD, SI, PPU, ROOMS, wide, deep, mid, free, near } from "./tidycore.js?v=1798380721";
-import { SHEET } from "./tidysheet.js?v=1798380721";
+import { pad, rr, hexa, INK, TAU, own } from "./pickpad.js?v=1798390882";
+import { GW, GD, SI, PPU, ROOMS, wide, deep, mid, free, near } from "./tidycore.js?v=1798390882";
+import { SHEET } from "./tidysheet.js?v=1798390882";
 // a name that fits on a small card
 const short = n => { const w = n.split(" "); return w.length === 2 && w[0].startsWith("ال") && w[1].startsWith("ال") ? w[0].slice(2) + " " + w[1].slice(2) : n; };
 const TOP = 3.66, BOT = -2.72, WID = 7.44;

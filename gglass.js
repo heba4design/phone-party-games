@@ -1,6 +1,6 @@
 // نفّاخ الزجاج: everybody shapes a vase with breath and wrist. The wrong ones are the best: they get a museum, a serious name and a price.
-import { game, TAU } from "./pickkit.js?v=1798380721";
-import { N, RMAX, RMIN, fresh, openR, likeness, SHAPES, titleOf, helper } from "./glasscore.js?v=1798380721";
+import { game, TAU } from "./pickkit.js?v=1798390882";
+import { N, RMAX, RMIN, fresh, openR, likeness, SHAPES, titleOf, helper } from "./glasscore.js?v=1798390882";
 export default async function () {
   let K = null; const X = await game({
     game: "glass", title: "نفّاخ الزجاج", people: "1–4", min: 1, max: 4, bots: true,

@@ -1,7 +1,7 @@
 // صالون الوحوش: every barber gets the same shaggy monster and the same picture of the wished cut. The phone is the clipper.
 // What falls on the floor becomes the wig of the next customer.
-import { game, TAU, fit, hex } from "./pickkit.js?v=1798380721";
-import { TUFTS, CUTS, CUT, plan, like, shave, unpack } from "./barbercore.js?v=1798380721";
+import { game, TAU, fit, hex } from "./pickkit.js?v=1798390882";
+import { TUFTS, CUTS, CUT, plan, like, shave, unpack } from "./barbercore.js?v=1798390882";
 const N = TUFTS.length, SKIN = [0x8ad8ff, 0xffb8d8, 0xc8f08a, 0xffd48a, 0xd0b8ff, 0xffb09a, 0x9af0d8], FUR = [0x7a4aff, 0xff5a9a, 0x18b0a0, 0xff8a2a, 0x3a7aff, 0xe5484d, 0x57b84a, 0xffc23d];
 const SAY = [[93, ["عريس!", "طبق الأصل!", "فنّان!"]], [80, ["نعيماً!", "حلوة مرة!", "كشخة!"]], [60, ["مو بطّالة", "يمشي الحال", "قريبة.."]], [35, ["وش ذا؟", "وين الصورة؟", "طيّب.. شكراً"]], [-1, ["أبغى شعري!", "لييييش؟", "رجّعوا شعري!"]]];
 export default async function () {
@@ -81,7 +81,7 @@ export default async function () {
     await S.wait(.5); if (my !== run) return; K.ribbon("أصلع؟ ولا يهمك!", "باروكة من شعر اللي قبله", 1700); await S.wait(.7); if (my !== run) return; sfx.up(); const from = C.map(o => [o.x, Math.max(o.y, .05), o.z, o.on]), M = L.filter(p => p.sa); await S.tween(1, e => { C.forEach((o, i) => { if (!from[i][3] || !M.length) return; const p = M[i % M.length], s = p.sa; if (!s) return; const [hx, hy, hz] = hair(p, i % N), a = e * 5 + i; o.on = 2; o.x = lerp(from[i][0], hx, e) + Math.cos(a) * Math.sin(e * Math.PI) * .7; o.y = lerp(from[i][1], hy + .1, e) + Math.sin(e * Math.PI) * 1.1; o.z = lerp(from[i][2], hz, e) + Math.sin(a) * Math.sin(e * Math.PI) * .7; }); }, Ease.io); if (my !== run) return; for (const o of C) { o.on = 0; o.y = -9; } for (let i = 0; i < MAXC; i++) curl.put(i, [0, -9, 0, 0, .01]); curl.instanceMatrix.needsUpdate = true; pile = 0; for (const p of L) if (p.sa) { const s = p.sa; s.mon.H.visible = true; s.mon.cut.fill(0); s.mon.face("grin"); S.puff([s.x, s.k * 3, .9], { n: 7, v: 1.4, colors: [wish.fur[0], 0xffffff] }); } sfx.poof(); sfx.boing(); await S.wait(.7);
   }
   function message(p, m) { const s = p.sa; if (!s || !s.mon) return; if (m.t === "aim") { if (!live || s.done) return; if (typeof m.x === "number") { s.tx = clamp(m.x, -1.3, 1.3); s.ty = clamp(+m.y || 0, -1.3, 1.3); } s.on = m.o === 1 || m.o === 2 ? m.o : 0; s.tw = clamp(+m.w || 0, -.3, .3); if (typeof m.b === "string" && m.b.length >= Math.ceil(N / 5)) cutTo(p, unpack(m.b)); } else if (m.t === "act") { if (m.k === "done" && live && !s.done) finish(p, s); else if (m.k === "head") K.tell(p, { t: "f", k: "head", b: Array.from(s.mon.cut).join("") }); } }
-  function finish(p, s) { s.done = true; s.on = 0; s.quick = S.t - t0 < K.opts.s * .7; s.clip.visible = false; sfx.ding(); sfx.cloth(.8); S.rise("نعيماً!", [s.x, s.k * 4.1, 1], "#ffffff", .5); if (!p.bot) X.note("نعيماً!", "ننتظر باقي الحلاقين", null, [p]); }
+  function finish(p, s) { s.done = true; s.on = 0; s.quick = S.t - t0 < K.opts.s * .7; s.clip.visible = false; sfx.snip(); sfx.ding(); sfx.cloth(.8); S.rise("نعيماً!", [s.x, s.k * 4.1, 1], "#ffffff", .5); if (!p.bot) X.note("نعيماً!", "ننتظر باقي الحلاقين", null, [p]); }
   function over() { const a = X.most("best"), b = X.most("bald", 12), tie = K.team.length > 1 && a; X.over({ awards: [a && X.award("✂️", "أقرب قصّة", a, a.best + "% مثل الصورة"), b && b !== tie && X.award("🥚", "ملك الصلع", b, "حلق " + b.bald + " خصلة بالغلط")], at: [0, 0, 3] }); }
 
   X.go(dt => {

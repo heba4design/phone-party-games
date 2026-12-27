@@ -1,6 +1,6 @@
 // The phone as a hair clipper. What is cut is decided here (no delay), the TV gets the state of every tuft.
-import { pad, INK } from "./pickpad.js?v=1798380721";
-import { TUFTS, CUT, shave, pack } from "./barbercore.js?v=1798380721";
+import { pad, INK } from "./pickpad.js?v=1798390882";
+import { TUFTS, CUT, shave, pack } from "./barbercore.js?v=1798390882";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.bg{flex:1 1 0;min-height:0;width:100%;position:relative;touch-action:none}.bt{flex:none;display:flex;gap:${U(3)};width:100%}.bt .go{height:${U(26)};padding:${U(2)} 0 0;font-size:${U(10)}}.bt .sp{flex:0 0 ${U(32)};font-size:${U(6.6)};line-height:1.1}.bt .cu{flex:1;font-size:${U(12.5)}}`);
   const N = TUFTS.length, cut = new Uint8Array(N); let on = 0, live = false, x = 0, y = .3, w = 0, end = 0, sp = 1, hold = 0, fin = null, cv = null, id = 0, tool = 1, t0 = 0, buzz = 0, col = ["#9a78ff", "#9a78ff", "#ffd9b8"]; const now = () => performance.now() / 1000, sens = () => P.M.live() && !P.noMotion;

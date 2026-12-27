@@ -1,8 +1,8 @@
 // Hiding a real thing: choose it, hide it, three photos from hard to easy. Searching: the hardest photo is free, the others cost points; a big button for the find.
-import { pad, INK } from "./pickpad.js?v=1798380721";
-import { camera, askCam, CAMCSS } from "./pickcam.js?v=1798380721";
-import { ship } from "./pickaudio.js?v=1798380721";
-import { inbox } from "./pickpost.js?v=1798380721";
+import { pad, INK } from "./pickpad.js?v=1798390882";
+import { camera, askCam, CAMCSS } from "./pickcam.js?v=1798390882";
+import { ship } from "./pickaudio.js?v=1798390882";
+import { inbox } from "./pickpost.js?v=1798390882";
 const PW = 600, PH = 800, WHAT = [["الصورة الأصعب", "قرّبوا مرة.. بس طرف من المكان"], ["أسهل شوي", "ابعدوا، يبان شوي من اللي حوله"], ["الصورة الأسهل", "ابعدوا أكثر، يبان المكان"]];
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, CAMCSS + `.sv{gap:${U(2.4)}}.sv .hd{position:relative;z-index:2}.sv.cam{background:#17100c;background-image:none}.sv .vf{position:absolute;inset:0;overflow:hidden}.sv .sp{flex:1;width:100%;pointer-events:none;position:relative}.sv .bt{position:relative;z-index:2;flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:${U(3)}}

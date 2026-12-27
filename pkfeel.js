@@ -1,6 +1,6 @@
 // The phone in the theatre: one's secret feeling and the button to speak; the others get the usual answer buttons.
-import { pad } from "./pickpad.js?v=1798380721";
-import { ears, askMic, MICCSS, pack, loudest, trim, ship } from "./pickaudio.js?v=1798380721";
+import { pad } from "./pickpad.js?v=1798390882";
+import { ears, askMic, MICCSS, pack, loudest, trim, ship } from "./pickaudio.js?v=1798390882";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, MICCSS + `.fc2{flex:none;width:100%;background:#2b1206;border-radius:${U(8)};padding:${U(5)} ${U(4)} ${U(4)};text-align:center;color:#ffc23d}.fc2 small{display:block;font:800 ${U(4.6)}/1.4 var(--text);color:#fff4e4;opacity:.8}.fc2 b{display:block;font:400 ${U(15)}/1.15 var(--display)}.fc2 b.l{font-size:${U(11)}}.fc2 em{display:block;font:800 ${U(4.8)}/1.5 var(--text);font-style:normal;color:#fff4e4}.ln{font:400 ${U(11)}/1.25 var(--display);color:#fff4e4;-webkit-text-stroke:${U(2)} var(--ink);paint-order:stroke fill;text-align:center}.mb{position:relative;flex:none;width:${U(58)};height:${U(58)};touch-action:none;display:grid;place-items:center}.mb svg.rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.mb .kn{width:${U(46)};height:${U(46)};font-size:${U(9)}}.mb.on .kn{background:#e5322c;transform:none}.mb .lv{position:absolute;inset:0;border-radius:50%;background:#fff4e4;opacity:.28;transform:scale(.7)}`), E = ears();
   let st = null, t0 = 0, aim = 0, off = false; const now = () => performance.now() / 1000, C = 2 * Math.PI * 46;

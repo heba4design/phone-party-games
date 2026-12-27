@@ -1,6 +1,6 @@
 // لبّسوها مثله!: a model shows an outfit under the lights for a few seconds. Then everybody dresses their own character the same way, from memory.
-import { game, fit, hex, TAU } from "./pickkit.js?v=1798380721";
-import { SLOTS, NAME, plan, tiles, wear, solid, pic } from "./dresscore.js?v=1798380721";
+import { game, fit, hex, TAU } from "./pickkit.js?v=1798390882";
+import { SLOTS, NAME, plan, tiles, wear, solid, pic } from "./dresscore.js?v=1798390882";
 export default async function () {
   let K = null, R = null; const X = await game({ air: ["talk", 0.8],
     game: "dress", title: "لبّسوها مثله!", people: "1–8", min: 1, max: 8, bots: true,

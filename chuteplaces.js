@@ -1,5 +1,5 @@
 // Five places to fall on, seen from very high and from close. One unit is ten metres while falling; close to the target everything is drawn big.
-import { TAU } from "./pickkit.js?v=1798380721";
+import { TAU } from "./pickkit.js?v=1798390882";
 const R = (a, b) => a + Math.random() * (b - a), of = a => a[Math.floor(Math.random() * a.length)];
 const blob = (c, x, y, r, col, k = .3) => { c.fillStyle = col; c.beginPath(); const n = 14, p = R(0, 6); for (let i = 0; i <= n; i++) { const a = i / n * TAU, q = r * (1 + k * Math.sin(a * 3 + p) * .5 + k * Math.sin(a * 5 + p * 2) * .3); c[i ? "lineTo" : "moveTo"](x + Math.cos(a) * q, y + Math.sin(a) * q); } c.fill(); }, way = (c, P, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = "round"; c.beginPath(); P.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y)); c.stroke(); };
 const dots = (n, r0, r1, front = true) => { const L = []; for (let k = 0; k < n * 6 && L.length < n; k++) { const a = R(0, TAU), r = Math.sqrt(R(r0 * r0, r1 * r1)), x = Math.cos(a) * r, z = Math.sin(a) * r; if (front && z > 5 && Math.abs(x) < 12 + z * .6 && z < 60) continue; L.push([x, z]); } return L; };
