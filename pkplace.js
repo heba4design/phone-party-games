@@ -1,7 +1,7 @@
 // The phone in «وين هالمكان؟»: a map to push about with the finger, to make larger with two fingers, and a pin to set down.
-import { quizPad } from "./pkquiz.js?v=1798346876";
-import { loadLand, paintMap, onMap, merc, unmerc, RAD } from "./mapkit.js?v=1798346876";
-import { faceImg } from "./faceimg.js?v=1798346876";
+import { quizPad } from "./pkquiz.js?v=1798370720";
+import { loadLand, paintMap, onMap, merc, unmerc, RAD } from "./mapkit.js?v=1798370720";
+import { faceImg } from "./faceimg.js?v=1798370720";
 export default P => {
   let M = null, seen = 0; const N = quizPad(P, { tick: dt => { if (M) M.tick(dt); }, msg: m => { if (m.t === "n" && m.k === "tip") { if (M && M.tip) M.tip(m.tx); return true; } return false; } }), { V, U, q, qa, press, wrap, head, INK } = N, land = loadLand();
   land.catch(() => {}); void RAD;

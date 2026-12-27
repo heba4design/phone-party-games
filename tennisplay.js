@@ -147,7 +147,7 @@ function shoot(who, type, fx_, fy, fz, tx, ty, T, netAt) {
 // Whoever has won gets a present, a piece of clothes for their character (gift.js): it comes down on the TV and on the racket phone at the same time, and the phone opens it. L: the numbers of the rackets.
 let kit = null, giftNo = 0, holdTo = 0; function presents(L, why) {
   const mine = ++giftNo, ms = 1900; kit = null; L = L.filter(n => held(n)); if (!L.length) return; const no = Date.now().toString(36); for (const n of L) notify({ t: "gift", to: n, no, ms, why }); holdTo = performance.now() + ms + 14000;      // no new match by an accidental swing before it is opened
-  kit = import("./gift.js?v=1798346876").then(() => Gift.award(L.map(n => ({ id: String(n), name: pname(n), color: n === 2 ? "#2f9bff" : "#ff4f93" })), { ms, tone: (f, to, dur, type, vol, delay) => tone(f, dur, type, vol, to === f ? 0 : to, delay), still: () => phase === "over" && giftNo === mine && !setupOpen(), side: "right", head: p => VIEW.head(p.id === "1" ? "p" : mode === "team" ? "p2" : "a") })).catch(e => console.error(e));
+  kit = import("./gift.js?v=1798370720").then(() => Gift.award(L.map(n => ({ id: String(n), name: pname(n), color: n === 2 ? "#2f9bff" : "#ff4f93" })), { ms, tone: (f, to, dur, type, vol, delay) => tone(f, dur, type, vol, to === f ? 0 : to, delay), still: () => phase === "over" && giftNo === mine && !setupOpen(), side: "right", head: p => VIEW.head(p.id === "1" ? "p" : mode === "team" ? "p2" : "a") })).catch(e => console.error(e));
 }
 function endPoint(winner, reason) {
   if (phase !== "rally") return;

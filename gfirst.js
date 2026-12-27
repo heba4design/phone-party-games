@@ -1,6 +1,6 @@
 // مين جا أول؟ : the train of time. Every wagon carries a picture; who stands on the wrong wagon is tipped into the hay.
-import { quizKit, photoBox, photoBoard, flapBoard, fitText, wiki, LET } from "./quizkit.js?v=1798346876";
-import { FIRSTS } from "./firsts.js?v=1798346876";
+import { quizKit, photoBox, photoBoard, flapBoard, fitText, wiki, LET } from "./quizkit.js?v=1798370720";
+import { FIRSTS } from "./firsts.js?v=1798370720";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S;

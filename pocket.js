@@ -10,17 +10,15 @@ const Pocket = (() => {
   // the new games: name, gesture, how, needs the sensors
   const GAMES = {
     fish: ["صيدة العمر", "flick", "انفضوا الجوال للأمام عشان ترمون، ولفّوه دواير عشان تسحبون السمكة", 1], bowl: ["دحرجها", "hold", "اضغطوا مطوّل، مرجحوا يدكم، وفكّوا إصبعكم عشان تدحرجون", 1], tray: ["لا تكبّ الشاهي", "flat", "خلّوا الجوال مسطّح مثل الصينية، وميّلوه شوي عشان تمشون", 1], quick: ["رمشة عين", "raise", "ثبّتوا الجوال، وأول ما تجي الإشارة ارفعوه بسرعة", 1],
-    box: ["لكمة طايرة", "punch", "الجوال هو القفاز: لكمة لقدّام، وميلوا يمين ويسار عشان تتفادون", 1], pearl: ["نفَس واحد", "tilt", "ميّلوا الجوال عشان تسبحون، وهزّوه عشان تطلعون بسرعة", 1], row: ["التمساح ورانا!", "row", "ميّلوا الجوال لقدّام وورا مثل المجداف، كلكم بنفس الوقت", 1],
+    pearl: ["نفَس واحد", "tilt", "ميّلوا الجوال عشان تسبحون، وهزّوه عشان تطلعون بسرعة", 1], row: ["التمساح ورانا!", "row", "ميّلوا الجوال لقدّام وورا مثل المجداف، كلكم بنفس الوقت", 1],
     bridge: ["مين عنده الزر؟", "talk", "الأوامر تطلع عندكم، والأزرار عند غيركم: صارخوا!", 1], fourway: ["الثعلب التايه", "hold", "كل واحد عنده اتجاه واحد بس، اضغطوا بالوقت الصح", 0], tower: ["البرج المايل", "tap", "المسوا الشاشة لما تكون القطعة فوق البرج بالضبط", 1], balloon: ["نفخة زيادة", "blow", "انفخوا على المايك، بس لا تفجّرونه!", 1],
     spy: ["الدخيل", "secret", "كلكم تعرفون المكان إلا واحد، لا تورّون أحد جوالكم", 0], sketch: ["شخبطة", "draw", "واحد يرسم على جواله، والباقين يخمّنون", 0], hush: ["لا تقولها!", "talk", "وصّفوا الكلمة لفريقكم بدون الكلمات الممنوعة", 0], buzz: ["أنا أعرف!", "tap", "أول واحد يضغط هو اللي يجاوب", 0], bid: ["مين يزوّد؟", "raise", "ارفعوا الجوال عشان تزايدون، وانتبهوا من الفخ", 1], snap: ["صوّرها أول!", "camera", "دوّروا بالبيت على المطلوب وصوّروه", 0],
     odd: ["وش هالشي؟", "tap", "شوفوا الصورة على الشاشة، واختاروا فايدتها من الجوال", 1], diff: ["وش الفرق؟", "aim", "وجّهوا الجوال على الشاشة مثل الريموت، واضغطوا على كل اختلاف", 1],
     robo: ["الروبوت العطلان", "talk", "كل جوال له دور: العيون، والأذن، والجسم. تكلّموا مع بعض!", 0], witness: ["الشاهد والرسام", "talk", "كل جوال يشوف جزء من اللص: وصّفوه، ارسموه، وامسكوه سوا!", 0],
     first: ["مين جا أول؟", "tap", "شوفوا القطار على الشاشة، واختاروا اللي جا قبل", 0],
     place: ["وين هالمكان؟", "swipe", "حرّكوا الخريطة بإصبعكم، وحطّوا الدبوس على المكان", 0],
-    size: ["كم حجمه؟", "swipe", "كبّروا وصغّروا الشي بإصبعكم لين يصير بحجمه الحقيقي", 0],
+    size: ["كم حجمه؟", "swipe", "اسحبوا المتر بإصبعكم لين يوصل الحجم الحقيقي", 0],
     fake: ["حقيقي ولا مفبرك؟", "tilt", "ميّلوا الجوال: يمين يعني حقيقي، ويسار يعني مفبرك", 1],
-    noise: ["وش هالصوت؟", "tap", "اسمعوا الصوت من الشاشة، واختاروا وش هو", 0],
-    next: ["وش بيصير؟", "vote", "يوقف المشهد فجأة، وتتوقّعون من الجوال وش بيصير", 0],
     recall: ["شاهد عيان", "tap", "ركّزوا في المشهد، وبعدها جاوبوا على الأسئلة", 0],
     giant: ["الروبوت العملاق", "raise", "كل واحد يحرّك يد أو رجل من الروبوت بجواله", 1],
     ice: ["طيّحهم", "tilt", "ميّلوا الجوال عشان تتزحلقون، واضغطوا عشان تدفّون", 1],
@@ -166,7 +164,7 @@ const Pocket = (() => {
   }
   // whoever wins gets something new for the character: a present comes down (gift.js). It is kept at once, whether it is opened or not
   let taken = keep.get("mochiGift") || ""; function gift(m) {
-    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798346876" + (VER ? "?v=" + VER : "")), it = Mochi.prize() || undefined;
+    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798370720" + (VER ? "?v=" + VER : "")), it = Mochi.prize() || undefined;
     setTimeout(() => kit.then(() => { if (view !== "lob" || !ros || ros.phase !== "over") return; Gift.phone({ it, into: $("app"), look, color: P.color, text: m.co ? "لأنكم فزتوا مع بعض" : "هدية المركز الأول", pt: P.pt, vib: P.vib, snd: wsnd, opened: i => send({ t: "won", it: i }), wear: l => { look = P.look = l; tellLook(); }, done: () => { sig = ""; lobby(); } }); }).catch(e => console.error(e)), 900 + (m.late || 600));
   }
   let editing = !name || (!lab && !Wardrobe.met()); function route() {
@@ -196,13 +194,14 @@ const Pocket = (() => {
   let sure = 0; $("oth").onclick = () => { P.vib(20); if (sure) { clearTimeout(sure); sure = 0; $("oth").classList.remove("on"); sfx.good(); P.toast("نرجع لقائمة الألعاب", 2500); cmd("home"); return; } sfx.pop(); $("oth").classList.add("on"); P.toast("اضغطوا مرة ثانية ونختار لعبة ثانية", 2600); sure = setTimeout(() => { sure = 0; $("oth").classList.remove("on"); }, 3000); };      // twice, so that nobody does it by accident
   $("lead").onclick = e => { const b = e.target.closest("button"); if (!b) return; sfx.click(); P.vib(10); if (b.dataset.b) cmd(b.dataset.b); else cmd("opt", { o: b.dataset.o, v: JSON.parse(b.dataset.v) }); };
   $("cen").onclick = () => { M.center(); if (G && G.center) G.center(); P.toast("تم التوسيط"); P.vib(25); sfx.click(); }; $("pau").onclick = () => cmd("pause"); $("p1").onclick = () => cmd("resume"); $("p2").onclick = () => cmd("restart"); $("p3").onclick = () => cmd("menu"); $("hold").onclick = () => { if (kicked) { kicked = false; hello(true); route(); } };
-  let tipOff = 0, askedAt = 0; const dead = () => M.denied || !M.need() || (askedAt && T() - askedAt > 900);      // allowed, but this phone sends nothing: play by touch
+  let tipOff = 0, askedAt = 0, moved = false, quiet = 0; const dead = () => M.denied || !M.need() || (askedAt && T() - askedAt > 900);      // allowed, but this phone sends nothing: play by touch
   $("tip").addEventListener("click", () => { if (dead()) { tipOff = T() + 1e7; $("tip").classList.remove("on"); P.noMotion = true; if (G && G.touch) G.touch(); } });
-  $("tip").onclick = () => { if (P.noMotion) return; M.ask().then(() => { if (!askedAt) askedAt = T(); setTimeout(tips, 1000); }); }; function tips() { const need = view === "play" && game && GAMES[game][3] && G && G.motion !== false && !P.noMotion && !M.live() && T() > tipOff; $("tip").classList.toggle("on", need); if (need) $("tipt").innerHTML = M.denied ? "الحساسات مقفولة. سكّروا الصفحة وافتحوها من جديد، ولما يسألكم الجوال اضغطوا «سماح».<br><br>أو المسوا هنا والعبوا باللمس." : !dead() ? "عشان اللعبة تحس بحركة جوالكم، المسوا الشاشة واضغطوا «سماح»" : isSecureContext ? "ما نقدر نحس بحركة هذا الجوال. المسوا الشاشة والعبوا باللمس." : "افتحوا الرابط من رمز الشاشة عشان تشتغل الحركة"; }
+  $("tip").onclick = () => { if (P.noMotion) return; M.ask().then(() => { if (!askedAt) askedAt = T(); setTimeout(tips, 1000); }); }; function tips() { const live = M.live(); if (live) { moved = true; quiet = 0; } else quiet++; const need = view === "play" && game && GAMES[game][3] && G && G.motion !== false && !P.noMotion && !live && (!moved || quiet > 1) && T() > tipOff;      // a short gap of a phone that did move does not cover the game
+    $("tip").classList.toggle("on", need); if (need) $("tipt").innerHTML = M.denied ? "الحساسات مقفولة. سكّروا الصفحة وافتحوها من جديد، ولما يسألكم الجوال اضغطوا «سماح».<br><br>أو المسوا هنا والعبوا باللمس." : !dead() ? "عشان اللعبة تحس بحركة جوالكم، المسوا الشاشة واضغطوا «سماح»" : isSecureContext ? "ما نقدر نحس بحركة هذا الجوال. المسوا الشاشة والعبوا باللمس." : "افتحوا الرابط من رمز الشاشة عشان تشتغل الحركة"; }
 
   // ---------------------------------------------------------------- upkeep
   setInterval(() => { hello(false); if (T() - seenAt > 4500 && (game || view === "play") && !editing) $("lost").classList.add("on"); if (P.noMotion && M.live()) { P.noMotion = false; tipOff = 0; if (G && G.touch) G.touch(); } tips(); }, 1500); setInterval(ping, 2600);
-  let last = T(); const loop = () => { requestAnimationFrame(loop); const t = T(), dt = Math.min(.1, (t - last) / 1000); last = t; if (G && G.isOpen && G.tick && ros && ros.phase !== "paused") { try { G.tick(dt); } catch (e) { console.error(e); } } }; requestAnimationFrame(loop);
+  let last = T(); const loop = () => { requestAnimationFrame(loop); const t = T(), dt = Math.min(.1, (t - last) / 1000); last = t; if (quiet && M.live()) tips(); if (G && G.isOpen && G.tick && ros && ros.phase !== "paused") { try { G.tick(dt); } catch (e) { console.error(e); } } }; requestAnimationFrame(loop);
   P.name = name; P.look = look; Object.defineProperty(P, "ros", { get: () => ros }); if (NEW(qs.get("g")) && !lab) { seenAt = ownAt = T(); open(qs.get("g")); } route(); hello(false); addEventListener("contextmenu", e => e.preventDefault()); document.addEventListener("gesturestart", e => e.preventDefault()); document.addEventListener("touchmove", e => { if (!(e.target.closest && e.target.closest(".scroll, #lead"))) e.preventDefault(); }, { passive: false });
   window.__pocket = { P, M, game: () => game, view: () => view, G: () => G, ros: () => ros }; return P;
 })();

@@ -1,8 +1,8 @@
 // شاهد عيان : a curtain opens on a busy place for some seconds. When it has closed everybody says from memory what they saw, and the place comes back as the proof.
 // The places and what can be asked about them are in busy.js. Whoever was wrong stands on a trapdoor.
-import { quizKit } from "./quizkit.js?v=1798346876";
-import { toys } from "./toys.js?v=1798346876";
-import { busyMaker, SPOTS } from "./busy.js?v=1798346876";
+import { quizKit } from "./quizkit.js?v=1798370720";
+import { toys } from "./toys.js?v=1798370720";
+import { busyMaker, SPOTS } from "./busy.js?v=1798370720";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI;

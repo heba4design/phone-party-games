@@ -1,7 +1,7 @@
 // ليلة البطولة: an open-air stage in the evening. Posters of the games hang on a line, everybody stands on a column that grows with the points.
 // The games themselves are the site's own pages: this one opens them one after another (nightkit.js counts there) and is opened again after each of them.
-import { load, save, LIST, game, deck, plan, other, table, keep, total, hues } from "./nightkit.js?v=1798346876";
-import { toys, faceImg } from "./toys.js?v=1798346876";
+import { load, save, LIST, game, deck, plan, other, table, keep, total, hues } from "./nightkit.js?v=1798370720";
+import { toys, faceImg } from "./toys.js?v=1798370720";
 
 export default async function () {
   // the letters first: sign, posters and numbers are drawn with them
@@ -80,9 +80,9 @@ export default async function () {
   const crown = S.solid([[G.cyl(.3, .28, .18, 12), 0xffc23d, [0, 0, 0]], ...[0, 1, 2, 3, 4].map(i => [G.cone(.1, .28, 7), 0xffc23d, [cos(i * TAU / 5) * .23, .19, sin(i * TAU / 5) * .23]]), ...[0, 1, 2, 3, 4].map(i => [G.ball(.055, 9), 0xff4f8b, [cos(i * TAU / 5) * .23, .35, sin(i * TAU / 5) * .23]])], {}); crown.visible = false; let fly = 1; const crownTo = c => { const f = c.fig; return v3(c.x + (f.head.x + f.root.position.x) * 1, f.root.position.y + (f.head.y + f.crownY) * c.size + .1, f.head.z * c.size); };
 
   // ---------------------------------------------------------------- the posters
-  const LINE = 8.35, WY = i => LINE - .55 * (1 - Math.pow(i, 2)), pw = n => n > 5 ? 1.95 : n > 3 ? 2.3 : 2.7, worn = document.createElement("i"), wear = g => { if (window.skin) skin.wear(g, worn); const v = k => worn.style.getPropertyValue(k).trim(); return { ink: v("--ink") || "#33186b", main: v("--orange") || "#ffd23e", light: v("--amber") || "#fff0b0" }; }, nameOf = g => window.skin && skin.name(g) || g;
+  const LINE = 8.35, WY = i => LINE - .55 * (1 - Math.pow(i, 2)), pw = n => n > 5 ? 1.95 : n > 3 ? 2.3 : 2.7, worn = document.createElement("i"), wear = g => { if (window.skin) skin.wear(g, worn); const v = k => worn.style.getPropertyValue(k).trim(); return { ink: v("--ink") || "#33186b", main: v("--orange") || "#ffd23e", light: v("--amber") || "#fff0b0" }; }, GONE = { box: "اللكمة", noise: "وش هالصوت؟", next: "وش بيصير؟" }, nameOf = g => window.skin && skin.name(g) || GONE[g] || g;      // GONE: games that are no longer there, but may stand in a night that was begun before
   S.solid([[G.tube(Array.from({ length: 21 }, (_, i) => { const u = i / 10 - 1; return [u * 9.6, WY(u) + .06, -1.7]; }), .035, 60, 6), 0x2b1206]], { ink: 0, cast: false });
-  const pics = new Map(), picOf = g => { if (!pics.has(g)) pics.set(g, new Promise(ok2 => { const im = new Image(); im.onload = () => ok2(im); im.onerror = () => ok2(null); im.src = "card" + g + ".webp" + (VER ? "?v=" + VER : ""); })); return pics.get(g); };
+  const pics = new Map(), picOf = g => { if (!pics.has(g)) pics.set(g, new Promise(ok2 => { const im = new Image(); im.onload = () => ok2(im); im.onerror = () => ok2(null); if (GONE[g]) ok2(null); else im.src = "card" + g + ".webp" + (VER ? "?v=" + VER : ""); })); return pics.get(g); };
   const RW = 480, RH = 600; function draw(P, im, q = {}) {
     P.tex.redraw((c, W, H) => {
       const w = P.key ? wear(P.key) : { ink: "#33186b", main: "#7a4fd8", light: "#ffd23e" }; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, W, H); c.fillStyle = "#2b1206"; c.fillRect(0, 0, W, H); c.fillStyle = "#fff4e4"; c.fillRect(9, 9, W - 18, H - 18); c.fillStyle = w.main; c.fillRect(26, 26, W - 52, H - 52); c.textAlign = "center"; c.textBaseline = "middle"; c.direction = "rtl"; c.lineJoin = "round";
@@ -126,9 +126,11 @@ export default async function () {
     if (s.games.length > 1) { title("برنامج الليلة"); S.glide([0, 4.7, 15.6], [0, 4.2, 0], 36, .6); for (let i = 0; i < s.n; i++) { const P = bills[i]; P.key = s.games[i]; await paint(P); if (run !== my) return; unroll(P); await S.wait(.62); if (run !== my) return; } sfx.great(); crowd.cheer(.5); await S.wait(1.5); if (run !== my) return; title(); }
     next(run);
   }
+  // games that have been taken off the site since this night was planned: others take their places
+  const mend = () => { for (let i = s.at; i < s.games.length; i++) if (s.games[i] && !game(s.games[i])) { const g = other(D, Object.keys(s.P).length, s, i); if (g) s.games[i] = g; else s.games.splice(i--, 1); } if (s.who !== "last") s.n = Math.min(s.n, s.games.length); save(s); };
   // back from a game, or on again later
   async function resume() {
-    clean(); const run = my; mode = "show"; step = "show"; K.phase = "play"; K.paused = false; K.clear(); K.team = K.humans(); K.layer(null); K.refresh(); const d = s.done[s.done.length - 1], P = s.done.length - 1; build(d); line(s.n, s.games); bills.forEach((b, i) => { if (!b.key) b.set(0); else if (i < P) stamped(b, s.done[i]); }); stageOn(); S.cut(...VIEW.wide); S.glide(...VIEW.cols, .8); await S.wait(.8); if (run !== my) return; if (d) await standings(run, d, bills[P]); if (run !== my) return; if (s.at >= s.n) ceremony(run); else next(run);
+    clean(); const run = my; mode = "show"; step = "show"; K.phase = "play"; K.paused = false; K.clear(); K.team = K.humans(); mend(); K.layer(null); K.refresh(); const d = s.done[s.done.length - 1], P = s.done.length - 1; build(d); line(s.n, s.games); bills.forEach((b, i) => { if (!b.key) b.set(0); else if (i < P) stamped(b, s.done[i]); }); stageOn(); S.cut(...VIEW.wide); S.glide(...VIEW.cols, .8); await S.wait(.8); if (run !== my) return; if (d) await standings(run, d, bills[P]); if (run !== my) return; if (s.at >= s.n) ceremony(run); else next(run);
   }
   // what the last game was worth: from the smallest to the biggest
   async function standings(run, d, P) {

@@ -1,7 +1,7 @@
 // القنبلة: a ball full of paint with a burning wick goes round. Say a word of the category, throw it on. The room is as white as a colouring book, and every burst paints more of it.
-import { quizKit } from "./quizkit.js?v=1798346876";
-import { toys } from "./toys.js?v=1798346876";
-import { CATS } from "./bombcats.js?v=1798346876";
+import { quizKit } from "./quizkit.js?v=1798370720";
+import { toys } from "./toys.js?v=1798370720";
+import { CATS } from "./bombcats.js?v=1798370720";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, WALL = -4.6, PAL = [0xff4f8b, 0xffd23d, 0x35c8ff, 0x57d16b, 0xff8a3d, 0xb07bff];
@@ -85,7 +85,7 @@ export default async function () {
   }
   function objection(p) {
     if (!live || !B || B.st !== "held" || !B.from || B.from === p || S.t > B.can || B.votes.has(p) || (R.no.get(p) || 0) > 2) return; B.votes.add(p); const f = p.fig && p.fig.root.position; if (f) S.rise("ما تنحسب!", [f.x, 2.1, f.z], "#ff6a4a", .42, 1.1); sfx.buzz(.5); const V = T.filter(q => !q.bot && q !== B.from && !K.away(q)).length, need = V < 3 ? 1 : Math.ceil(V / 2); all("v", { n: B.votes.size, of: need }); if (B.votes.size < need) return;
-    for (const q of B.votes) R.no.set(q, (R.no.get(q) || 0) + 1); const w = B.from; w.score = Math.max(0, w.score - R.mul); w.words--; B.from = null; K.ribbon("ما تنحسب!", w.name + "، قولوا غيرها!", 1300); sfx.bad(); fly(w, true);
+    for (const q of B.votes) R.no.set(q, (R.no.get(q) || 0) + 1); const w = B.from; w.score = Math.max(0, w.score - R.mul); w.words--; B.from = null; K.news("ما تنحسب!", w.name + "، قولوا غيرها!", 2600, "#ff8a6a"); sfx.bad(); fly(w, true);
   }
   function message(p, m) { if (m.t !== "act" || !B) return; if (m.k === "go") toss(p, m.to ? K.players.get(m.to) : null); else if (m.k === "no") objection(p); else if (m.k === "hint" && B.p === p && p.hints > 0 && live) { p.hints--; const w = pick(R.cat.w.filter(x => !R.said.includes(x))) || R.cat.w[0]; tell(p, "hint", { s: w.length > 3 ? w.slice(0, 2) : w.slice(0, 1), hn: p.hints }); } }
 

@@ -5,8 +5,8 @@
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>المضرب</title>
-<link rel="stylesheet" href="padkit.css?v=1798346876">
-<link rel="stylesheet" href="theme.css?v=1798346876">
+<link rel="stylesheet" href="padkit.css?v=1798370720">
+<link rel="stylesheet" href="theme.css?v=1798370720">
 <style>
   :root { --c: #ff4f93; }
   #top #heatT { font-family: var(--display); font-size: 19px; color: #ffc23d; }
@@ -25,10 +25,10 @@
   }
   body.perfect { background: #3f7a10; transition: none; } body.fire { background: #d1420a; transition: none; }
 </style>
-<script src="skin.js?v=1798346876"></script>
-<script src="park.js?v=1798346876"></script>
-<script src="parkpad.js?v=1798346876"></script>
-<link rel="stylesheet" href="parkpad.css?v=1798346876">
+<script src="skin.js?v=1798370720"></script>
+<script src="park.js?v=1798370720"></script>
+<script src="parkpad.js?v=1798370720"></script>
+<link rel="stylesheet" href="parkpad.css?v=1798370720">
 </head>
 <body class="lobby">
 <main>
@@ -52,11 +52,11 @@
   </div>
 </main>
 <div id="pv"><div class="t" id="pvT">جارٍ طلب الصورة من جوال الكاميرا...</div><img id="pvImg" alt=""><button id="pvClose">تمام، إغلاق</button></div>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798346876";</script>
-<script src="net.js?v=1798346876"></script>
-<script src="theme.js?v=1798346876"></script>
-<script src="motion.js?v=1798346876"></script>
-<script src="padkit.js?v=1798346876"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798370720";</script>
+<script src="net.js?v=1798370720"></script>
+<script src="theme.js?v=1798370720"></script>
+<script src="motion.js?v=1798370720"></script>
+<script src="padkit.js?v=1798370720"></script>
 <script>
 "use strict";
 const Q = new URLSearchParams(location.search); let PLAYER = 1, COL = "", RID = "", tvMode = "", out = false, watch = false;          // out: both rackets are with others · watch: the second racket while the first plays the computer
@@ -128,7 +128,7 @@ function listen() {
     if (m.t === "state") { const was = menuShown; lastScreen = performance.now(); tvMode = m.mode; tvOver = !!m.over; if (window.Gift && Gift.open && !m.setup && !m.over) Gift.close(); if (m.seats) { sit(m.seats); watch = PLAYER === 2 && tvMode === "solo" && !!m.seats[1]; } menuShown = !!m.setup; count = m.count || 0; if (performance.now() - readyAt > 1200) ready = !!(m.ready && m.ready[PLAYER]); if (was && !menuShown && !out && !watch) { heat = 0; say("يلا!", ""); setTimeout(() => say("", ""), 1400); if ($("more").open) $("more").open = false; } if (menuShown && !was) say("", ""); paint(); status(); }
     else if (m.t === "paused") { $("pause").textContent = m.on ? "متابعة" : "إيقاف مؤقت"; $("pause").classList.toggle("on", !!m.on); if (m.on) status("اللعبة متوقفة مؤقتاً", 3000); }
     else if (m.t === "cal") { status(m.msg || "", 6000); const b = document.querySelector('[data-cal="' + m.which + '"]'); if (b) b.classList.toggle("on", !!m.ok); buzz(m.ok ? 60 : [40, 60, 40]); }
-    else if (m.t === "gift") { const from = performance.now(); import("./gift.js?v=1798346876").then(() => Gift.present(m, { still: () => tvOver || performance.now() - from < 3500, color: COL, tone, vib: buzz, opened: it => post({ t: "won", it }) })).catch(() => {}); }      // it has won: a piece of clothes for its character
+    else if (m.t === "gift") { const from = performance.now(); import("./gift.js?v=1798370720").then(() => Gift.present(m, { still: () => tvOver || performance.now() - from < 3500, color: COL, tone, vib: buzz, opened: it => post({ t: "won", it }) })).catch(() => {}); }      // it has won: a piece of clothes for its character
     else if (m.t === "hit") {
       const p = m.power || .5, hot = m.name === "ضربة النار!", exact = m.name === "بالمللي!"; heat = clamp(+m.heat || 0, 0, 1); glow = 1; shown = p; say(m.net ? "في الشبكة" : m.name || "ضربة!", m.net || "القوة " + Math.round(p * 100) + "%", true); flash(m.net ? "bad" : hot ? "fire" : exact ? "perfect" : "good");
       buzz(hot ? [90, 40, 160] : exact ? [35, 30, 70] : Math.round(30 + p * 110)); if (m.net) tone(160, 90, .16, "square", .1); else { tone(420 + p * 200, 130, .07, "triangle", .3); if (exact) tune([880, 1175], .07); if (hot) tone(110, 55, .5, "sawtooth", .16); } paint();

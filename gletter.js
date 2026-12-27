@@ -1,7 +1,7 @@
 // إنسان حيوان جماد: a letter falls on the desk, everybody writes on the own phone, and every answer flies up to the huge note book as a slip of paper. A word nobody else has is worth more.
-import { quizKit, fitText } from "./quizkit.js?v=1798346876";
-import { toys, faceImg } from "./toys.js?v=1798346876";
-import { LETTERS, CATS, check, starts, keyOf, same } from "./lettwords.js?v=1798346876";
+import { quizKit, fitText } from "./quizkit.js?v=1798370720";
+import { toys, faceImg } from "./toys.js?v=1798370720";
+import { LETTERS, CATS, check, starts, keyOf, same } from "./lettwords.js?v=1798370720";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, INK = "#2b1206", BLUE = "#2f5fb0", BW = 15.2, BH = 7.6, PW = 2048, PH = 1024, SW = 1200, SH = 240, put = toys(S), smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -98,7 +98,7 @@ export default async function () {
     // writing
     T.forEach(p => { p.pose = "write"; act(p); }); R.on = true; const full = p => (w.get(p) || []).length && w.get(p).every(x => x && starts(x, l.k)), got = (p, j) => { R.dirty = 1; sfx.scratch(.5); const f = p.fig; if (f) { S.burst("star", f.root.localToWorld(v3(0, 1.1, .5)), { n: 4, v: 1.4, size: .13, life: .45, colors: [p.color, "#ffd23d"] }); f.p[23] = 1.1; } void j; }, save = (p, L) => { const a = w.get(p); if (!a) return; words(L, cats.length).forEach((x, j) => { const was = a[j] && starts(a[j], l.k); a[j] = x; if (x && !was && starts(x, l.k)) got(p, j); else if (was && !(x && starts(x, l.k))) R.dirty = 1; }); };
     await Q.gather(alive, { k: "form", secs, last: true, mute: true, msg: { L: l.k, N: l.n, r: run + "." + i, C: cats.map(c => [c.i, c.t, c.c]) }, do: { w(p, m) { if (Q.A && !Q.A.ans.has(p)) save(p, m.L); } }, parse(p, m) { save(p, m.L); return full(p) || m.end ? 1 : null; }, saved: () => ({ em: "", w: "ننتظر الباقين.." }),
-      got(p, v, first) { if (!first) return; R.done.add(p); R.dirty = 1; if (R.first || !full(p) || Q.left() < 1) return; R.first = p; p.first++; sfx.bell(1.2); sfx.great(.8); if (p.fig) p.fig.feel("joy", 3); K.ribbon(p.name + ": خلصت!", Q.left() > 12 ? "باقي للكل 12 ثانية!" : "بسرعة!", 1900); if (Q.left() > 12) Q.A.end = S.t + 12; for (const q of T) if (q !== p) Q.tell(q, "tip", { r: Math.round(Q.left()), by: p.name }); },
+      got(p, v, first) { if (!first) return; R.done.add(p); R.dirty = 1; if (R.first || !full(p) || Q.left() < 1) return; R.first = p; p.first++; sfx.bell(1.2); sfx.great(.8); if (p.fig) p.fig.feel("joy", 3); K.news(p.name + ": خلصت!", Q.left() > 12 ? "باقي للكل 12 ثانية!" : "بسرعة!", 3000, p.color); if (Q.left() > 12) Q.A.end = S.t + 12; for (const q of T) if (q !== p) Q.tell(q, "tip", { r: Math.round(Q.left()), by: p.name }); },
       bot(p) { const a = w.get(p), step = secs / (cats.length + 2.4); let t = rnd(2, 6); for (const j of shuffle(cats.map((_, k) => k))) { t += step * rnd(.55, 1.2); if (Math.random() > .9) continue; const L = cats[j].by.get(l.k) || [], x = L[Math.floor(Math.pow(Math.random(), 1.7) * Math.min(L.length, 26))]; if (x) S.soon(t, () => { if (J === R && R.on && Q.A && Q.A.on && !Q.A.ans.has(p)) { a[j] = x; got(p, j); } }); } return [Math.max(t + 1.5, secs * rnd(.72, 1.3)), 1]; } });
     if (!alive()) return; R.on = false; K.clock(null); sfx.bell(.8); T.forEach(p => { p.pose = "idle"; act(p); }); Q.wait("خلّوا أقلامكم!", "نشوف كلمات الكل"); K.ribbon("خلّوا أقلامكم!", "نشوف وش كتبتوا", 1300); table(page.tex.image.getContext("2d")); page.tex.needsUpdate = true; await S.wait(1.5); if (!alive()) return;
     for (let j = 0; j < cats.length; j++) { await reveal(run, R, j); if (!alive()) return; }

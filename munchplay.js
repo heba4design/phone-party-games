@@ -29,8 +29,8 @@ let M = null, WD = WORLDS[0], worlds = [], layouts = {}, foes = [], things = [],
 let freeze = 0, gt = 0, over = true, countdownEnd = 0, lastSec = -1, crownOf = null, crownAt = 0, shakeT = 0, beatIn = 0, beatN = 0, final = null;
 const see = (w, ...a) => window.VIEW && VIEW[w] && VIEW[w](...a);
 const K = makeKit({
-  game: "munch", from: "stick", max: 6, side: "right", colors: ["#ff4fa3", "#35c8ff", "#ffd43b", "#51cf66", "#ff922b", "#c48bff"], store: "munchOpts3", home: window.NET_ROLE ? "home.html" : "home.html?v=1798346876",
-  phoneUrl: info => (info.url.replace("phone.html", "stick.html") + "&v=1798346876"),
+  game: "munch", from: "stick", max: 6, side: "right", colors: ["#ff4fa3", "#35c8ff", "#ffd43b", "#51cf66", "#ff922b", "#c48bff"], store: "munchOpts3", home: window.NET_ROLE ? "home.html" : "home.html?v=1798370720",
+  phoneUrl: info => (info.url.replace("phone.html", "stick.html") + "&v=1798370720"),
   defaults: { level: "easy", stages: 5, fun: "many" },
   opts: [
     { k: "level", label: "الوحوش", items: [["easy", "كسلانين"], ["mid", "جوعانين"], ["hard", "مفجوعين"]] },
@@ -223,7 +223,8 @@ const EVENTS = {
   disco: ["ديسكو!", "الوحوش يرقصون وما يمسكونكم", 6], flip: ["التحكم مقلوب!", "اليمين يسار واليسار يمين", 6], chicken: ["الوحوش صاروا دجاج!", "امسكوهم بسرعة", 7], rain: ["مطر أكل!", "اجمعوا اللي تقدرون عليه", 7],
   swap: ["تبديل أماكن!", "مين أنا؟ وين أنا؟", 1.5], giant: ["عملاق!", "", 8], gold: ["الدجاجة الذهبية!", "اللي يمسكها ياخذ 30 نقطة", 13], turbo: ["سرعة مجنونة!", "امسكوا المقبض زين", 7],
 };
-function shout(text, sub, ms, color = "#ffc23d") { $("msg").classList.add("event"); K.big(text, sub, color); K.clearMsg(ms); K.send({ t: "ev", k: "event", text }); sfx.event(); }
+// what happens in the middle of a level is said by a small notice over the upper bar (news.js): the map stays free. The big words only come when nobody can move
+function shout(text, sub, ms, color = "#ffc23d") { News(text, sub, ms + 1400, color, "bar"); K.send({ t: "ev", k: "event", text }); sfx.event(); }
 function fireEvent(id) {
   if (!id) { if (!evBag.length) evBag = mix(Object.keys(EVENTS)); id = evBag.pop(); }
   const e = EVENTS[id], l = active(); if (!l.length) return; let sub = e[1]; ev = { id, t: 0, dur: e[2] }; freeze = 1.1;
@@ -401,14 +402,14 @@ function step(dt) {
   if (lv.intro > 0) { lv.intro -= dt; const s = Math.ceil(lv.intro); if (s !== lastSec && s < 4 && s > 0) { lastSec = s; sfx.tick(); } if (lv.intro <= 0) { sfx.go(); $("msg").classList.add("event"); K.big("يلا!"); K.clearMsg(600); } return; }
   if (freeze > 0) { freeze -= dt; return; }
   if (lv.end > 0) { lv.end -= dt; if (lv.end <= 0) (stageNo >= K.opts.stages ? finish(true) : nextStage()); return; }
-  lv.t += dt; lv.heat = Math.min(1, lv.t / RAGE); if (Math.floor(lv.heat * 4) > (lv.mark || 0)) { lv.mark = Math.floor(lv.heat * 4); pop(M.cols / 2, M.rows / 2, lv.mark === 4 ? "الوحوش فقدت عقلها!" : "الوحوش صارت أسرع!", "#ff8787", true); sfx.roar(); }
+  lv.t += dt; lv.heat = Math.min(1, lv.t / RAGE); if (Math.floor(lv.heat * 4) > (lv.mark || 0)) { lv.mark = Math.floor(lv.heat * 4); News(lv.mark === 4 ? "الوحوش فقدت عقلها!" : "الوحوش صارت أسرع!", "", 2200, "#ff9a9a", "bar"); sfx.roar(); }
   stepEvent(dt); for (const m of team()) stepMuncher(m, dt); for (const f of foes) stepFoe(f, dt); stepBoss(dt); meet(); stepThings(dt); stepKeys(); stepGem(dt); stepDoor(dt); fear(dt);
   const l = team().sort((a, b) => b.score - a.score); for (const m of l) { m.place = 1 + l.filter(q => q.score > m.score).length; m.cheer = Math.max(0, m.cheer - dt); }
   if (l.length > 1 && l[0].score > l[1].score && l[0] !== crownOf && gt - crownAt > 1) { if (crownOf && gt > 10) { say(l[0], "التاج لي!"); tone(1100, 1700, .1, "triangle", .1); } crownOf = l[0]; crownAt = gt; }
   if (!active().length || (lv.exits && lv.close <= 0 && l.length > 1)) {
     if (!lv.exits) return finish(false);                 // nobody is left
     for (const m of active()) { tell(m, { k: "spin", text: "قفل الباب عليك!" }); m.gone = true; } for (const m of l) if (m.near) { m.near = 0; tell(m, { k: "near", n: 0 }); }
-    lv.end = 2.2; ev = null; const last = stageNo >= K.opts.stages; shout(last ? "نجوتوا كلكم!" : "خلصت المرحلة " + stageNo, last ? "هربتوا من كل الوحوش" : kindOf(stageNo + 1) === "king" ? "الجاية فيها ملك الغيلان..." : "الجاية أصعب...", 2000, "#69db7c"); sfx.win(); VO.say("good", { chance: .6, every: 20 });
+    lv.end = 2.2; ev = null; const last = stageNo >= K.opts.stages; const done = last ? "نجوتوا كلكم!" : "خلصت المرحلة " + stageNo; News.clear(); $("msg").classList.add("event"); K.big(done, last ? "هربتوا من كل الوحوش" : kindOf(stageNo + 1) === "king" ? "الجاية فيها ملك الغيلان..." : "الجاية أصعب...", "#69db7c"); K.clearMsg(2000); K.send({ t: "ev", k: "event", text: done }); sfx.event(); sfx.win(); VO.say("good", { chance: .6, every: 20 });
   }
 }
 function awards(l) {                                     // one funny title for everybody
@@ -417,7 +418,7 @@ function awards(l) {                                     // one funny title for 
   return m => out.get(m) || "ضيف الشرف";
 }
 function finish(won) {                                   // first the scene with everybody, then the list
-  if (over) return; over = true; ev = null; const l = team().sort((a, b) => b.score - a.score), w = l[0], tie = l.length > 1 && l[1].score === w.score; let rec = false; won ? sfx.win() : jingle([523, 440, 349, 262], .16, "triangle", .14, .25);
+  if (over) return; over = true; ev = null; News.clear(); const l = team().sort((a, b) => b.score - a.score), w = l[0], tie = l.length > 1 && l[1].score === w.score; let rec = false; won ? sfx.win() : jingle([523, 440, 349, 262], .16, "triangle", .14, .25);
   if (l.length === 1) { const k = "munchBest3" + K.opts.level + K.opts.stages, old = +(localStorage.getItem(k) || 0); if (w.score > old) { localStorage.setItem(k, w.score); rec = old > 0; } }
   for (const m of l) { tell(m, { k: "near", n: 0 }); tell(m, { k: "done", text: l.length > 1 ? (m.score === w.score ? (tie ? "تعادل!" : "أنت الفايز!") : "المركز " + m.place) : "نقاطك " + m.score }); }
   final = { won, rec, tie, list: l, title: awards(l) }; wonT = 6; K.phase = "won"; $("topBar").classList.remove("hot"); K.overlay(null); see("won", final); $("msg").classList.remove("event"); K.big(l.length === 1 ? (won ? "هربت منهم كلهم!" : "مسكوك!") : !won ? "مسكوكم كلكم!" : tie ? "تعادل!" : "الفايز: " + w.name, l.length === 1 ? (rec ? "رقم قياسي جديد: " + w.score : "نقاطك " + w.score) : won ? many(w.score, "نقطة", "نقطتين", "نقاط") : "أكثر واحد جمع: " + w.name, tie || !won ? "" : w.color); K.refresh();

@@ -56,9 +56,9 @@
   .obox .btns { justify-content: center; margin-top: 18px; }
   @media (max-width: 760px) { #setup .box { grid-template-columns: 1fr; justify-items: center; } }
 </style>
-<link rel="stylesheet" href="theme.css?v=1798346876">
-<link rel="stylesheet" href="skin.css?v=1798346876">
-<script src="skin.js?v=1798346876"></script>
+<link rel="stylesheet" href="theme.css?v=1798370720">
+<link rel="stylesheet" href="skin.css?v=1798370720">
+<script src="skin.js?v=1798370720"></script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -95,13 +95,14 @@
   </div>
 </div>
 
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798346876";</script>
-<script src="net.js?v=1798346876"></script>
-<script src="theme.js?v=1798346876"></script>
-<script src="voice.js?v=1798346876"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798370720";</script>
+<script src="net.js?v=1798370720"></script>
+<script src="theme.js?v=1798370720"></script>
+<script src="news.js?v=1798370720"></script>
+<script src="voice.js?v=1798370720"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script type="module">
-import { createWorld, ZONE_LEN, SEG_NAME } from "./neon3d.js?v=1798346876";
+import { createWorld, ZONE_LEN, SEG_NAME } from "./neon3d.js?v=1798370720";
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -334,7 +335,7 @@ function arrive(p) {                                     // over the finish line
   p.done = true; p.doneAt = gt; p.place = racers().filter(q => q.done).length; p.pend.length = 0;
   if (quiet(p)) return;
   for (let i = 0; i < 5; i++) boom(p, COLORS[i % 4], 26, 1.4); sfx.bonus(); pop(p, p.place === 1 ? "الأول!" : "المركز " + p.place, "#ffd43b", true); ev(p, "done", { text: "المركز " + p.place + " · " + clock(gt) });
-  if (!stopAt && ordered().some(q => !q.done && !q.out)) { stopAt = gt + 12; bigMsg("وصل " + p.name + "!", "باقي 12 ثانية"); setTimeout(() => { if (phase === "play") $("msg").innerHTML = ""; }, 1500); }
+  if (!stopAt && ordered().some(q => !q.done && !q.out)) { stopAt = gt + 12; News("وصل " + p.name + "!", "باقي 12 ثانية", 3200, "#ffd43b", "bar"); }
 }
 function update(p, dt) {
   for (const q of p.pops) q.t += dt; p.pops = p.pops.filter(q => q.t < 1.5);
@@ -464,7 +465,7 @@ let stand = null;                                        // who stands on the ro
 // whoever has won gets a present, a piece of clothes for their character (gift.js): it comes down on the TV and on the phone at the same time, and the phone opens it
 let kit = null, round = null; function presents(L, why, list) {
   const mine = round = {}, ms = 4600; kit = null; L = L.filter(p => p && !p.kb && !p.bot); if (!L.length) return; const no = Date.now().toString(36); for (const p of L) send({ t: "gift", to: p.id, no, ms, why });
-  kit = import("./gift.js?v=1798346876").then(() => Gift.award(L, { ms, tone, still: () => phase === "over" && round === mine, free: Gift.beside($("over")), side: "right", row: p => $("ranks").children[list.indexOf(p)] })).catch(e => console.error(e));
+  kit = import("./gift.js?v=1798370720").then(() => Gift.award(L, { ms, tone, still: () => phase === "over" && round === mine, free: Gift.beside($("over")), side: "right", row: p => $("ranks").children[list.indexOf(p)] })).catch(e => console.error(e));
 }
 function endRound() {
   if (phase !== "play") return;
@@ -482,7 +483,7 @@ function endRound() {
     '</span><span class="nm">' + esc(p.name) + '<div class="st">' + (p.bot ? "روبوت" : (race ? "" : metres(p) + " متر · ") + many(p.coins, "عملة", "عملتين", "عملات") + (p.loops ? " · " + many(p.loops, "لفّة 360", "لفّتين 360", "لفّات 360") : "") + " · " + (p.crashes ? "صدمات: " + p.crashes : "بدون ولا صدمة")) +
     '</div></span><span class="sc">' + (race ? (p.done ? clock(p.doneAt) : metres(p) + " م") : scoreOf(p)) + "</span></div>").join("");
   stand = world ? { list: list.filter(p => p.model).slice(0, 3), no: list.map((p, i) => same(i) + 1), d: world.podium(race ? Math.max(top.dist, opts.dist + START) : top.dist) } : null; $("topBar").style.display = $("pauseBtn").style.display = "none"; document.body.classList.add("won");
-  sfx.end(); bigMsg(title, ""); VO.finish({ timeup: opts.goal === "time", tie: tie, players: players.size, still: () => phase === "over" });
+  News.clear(); sfx.end(); bigMsg(title, ""); VO.finish({ timeup: opts.goal === "time", tie: tie, players: players.size, still: () => phase === "over" });
   setTimeout(() => { if (phase === "over") { $("msg").innerHTML = ""; showOverlay("over"); } }, 3600);
   const people = list.filter(p => !p.bot); presents(people.length > 1 ? people.filter((p, i) => !i || !race && scoreOf(p) === scoreOf(people[0])) : better && best || !alone && people[0] === top ? people : [], people.length > 1 ? "" : better && best ? "rec" : "solo", list);
   refresh();
@@ -557,7 +558,7 @@ $("addKey").onclick = () => { const p = addPlayer("kb", "الكيبورد"); if 
 $("pResume").onclick = () => setPaused(false);
 $("pRestart").onclick = () => { paused = false; startRound(); };
 $("pMenu").onclick = toMenu; $("pauseBtn").onclick = () => setPaused(true);
-$("homeBtn").onclick = () => { location.href = "home.html?v=1798346876"; };
+$("homeBtn").onclick = () => { location.href = "home.html?v=1798370720"; };
 addEventListener("keydown", e => {
   if ((e.key === "p" || e.key === "P" || e.key === "Escape" || e.key === "ح") && phase === "play") { setPaused(!paused); return; }
   const p = players.get("kb"); if (!p || phase === "setup" || phase === "over") return;
@@ -568,7 +569,7 @@ addEventListener("keydown", e => {
 
 fetch("/info").then(r => r.json()).then(info => {
   if (!info.ips.length) { $("qr").textContent = "لم يُعثر على شبكة واي فاي."; return; }
-  const url = (info.url.replace("phone.html", "run.html") + "&v=1798346876");
+  const url = (info.url.replace("phone.html", "run.html") + "&v=1798370720");
   $("url").textContent = url;
   if (window.qrcode) { const q = qrcode(0, "M"); q.addData(url); q.make(); $("qr").innerHTML = q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }
   else $("qr").textContent = "اكتبوا العنوان التالي في متصفح الجوال";
@@ -589,7 +590,7 @@ function step(dt, now) {
     if (rows[rows.length - 1].at < far + 250) genRows(far + 500);
     for (const p of list) if (online(p)) update(p, dt); for (const b of bots) update(b, dt);
     if (opts.goal === "race") {
-      const left = stopAt ? Math.ceil(stopAt - gt) : 99; if (left <= 5 && left > 0 && left !== lastSec) { lastSec = left; sfx.tick(); bigMsg(String(left)); setTimeout(() => { if (phase === "play") $("msg").innerHTML = ""; }, 700); }
+      const left = stopAt ? Math.ceil(stopAt - gt) : 99; if (left <= 5 && left > 0 && left !== lastSec) { lastSec = left; sfx.tick(); News("باقي " + left, "", 1100, "#ffa8a8", "bar"); }
       const live = list.filter(online); if (live.length && live.every(p => p.done) && gt > Math.max(...live.map(p => p.doneAt)) + 2.2 || stopAt && gt >= stopAt) endRound();
     } else if (opts.goal === "time") {
       const left = Math.ceil(endAt - gt);
@@ -651,7 +652,7 @@ function frame() {
 resize(); buildOpts(); renderDom(); requestAnimationFrame(frame); load3d();
 window.__run = { players, step1, think, get bots() { return bots; }, step, draw, jump, slide, addPlayer, onMessage, startRound, get rows() { return rows; }, get world() { return world; }, get phase() { return phase; }, get gt() { return gt; }, set gt(v) { gt = v; }, opts, skip() { countdownEnd = 0; }, get quality() { return quality; } };
 </script>
-<script src="guide.js?v=1798346876"></script>
+<script src="guide.js?v=1798370720"></script>
 <script>holdGuide("runner", "260px 1fr");</script>
 </body>
 </html>

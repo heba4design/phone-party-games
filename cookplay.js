@@ -69,8 +69,8 @@ function stepTo(e, x, y) {                               // the next few steps f
 
 // ------------------------------------------------------------------ players and teams
 const K = makeKit({
-  game: "cook", from: "chef", max: 4, colors: ["#ff5238", "#2b9bff", "#ff9d2e", "#1fc7b6"], store: "cookOpts", home: window.NET_ROLE ? "home.html" : "home.html?v=1798346876",
-  phoneUrl: info => (info.url.replace("phone.html", "chef.html") + "&v=1798346876"),
+  game: "cook", from: "chef", max: 4, colors: ["#ff5238", "#2b9bff", "#ff9d2e", "#1fc7b6"], store: "cookOpts", home: window.NET_ROLE ? "home.html" : "home.html?v=1798370720",
+  phoneUrl: info => (info.url.replace("phone.html", "chef.html") + "&v=1798370720"),
   defaults: { time: 3, level: "easy", fun: "many" },
   opts: [
     { k: "level", label: "الصعوبة", items: [["easy", "على مهلكم"], ["mid", "حامية"], ["hard", "نار"]] },
@@ -293,7 +293,7 @@ function stepBikes(dt) {
 
 // ------------------------------------------------------------------ surprises
 function fireEvent(id) {
-  const q = EVENTS[id]; ev = { id, t: 0, dur: q[2] }; sfx.event(); $("msg").classList.add("event"); K.big(q[0], q[1], "#ffc23d"); K.clearMsg(2300); for (const m of chefs) tell(m, { k: "event", text: q[0] + " " + q[1] });
+  const q = EVENTS[id]; ev = { id, t: 0, dur: q[2] }; sfx.event(); News(q[0], q[1], 4200, "#ffc23d", "bar"); for (const m of chefs) tell(m, { k: "event", text: q[0] + " " + q[1] });
   if (id === "rush") for (let i = 0; i < 7; i++) guest(pick(["man", "man", "kid"]), { x: rnd(...LANE), y: -1 - i * .7, dir: 1, v: rnd(1.1, 1.6), own: 0 });
   else if (id === "gold") { const c = guest("man", { gold: true, worth: 3, v: .55, own: 0, look: 0, y: ROWS + 1, dir: -1, dish: pick(menu().slice(-2)) }); say(c, "وين أطيب طباخ؟", 3); }
   else if (id === "cat") { const y = Math.random() < .5 ? -1 : ROWS + 1; cat = { x: MID, y, out: y, t: 0, re: 0, face: 1, loot: null, prey: null, flee: false, sayT: 0 }; say(cat, TALK.cat[0], 2); sfx.meow(); }
@@ -319,9 +319,9 @@ function startGame() {
 function step(dt) {
   if (K.phase === "over") {
     endT += dt; for (const m of chefs) { m.sayT = Math.max(0, m.sayT - dt); m.run = 0; const team = champs < 0 || m.team === champs, x = (m.team ? COLS - KW / 2 : KW / 2) + (chefs.filter(q => q.team === m.team).length > 1 ? m.n ? 1.05 : -1.05 : 0), y = ROWS * .56, k = Math.min(1, dt * 3); m.spin = 0; m.tray = []; m.pan = null; m.up = false; m.x += (x - m.x) * k; m.y += (y - m.y) * k; m.hop = team ? Math.abs(Math.sin(endT * 5.5 + m.n * 1.4)) * .55 : 0; } for (const c of guests) c.sayT = Math.max(0, c.sayT - dt); fx(dt); return; } if (K.phase !== "play") return; gt += dt;
-  if (intro > 0) { const s = Math.ceil(intro - .6); if (s !== lastSec && s > 0 && s <= 3) { lastSec = s; sfx.tick(); K.big(s, ""); } intro -= dt; if (intro <= 0) { K.big("اطبخوا!", "ونادوا الزباين من الشارع", "#ffc23d"); K.clearMsg(1500); sfx.go(); lastSec = -1; } fx(dt); return; }
+  if (intro > 0) { const s = Math.ceil(intro - .6); if (s !== lastSec && s > 0 && s <= 3) { lastSec = s; sfx.tick(); K.big(s, ""); } intro -= dt; if (intro <= 0) { K.big("اطبخوا!", "ونادوا الزباين من الشارع", "#ffc23d"); K.clearMsg(900); sfx.go(); lastSec = -1; } fx(dt); return; }
   if (!sides.extra || left > 0) left -= dt; const s = Math.ceil(left); if (s !== lastSec) { lastSec = s; if (s <= 10 && s > 0 && !sides.extra) { sfx.tick(); if (s === 10) VO.say("ten", { must: true }); } }
-  if (!last && left < 30 && total > 60) { last = true; K.big("آخر نص دقيقة!", "الشارع مولّع، الحقوا", "#ff8a5c"); K.clearMsg(1800); sfx.event(); for (let i = 0; i < 4; i++) guest(); }
+  if (!last && left < 30 && total > 60) { last = true; News("آخر نص دقيقة!", "الشارع مولّع، الحقوا", 3200, "#ff9a6c", "bar"); sfx.event(); for (let i = 0; i < 4; i++) guest(); }
   spawnIn -= dt; if (spawnIn <= 0 && guests.filter(c => c.st === "walk").length < 6) { spawnIn = lv.every * (last ? .55 : 1.15 - .35 * (1 - left / total)) * (chefs.length > 2 ? .72 : 1) * rnd(.8, 1.2); guest(); } specials(dt);
   boxIn -= dt; if (boxIn <= 0) { boxIn = rnd(9, 13); if (things.filter(o => o.kind === "box").length < 2) things.push({ kind: "box", x: rnd(...LANE), y: rnd(1.8, ROWS - 1.4), t: 0, drop: 1 }); }
   for (const o of things) { o.t += dt; if (o.drop > 0) o.drop = Math.max(0, o.drop - dt * 1.8); if (o.kind === "banana" && o.t > 30) o.gone = true; } things = things.filter(o => !o.gone);
@@ -330,7 +330,7 @@ function step(dt) {
   for (const c of guests) if (c.kind === "granny" && c.st === "sit") for (const m of chefs) if (m.team !== c.team && dist(m, c) < .85 && Math.random() < dt * 1.2 && knock(m, "الجدة ضربتك بالشنطة!", TALK.bonk)) { say(c, TALK.granny); sfx.bonk(); }
   stepMice(dt); stepCat(dt); stepInspector(dt); stepBikes(dt); stepEvents(dt); fx(dt);
   if (left <= 0) {                                       // level at the end: one golden customer decides
-    if (sides[0].score !== sides[1].score) finish(); else if (!sides.extra) { sides.extra = true; left = 40; lastSec = -1; ev = null; K.big("تعادل! زبون الحسم", "أول مطعم يخدم أي زبون يفوز", "#ffe066"); K.clearMsg(2600); sfx.event(); for (let i = 0; i < 4; i++) guest("man", { y: 1.4 + i * 2, own: 0 }); } else finish();
+    if (sides[0].score !== sides[1].score) finish(); else if (!sides.extra) { sides.extra = true; left = 40; lastSec = -1; ev = null; News("تعادل! زبون الحسم", "أول مطعم يخدم أي زبون يفوز", 5000, "#ffe066", "bar"); sfx.event(); for (let i = 0; i < 4; i++) guest("man", { y: 1.4 + i * 2, own: 0 }); } else finish();
   } else if (sides.extra && sides[0].score !== sides[1].score) finish();
 }
 function fx(dt) {
@@ -341,7 +341,7 @@ function titles() {                                      // everybody gets a nam
   const l = []; for (const m of chefs) for (const [n, f] of T) l.push([f(m), m, n]); l.sort((a, b) => b[0] - a[0]); const used = new Set(); for (const [v, m, n] of l) if (v > 0 && !out.has(m) && !used.has(n)) { out.set(m, n); used.add(n); } for (const m of chefs) if (!out.has(m)) out.set(m, "ضيف شرف"); return out;
 }
 function finish() {
-  if (over) return; over = true; ev = null; $("msg").innerHTML = ""; const [a, b] = sides.map(s => s.score), tie = a === b, w = a > b ? 0 : 1, t = titles(); champs = tie ? -1 : w; endT = 0; tie ? jingle([523, 440, 523, 440], .14) : sfx.win();
+  if (over) return; over = true; ev = null; $("msg").innerHTML = ""; News.clear(); const [a, b] = sides.map(s => s.score), tie = a === b, w = a > b ? 0 : 1, t = titles(); champs = tie ? -1 : w; endT = 0; tie ? jingle([523, 440, 523, 440], .14) : sfx.win();
   for (const m of chefs) { say(m, tie ? "تعادل؟!" : m.team === w ? "الأووول!" : "السوق كان نايم...", 4); tell(m, { k: "done", win: !tie && m.team === w, text: tie ? "تعادل!" : m.team === w ? "مطعمكم الفايز!" : "الجار سبقكم هالمرة" }); }
   const rows = (tie ? [0, 1] : [w, 1 - w]).map((q, i) => ({ color: TEAMS[q].color, name: TEAMS[q].name, note: chefs.filter(m => m.team === q).map(m => m.name).join(" و ") + " · طفش منهم " + sides[q].lost, score: sides[q].score, md: tie ? "🤝" : i ? "🥈" : "🏆" }));
   for (const m of [...chefs].sort((x, y) => y.served + y.robbed - x.served - x.robbed)) if (!m.ai) rows.push({ color: m.color, name: m.name + " — " + t.get(m), note: "قدّم " + m.served + " · جاب " + m.brought + " · خطف " + m.robbed + " · ضرب " + m.bonks, score: "", md: "🧑‍🍳" });
