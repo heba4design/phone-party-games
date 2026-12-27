@@ -1,4 +1,4 @@
-// مين أسرع؟: hold the phone still, lift it the moment the sign says so. Every round has another trick; the slowest and the hasty go for a swim.
+// رمشة عين: hold the phone still, lift it the moment the sign says so. Every round has another trick; the slowest and the hasty go for a swim.
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, TAU = Math.PI * 2, SEA = -1.6;
 
@@ -28,7 +28,7 @@ export default async function () {
 
   // ---------------------------------------------------------------- the game
   const K = makeShow({
-    game: "quick", title: "مين أسرع؟", people: "2–8 لاعبين", min: 2, max: 8, bots: true, steps: [["flat", "ثبّتوا الجوال", "لا ترمشون ولا تتحركون"], ["secret", "انتبهوا للوحة", "فيها حيل وإشارات كذابة"], ["raise", "ارفعوه بسرعة!", "أول واحد يرفع ياخذ النقاط، والأخير يطيح بالبحر"]],
+    game: "quick", title: "رمشة عين", people: "2–8 لاعبين", min: 2, max: 8, bots: true, steps: [["flat", "ثبّتوا الجوال", "لا ترمشون ولا تتحركون"], ["secret", "انتبهوا للوحة", "فيها حيل وإشارات كذابة"], ["raise", "ارفعوه بسرعة!", "أول واحد يرفع ياخذ النقاط، والأخير يطيح بالبحر"]],
     opts: [{ k: "rounds", label: "الجولات", items: [[5, "5"], [8, "8"], [12, "12"]] }, { k: "tricks", label: "الحيل", items: [["some", "إشارة بس"], ["all", "كل الحيل"]] }], defaults: { rounds: 8, tricks: "all" },
     make(p) { p.q = {}; }, joined: p => C.joined(p), left(p) { if (p.d) { S.drop(p.d.g); p.d = null; } C.left(p); }, changed: p => C.changed(p), extra: () => ({}), message, start, menu, pause(on) { if (on) Snd.hush(); },
   }); let armed = false, goAt = 0, tension = 0, kind = "", rid = 0, pod = null, beat = 0, playing = false;
@@ -87,9 +87,9 @@ export default async function () {
   }
   let best = null;
   function clean() { S.clearTime(); armed = false; playing = false; tension = 0; if (pod) pod.clear2(); pod = null; for (const d of doors) S.drop(d.g); doors.length = 0; for (const p of K.players.values()) { if (p.d && p.d.stop) p.d.stop(); p.d = null; p.q = {}; if (p.fig) { p.fig.pl = p; p.fig.root.visible = true; } } flap = 0; best = null; }
-  const deck = S.solid([[G.box(12, .24, 3.4, .06), [0xa8683a, 0xe0a366], [0, -.14, 0]]], {}); function menu() { clean(); S.weather(NOON); deck.visible = true; C.place(); sign.position.set(-.2, 3.55, -2.6); two("مين أسرع؟", "ارفعوا الجوال عند الإشارة", "#7a2f8a"); S.cut([.3, 2.5, 8.6], [0, 1.6, -.4], 40); S.offset(.17, .02, true); S.handheld(1); S.lit(0, 0, 0, 10); Snd.loop("waves", .35); Snd.loop("crowd", .3); }
+  const deck = S.solid([[G.box(12, .24, 3.4, .06), [0xa8683a, 0xe0a366], [0, -.14, 0]]], {}); function menu() { clean(); S.weather(NOON); deck.visible = true; C.place(); sign.position.set(-.2, 3.55, -2.6); two("رمشة عين", "ارفعوا الجوال عند الإشارة", "#7a2f8a"); S.cut([.3, 2.5, 8.6], [0, 1.6, -.4], 40); S.offset(.17, .02, true); S.handheld(1); S.lit(0, 0, 0, 10); Snd.loop("waves", .35); Snd.loop("crowd", .3); }
   async function start(team) {
-    clean(); S.weather(NOON); deck.visible = false; C.place(); team.forEach((p, i) => { p.d = stand(p, i, team.length); p.fig.act = acted; if (team.length === 2) p.fig.root.rotation.y = i ? -.45 : .45; if (p.fig.name) p.fig.name.position.set(0, -.22, .8); }); playing = true; const n = team.length; sign.position.set(0, n > 5 ? 4.1 : 3.5, n > 5 ? -3.4 : -2.7); sign.scale.setScalar(n > 5 ? 1.25 : 1); S.offset(0, 0, true); S.handheld(.5); S.lit(0, 0, 0, n > 4 ? 12 : 9); two("مين أسرع؟", "استعدوا", "#7a2f8a"); S.cut([5, 1, 6], [0, 2.4, -2], 44); cam(); draw(); K.ribbon("مين أسرع؟", "أول واحد يرفع ياخذ النقاط", 1700); Snd.loop("waves", .3); Snd.loop("crowd", .45); await S.wait(2);
+    clean(); S.weather(NOON); deck.visible = false; C.place(); team.forEach((p, i) => { p.d = stand(p, i, team.length); p.fig.act = acted; if (team.length === 2) p.fig.root.rotation.y = i ? -.45 : .45; if (p.fig.name) p.fig.name.position.set(0, -.22, .8); }); playing = true; const n = team.length; sign.position.set(0, n > 5 ? 4.1 : 3.5, n > 5 ? -3.4 : -2.7); sign.scale.setScalar(n > 5 ? 1.25 : 1); S.offset(0, 0, true); S.handheld(.5); S.lit(0, 0, 0, n > 4 ? 12 : 9); two("رمشة عين", "استعدوا", "#7a2f8a"); S.cut([5, 1, 6], [0, 2.4, -2], 44); cam(); draw(); K.ribbon("رمشة عين", "أول واحد يرفع ياخذ النقاط", 1700); Snd.loop("waves", .3); Snd.loop("crowd", .45); await S.wait(2);
     K.count(async () => { const all = K.opts.tricks === "all", bag = shuffle(["fake", "color", "sound", "count", "food", "twins", "five", "statue"]); for (let i = 1; i <= K.opts.rounds; i++) { if (i === K.opts.rounds) S.weather(DUSK, 2.4); const k = i === 1 ? "plain" : !all ? (i % 2 ? "plain" : "fake") : i === K.opts.rounds ? "fake" : bag[(i - 2) % bag.length]; await round(i, k); if (K.team.length < 2) return K.toMenu(); } over(); }, "ثبّتوا!");
   }
   function over() {

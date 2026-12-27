@@ -1,0 +1,27 @@
+/* The controllers in the look of the park. Loaded last on every phone page; the colours come from skin.js. */
+:root { --stripes: repeating-linear-gradient(90deg, rgba(255, 255, 255, .15) 0 26px, transparent 26px 52px); --pat-orange: var(--stripes); }
+.prop { display: block; } .prop svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* pages that lie dark in the hand */
+html.ph, html.ph body:not(.good):not(.bad):not(.ice) { background: var(--ink); } html.ph[data-pick] body:not(.good):not(.bad):not(.ice) { background: var(--ink) var(--scene) var(--sx) 50% / cover no-repeat fixed; }
+html.ph #drive, html.ph #garage { position: relative; } html.ph #play { background: transparent; } html.ph #wait { background: var(--ink); } html.ph #wait b { color: var(--amber); } html.ph #wait button { background: var(--orange); color: var(--ink); box-shadow: 0 6px 0 var(--edge); }
+html.ph #top:not(.cam) { background: var(--lift); } html.ph .row button { background: var(--lift); box-shadow: 0 4px 0 var(--deep); } html.ph .row button.on { background: var(--amber); color: var(--ink); } html.ph .row button:active { box-shadow: 0 1px 0 var(--deep); }
+html.ph #ready.on { box-shadow: 0 3px 0 var(--edge); }
+html.ph #base { background: var(--deep); border-color: var(--lift); } html.ph #zone.on #base { border-color: var(--c); } html.ph #item:not(.has), html.ph #horn { background: var(--lift); box-shadow: 0 6px 0 var(--deep); } html.ph #do:not(.go):not(.hit):not(.ok) { background: var(--lift); box-shadow: 0 8px 0 var(--deep); }
+html.ph #bow:not(.hot), html.ph #dial:not(.hot):not(.hexed), html.ph #cut:not(.risk):not(.down) { background: radial-gradient(circle at 50% 42%, var(--edge), var(--deep) 78%); }
+html.ph #pads { background: var(--deep); } html.ph .z { border-color: var(--deep); }
+
+/* the name card is a booth */
+html.ph .jc { position: relative; padding-top: 34px; margin-top: 30px !important; box-shadow: 0 10px 0 var(--edge); border-radius: 0 0 26px 26px; }
+html.ph .jc::before { content: ""; position: absolute; top: -32px; left: -10px; right: -10px; height: 52px; background: var(--awn) 0 0 / 100% 100% no-repeat; }
+html.ph #join h1 { gap: 6px; color: var(--ink); } html.ph #join h1 .prop { width: 132px; height: 92px; } html.ph #enter { background: var(--orange) !important; color: var(--ink) !important; box-shadow: 0 8px 0 var(--edge); }
+@media (max-height: 460px) { html.ph body #join .jc { padding-top: 24px !important; } html.ph .jc::before { top: -24px; height: 40px; } html.ph #join h1 .prop { display: none; } }
+
+/* pocket.html: the games that share one page */
+#lob, #who, .full#wait { padding-top: calc(var(--p) * 14); } #lob::before, #who::before, .full#wait::before { content: ""; position: absolute; top: 0; left: calc(var(--p) * -1); right: calc(var(--p) * -1); height: calc(var(--p) * 12); background: var(--awn) 0 0 / 100% 100% no-repeat; }
+#mid > .prop { width: calc(var(--p) * 40); height: calc(var(--p) * 27); flex: none; } #lob.boss #mid > .prop { width: calc(var(--p) * 26); height: calc(var(--p) * 17); }
+#res.on ~ .prop { display: none; } #lob #mid h1 { color: var(--cream); -webkit-text-stroke: calc(var(--p) * 2.2) var(--ink); paint-order: stroke fill; line-height: 1.15; }
+
+/* tpick.html */
+html[data-pick] main > h1 { position: relative; margin-top: 34px !important; border-radius: 0 0 18px 18px; } html[data-pick] main > h1::before { content: ""; position: absolute; top: -34px; left: -8px; right: -8px; height: 44px; background: var(--awn) 0 0 / 100% 100% no-repeat; }
+main > h1 .prop { display: inline-block; width: 74px; height: 52px; vertical-align: middle; margin-inline-end: 10px; }

@@ -1,4 +1,4 @@
-// The picture factory of «أوجد الاختلافات»: small painted worlds drawn live, twice (A and B), with real differences between the two.
+// The picture factory of «وش الفرق؟»: small painted worlds drawn live, twice (A and B), with real differences between the two.
 // Every picture is laid out from a number (seed), so colours, things and places change from one game to the next. Each difference is checked
 // on the finished picture itself: what really changed there, how much of it can be seen, and where.
 const VER = window.VOICE_VER || "", ours = f => "./" + f + (VER ? "?v=" + VER : ""), { toyBox } = await import(ours("diffthings.js")), { moreToys } = await import(ours("diffthings2.js")), { makeScenes } = await import(ours("diffscenes.js")), { tell } = await import(ours("diffnames.js"));

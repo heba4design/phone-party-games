@@ -1,0 +1,16 @@
+// What a witness sees of the thief: one, two or more pictures in the light of a street lamp. Everything that is not the own part stays a dark shape (witcore.js `glimpse`).
+const VER = window.VOICE_VER || "", core = await import("./witcore.js?v=1798336290" + (VER ? "?v=" + VER : "")), TAU = Math.PI * 2;
+export const pictures = L => { const has = s => L.includes(s), out = []; if (has("C") || has("m") || has("f") || has("h")) out.push("head"); if (has("t") || has("b") || has("s")) out.push("body"); if (has("k")) out.push("back"); if (has("w")) out.push("walk"); return out; };
+// where to look: middle, half the height, turned, from above
+const shot = (kind, L, shape) => { const M = window.Mochi || Mochi, cy = M.SHAPE[shape][5], t = L.includes("t"), b = L.includes("b"), s = L.includes("s"); if (kind === "head") return [[0, cy + (L.includes("h") ? 34 : 0), 0], L.includes("h") ? 345 : 290, -.3, .05]; if (kind === "back") return [[0, 172, -60], 225, Math.PI - .55, .1]; return t && s ? [[0, 158, 0], 235, -.4, .12] : t && b ? [[0, 168, 0], 215, -.4, .12] : b && s ? [[0, 82, 0], 165, -.45, .16] : t ? [[0, 182, 0], 185, -.4, .12] : b ? [[0, 92, 0], 150, -.42, .16] : [[0, 48, 10], 128, -.62, .3]; };
+let slow = 0, still = new Map();
+function one(g, x, y, r, kind, look, L, walk, t) {
+  const M = window.Mochi || Mochi; g.save(); const li = g.createRadialGradient(x, y - r * .2, r * .1, x, y, r); li.addColorStop(0, "#fffbe2"); li.addColorStop(.62, "#ffe9a0"); li.addColorStop(1, "#f7c860"); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = li; g.fill(); g.clip();
+  if (kind === "walk") { g.translate(x - r, y - r); core.walkOn(g, r * 2, r * 2, walk, t, { fill: "#2a2044", edge: "#8b74c9", floor: "rgba(120,74,20,.45)" }); }
+  else { const px = Math.max(60, Math.round(r * 2)), key = kind + look + px; let pic = slow > 1 ? still.get(key) : null; if (!pic) { const [mid, half, yaw, pitch] = shot(kind, L, look[0]), a = performance.now(), cv = M.paint(M.model(look, { fine: 1 }), { w: Math.min(900, px * 2), h: Math.min(900, px * 2), yaw: yaw + (slow > 1 ? 0 : Math.sin(t * 2.6) * .13), pitch, mid, half, ink: half * .015, mood: kind === "back" ? null : "happy" }); if (performance.now() - a > 45) slow++; if (slow > 1) { pic = document.createElement("canvas"); pic.width = cv.width; pic.height = cv.height; pic.getContext("2d").drawImage(cv, 0, 0); if (still.size > 12) still.clear(); still.set(key, pic); } else pic = cv; } g.imageSmoothingQuality = "high"; g.drawImage(pic, x - r, y - r, r * 2, r * 2); }
+  g.restore(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.lineWidth = Math.max(2, r * .035); g.strokeStyle = "#2b1206"; g.stroke();
+}
+export function views(g, w, h, look, L, walk, t) {
+  const P = pictures(L), n = P.length, tall = h > w * 1.25; g.fillStyle = "#171030"; g.fillRect(0, 0, w, h); const spots = n < 2 ? [[.5, .5, Math.min(w, h) * .475]] : n === 2 ? tall ? [[.5, .27, Math.min(w * .47, h * .235)], [.5, .75, Math.min(w * .47, h * .235)]] : [[.26, .5, Math.min(w * .235, h * .47)], [.74, .5, Math.min(w * .235, h * .47)]] : [[.27, .29], [.73, .29], [.27, .74], [.73, .74]].map(([x, y]) => [n === 3 && x < .5 && y > .5 ? .5 : x, y, Math.min(w * .225, h * .215)]);
+  P.forEach((k, i) => one(g, spots[i][0] * w, spots[i][1] * h, spots[i][2], k, look, L, walk, t));
+}

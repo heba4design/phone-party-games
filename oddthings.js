@@ -1,4 +1,4 @@
-// خمّن فايدة الشي: what is it for? Texts are ours, pictures come from Wikimedia Commons (free licences, credits in every item).
+// وش هالشي؟: what is it for? Texts are ours, pictures come from Wikimedia Commons (free licences, credits in every item).
 // built by dev/gen/odd_build.py: do not edit by hand
 const T = [
 ["strigil",1,"كاشطة الحمّام الرومانية","كشط الزيت والعرق عن الجسم",["حصد سنابل القمح","تقشير لحاء الشجر","تنظيف حوافر الخيل"],"كانوا ياخذونها معهم للحمّام العام","الرومان كانوا يدهنون أجسامهم بالزيت بدل الصابون، وبعدها يكشطونه مع الوسخ بهالأداة البرونزية.","روما القديمة","زيت,عرق,كشط+جسم","","0/08/Bronze_strigil_%28scraper%29_MET_DP20409.jpg","",1.69,1920,"The Met","CC0"],

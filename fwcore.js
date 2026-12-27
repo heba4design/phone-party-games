@@ -1,4 +1,4 @@
-// The rules of متاهة الأربعة, without any picture: used by the game, by the hints and by the program that makes the levels.
+// The rules of الثعلب التايه, without any picture: used by the game, by the hints and by the program that makes the levels.
 // # wall  . floor  (space) nothing  S start  E exit  * date  abc keys  ABC doors  o box  w water (a box fills it)  _ plate  G gate of the plates
 // s switch  g gate (shut)  h gate (open)  ~ ice  ^v<> wind  123 magic doors  % crumbling  ! spikes  @ swap  f flag
 export const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];                     // 0 up, 1 right, 2 down, 3 left

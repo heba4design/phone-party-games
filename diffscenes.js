@@ -1,4 +1,4 @@
-// The places of «أوجد الاختلافات». Each is laid out anew from the dice (R): other colours, other things on the shelves, other spots.
+// The places of «وش الفرق؟». Each is laid out anew from the dice (R): other colours, other things on the shelves, other spots.
 // put(thing, x, y, z, {p: fixed parts, s: size, ry: turn, mv: how far it may be moved, g: things that may swap places, keep: never different, no: "kinds it never has"})
 export function makeScenes() {
   const PI = Math.PI, H = PI / 2, seq = n => Array.from({ length: n }, (_, i) => i), hex = c => "#" + c.toString(16).padStart(6, "0");

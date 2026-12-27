@@ -1,6 +1,6 @@
 // The 3D side of the car race: tracks and what stands beside them, cars with their drivers, dust, the winners' steps. Distances are metres, y is up.
 // Headings: forward is (sin h, cos h) in x/z, and "off" is the distance to the right of the middle of the road. The rules are in carsplay.js, the pictures in carsview.js.
-import { toolkit } from "./toon3d.js?v=1798251827";
+import { toolkit } from "./toon3d.js?v=1798336290";
 export const HALF = 7.5, WALL = HALF + 6.5;              // half the road's width, and where the fence stands
 
 // Road shapes: points the road passes through, in tens of metres. Every race can also draw a new one ("new").
@@ -99,7 +99,7 @@ export function createRace(THREE, canvas) {
     mesa: k => { const f = (z, a, b, h, c) => k.geo(facet(cyl(a, b, h, 10)), c, X.mat4(0, 0, z + h / 2, 1, 1, 1, rnd(0, .3))); f(-4, 17, 25, 17, 0xb5592f); f(13, 15.5, 17.5, 6, 0xdb8248); f(19, 15, 15.5, 5, 0xa84c28); f(24, 13.5, 15, 7, 0xd47a42); f(31, 13, 13.6, 3, 0xe89a5c); },
     palm: k => X.palm(k, 0, 0, 7.6, 1.5), tree: k => X.tree(k, 0, 0, 1.7),
     pine: k => { k.cyl(0, 0, 0, .42, 1.8, 0x6b4a30, .8); for (let i = 0; i < 4; i++) { const z = 1.4 + i * 1.45, r = 2.6 - i * .52; cone(k, z, r, 2.5, i % 2 ? 0x24755c : 0x1f6b54, 11); k.cyl(0, 0, z + 1.05, r * .6, 1.46, 0xf6fbff, .03, 11); } },
-    snowman: k => { k.ball(0, 0, 1, 1.2, 0xffffff); k.ball(0, 0, 2.6, .86, 0xffffff); k.ball(0, 0, 3.8, .6, 0xffffff); k.cyl(0, -.55, 3.8, .13, .9, 0xff7a1a, .05, 8, Math.PI / 2); k.cyl(0, 0, 4.2, .82, .1, 0x2b1206, 1, 16); k.cyl(0, 0, 4.3, .5, .7, 0x2b1206, 1, 16); k.cyl(0, 0, 3.1, .72, .3, 0xee4a12, 1, 14); for (const s of [-1, 1]) { k.ball(s * .22, -.52, 3.95, .09, 0x111111); k.rod([s * .75, 0, 2.7], [s * 1.9, -.2, 3.4], .06, 0x6b4a30); } },
+    snowman: k => { k.ball(0, 0, 1, 1.2, 0xffffff); k.ball(0, 0, 2.6, .86, 0xffffff); k.ball(0, 0, 3.8, .6, 0xffffff); for (const [x, z] of [[-.26, 3.86], [-.14, 3.74], [0, 3.7], [.14, 3.74], [.26, 3.86]]) k.ball(x, -.54, z, .06, 0x111111); k.cyl(0, 0, 4.2, .82, .1, 0x2b1206, 1, 16); k.cyl(0, 0, 4.3, .5, .7, 0x2b1206, 1, 16); k.cyl(0, 0, 3.1, .72, .3, 0xee4a12, 1, 14); for (const s of [-1, 1]) { k.rod([s * .75, 0, 2.7], [s * 1.9, -.2, 3.4], .06, 0x6b4a30); } },
     peak: k => { k.geo(facet(new THREE.ConeGeometry(48, 74, 7)), 0x8aa8cf, X.mat4(0, 0, 30, 1, 1, 1)); k.geo(facet(new THREE.ConeGeometry(24, 37, 7)), 0xffffff, X.mat4(0, 0, 49.2, 1, 1, 1)); k.geo(facet(new THREE.ConeGeometry(30, 44, 6)), 0x7c9ac2, X.mat4(30, 10, 14, 1, 1, 1, .6)); k.geo(facet(new THREE.ConeGeometry(13, 19.2, 6)), 0xf4faff, X.mat4(30, 10, 26.9, 1, 1, 1, .6)); },
     umbrella: k => { X.parasol(k, 0, 0, 3.1, 2, 0xffffff, 0xff4fa3); k.box(2.4, 0, .4, 2.4, 1, .16, 0xffc23d); k.box(3.5, 0, .5, .16, 1, .8, 0xffc23d, .2); k.ball(-1.4, -.8, .32, .32, 0x35c8ff); },
     bush: k => { for (const [x, y, r] of [[0, 0, 1], [.9, .2, .75], [-.8, .3, .8]]) k.ball(x, y, r * .5, r, X.pick([0x4fb053, 0x3f9e46]), 1, 1, .8); for (let i = 0; i < 6; i++) k.ball(rnd(-1.2, 1.2), rnd(-.9, .2), rnd(.6, 1.1), .13, X.pick([0xff5a7a, 0xffd43b, 0xffffff])); },

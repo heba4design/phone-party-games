@@ -1,7 +1,7 @@
 // What is shown of the tennis game and from where: the bodies' poses, the camera work, replays, and the writing over the picture.
 // The rules live in tennisplay.js (loaded before this, its names are used directly), the 3D world in tennis3d.js.
-import { createWorld, VENUES } from "./tennis3d.js?v=1798251827";
-import { pacer } from "./toon3d.js?v=1798251827";
+import { createWorld, VENUES } from "./tennis3d.js?v=1798336290";
+import { pacer } from "./toon3d.js?v=1798336290";
 const lerp = (a, b, t) => a + (b - a) * t, soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, damp = (dt, rate) => 1 - Math.exp(-dt * rate), TAU = Math.PI * 2;
 const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], len = a => Math.hypot(a[0], a[1], a[2]), unit = a => { const n = len(a) || 1; return [a[0] / n, a[1] / n, a[2] / n]; }, blend = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 let world = null, SK = null, gt = 0;                                               // gt: seconds of picture, slow motion included
@@ -117,7 +117,7 @@ VIEW.point = info => {
   if (!worth || !world) return info.big ? 2.7 : 2.1; const from = Math.max(film.length ? film[0].t : 0, shot.at - 1.05), who = shot.who; plan2 = [{ kind: "replay", dur: 0, lock: true, begin() { this.from = from; this.to = Math.min(gt, from + 3.4); this.dur = (this.to - this.from) / 0.52; this.who = who; this.angle = Math.random() < 0.5 ? 1 : -1; } }]; show = { kind: "live", t: 0, dur: 1.15 }; return 1.75;
 };
 VIEW.over = w => { plan2.push({ kind: "win", dur: 1e9, lock: true, hold: 2.6, who: w, begin() { shot.cheer = 1; world.confetti(9, w === "p" ? pl.x : ai.x, w === "p" ? 3 : CL - 3); } }); if (!show) end(); };
-VIEW.score = () => { if (world) world.showBoard(phase === "wait" ? { big: "تنس الحركة" } : { a: $("nameP").textContent, b: $("nameA").textContent, sa: $("sp").textContent || String(score.gp), sb: $("sa").textContent || String(score.ga) }); };
+VIEW.score = () => { if (world) world.showBoard(phase === "wait" ? { big: "مضرب نار" } : { a: $("nameP").textContent, b: $("nameA").textContent, sa: $("sp").textContent || String(score.gp), sb: $("sa").textContent || String(score.ga) }); };
 function director(dt, aspect) {
   const s = show; if (!s) return null; const t = s.t, u = clamp(t / s.dur, 0, 1); if (s.kind === "live") return null;
   if (s.kind === "intro") {                                                        // first the whole place, then the opponent, then down behind the player

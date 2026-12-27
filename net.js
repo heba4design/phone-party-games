@@ -123,7 +123,7 @@
   let pill = null;
   function badge() {
     const down = link ? 0 : now() - downSince;
-    if (down < 2500) { if (pill) pill.style.display = "none"; return; }
+    if (down < (window.NET_QUIET ? 12000 : 2500)) { if (pill) pill.style.display = "none"; return; }
     if (!document.body) return;
     if (!pill) {
       pill = document.createElement("div");
@@ -251,7 +251,7 @@
       box.style.cssText = WALL + ";z-index:100";
       box.innerHTML = CARD + '<div style="' + TITLE + '">وش يكون هذا الجوال؟</div><button style="' + BTN + '">يد تحكم ألعب فيها</button><button style="' + BTN2 + '">هو الشاشة اللي نطالعها</button></div>';
       const pick = box.firstChild.children;
-      pick[1].onclick = () => { location.href = "phone.html?v=1798251827"; };
+      pick[1].onclick = () => { location.href = "phone.html?v=1798336290"; };
       pick[2].onclick = () => { sessionStorage.setItem("asScreen", "1"); box.remove(); };
       document.body.appendChild(box);
     }

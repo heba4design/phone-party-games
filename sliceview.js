@@ -1,6 +1,6 @@
 // What is seen of the cutting game: the camera, the aiming line, the laser, the signs. The rules are in sliceplay.js, the 3D world in slice3d.js.
-import { createKitchen, S, Z0, HALF } from "./slice3d.js?v=1798251827";
-import { pacer } from "./toon3d.js?v=1798251827";
+import { createKitchen, S, Z0, HALF } from "./slice3d.js?v=1798336290";
+import { pacer } from "./toon3d.js?v=1798336290";
 const soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], hex = c => parseInt(c.slice(1), 16);
 let R = null, W = 1, H = 1, U = 1, HD = 1, ctx = null, push = 0, night = 0; const pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.5), set: q => R.size(W, H, q), easy: n => R.easy(n) }), shade = document.createElement("canvas");
 
@@ -56,10 +56,10 @@ function laser(b, l) {
   const a = onScreen(b, ...at(l, l.t0)), c = onScreen(b, ...at(l, l.t)), z = onScreen(b, ...at(l, l.t1)), u = U; ctx.lineCap = "round"; ctx.setLineDash([4 * u, 12 * u]); line(c, z, "rgba(255,255,255,.7)", 3 * u); ctx.setLineDash([]);
   ctx.globalCompositeOperation = "lighter"; line(a, c, l.p.color + "44", 34 * u); line(a, c, l.p.color + "88", 18 * u); ctx.globalCompositeOperation = "source-over"; line(a, c, l.p.color, 10 * u); line(a, c, "#fff", 4.5 * u); dot(c, (11 + Math.sin(clock * 60) * 3) * u, "#fff");
 }
-function darkness() {                                    // the lights are out: every pointer is a torch, and eyes shine
+function darkness() {                                    // the lights are out: every pointer is a torch, and mouths shine
   const w = shade.width = Math.ceil(W / 3), h = shade.height = Math.ceil(H / 3), g = shade.getContext("2d"), hole = (p, r, k = 1) => { const q = g.createRadialGradient(p.x / 3, p.y / 3, 0, p.x / 3, p.y / 3, r / 3); q.addColorStop(0, "rgba(0,0,0," + k + ")"); q.addColorStop(.62, "rgba(0,0,0," + k * .92 + ")"); q.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = q; g.fillRect(0, 0, w, h); };
   g.fillStyle = "rgba(8,5,28," + night * (K.opts.level === "easy" ? .8 : .9) + ")"; g.fillRect(0, 0, w, h); g.globalCompositeOperation = "destination-out"; const r = VIEW.R; for (const b of boards) { for (const p of b.team) hole(still(b, p.dx, p.dy), r * .62); for (const l of b.lasers) for (let t = l.t0; t < l.t; t += .2) hole(onScreen(b, ...at(l, t)), r * .3, .6); if (b.falls.length || b.chew > 0) hole(R.project(xOf(b), -1, 1.2) || { x: 0, y: 0 }, r * .7, .8); for (const f of b.foes) if (f.laugh > 0) hole(onScreen(b, f.x, f.y), r * .3); }
-  ctx.imageSmoothingEnabled = true; ctx.drawImage(shade, 0, 0, W, H); for (const b of boards) for (const f of b.foes) { const p = onScreen(b, f.x, f.y), k = f.r * r * .3; for (const s of [-1, 1]) { ctx.globalAlpha = night * .5; dot({ x: p.x + s * k * 1.25, y: p.y - k * .6 }, k * 1.2, "rgba(255,220,90,.35)"); ctx.globalAlpha = night; dot({ x: p.x + s * k * 1.25, y: p.y - k * .6 }, k * .5, "#ffe66a"); } } ctx.globalAlpha = 1;
+  ctx.imageSmoothingEnabled = true; ctx.drawImage(shade, 0, 0, W, H); for (const b of boards) for (const f of b.foes) { const p = onScreen(b, f.x, f.y), k = f.r * r * .3; ctx.globalAlpha = night; ctx.strokeStyle = "#ffe66a"; ctx.lineWidth = k * .55; ctx.lineCap = "round"; ctx.beginPath(); ctx.arc(p.x, p.y - k * .4, k * 1.5, .35, Math.PI - .35); ctx.stroke(); } ctx.globalAlpha = 1;
 }
 function gauge(b, x) {                                   // the monster's belly: when the glass is full, the shape is done
   const u = U, w = 38 * u, y0 = 176 * u, y1 = H - 118 * u, h = y1 - y0, v = clamp(b.shown, 0, 1), done = v > .995; box(x - w / 2 - 7 * u, y0 - 7 * u, w + 14 * u, h + 14 * u, w * .7, INK); box(x - w / 2, y0, w, h, w * .5, "#5a3a28"); ctx.save(); ctx.beginPath(); ctx.roundRect(x - w / 2, y0, w, h, w * .5); ctx.clip();

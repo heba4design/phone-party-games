@@ -1,4 +1,4 @@
-// ارمِ الصنارة: fishing off an old jetty at sunset. Throw with a flick, wait for the bite, pull, then reel without tearing the line.
+// صيدة العمر: fishing off an old jetty at sunset. Throw with a flick, wait for the bite, pull, then reel without tearing the line.
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, TAU = Math.PI * 2;
 
@@ -52,7 +52,7 @@ export default async function () {
 
   // ---------------------------------------------------------------- the players on the jetty
   const K = makeShow({
-    game: "fish", title: "ارمِ الصنارة", people: "1–4 لاعبين", min: 1, max: 4, bots: true, steps: [["flick", "ارموا", "انفضوا الجوال لقدّام، والقوة تحدد البعد"], ["raise", "اسحبوا", "أول ما تعض السمكة ارفعوا الجوال بسرعة"], ["circle", "لفّوا", "لفّوه دواير، ووقّفوا إذا احمرّ الخيط!"]],
+    game: "fish", title: "صيدة العمر", people: "1–4 لاعبين", min: 1, max: 4, bots: true, steps: [["flick", "ارموا", "انفضوا الجوال لقدّام، والقوة تحدد البعد"], ["raise", "اسحبوا", "أول ما تعض السمكة ارفعوا الجوال بسرعة"], ["circle", "لفّوا", "لفّوه دواير، ووقّفوا إذا احمرّ الخيط!"]],
     opts: [{ k: "time", label: "الوقت", items: [[90, "دقيقة ونص"], [120, "دقيقتين"], [180, "3 دقايق"]] }, { k: "hard", label: "الصعوبة", items: [[0, "سهل"], [1, "عادي"], [2, "صعب"]] }, { k: "boss", label: "الهامور", items: [[true, "يطلع بالنهاية"], [false, "بدونه"]] }], defaults: { time: 120, hard: 1, boss: true },
     make(p) { p.f = blank(); }, joined: p => C.joined(p), left(p) { drop(p); C.left(p); }, changed: p => C.changed(p), extra: p => ({ s: p.score }), message, start, menu, pause(on) { Snd.loop("waves", on ? .3 : 1); },
   }), players = K.players; const blank = () => ({ st: "idle", x: 0, aim: 0, rod: 1.75, to: 1.75, bend: 0, bob: v3(), fish: null, ten: 0, rate: 0, d: 1, t: 0, n: 0, best: null, junk: 0, snaps: 0, quick: 9, ai: 0 });
@@ -78,7 +78,7 @@ export default async function () {
   function back(p) { const f = p.f; f.st = "idle"; f.t = 0; f.fish = null; f.to = 1.75; f.bend = 0; if (p.gg) p.gg.visible = false; f.ai = rnd(.4, 1.2); }
   function lose(p, why) { const f = p.f; if (f.fish) free(f.fish); f.fish = null; if (why === "snap") { f.snaps++; sfx.snap(); S.rise("انقطع الخيط!", [px(p), 2.9, 1.4], "#ff7b6b", .55); S.shake(.25); } else { sfx.no(); S.rise("فلتت!", [f.bob.x, .9, f.bob.z], "#ff9a7a", .5); } if (p.fig) p.fig.feel("cry", 1.6); say("bad", { chance: .35, every: 35 }); tell(p, { st: "idle", why }); back(p); }
   function caught(p) {
-    const f = p.f, s = f.fish, q = F[s.k], kg = rnd(...q.kg), pts = q.pts; school.splice(school.indexOf(s), 1); f.fish = null; f.st = "show"; f.t = 0; f.bend = 0; f.to = 1.4; p.gg.visible = false; S.splash([f.bob.x, .1, f.bob.z], 1 + q.pull * .6); sfx.splash(.8 + q.pull * .4); const m = fishMesh(s.k), a = v3(f.bob.x, 0, f.bob.z), b = v3(px(p), DECK + 1.55, 1.05); p.held = m; const big = q.pts >= 30;
+    const f = p.f, s = f.fish, q = F[s.k], kg = rnd(...q.kg), pts = q.pts; school.splice(school.indexOf(s), 1); f.fish = null; f.st = "show"; f.t = 0; f.bend = 0; f.to = 1.4; p.gg.visible = false; S.splash([f.bob.x, .1, f.bob.z], 1 + q.pull * .6); sfx.splash(.8 + q.pull * .4); const m = fishMesh(s.k), a = v3(f.bob.x, 0, f.bob.z), b = v3(px(p), DECK + (p.fig ? Math.max(1.55, p.fig.tall + .3) : 1.55), 1.05); p.held = m; const big = q.pts >= 30;
     if (s.k === "puff") m.scale.setScalar(.7); if (big) { S.slow(.45, .45); S.punch(.35); }
     S.tween(.62, (e, r) => { m.position.lerpVectors(a, b, e); m.position.y += Math.sin(r * Math.PI) * 1.7; m.rotation.set(r * 9 * (1 - r), Math.PI / 2 * r, 0); }, Ease.lin).then(() => {
       if (!p.fig || f.st !== "show") { S.drop(m); return; } p.fig.act = holding; p.fig.feel(q.junk ? "dizzy" : big ? "wow" : "joy", 1.7); S.pow([b.x, b.y, 1.5], big ? 1.2 : .8, q.junk ? [0xb8a08a, 0xffffff] : [0xffffff, 0xffc23d, 0x35c8ff]); if (s.k === "puff") { S.tween(.35, e => m.scale.setScalar(.7 + e * .55), Ease.back); sfx.boing(); } if (q.junk) { sfx.fail(); say("bad", { chance: .4, every: 40 }); } else if (big || s.k === "chest") { sfx.great(); sfx.cheer(.5); S.confetti([b.x, b.y + 1, 1.4], 40, .8); say("good", { chance: .7, every: 25 }); } else sfx.coin();
@@ -127,7 +127,7 @@ export default async function () {
   function clean() { S.clearTime(); mode = ""; for (const p of players.values()) { drop(p); p.f = blank(); } if (shark) S.drop(shark.g); shark = null; chest = null; if (boss) { bossHide(); S.drop(boss.m); } boss = null; glitter.visible = false; if (pod) pod.clear2(); pod = null; for (let i = 0; i < 16; i++) water.ring(i, 0, 0, 0, 0); school.length = 0; first = true; stock(); first = false; }
   let pod = null; function menu() { clean(); C.place(); home(); S.lit(0, 1, 2, 9); Snd.loop("waves", .6); }
   function start(team) {
-    clean(); Snd.loop("waves", 1); C.place(); for (const p of team) { rig(p); p.fig.pl = p; p.fig.rate = .05; p.pail.position.set(px(p) + .82, DECK, .75); p.fig.tag(p.name, null, .46); } S.offset(0, 0); S.handheld(.5); S.lit(0, .5, 3, 13); S.cut([-9, 2.2, 11], [0, 1.6, 0], 44); S.glide([0, 7.6, 18], [0, 1.55, 2.2], 41, .95); T = K.opts.time; evAt = 18; K.ribbon("ارمِ الصنارة", "الأبعد أكبر.. بس أصعب!", 1700);
+    clean(); Snd.loop("waves", 1); C.place(); for (const p of team) { rig(p); p.fig.pl = p; p.fig.rate = .05; p.pail.position.set(px(p) + .82, DECK, .75); p.fig.tag(p.name, null, .46); } S.offset(0, 0); S.handheld(.5); S.lit(0, .5, 3, 13); S.cut([-9, 2.2, 11], [0, 1.6, 0], 44); S.glide([0, 7.6, 18], [0, 1.55, 2.2], 41, .95); T = K.opts.time; evAt = 18; K.ribbon("صيدة العمر", "الأبعد أكبر.. بس أصعب!", 1700);
     S.wait(2.1).then(() => K.count(() => { mode = "fish"; for (const p of K.team) { tell(p, { st: "idle" }); p.f.ai = rnd(.4, 1.6); } }));
   }
   function over() {

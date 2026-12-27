@@ -5,14 +5,19 @@
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>ألعاب الجوال</title>
-<link rel="stylesheet" href="theme.css?v=1798251827">
+<link rel="stylesheet" href="theme.css?v=1798336290">
 <style>
-  html, body { margin: 0; min-height: 100%; background: var(--orange); color: var(--ink); font-family: var(--text); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: var(--orange) var(--pat-orange); }
+  html, body { margin: 0; min-height: 100%; color: var(--ink); font-family: var(--text); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  /* the park: the same sky as on the TV, by the clock */
+  :root { --sky: #3d9fe8; --pat-orange: repeating-linear-gradient(90deg, rgba(255, 255, 255, .15) 0 26px, transparent 26px 52px); /* the wardrobe is a tent, like the phones in the games */ } html { background: var(--sky); } body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  #sky { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(#3d9fe8, #a6dcfb 62%, #fdf0cf 92%); } .dusk #sky { background: linear-gradient(#3f3f9c, #c9608c 45%, #ff9d63 72%, #ffd68f 92%); } .night #sky { background: linear-gradient(#0b1038, #242a70 55%, #5b3f8c 92%); }
+  #sky .stars { display: none; position: absolute; inset: 0 0 30%; background-image: radial-gradient(#fff 0 1.2px, transparent 2px), radial-gradient(#ffe9a8 0 1.4px, transparent 2.2px); background-size: 97px 113px, 131px 149px; background-position: 20px 60px, 70px 20px; } .night #sky .stars { display: block; }
+  #far { position: absolute; bottom: 0; left: -40%; width: 240%; height: 46%; color: #fff; opacity: .55; } #far svg { width: 100%; height: 100%; display: block; } .night #far { color: #8f86e8; }
   main { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: max(16px, env(safe-area-inset-top)) 14px 18px; box-sizing: border-box; width: 100%; max-width: 900px; margin: 0 auto; }
-  h1 { margin: 0; padding-top: 8px; text-align: center; font-family: var(--display); font-weight: 400; font-size: 50px; line-height: 1; color: var(--cream); paint-order: stroke fill; -webkit-text-stroke: 8px var(--ink); text-shadow: 0 5px 0 var(--ink); }
+  h1 { align-self: center; margin: 6px 0 0; padding: .34em .8em .18em; text-align: center; font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1; color: #fff; background: var(--red); border-radius: 16px; box-shadow: inset 0 0 0 4px #ffc23d; transform: rotate(-1.5deg); }
   /* the first time: a name, and one tap that also lets the games feel the phone move */
-  #first { display: none; flex-direction: column; gap: 14px; margin: auto 0; background: var(--cream); border-radius: 30px; padding: 26px 22px 30px; box-shadow: 0 10px 0 var(--edge); text-align: center; }
+  #first { display: none; position: relative; flex-direction: column; gap: 14px; margin: auto 0; background: var(--cream); border-radius: 0 0 26px 26px; padding: 42px 22px 30px; box-shadow: 0 10px 0 var(--edge); text-align: center; }
+  #first .awn { position: absolute; top: -34px; left: -8px; right: -8px; height: 54px; } .awn svg { display: block; width: 100%; height: 100%; overflow: visible; }
   #first p { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.6; }
   #name { font: 700 24px var(--text); color: var(--ink); text-align: center; background: #fff; border: 3px solid var(--sand); border-radius: 18px; padding: 14px; outline: 0; width: 100%; box-sizing: border-box; -webkit-user-select: text; user-select: text; } #name:focus { border-color: var(--orange); }
   #enter { font: 400 32px var(--display); line-height: 1; color: var(--ink); background: var(--orange); border: 0; border-radius: 20px; padding: 20px 10px 15px; box-shadow: 0 7px 0 var(--edge); } #enter:active { transform: translateY(6px); box-shadow: 0 1px 0 var(--edge); }
@@ -21,99 +26,128 @@
   #lobby { flex: 1; display: flex; flex-direction: column; gap: 12px; }
   #bar { display: flex; align-items: center; gap: 10px; background: var(--ink); color: #fff; border-radius: 18px; padding: 10px 14px; }
   #bar i { width: 13px; height: 13px; flex: none; border-radius: 50%; background: #ff8787; } body.tv #bar i { background: #69db7c; }
-  #say { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.45; } #me { font: 700 15px var(--text); color: var(--ink); background: var(--amber); border: 0; border-radius: 12px; padding: 9px 12px; max-width: 38%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  /* what kind of game: stays in sight while the list goes by */
-  #kinds { position: sticky; top: 0; z-index: 3; display: flex; gap: 6px; margin: 0 -14px -4px; padding: 8px 14px 12px; background: var(--orange); overflow-x: auto; scrollbar-width: none; } #kinds::-webkit-scrollbar { display: none; }
-  #kinds button { flex: 1 0 auto; font: 400 clamp(18px, 5.6vw, 27px)/1 var(--display); color: var(--ink); background: var(--cream); border: 0; border-radius: 14px; padding: .66em .4em .46em; box-shadow: 0 4px 0 var(--edge); }
-  #kinds button.on { background: var(--ink); color: var(--amber); transform: translateY(3px); box-shadow: 0 1px 0 #000; }
-  #games { flex: 1; display: grid; align-content: start; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 36vw; gap: 12px; }
-  a { position: relative; display: flex; flex-direction: column; text-decoration: none; color: inherit; background: var(--cream); border-radius: 20px; overflow: hidden; box-shadow: 0 5px 0 var(--edge); transition: transform .08s, box-shadow .08s, opacity .2s; }
-  a:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--edge); }
-  a img { flex: 1; min-height: 0; height: 0; width: 100%; object-fit: cover; background: #000; }
-  a b { font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1; text-align: center; padding: 10px 4px 7px; white-space: nowrap; }
-  a[hidden] { display: none; }
-  a i { position: absolute; top: 7px; left: 7px; display: flex; align-items: center; gap: .3em; padding: .2em .6em; border-radius: 99px; background: var(--ink); color: var(--cream); font-style: normal; font-size: 14px; font-weight: 800; line-height: 1.35; }
-  a u { position: absolute; top: 7px; right: 7px; padding: .32em .5em .18em; border-radius: 8px; background: var(--red); color: #fff; text-decoration: none; font-family: var(--display); font-size: 15px; line-height: 1; } a.tried u { display: none; }
-  body.busy a { opacity: .45; } body.busy a.on { opacity: 1; outline: 5px solid var(--ink); }
-  @media (min-width: 560px) { #games { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 20vw; } h1 { font-size: 40px; } }
-  @media (max-height: 460px) { h1 { display: none; } #first { flex-direction: row; flex-wrap: wrap; padding: 16px 20px 22px; } #first p { flex: 1 0 100%; } #name { flex: 1; width: auto; } #enter { flex: 1; } #games { grid-auto-rows: max(96px, 19vw); } a b { font-size: 18px; } }
-  @media (max-width: 370px) { a b { font-size: 18px; } }
+  #say { flex: 1; font-size: 16px; font-weight: 700; line-height: 1.45; } #me { flex: none; display: flex; align-items: center; gap: 6px; font: 800 16px var(--text); color: var(--ink); background: var(--amber); border: 0; border-radius: 14px; padding: 3px 5px 3px 12px; margin: -4px 0; max-width: 46%; } #me img { width: 44px; height: 44px; flex: none; } #me span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* the six corners of the park, all in sight: a sign each, in the colour of the corner */
+  body:not(.first) h1 { display: none; } body:not(.first) main { flex: none; height: 100vh; height: 100dvh; min-height: 560px; padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: max(14px, env(safe-area-inset-bottom)); } #lobby { min-height: 0; }
+  #kinds { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px 8px; }
+  #kinds button { font: 400 clamp(17px, 5.4vw, 25px)/1 var(--display); color: #fff; background: var(--z); border: 0; border-radius: 14px; padding: .62em .2em .42em; white-space: nowrap; box-shadow: 0 4px 0 rgba(0, 0, 0, .3); }
+  #kinds button.on { background: var(--cream); color: var(--ink); transform: translateY(3px); box-shadow: 0 0 0 3px var(--z), 0 0 0 6px #ffe08a; }
+  /* one corner at a time fills the screen: two booths in a row, and a wide one on top when the number is odd */
+  #games { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; padding-top: 4px; touch-action: pan-y; } a[hidden] { display: none !important; }
+  #games.next a { animation: next .28s ease-out; } #games.back a { animation: back .28s ease-out; } @keyframes next { from { transform: translateX(-40px); opacity: 0; } } @keyframes back { from { transform: translateX(40px); opacity: 0; } }
+  a { position: relative; min-height: 0; display: flex; flex-direction: column; text-decoration: none; color: #fff; transition: transform .08s, opacity .2s; } a:active { transform: scale(.97); } a.wide { grid-column: 1 / -1; }
+  a .prop { flex: none; height: 46px; margin-bottom: -5px; display: flex; justify-content: center; } a .prop svg { height: 100%; width: 66px; overflow: visible; } a .awn { flex: none; position: relative; z-index: 1; height: 27px; }
+  a img { flex: 1; min-height: 0; box-sizing: border-box; width: calc(100% - 12px); margin: -9px 6px 0; object-fit: cover; background: var(--ink); border: solid var(--edge); border-width: 0 5px; }
+  a .in { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 4px; background: var(--ink); border-top: 4px solid var(--orange); border-radius: 5px 5px 0 0; padding: 7px 9px 4px; }
+  a b { font-family: var(--display); font-weight: 400; font-size: clamp(16px, 5vw, 21px); line-height: 1.15; white-space: nowrap; } a.wide b { font-size: clamp(20px, 6.4vw, 27px); }
+  a i { display: flex; align-items: center; gap: .2em; color: var(--amber); font-style: normal; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  a u { position: absolute; z-index: 2; bottom: 44px; right: 12px; padding: .36em .6em .2em; border-radius: 99px; background: #e02f4b; color: #fff; text-decoration: none; font-family: var(--display); font-size: 13px; line-height: 1; } a.wide u { bottom: 50px; } a.tried u { display: none; }
+  body.busy a { opacity: .45; } body.busy a.on { opacity: 1; } body.busy a.on .in { background: var(--orange); color: var(--ink); } body.busy a.on i { color: var(--ink); }
+  @media (max-height: 720px) { a .prop { display: none; } #bar { padding: 7px 12px; } main { gap: 10px; } #lobby { gap: 10px; } }
+  @media (min-width: 560px) { a b, a.wide b { font-size: 22px; } a img { max-width: none; } }
+  @media (max-height: 460px) { h1 { display: none; } #first { flex-direction: row; flex-wrap: wrap; padding: 34px 20px 22px; margin-top: 44px; } #first p { flex: 1 0 100%; } #name { flex: 1; width: auto; } #enter { flex: 1; }
+    body:not(.first) main { min-height: 300px; max-width: none; } #kinds { grid-template-columns: repeat(6, minmax(0, 1fr)); } #kinds button { font-size: 19px; } #games { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } a.wide { grid-column: auto; } a b, a.wide b { font-size: 15px; } a.wide u { bottom: 44px; } #say { font-size: 14px; } }
+  @media (max-width: 370px) { a i { font-size: 12px; } a i svg { display: none; } }
 </style>
+<script src="skin.js?v=1798336290"></script>
+<script src="park.js?v=1798336290"></script>
 </head>
 <body class="first">
+<div id="sky"><div class="stars"></div><div id="far"></div></div>
 <main>
   <h1>ألعاب الجوال</h1>
   <section id="first">
-    <p>جوالك هو يد التحكم.<br>اكتب اسمك مرة وحدة لكل الألعاب.</p>
+    <span class="awn"></span>
+    <p>جوالكم هو يد التحكم.<br>اكتبوا اسمكم مرة وحدة لكل الألعاب.</p>
     <input id="name" placeholder="اسمك" maxlength="14" autocomplete="off" enterkeyhint="go" aria-label="اسمك">
     <button id="enter">دخول</button>
   </section>
   <section id="lobby">
-    <div id="bar"><i></i><span id="say"></span><button id="me" title="تغيير الاسم"></button></div>
-    <div id="kinds" role="group" aria-label="أنواع الألعاب"><button type="button" data-k="">الكل</button><button type="button" data-k="move">حركة</button><button type="button" data-k="race">سباق</button><button type="button" data-k="team">تعاون</button><button type="button" data-k="think">تفكير</button></div>
+    <div id="bar"><i></i><span id="say"></span><button id="me" title="اللبس والألوان والاسم"><img alt=""><span></span></button></div>
+    <div id="kinds" role="group" aria-label="أنواع الألعاب"><button type="button" data-k="sport">رياضة</button><button type="button" data-k="fast">خفة يد</button><button type="button" data-k="race">مغامرات</button><button type="button" data-k="team">تعاون</button><button type="button" data-k="eye">لمّاحين</button><button type="button" data-k="talk">سوالف</button></div>
     <div id="games">
-      <a href="pocket.html?v=1798251827&g=fish" data-k="move" data-g="fish"><img src="cardfish.webp" alt=""><b>ارمِ الصنارة</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
-      <a href="bow.html?v=1798251827&auto=1" data-k="move" data-g="archery"><img src="cardscreen.webp" alt=""><b>رماية الأسهم</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–6</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=diff" data-k="think" data-g="diff"><img src="carddiff.webp" alt=""><b>أوجد الاختلافات</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
-      <a href="stick.html?v=1798251827&auto=1" data-k="race" data-g="munch"><img src="cardmunch.webp" alt=""><b>كُل واهرب</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–6</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=box" data-k="move" data-g="box"><img src="cardbox.webp" alt=""><b>ملاكمة الهوا</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
-      <a href="wheel.html?v=1798251827&auto=1" data-k="race" data-g="cars"><img src="cardcars.webp" alt=""><b>سباق السيارات</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–2</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=fourway" data-k="team" data-g="fourway"><img src="cardfourway.webp" alt=""><b>متاهة الأربعة</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=sketch" data-k="think" data-g="sketch"><img src="cardsketch.webp" alt=""><b>ارسمها لي</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">3–8</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=goal" data-k="move" data-g="goal"><img loading="lazy" src="cardgoal.webp" alt=""><b>ضربة جزاء</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
-      <a href="chef.html?v=1798251827&auto=1" data-k="race" data-g="cook"><img loading="lazy" src="cardcook.webp" alt=""><b>اخطف الزبون</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=tower" data-k="team" data-g="tower"><img loading="lazy" src="cardtower.webp" alt=""><b>ابنوا البرج</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
-      <a href="tpick.html?v=1798251827" data-k="move" data-g="tennis"><img loading="lazy" src="cardtennis.webp" alt=""><b>تنس الحركة</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–2</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=pearl" data-k="race" data-g="pearl"><img loading="lazy" src="cardpearl.webp" alt=""><b>غوص اللؤلؤ</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=spy" data-k="think" data-g="spy"><img loading="lazy" src="cardspy.webp" alt=""><b>الدخيل</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">4–8</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=bowl" data-k="move" data-g="bowl"><img loading="lazy" src="cardbowl.webp" alt=""><b>دحرجها</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
-      <a href="dirs.html?v=1798251827&auto=1" data-k="move" data-g="directions"><img loading="lazy" src="carddirections.webp" alt=""><b>لعبة الاتجاهات</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–6</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=odd" data-k="think" data-g="odd"><img loading="lazy" src="cardodd.webp" alt=""><b>خمّن فايدة الشي</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=row" data-k="team" data-g="row"><img loading="lazy" src="cardrow.webp" alt=""><b>جدّفوا مع بعض</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
-      <a href="blade.html?v=1798251827&auto=1" data-k="move" data-g="slice"><img loading="lazy" src="cardslice.webp" alt=""><b>قصّ ولا تلمسه</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–2</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=snap" data-k="think" data-g="snap"><img loading="lazy" src="cardsnap.webp" alt=""><b>دوّر عليه</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–6</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=tray" data-k="move" data-g="tray"><img loading="lazy" src="cardtray.webp" alt=""><b>شيل الصينية</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
-      <a href="run.html?v=1798251827&auto=1" data-k="race" data-g="runner"><img loading="lazy" src="cardrunner.webp" alt=""><b>سباق النيون</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=buzz" data-k="think" data-g="buzz"><img loading="lazy" src="cardbuzz.webp" alt=""><b>اضغط أول</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–8</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=balloon" data-k="move" data-g="balloon"><img loading="lazy" src="cardballoon.webp" alt=""><b>انفخ البالون</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=bid" data-k="think" data-g="bid"><img loading="lazy" src="cardbid.webp" alt=""><b>المزاد</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">3–6</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=bridge" data-k="team" data-g="bridge"><img loading="lazy" src="cardbridge.webp" alt=""><b>غرفة القيادة</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–8</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=quick" data-k="move" data-g="quick"><img loading="lazy" src="cardquick.webp" alt=""><b>مين أسرع؟</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–8</bdi></i></a>
-      <a href="pocket.html?v=1798251827&g=hush" data-k="think" data-g="hush"><img loading="lazy" src="cardhush.webp" alt=""><b>لا تقولها!</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">4–8</bdi></i></a>
+      <a href="bow.html?v=1798336290&auto=1" data-k="sport" data-g="archery"><img src="cardscreen.webp" alt=""><b>بالنص!</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–6</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=box" data-k="sport" data-g="box"><img src="cardbox.webp" alt=""><b>لكمة طايرة</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
+      <a href="tpick.html?v=1798336290" data-k="sport" data-g="tennis"><img src="cardtennis.webp" alt=""><b>مضرب نار</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–2</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=bowl" data-k="sport" data-g="bowl"><img src="cardbowl.webp" alt=""><b>دحرجها</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=fish" data-k="sport" data-g="fish"><img src="cardfish.webp" alt=""><b>صيدة العمر</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=quick" data-k="fast" data-g="quick"><img src="cardquick.webp" alt=""><b>رمشة عين</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–8</bdi></i></a>
+      <a href="dirs.html?v=1798336290&auto=1" data-k="fast" data-g="directions"><img src="carddirections.webp" alt=""><b>يمين يسار!</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–6</bdi></i></a>
+      <a href="blade.html?v=1798336290&auto=1" data-k="fast" data-g="slice"><img src="cardslice.webp" alt=""><b>قصّ ولا تلمسه</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–2</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=tray" data-k="fast" data-g="tray"><img src="cardtray.webp" alt=""><b>لا تكبّ الشاهي</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=balloon" data-k="fast" data-g="balloon"><img src="cardballoon.webp" alt=""><b>نفخة زيادة</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
       
+      <a href="wheel.html?v=1798336290&auto=1" data-k="race" data-g="cars"><img src="cardcars.webp" alt=""><b>نيترو</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–2</bdi></i></a>
+      <a href="run.html?v=1798336290&auto=1" data-k="race" data-g="runner"><img src="cardrunner.webp" alt=""><b>نيون 360</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
+      <a href="stick.html?v=1798336290&auto=1" data-k="race" data-g="munch"><img src="cardmunch.webp" alt=""><b>كُل واهرب</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–6</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=pearl" data-k="race" data-g="pearl"><img src="cardpearl.webp" alt=""><b>نفَس واحد</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
+      <a href="chef.html?v=1798336290&auto=1" data-k="race" data-g="cook"><img src="cardcook.webp" alt=""><b>اخطف الزبون</b><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=robo" data-k="team" data-g="robo"><img src="cardrobo.webp" alt=""><b>الروبوت العطلان</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–4</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=witness" data-k="team" data-g="witness"><img src="cardwitness.webp" alt=""><b>الشاهد والرسام</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">3–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=row" data-k="team" data-g="row"><img src="cardrow.webp" alt=""><b>التمساح ورانا!</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=bridge" data-k="team" data-g="bridge"><img src="cardbridge.webp" alt=""><b>مين عنده الزر؟</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=fourway" data-k="team" data-g="fourway"><img src="cardfourway.webp" alt=""><b>الثعلب التايه</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=tower" data-k="team" data-g="tower"><img src="cardtower.webp" alt=""><b>البرج المايل</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–4</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=diff" data-k="eye" data-g="diff"><img src="carddiff.webp" alt=""><b>وش الفرق؟</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=snap" data-k="eye" data-g="snap"><img src="cardsnap.webp" alt=""><b>صوّرها أول!</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–6</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=odd" data-k="eye" data-g="odd"><img src="cardodd.webp" alt=""><b>وش هالشي؟</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">1–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=buzz" data-k="eye" data-g="buzz"><img src="cardbuzz.webp" alt=""><b>أنا أعرف!</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">2–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=spy" data-k="talk" data-g="spy"><img src="cardspy.webp" alt=""><b>الدخيل</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">4–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=sketch" data-k="talk" data-g="sketch"><img src="cardsketch.webp" alt=""><b>شخبطة</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">3–8</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=bid" data-k="talk" data-g="bid"><img src="cardbid.webp" alt=""><b>مين يزوّد؟</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">3–6</bdi></i></a>
+      <a href="pocket.html?v=1798336290&g=hush" data-k="talk" data-g="hush"><img src="cardhush.webp" alt=""><b>لا تقولها!</b><u>جديدة</u><i><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="15" r="8"/><path d="M8 42c0-10 7-15 16-15s16 5 16 15"/></svg><bdi dir="ltr">4–8</bdi></i></a>
     </div>
   </section>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798251827";</script>
-<script src="net.js?v=1798251827"></script>
-<script src="motion.js?v=1798251827"></script>
-<script src="padkit.js?v=1798251827"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798336290";</script>
+<script src="net.js?v=1798336290"></script>
+<script>window.NET_QUIET = true;</script>
+<script src="mochi.js?v=1798336290"></script>
+<script src="wardrobe.js?v=1798336290"></script>
+<script src="motion.js?v=1798336290"></script>
+<script src="padkit.js?v=1798336290"></script>
 <script>
 "use strict";
 // The phone as the remote of the whole site: choose a game here and the TV opens it; when the TV opens one, this page goes to its controller.
 let id = localStorage.getItem("archerId"), name = localStorage.getItem("archerName") || ""; if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
 let homeAt = -1e9, tvAt = -1e9, tvGame = "", asked = 0, gone = false, typing = false, note = "", noteTill = 0;
+// the list is dressed as the park: a booth for every game, a sign over every corner
+{ const q = new URLSearchParams(location.search).get("sky"), hr = new Date().getHours(), sky = q || (hr >= 5 && hr < 16 ? "day" : hr >= 16 && hr < 19 ? "dusk" : "night"); document.body.classList.add(sky); document.documentElement.style.setProperty("--sky", { day: "#3d9fe8", dusk: "#3f3f9c", night: "#0b1038" }[sky]);
+  $("far").innerHTML = park.far; const awn = '<span class="awn">' + park.awning("var(--orange)", "var(--ink)") + "</span>"; document.querySelector("#first .awn").outerHTML = awn;
+  const Z = { sport: "#d9414a", fast: "#d06c0c", race: "#2a78c9", team: "#2b8f5c", eye: "#7a4fc4", talk: "#c94486" }; document.querySelectorAll("#kinds button").forEach(b => b.style.setProperty("--z", Z[b.dataset.k]));
+  document.querySelectorAll("#games a").forEach(a => { const g = a.dataset.g; skin.wear(g, a); a.insertAdjacentHTML("afterbegin", '<span class="prop">' + park.prop(g) + "</span>" + awn); const d = document.createElement("div"); d.className = "in"; d.append(a.querySelector("b"), a.querySelector("i")); a.append(d); }); }
 const links = [...document.querySelectorAll("#games a")], post = o => fetch("/send", { method: "POST", body: JSON.stringify(Object.assign({ from: "lobby", id, name: name || "جوال جديد" }, o)), keepalive: true }).catch(() => {});
 const needAsk = [window.DeviceOrientationEvent, window.DeviceMotionEvent].some(E => typeof E !== "undefined" && typeof E.requestPermission === "function");
 const atHome = () => performance.now() - homeAt < 4000, say = (t, ms = 5000) => { note = t; noteTill = performance.now() + ms; paint(); };
 function go(game) { const page = GAME_PAGE[game]; if (!page || game === "home" || gone) return; gone = true; location.href = page; }
 function paint() {
-  document.body.classList.toggle("tv", atHome()); $("me").textContent = name;
+  document.body.classList.toggle("tv", atHome()); $("me").lastChild.textContent = name;
   $("say").textContent = performance.now() < noteTill ? note : asked ? "نفتحها على الشاشة..." : atHome() ? "اختاروا لعبة، وتفتح على الشاشة" : performance.now() < 5000 ? "لحظة، نوصّلكم بالشاشة..." : "افتحوا الموقع على التلفزيون أو الكمبيوتر";
 }
-const first = on => { document.body.classList.toggle("first", on); if (on) { typing = false; $("name").value = name; } paint(); };
+const first = on => { document.body.classList.toggle("first", on); if (on) { typing = false; $("name").value = name; } paint(); if (!on && name) { avatar(); if (!Wardrobe.met() && !Wardrobe.isOpen()) dress(true); } };
 async function enter() {
   audio(); tone(523, 784, .15, "triangle", .2); name = $("name").value.trim().slice(0, 14) || "لاعب"; localStorage.setItem("archerName", name); $("name").blur(); typing = false;
-  await Motion.ask(); first(false); post({}); if (tvGame && tvGame !== "home" && performance.now() - tvAt < 4000) go(tvGame);      // a game is already open
+  await Motion.ask(); first(false); post({}); if (!typing && tvGame && tvGame !== "home" && performance.now() - tvAt < 4000) go(tvGame);      // a game is already open
 }
-$("enter").onclick = enter; $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); }); $("name").addEventListener("focus", () => { typing = true; }); $("me").onclick = () => { first(true); typing = true; $("name").focus(); };
+$("enter").onclick = enter; $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); }); $("name").addEventListener("focus", () => { typing = true; }); $("me").onclick = () => dress(false);
+// the character of this phone: its head stands beside the name, a tap opens the wardrobe (wardrobe.js)
+const tunes = { pop: k => tone(330 * k, 880 * k, .09, "sine", .2), click: () => tone(1500, 1100, .04, "triangle", .14), dice: () => [.8, 1.1, 1.4].forEach((k, i) => tone(330 * k, 880 * k, .09, "sine", .18, i * .09)), good: () => { tone(659, 880, .09, "triangle", .2); tone(880, 1320, .14, "triangle", .2, .09); } };
+let head = ""; const avatar = () => { const l = Mochi.mine(); if (l === head) return; head = l; $("me").firstChild.src = Mochi.face(l, "happy", 144); };
+function dress(start) {
+  typing = true; audio(); Wardrobe.open({ name, first: start, vib: buzz, snd: (k, v) => (tunes[k] || tunes.pop)(v || 1), done: n => { name = n; localStorage.setItem("archerName", name); $("name").value = name; typing = false; tunes.good(); avatar(); paint(); post({}); if (tvGame && tvGame !== "home" && performance.now() - tvAt < 4000) go(tvGame); } });
+}
 // one kind of game, or all of them; the list opens again where it was left
 const kinds = [...$("kinds").children], stay = (k, v) => { try { if (v === undefined) return sessionStorage.getItem(k) || ""; sessionStorage.setItem(k, v); } catch (_) { return ""; } };
 // the red «جديدة» goes away once a game was opened from this phone
 const tried = g => { let t = {}; try { t = JSON.parse(localStorage.getItem("listTried")) || {}; if (g) { t[g] = 1; localStorage.setItem("listTried", JSON.stringify(t)); } } catch (_) { void _; } links.forEach(a => a.classList.toggle("tried", !!t[a.dataset.g])); };
-function choose(k) { if (!kinds.some(b => b.dataset.k === k)) k = ""; stay("listKind", k); kinds.forEach(b => { b.classList.toggle("on", b.dataset.k === k); b.setAttribute("aria-pressed", b.dataset.k === k); }); links.forEach(a => { a.hidden = !!k && a.dataset.k !== k; }); }
-kinds.forEach(b => { b.onclick = () => { audio(); buzz(12); tone(520, 640, .07, "triangle", .15); choose(b.dataset.k); const top = $("kinds").offsetTop; if (scrollY > top) scrollTo(0, top); }; });
-addEventListener("scroll", () => stay("listAt", Math.round(scrollY)), { passive: true });
+function choose(k) {
+  if (!kinds.some(b => b.dataset.k === k)) k = kinds[0].dataset.k; stay("listKind", k); kinds.forEach(b => { b.classList.toggle("on", b.dataset.k === k); b.setAttribute("aria-pressed", b.dataset.k === k); });
+  let n = 0, one = null; links.forEach(a => { a.hidden = a.dataset.k !== k; a.classList.remove("wide"); if (!a.hidden) { n++; one = one || a; } }); if (n % 2) one.classList.add("wide");
+}
+// a tap on a sign, or a swipe over the booths, goes to another corner
+function turn(to) { const at = kinds.findIndex(b => b.classList.contains("on")), box = $("games"); if (to === at || !kinds[to]) return; audio(); buzz(12); tone(520, 640, .07, "triangle", .15); choose(kinds[to].dataset.k); box.classList.remove("next", "back"); void box.offsetWidth; if (!matchMedia("(prefers-reduced-motion: reduce)").matches) box.classList.add(to > at ? "next" : "back"); }
+kinds.forEach((b, i) => { b.onclick = () => turn(i); });
+{ let x = 0, y = 0; const box = $("games"); box.addEventListener("touchstart", e => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true }); box.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y; if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return; if (e.cancelable) e.preventDefault(); turn(kinds.findIndex(b => b.classList.contains("on")) + (dx > 0 ? 1 : -1)); }); }
 links.forEach(a => a.addEventListener("click", e => {
   e.preventDefault(); audio(); buzz(20); tone(660, 880, .1, "triangle", .2); if (needAsk) Motion.ask(); if (asked) return;
   if (!atHome()) { if (performance.now() - tvAt < 4000) return go(tvGame); gone = true; location.href = a.href; return; }     // no TV in sight: the controller itself, it waits for the TV
@@ -127,7 +161,7 @@ new EventSource("/events").onmessage = e => {
 setInterval(() => { if (asked && performance.now() - asked > 6000) { asked = 0; document.body.classList.remove("busy"); links.forEach(q => q.classList.remove("on")); say("ما ردّت الشاشة، جرّبوا مرة ثانية"); } paint(); }, 500);
 setInterval(() => post({}), 2000); post({});
 if (name) { if (!needAsk) first(false); else Motion.free().then(ok => first(!ok)); } $("name").value = name; paint();
-choose(stay("listKind")); scrollTo(0, +stay("listAt") || 0); tried();
+choose(stay("listKind")); tried();
 addEventListener("pageshow", e => { if (e.persisted) { gone = false; asked = 0; document.body.classList.remove("busy"); } });
 (async () => { try { if (navigator.wakeLock) await navigator.wakeLock.request("screen"); } catch (_) {} })();
 </script>

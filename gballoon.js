@@ -1,4 +1,4 @@
-// انفخ البالون: a party on the roof, five games that are all played by blowing into the phone.
+// نفخة زيادة: a party on the roof, five games that are all played by blowing into the phone.
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S;
   const TAU = Math.PI * 2, INK = S.INK, near = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau)), box = (w, h, d, r = .04) => G.box(w, h, d, r), hex = c => new THREE.Color(c).getHex();
@@ -25,7 +25,7 @@ export default async function () {
   // ---------------------------------------------------------------- the show
   let my = 0, mode = "menu", ev = null, st = [], pod = null, live = false, left = 0, sent = 0; const GAMES = ["balloon", "cake", "boat", "feather", "fly"];
   const K = makeShow({
-    game: "balloon", title: "انفخ البالون", people: "1–4 لاعبين", min: 1, max: 4, bots: true, keep: o => o.k === "off" ? null : o.k === "ev" || o.k === "rank" ? "ev" : undefined,
+    game: "balloon", title: "نفخة زيادة", people: "1–4 لاعبين", min: 1, max: 4, bots: true, keep: o => o.k === "off" ? null : o.k === "ev" || o.k === "rank" ? "ev" : undefined,
     steps: [["blow", "انفخوا على المايك", "قرّبوا أسفل الجوال من فمكم وانفخوا"], ["hold", "لا تفجّرونه!", "إذا بدأ البالون يرجف، اضغطوا «اربط»"], ["tap", "خمس تحديات", "بالون، كيكة، سفن ورق، ريشة، وسباق بالسماء"]],
     opts: [{ k: "n", label: "التحديات", items: [[3, "ثلاثة"], [5, "كلها"]] }], defaults: { n: 5 }, make: () => ({ lvl: 0 }), check: K => { if (K.ordered().length < 2) K.addBot(); return ""; }, start, menu, joined: p => C.joined(p), left(p) { C.left(p); const q = st.find(z => z.p === p); if (q) q.gone = 1; }, changed: p => C.changed(p),
     message(p, m) { if (m.t === "aim") p.want = clamp(+m.b || 0, 0, 1); else if (m.t === "act") { if (m.k === "tie") { const q = st.find(z => z.p === p); if (q && ev && ev.tie && live) ev.tie(q); } else if (m.k === "mic") p.mic = m.ok ? 1 : 2; } },
@@ -134,7 +134,7 @@ export default async function () {
   function clean() { my++; live = false; S.clearTime(); if (ev) { try { ev.clear(); } catch (e) { console.error(e); } ev = null; } if (pod) pod.clear2(); pod = null; meters(false); roof.visible = town.visible = true; for (const p of K.players.values()) if (p.fig) { p.fig.root.visible = true; p.fig.arms = ""; p.fig.up = 0; p.fig.zz = null; } st = []; show.forEach(m => S.drop(m)); show = []; }
   let show = []; function menu() { clean(); mode = "menu"; dusk = -1; sky(0, .01); C.place(); [["#ff4fa3", -1.9, 3.1, -.6, 1], ["#ffc23d", 2.2, 3.5, -1.2, 1.15], ["#35c8ff", .4, 4.2, -2.2, 1.25]].forEach(([c, x, y, z, s], i) => { const b = makeBalloon(c); b.position.set(x, y, z); b.scale.setScalar(s * .8); b.ph = i * 2; b.y0 = y; show.push(b); show.push(S.solid([[G.tube([[0, 0, 0], [.12, -.8, 0], [-.1, -1.7, 0], [.05, -2.6, 0]], .015, 5, 14), 0xffffff]], { to: b, ink: 0, cast: false })); }); S.cut([.5, 2.9, 11], [.1, 2, 0], 41); S.offset(.17, .02, true); S.handheld(1); S.lit(0, 1, 0, 10); Snd.loop("wind", .08); }
   async function start(team) {
-    clean(); const run = my; mode = "play"; for (const p of team) { p.score = 0; p.want = 0; p.lvl = 0; p.mic = p.bot ? 1 : 0; p.wins = 0; p.pops = 0; } for (const p of K.players.values()) if (p.fig && !team.includes(p)) p.fig.root.visible = false; dusk = -1; sky(0, .01); K.phase = "play"; K.refresh(); S.offset(0, 0, true); S.cut([6, 3.4, 10], [0, 1.6, 0], 42); S.glide([0, 3.6, 12], [0, 1.9, 0], 41, 1.4); place(team); K.ribbon("انفخ البالون", "حفلة فوق السطح", 2000); await S.wait(2.1); if (run !== my) return;
+    clean(); const run = my; mode = "play"; for (const p of team) { p.score = 0; p.want = 0; p.lvl = 0; p.mic = p.bot ? 1 : 0; p.wins = 0; p.pops = 0; } for (const p of K.players.values()) if (p.fig && !team.includes(p)) p.fig.root.visible = false; dusk = -1; sky(0, .01); K.phase = "play"; K.refresh(); S.offset(0, 0, true); S.cut([6, 3.4, 10], [0, 1.6, 0], 42); S.glide([0, 3.6, 12], [0, 1.9, 0], 41, 1.4); place(team); K.ribbon("نفخة زيادة", "حفلة فوق السطح", 2000); await S.wait(2.1); if (run !== my) return;
     // the phones ask for the microphone: wait a little for everybody's answer
     const t0 = S.t; if (team.some(p => !p.bot && !p.mic)) K.toast("اسمحوا للمايك في جوالاتكم", 2600); await S.until(() => run !== my || team.every(p => p.mic || !K.online(p)) || S.t - t0 > 12); if (run !== my) return;
     const list = K.opts.n === 3 ? ["balloon", pick(["cake", "boat", "feather"]), "fly"] : GAMES; for (let i = 0; i < list.length; i++) { await play(list[i], i, list.length, run); if (run !== my) return; } over();

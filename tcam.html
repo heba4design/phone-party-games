@@ -5,8 +5,8 @@
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>كاميرا التنس</title>
-<link rel="stylesheet" href="padkit.css?v=1798251827">
-<link rel="stylesheet" href="theme.css?v=1798251827">
+<link rel="stylesheet" href="padkit.css?v=1798336290">
+<link rel="stylesheet" href="theme.css?v=1798336290">
 <style>
   html, body { background: #120702; }
   video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
@@ -20,6 +20,10 @@
   #lens { position: fixed; bottom: calc(66px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 12px; opacity: .7; text-shadow: 0 1px 4px #000; pointer-events: none; z-index: 2; }
   body.live #bar, body.live #bottom { display: flex; } body.live #join { display: none; } body.live.tip #tip { display: flex; }
 </style>
+<script src="skin.js?v=1798336290"></script>
+<script src="park.js?v=1798336290"></script>
+<script src="parkpad.js?v=1798336290"></script>
+<link rel="stylesheet" href="parkpad.css?v=1798336290">
 </head>
 <body>
 <video id="v" playsinline muted autoplay></video>
@@ -39,11 +43,11 @@
   <div id="jStatus"></div>
 </div>
 
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798251827";</script>
-<script src="net.js?v=1798251827"></script>
-<script src="theme.js?v=1798251827"></script>
-<script src="motion.js?v=1798251827"></script>
-<script src="padkit.js?v=1798251827"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798336290";</script>
+<script src="net.js?v=1798336290"></script>
+<script src="theme.js?v=1798336290"></script>
+<script src="motion.js?v=1798336290"></script>
+<script src="padkit.js?v=1798336290"></script>
 <script type="module">
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0", MODEL = n => "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_" + n + "/float16/1/pose_landmarker_" + n + ".task";
 const lerp = (a, b, t) => a + (b - a) * t, video = $("v"), cv = $("c"), g = cv.getContext("2d"), FONT = "Tajawal, 'Segoe UI', Tahoma, sans-serif";

@@ -1,4 +1,4 @@
-// دوّر عليه: what to look for. Every thing is found in any home, and the two small models know it (d: detector words, c: classifier words)
+// صوّرها أول!: what to look for. Every thing is found in any home, and the two small models know it (d: detector words, c: classifier words)
 const T = (k, n, g, i, r, d, c, q, easy) => ({ k, n, f: g === "f", i, r, d: d ? d.split(",") : [], c: c ? c.split(",") : [], q, easy: !!easy });
 export const ROOMS = ["المطبخ", "الصالة", "غرفة النوم", "الحمام", ""];
 export const THINGS = [

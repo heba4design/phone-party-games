@@ -73,7 +73,7 @@ export default P => {
   }
   const sent = w => { P.act("text", { w }); P.vib(40); sfx.good(); st = { k: "watch", h: "وصلت!", s: "انتظروا الباقين..", id: "y" }; P.watch(st.h, st.s); };
   const G = {
-    motion: false, open() { P.bare(true); P.dark(false); P.fits.add(fit); show({ k: "watch", h: "ارسمها لي", s: "لحظة ونبدأ.." }); }, close() { P.fits.delete(fit); pad = null; root = null; }, me() { }, center() { P.M.center(); }, touch() { },
+    motion: false, open() { P.bare(true); P.dark(false); P.fits.add(fit); show({ k: "watch", h: "شخبطة", s: "لحظة ونبدأ.." }); }, close() { P.fits.delete(fit); pad = null; root = null; }, me() { }, center() { P.M.center(); }, touch() { },
     msg(m) {
       if (m.t !== "d") return; if (m.again && m.s && m.ago) m = Object.assign({}, m, { s: Math.max(1, Math.round(m.s - m.ago)) }); const D = pad; if (m.k === "ink") { inbox(m); return; } if (m.k === "pic") { grab(m); return; } if (m.k === "tm") { if (end) clock(m.s); return; } if (m.k === "sync") { if (D) { flush(); const L = pack(D.ink.ops), id = "s" + D.seq + "." + Math.floor(now() * 10); L.forEach((d, i) => P.act("inks", { id, i, n: L.length, d, next: D.seq })); } return; }
       if (m.k === "near") { if (log[0]) log[0][1] = 1; logs(); P.flash("#ffc23d", 260, .6); P.vib(60); P.toast("قريبين! شيّكوا الكلمة", 1500); if (st.m === "l") { cells(1); } return; } if (m.k === "no") { if (st.m === "l") { cells(1); P.vib(30); setTimeout(() => { if (st.k === "guess" && st.m === "l") { slots = []; cells(); } }, 420); } return; }

@@ -1,4 +1,4 @@
-// The attic of «خمّن فايدة الشي»: old things everywhere, a chest that talks with its lid, and a golden frame on ropes that brings the pictures.
+// The attic of «وش هالشي؟»: old things everywhere, a chest that talks with its lid, and a golden frame on ropes that brings the pictures.
 export const roomKit = S => {
   const { G, THREE, v3, Ease, C } = S, TAU = Math.PI * 2, H = Math.PI / 2, near = (a, b, dt, tau) => a + (b - a) * (1 - Math.exp(-dt / tau)), GO = 0xffc23d, GD = 0xd98a18, CR = 0xfff0cc, W1 = 0x8a4f2a, W2 = 0x6e3b1f, W3 = 0xb87c40, INK = 0x2b1206;
   const as = parts => { const g = S.geo(parts), a = g.attributes.color.array, q = new THREE.Color(); return (p, r, s) => [g, (x, y, z, i) => q.setRGB(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]), p, r, s]; };

@@ -1,4 +1,4 @@
-// A toy box: some 150 little things for the pictures of «أوجد الاختلافات». Every thing is a list of painted solids made from a few parameters;
+// A toy box: some 150 little things for the pictures of «وش الفرق؟». Every thing is a list of painted solids made from a few parameters;
 // a "difference" is the same thing made with one parameter changed. People and animals have no face but a mouth.
 export function toyBox(S) {
   const { G, THREE } = S, PI = Math.PI, H = PI / 2, TAU = PI * 2, memo = new Map(), g = {}; for (const k of ["ball", "cyl", "cone", "torus", "pill", "disc", "rock", "lathe", "box", "hard", "push", "tube", "star"]) g[k] = (...a) => { const key = k + JSON.stringify(a); let m = memo.get(key); if (!m) memo.set(key, m = G[k](...a)); return m; };

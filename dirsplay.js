@@ -18,8 +18,8 @@ const sfx = {
 };
 
 const K = makeKit({
-  game: "directions", from: "dirs", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "dirOpts2", home: "home.html?v=1798251827",
-  phoneUrl: info => (info.url.replace("phone.html", "dirs.html") + "&v=1798251827"),
+  game: "directions", from: "dirs", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "dirOpts2", home: "home.html?v=1798336290",
+  phoneUrl: info => (info.url.replace("phone.html", "dirs.html") + "&v=1798336290"),
   defaults: { mode: "classic", place: "auto", dirs: 4, speed: "mid", goal: "time", time: 60, points: 400, hex: 1 },
   opts: [
     { k: "mode", label: "اللعبة", items: Object.entries(MODES).map(([k, v]) => [k, v[0]]) },

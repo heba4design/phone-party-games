@@ -10,7 +10,7 @@ function paintFace(cv, k, c) {
   if (k === 5) { S(c, () => { q.moveTo(22, 38); q.bezierCurveTo(22, 10, 78, 10, 78, 38); }); S("#2b1206", () => { q.moveTo(20, 38); q.bezierCurveTo(34, 30, 66, 30, 80, 38); q.bezierCurveTo(72, 46, 28, 46, 20, 38); }); }
   if (k === 1) { S("#ffffff", () => { q.moveTo(17, 42); q.bezierCurveTo(18, 8, 82, 8, 83, 42); q.bezierCurveTo(70, 30, 30, 30, 17, 42); }); q.strokeStyle = "#d3232f"; q.lineWidth = 1.6; for (let i = 0; i < 6; i++) { q.beginPath(); q.moveTo(14, 58 + i * 6); q.lineTo(22, 60 + i * 6); q.moveTo(86, 58 + i * 6); q.lineTo(78, 60 + i * 6); q.stroke(); } q.strokeStyle = "#17151c"; q.lineWidth = 4.6; for (const y of [0, 6.5]) { q.beginPath(); q.moveTo(22, 32 - y); q.bezierCurveTo(34, 22 - y, 66, 22 - y, 78, 32 - y); q.stroke(); } }
   if (k === 2) { q.strokeStyle = "rgba(0,0,0,.16)"; q.lineWidth = 3; q.beginPath(); q.ellipse(50, 51, 28, 30, 0, 0, 7); q.stroke(); }
-  for (const s of [-1, 1]) { E(50 + s * 10, 52, 3.6, 4.6, "#2b1206"); E(50 + s * 10 + 1.2, 50.4, 1.3, 1.5, "#fff"); E(50 + s * 17, 60, 4.4, 2.8, "rgba(255,110,90,.4)"); } q.strokeStyle = "#7a2e1a"; q.lineWidth = 2.8; q.beginPath(); q.arc(50, 59, 7.5, .25, Math.PI - .25); q.stroke();
+  q.strokeStyle = "#2b1206"; q.lineWidth = 3.6; q.beginPath(); q.arc(50, 52, 11, .3, Math.PI - .3); q.stroke();
 }
 function makeFaces(pad, el = $("faces")) {               // pad() -> the page's pad (made after this)
   let look = clamp(+(localStorage.getItem("archerLook") ?? -1), -1, 5); const tell = () => pad().post({ t: "look", n: look });

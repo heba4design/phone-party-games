@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>تنس الحركة</title>
-<link rel="stylesheet" href="theme.css?v=1798251827">
+<title>مضرب نار</title>
+<link rel="stylesheet" href="theme.css?v=1798336290">
 <style>
   html, body { margin: 0; min-height: 100%; background: #0d1748 var(--scene) var(--sx) 50% / cover no-repeat fixed; overflow-x: hidden; color: var(--ink); font-family: var(--text); }
   main { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; padding: 22px 18px 26px; box-sizing: border-box; }
@@ -26,21 +26,25 @@
   .r1 > svg { background: #ff9fc0; } .r2 > svg { background: #9ad1ff; }
   a em { display: none; font-style: normal; font-size: 14px; font-weight: 800; background: var(--ink); color: #fff; border-radius: 99px; padding: 1px 10px; margin-inline-start: 8px; vertical-align: 4px; } a em.on { display: inline-block; }
 </style>
+<script src="skin.js?v=1798336290"></script>
+<script src="park.js?v=1798336290"></script>
+<script src="parkpad.js?v=1798336290"></script>
+<link rel="stylesheet" href="parkpad.css?v=1798336290">
 </head>
 <body>
 <main>
-  <h1>تنس الحركة</h1>
+  <h1>مضرب نار</h1>
   <p id="say">وش دور هذا الجوال؟</p>
-  <a class="r1" href="racket.html?v=1798251827&p=1&auto=1"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعب 1<em></em></b><span>ينمسك باليد ويتأرجح — اللون الوردي</span></div></a>
-  <a class="r2" href="racket.html?v=1798251827&p=2&auto=1"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعب 2<em></em></b><span>إذا كنتم اثنين — اللون الأزرق</span></div></a>
-  <a class="cam" href="tcam.html?v=1798251827"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h9l4-6h12l4 6h9v26H5z"/><circle cx="24" cy="26" r="8"/></svg><div><b>كاميرا الملعب<em></em></b><span>جوال يتسنّد قدامكم، وشخصياتكم تتحرك مثل أجسامكم بالضبط</span></div></a>
+  <a class="r1" href="racket.html?v=1798336290&p=1&auto=1"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعب 1<em></em></b><span>ينمسك باليد ويتأرجح — اللون الوردي</span></div></a>
+  <a class="r2" href="racket.html?v=1798336290&p=2&auto=1"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="19" cy="18" rx="11" ry="14" transform="rotate(-38 19 18)"/><path d="M28 29l13 14"/><path d="M11 17l12 13M17 9l12 14M10 24l13-16M16 29l12-15"/><circle cx="39" cy="12" r="5"/></svg><div><b>مضرب اللاعب 2<em></em></b><span>إذا كنتم اثنين — اللون الأزرق</span></div></a>
+  <a class="cam" href="tcam.html?v=1798336290"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 14h9l4-6h12l4 6h9v26H5z"/><circle cx="24" cy="26" r="8"/></svg><div><b>كاميرا الملعب<em></em></b><span>جوال يتسنّد قدامكم، وشخصياتكم تتحرك مثل أجسامكم بالضبط</span></div></a>
   <i id="end" hidden></i>
 </main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798251827";</script>
-<script src="net.js?v=1798251827"></script>
-<script src="theme.js?v=1798251827"></script>
-<script src="motion.js?v=1798251827"></script>
-<script src="padkit.js?v=1798251827"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798336290";</script>
+<script src="net.js?v=1798336290"></script>
+<script src="theme.js?v=1798336290"></script>
+<script src="motion.js?v=1798336290"></script>
+<script src="padkit.js?v=1798336290"></script>
 <script>
 // follow the TV to another game
 leaveButton(m => { m.from = "tpick"; return fetch("/send", { method: "POST", body: JSON.stringify(m), keepalive: true }).catch(() => {}); }, t => { $("say").textContent = t; setTimeout(() => { $("say").textContent = "وش دور هذا الجوال؟"; }, 3000); }, $("end"));
