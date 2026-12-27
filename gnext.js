@@ -1,9 +1,9 @@
 // وش بيصير؟ : on the table of a little inventor something is about to happen .. and time stands still. Everybody says how it goes on, then it does.
 // The experiments are in nextlab.js. Whoever was right gets a bucket of confetti, everybody else one of slime.
-import { quizKit, fitText, LET, INK } from "./quizkit.js?v=1798345050";
-import { experiments, WET, COL } from "./nextlab.js?v=1798345050";
-import { toys, faceImg } from "./toys.js?v=1798345050";
-import { pack, ship } from "./snapkit.js?v=1798345050";
+import { quizKit, fitText, LET, INK } from "./quizkit.js?v=1798346876";
+import { experiments, WET, COL } from "./nextlab.js?v=1798346876";
+import { toys, faceImg } from "./toys.js?v=1798346876";
+import { pack, ship } from "./snapkit.js?v=1798346876";
 
 export default async function () {
   const { makeStage, loadRapier } = await import(mod("stage3d.js")), phys = loadRapier().catch(() => null), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI;

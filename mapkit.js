@@ -1,5 +1,5 @@
 // The map of the world for the TV (a globe) and the phones (a flat map): coasts from Natural Earth (public domain, npm world-atlas), painted like a toy.
-import { LANDS, SEAS, PARTS, CITIES } from "./worldnames.js?v=1798345050";
+import { LANDS, SEAS, PARTS, CITIES } from "./worldnames.js?v=1798346876";
 export const RAD = Math.PI / 180, INK = "#2b1206", merc = a => Math.log(Math.tan(Math.PI / 4 + Math.max(-85, Math.min(85, a)) * RAD / 2)) / RAD, unmerc = y => (2 * Math.atan(Math.exp(y * RAD)) - Math.PI / 2) / RAD;
 export const km = (a, b, c, d) => { const s = Math.sin((c - a) * RAD / 2) ** 2 + Math.cos(a * RAD) * Math.cos(c * RAD) * Math.sin((d - b) * RAD / 2) ** 2; return 12742 * Math.asin(Math.min(1, Math.sqrt(s))); };
 export const kmText = d => "\u2066" + (d < 10 ? Math.max(1, Math.round(d)) : d < 100 ? Math.round(d) : Math.round(d / 10) * 10).toLocaleString("en-US") + "\u2069 كم";

@@ -1,5 +1,5 @@
 // What a witness sees of the thief: one, two or more pictures in the light of a street lamp. Everything that is not the own part stays a dark shape (witcore.js `glimpse`).
-const VER = window.VOICE_VER || "", core = await import("./witcore.js?v=1798345050" + (VER ? "?v=" + VER : "")), TAU = Math.PI * 2;
+const VER = window.VOICE_VER || "", core = await import("./witcore.js?v=1798346876" + (VER ? "?v=" + VER : "")), TAU = Math.PI * 2;
 export const pictures = L => { const has = s => L.includes(s), out = []; if (has("C") || has("m") || has("f") || has("h")) out.push("head"); if (has("t") || has("b") || has("s")) out.push("body"); if (has("k")) out.push("back"); if (has("w")) out.push("walk"); return out; };
 // where to look: middle, half the height, turned, from above
 const shot = (kind, L, shape) => { const M = window.Mochi || Mochi, cy = M.SHAPE[shape][5], t = L.includes("t"), b = L.includes("b"), s = L.includes("s"); if (kind === "head") return [[0, cy + (L.includes("h") ? 34 : 0), 0], L.includes("h") ? 345 : 290, -.3, .05]; if (kind === "back") return [[0, 172, -60], 225, Math.PI - .55, .1]; return t && s ? [[0, 158, 0], 235, -.4, .12] : t && b ? [[0, 168, 0], 215, -.4, .12] : b && s ? [[0, 82, 0], 165, -.45, .16] : t ? [[0, 182, 0], 185, -.4, .12] : b ? [[0, 92, 0], 150, -.42, .16] : [[0, 48, 10], 128, -.62, .3]; };

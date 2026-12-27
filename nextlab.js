@@ -1,8 +1,8 @@
 // وش بيصير؟ : the experiments. Every one is planned in advance (plan → j) and then built and shown (j.mount(g) → { set(t), cues }).
 // j: q (question), sub (for the phone), stop (second at which time stands still), fin (second at which it is decided), dur (end), lead (seconds before it starts), and one of
 //   OP  answers to choose from [{ s, ok, c, i }] · spot { ax, lo, hi, val, box: [x0, x1, y0, y1], g } a place · num { lo, hi, val, unit } a number;  us, p, er: what the card says afterwards
-import { tinker, place, HZ } from "./tinkerkit.js?v=1798345050";
-import { fitText, INK } from "./quizkit.js?v=1798345050";
+import { tinker, place, HZ } from "./tinkerkit.js?v=1798346876";
+import { fitText, INK } from "./quizkit.js?v=1798346876";
 
 const PI = Math.PI, TAU = PI * 2, RED = 0xf0524a, YEL = 0xffc23d, GRN = 0x57c46a, BLU = 0x3fa9f5, PNK = 0xff7ab8, PUR = 0x9a6bff, ORG = 0xff8a3c, CRM = 0xfff4e4, W1 = 0xb5672e, W2 = 0xe9a662;
 export const COL = [{ n: "الأحمر", c: "#ff7468", h: RED }, { n: "الأصفر", c: "#ffd23d", h: YEL }, { n: "الأخضر", c: "#6fd97f", h: GRN }, { n: "الأزرق", c: "#6cc4ff", h: BLU }];

@@ -1,8 +1,8 @@
 // وين هالمكان؟ : a photo hangs in the camp of the travellers, everybody puts a pin on the map of his phone, and the big globe shows how near he was.
-import { quizKit, photoBox, photoBoard, wiki } from "./quizkit.js?v=1798345050";
-import { toys, faceImg, plate } from "./toys.js?v=1798345050";
-import { loadLand, paintMap, km, kmText, RAD } from "./mapkit.js?v=1798345050";
-import { PLACES } from "./places.js?v=1798345050";
+import { quizKit, photoBox, photoBoard, wiki } from "./quizkit.js?v=1798346876";
+import { toys, faceImg, plate } from "./toys.js?v=1798346876";
+import { loadLand, paintMap, km, kmText, RAD } from "./mapkit.js?v=1798346876";
+import { PLACES } from "./places.js?v=1798346876";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, INK = 0x2b1206;

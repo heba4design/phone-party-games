@@ -251,7 +251,7 @@
       box.style.cssText = WALL + ";z-index:100";
       box.innerHTML = CARD + '<div style="' + TITLE + '">وش يكون هذا الجوال؟</div><button style="' + BTN + '">يد تحكم ألعب فيها</button><button style="' + BTN2 + '">هو الشاشة اللي نطالعها</button></div>';
       const pick = box.firstChild.children;
-      pick[1].onclick = () => { location.href = "phone.html?v=1798345050"; };
+      pick[1].onclick = () => { location.href = "phone.html?v=1798346876"; };
       pick[2].onclick = () => { sessionStorage.setItem("asScreen", "1"); box.remove(); };
       document.body.appendChild(box);
     }

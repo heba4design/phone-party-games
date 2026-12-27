@@ -1,7 +1,7 @@
 // ليلة البطولة: an open-air stage in the evening. Posters of the games hang on a line, everybody stands on a column that grows with the points.
 // The games themselves are the site's own pages: this one opens them one after another (nightkit.js counts there) and is opened again after each of them.
-import { load, save, LIST, game, deck, plan, other, table, keep, total, hues } from "./nightkit.js?v=1798345050";
-import { toys, faceImg } from "./toys.js?v=1798345050";
+import { load, save, LIST, game, deck, plan, other, table, keep, total, hues } from "./nightkit.js?v=1798346876";
+import { toys, faceImg } from "./toys.js?v=1798346876";
 
 export default async function () {
   // the letters first: sign, posters and numbers are drawn with them
@@ -29,6 +29,8 @@ export default async function () {
   K.hues = () => mode === "show" && s ? hues(s) : null;
   const D = deck(K), C = K.cast(S, (p, i, n) => ({ at: [(i - (n - 1) / 2) * Math.min(1.3, 7.6 / n) - .3, 0, 2.3 - (n > 5 && i % 2 ? .95 : 0)], act: i % 3 === 1 ? Acts.wave : Acts.idle, mood: "happy", size: n > 5 ? .94 : 1.04 }));
   const colOf = id => cols.find(c => c.p.id === id), people = () => Math.max(1, K.humans().filter(K.online).length || cols.length);
+  // the presents of the end hang over the heads on the columns, not where the figures of the lobby stand
+  const steps = S.stand; S.stand = p => { const c = mode === "end" && colOf(p.id); if (c) c.fig.lift = c === king ? .55 : 0; return c ? c.fig : steps(p); };
   // the figure on a column looks like its phone says
   function same(p) { const c = colOf(p.id); if (!c || c.look === p.look + p.name) return; c.look = p.look + p.name; c.p.look = p.look; c.p.name = p.name; body(c); c.fig.feel("grin", 1); }
 
@@ -171,7 +173,7 @@ export default async function () {
     // who came back from the furthest
     s.done.forEach((q, i) => { for (const id in q.pts) sum[id] = (sum[id] || 0) + q.pts[id]; if (i < s.done.length - 1) for (const p of L) { const r = L.filter(o => (sum[o.id] || 0) > (sum[p.id] || 0)).length + 1, k = r - p.place; if (k > up[0]) up = [k, p]; } });
     if (won.length === 1 && won[0].wins > 1) aw.push({ icon: "🥇", title: "أكثر مركز أول", who: won[0].name }); if (up[1] && up[0] > 1) aw.push({ icon: "🚀", title: "أقوى رجعة", who: up[1].name }); if (d && !d.coop) { const m = Math.max(...Object.values(d.pts)), w = L.filter(p => d.pts[p.id] === m); if (w.length === 1) aw.push({ icon: "🎯", title: "نجم اللعبة الأخيرة", who: w[0].name }); }
-    mode = "end"; const n = cols.length, dist = Math.max(16.5, n * 2.5 / .56 / 1.155 * Math.min(1, 6.24 / n) + 6); S.glide([0, 4.4, dist], [0, 3.9, 0], 36, .9); S.offset(.24, 0); try { localStorage.removeItem("night"); } catch (_) { void _; }
+    mode = "end"; const n = cols.length, dist = Math.max(18, n * 2.5 / .56 / 1.155 * Math.min(1, 6.24 / n) + 6), eye = Math.max(3.9, 7.5 - .11 * dist); S.glide([0, eye + .5, dist], [0, eye, 0], 36, .9); S.offset(.24, 0); try { localStorage.removeItem("night"); } catch (_) { void _; }      // a third of the picture stays free over the best one, for the present
     K.finish({ title: tie ? "تعادل!" : wins(L[0].name), color: tie ? "" : L[0].color, sub: "ليلة البطولة · " + arNum(s.done.length, "لعبة", "لعبتين", "ألعاب"), rows: L.map(p => ({ p: Object.assign(live(p), {}), score: p.pts, place: p.place, note: p.wins ? arNum(p.wins, "مرة أول", "مرتين أول", "مرات أول") : "" })), awards: aw, tie, delay: 500 }); $("bAgain").textContent = "بطولة ثانية!";
   }
 

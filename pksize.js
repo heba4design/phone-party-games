@@ -1,8 +1,8 @@
 // The phone in «كم حجمه؟»: a thing that is made larger and smaller with the finger, beside your own character, a house, a coin .. and a measuring tape.
-import { quizPad } from "./pkquiz.js?v=1798345050";
-import { pieces } from "./snapkit.js?v=1798345050";
-import { fmt } from "./sizethings.js?v=1798345050";
-import { faceImg } from "./faceimg.js?v=1798345050";
+import { quizPad } from "./pkquiz.js?v=1798346876";
+import { pieces } from "./snapkit.js?v=1798346876";
+import { fmt } from "./sizethings.js?v=1798346876";
+import { faceImg } from "./faceimg.js?v=1798346876";
 export default P => {
   const PIC = pieces(8); let M = null, asked = 0, seen = 0; const N = quizPad(P, { tick: dt => { if (M) M(dt); }, msg: m => { if (m.t === "pic") { PIC.take(m); return true; } return false; } }), { V, U, q, qa, press, wrap, head, INK, esc } = N;
   if (!document.getElementById("pzcss")) document.head.insertAdjacentHTML("beforeend", `<style id="pzcss">.nq .sz{position:relative;flex:1;width:100%;min-height:0;border:${U(1.2)} solid ${INK};border-radius:${U(6)};overflow:hidden;background:#8fd4ff;touch-action:none;box-shadow:0 ${U(2)} 0 ${INK}}.nq .sz canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.nq .sz .vl{position:absolute;left:50%;top:${U(2.4)};transform:translateX(-50%);white-space:nowrap;background:${INK};color:#ffd23d;border-radius:${U(4)};font:400 ${U(10.5)}/1 var(--display);padding:.24em .5em .06em;pointer-events:none}.nq .sz .hp{position:absolute;left:50%;bottom:${U(3)};transform:translateX(-50%);white-space:nowrap;background:rgba(43,18,6,.82);color:#fff4e4;border-radius:99px;font:800 ${U(3.9)}/1 var(--text);padding:.7em 1.1em .55em;pointer-events:none;transition:opacity .4s}.nq .sz .hp.off{opacity:0}.nq .sb{display:flex;gap:${U(3)};width:100%;flex:none}.nq .sb button.pn{flex:none;width:${U(20)};font:400 ${U(11)}/1 var(--display);background:#fff4e4;color:${INK};border:${U(1.2)} solid ${INK};border-radius:${U(6)};box-shadow:0 ${U(2)} 0 ${INK};padding:${U(3)} 0 ${U(1.4)};touch-action:none}.nq .sb button.pn.dn{transform:translateY(${U(1.6)});box-shadow:0 ${U(.4)} 0 ${INK}}.nq .sb .go{flex:1;width:auto}

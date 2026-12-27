@@ -1,7 +1,7 @@
 // The phone in «وش بيصير؟»: the usual answers, and a picture of the experiment on which everybody puts a mark (where will it come down, how high will it get).
-import { quizPad } from "./pkquiz.js?v=1798345050";
-import { pieces } from "./snapkit.js?v=1798345050";
-import { faceImg } from "./faceimg.js?v=1798345050";
+import { quizPad } from "./pkquiz.js?v=1798346876";
+import { pieces } from "./snapkit.js?v=1798346876";
+import { faceImg } from "./faceimg.js?v=1798346876";
 export default P => {
   const PIC = pieces(4); let M = null, asked = 0; const N = quizPad(P, { tick: dt => { if (M) M(dt); }, msg: m => { if (m.t === "pic") { PIC.take(m); return true; } return false; } }), { V, U, q, qa, press, wrap, head, INK } = N;
   if (!document.getElementById("pxcss")) document.head.insertAdjacentHTML("beforeend", `<style id="pxcss">.nq .sp{position:relative;width:100%;flex:none;border:${U(1.2)} solid ${INK};border-radius:${U(5)};overflow:hidden;background:#8fd4ff;touch-action:none;box-shadow:0 ${U(2)} 0 ${INK};box-sizing:border-box}.nq .sp canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.nq .sr{display:flex;gap:${U(3)};width:100%;flex:none;direction:ltr}.nq .sr button.pn{flex:none;width:${U(19)};font:400 ${U(9)}/1 var(--text);background:#fff4e4;color:${INK};border:${U(1.2)} solid ${INK};border-radius:${U(6)};box-shadow:0 ${U(2)} 0 ${INK};padding:0;touch-action:none}.nq .sr button.pn.dn{transform:translateY(${U(1.6)});box-shadow:0 ${U(.4)} 0 ${INK}}.nq .sr .go{flex:1;width:auto;direction:rtl}.nq .sw{flex:1;width:100%;display:flex;flex-direction:column;justify-content:center;gap:${U(4)};min-height:0}.nq .sw p{margin:0;text-align:center;font:800 ${U(5)}/1.3 var(--text);color:#fff4e4}</style>`);

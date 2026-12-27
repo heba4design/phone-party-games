@@ -1,9 +1,9 @@
 // كم حجمه؟ : the measuring ground. A thing is shown without anything beside it to compare; everybody gives it its true size on the phone, then it grows or shrinks to it next to a person.
-import { quizKit, fitText, LET } from "./quizkit.js?v=1798345050";
-import { toys, plate } from "./toys.js?v=1798345050";
-import { faceImg } from "./faceimg.js?v=1798345050";
-import { SIZES, ONE, sizeMaker, fmt } from "./sizethings.js?v=1798345050";
-import { snapper, pack, ship } from "./snapkit.js?v=1798345050";
+import { quizKit, fitText, LET } from "./quizkit.js?v=1798346876";
+import { toys, plate } from "./toys.js?v=1798346876";
+import { faceImg } from "./faceimg.js?v=1798346876";
+import { SIZES, ONE, sizeMaker, fmt } from "./sizethings.js?v=1798346876";
+import { snapper, pack, ship } from "./snapkit.js?v=1798346876";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, put = toys(S), make = sizeMaker(S, put), SN = snapper(S, 440);

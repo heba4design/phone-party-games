@@ -45,8 +45,8 @@ const fullOf = b => clamp((1 - b.area) / (1 - b.goal), 0, 1);      // how full t
 const at = (l, t) => [l.L.A[0] + l.L.d[0] * t, l.L.A[1] + l.L.d[1] * t];
 
 const K = makeKit({
-  game: "slice", from: "blade", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "sliceOpts2", home: "home.html?v=1798345050",
-  phoneUrl: info => (info.url.replace("phone.html", "blade.html") + "&v=1798345050"),
+  game: "slice", from: "blade", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "sliceOpts2", home: "home.html?v=1798346876",
+  phoneUrl: info => (info.url.replace("phone.html", "blade.html") + "&v=1798346876"),
   defaults: { level: "easy", duo: "vs", place: "s" },
   opts: [
     { k: "level", label: "الصعوبة", items: [["easy", "سهلة"], ["mid", "متوسطة"], ["hard", "صعبة"]] },

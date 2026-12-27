@@ -1,5 +1,5 @@
 // The phone in «وش هالصوت؟»: the usual answers, and a card where two of six have to be chosen.
-import { quizPad } from "./pkquiz.js?v=1798345050";
+import { quizPad } from "./pkquiz.js?v=1798346876";
 export default P => {
   const N = quizPad(P), { V, U, esc, q, qa, press, wrap, head, INK, CO } = N;
   if (!document.getElementById("pncss")) document.head.insertAdjacentHTML("beforeend", `<style id="pncss">.nq .tw{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(${U(22)},${U(32)});align-content:center;gap:${U(3.2)};width:100%;min-height:0}.nq .tw button{position:relative;border:${U(1.2)} solid ${INK};border-radius:${U(6)};box-shadow:0 ${U(2.2)} 0 ${INK};background:#fff4e4;color:${INK};font:800 ${U(6.1)}/1.22 var(--text);padding:${U(1)} ${U(2)};text-align:center;touch-action:none}.nq .tw button.on{background:var(--c);transform:translateY(${U(1.6)});box-shadow:0 ${U(.6)} 0 ${INK}}.nq .tw button.on::after{content:"✔";position:absolute;top:${U(-3)};left:${U(-1.5)};width:${U(9)};height:${U(9)};border-radius:50%;background:#57d16b;border:${U(1)} solid ${INK};box-sizing:border-box;font:800 ${U(5)}/${U(7)} var(--text)}</style>`);

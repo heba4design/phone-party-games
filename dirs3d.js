@@ -1,6 +1,6 @@
 // The stage of the directions game in 3D: four places, a round podium for every player and the players. dirsplay.js holds the rules, dirsview.js the camera and what is drawn over the picture.
 // x sideways, y away from the camera, z up. The players stand in a row at y = 0 and look at the camera.
-import { studio } from "./toon3d.js?v=1798345050";
+import { studio } from "./toon3d.js?v=1798346876";
 export const PLACES = [["dojo", "ساحة الساموراي"], ["stage", "مسرح الأضواء"], ["beach", "شاطئ المرجان"], ["moon", "محطة القمر"]];
 export const FLOOR = 0.22, POD = 0.56;                    // the deck, and how high a podium is above it
 

@@ -1,9 +1,9 @@
 // وش هالصوت؟ : an old wooden television on the roof, as in the old days. It plays a sound and hides the picture; its loudspeaker swells with the noise
 // and blows away everybody who did not know it. The recordings come from Wikimedia Commons (ears.js), they are played by earkit.js.
-import { quizKit, photoBox, fitText, INK } from "./quizkit.js?v=1798345050";
-import { EARS } from "./ears.js?v=1798345050";
-import { earBox } from "./earkit.js?v=1798345050";
-import { toys } from "./toys.js?v=1798345050";
+import { quizKit, photoBox, fitText, INK } from "./quizkit.js?v=1798346876";
+import { EARS } from "./ears.js?v=1798346876";
+import { earBox } from "./earkit.js?v=1798346876";
+import { toys } from "./toys.js?v=1798346876";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI;
