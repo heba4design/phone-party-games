@@ -12,28 +12,28 @@ let AC = null, master = null, noiseBuf = null;
 function audio() {
   if (!AC) {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; }
-    master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination);
+    (window.SNDCTX = window.SNDCTX || []).push(AC); { const lim = AC.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 5; lim.ratio.value = 16; lim.attack.value = .002; lim.release.value = .12; master = AC.createGain(); master.gain.value = 3.6; master.connect(lim).connect(AC.destination); }
     noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   if (AC.state === "suspended") AC.resume();
 }
 function tone(f0, f1, dur, type, vol, delay = 0) {
-  if (!AC) return;
+  if (!AC || AC.state !== "running") return;
   const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(f1, 20), t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(g).connect(master); o.start(t); o.stop(t + dur + 0.03);
 }
 function noise(dur, f0, f1, vol, type = "lowpass", delay = 0) {
-  if (!AC) return;
+  if (!AC || AC.state !== "running") return;
   const t = AC.currentTime + delay, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = noiseBuf; f.type = type; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(Math.max(f1, 30), t + dur);
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f).connect(g).connect(master); s.start(t, Math.random() * 0.4); s.stop(t + dur + 0.03);
 }
 const jingle = (notes, gap = 0.1, type = "triangle", vol = 0.15, len = 0.2) => notes.forEach((f, i) => tone(f, f, len, type, vol, i * gap));
-addEventListener("pointerdown", audio); addEventListener("keydown", audio);
+addEventListener("pointerdown", audio); addEventListener("keydown", audio); addEventListener("soundwake", audio);      // soundgate.js
 
 // ------------------------------------------------------------------ players, menus, phones
 // cfg: game, from (the phone page's name in messages), max, colors, opts, defaults, store, home, phoneUrl(info),
@@ -147,7 +147,7 @@ function makeKit(cfg) {
   // whoever has won gets a present, a piece of clothes for their character (gift.js): it comes down on the TV and on the phone at the same time, and the phone opens it
   let kit = null; function presents(L, why, rows) {
     const mine = K.over0 = {}, ms = 1500; kit = null; L = L.filter(p => p && !p.kb && !p.bot && players.get(p.id) === p); if (!L.length) return; const no = Date.now().toString(36); for (const p of L) K.tell(p, { t: "gift", no, ms, why: why || "" });
-    kit = import("./gift.js?v=1798370720").then(() => Gift.award(L, { ms, tone, still: () => K.phase === "over" && K.over0 === mine, free: Gift.beside($("over")), side: cfg.side || "left", row: p => { let i = rows.length - 1; while (i >= 0 && rows[i].color !== p.color) i--; return $("ranks").children[i]; } })).catch(e => console.error(e));
+    kit = import("./gift.js?v=1798380721").then(() => Gift.award(L, { ms, tone, still: () => K.phase === "over" && K.over0 === mine, free: Gift.beside($("over")), side: cfg.side || "left", row: p => { let i = rows.length - 1; while (i >= 0 && rows[i].color !== p.color) i--; return $("ranks").children[i]; } })).catch(e => console.error(e));
   }
   // rows: [{color, name, note, score}]; win: the players who get a present, why: "" for the first place, "co" all of them together, "rec" for a new record, "solo" for a game won alone
   K.results = (title, color, rows, win = [], why = "") => {

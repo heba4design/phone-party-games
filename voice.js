@@ -1,10 +1,12 @@
-// The commentator: 42 funny recorded lines (voice01.mp3 ... voice42.mp3) shared by all the games.
+// The commentator: 40 funny recorded lines (voice03.mp3 ... voice42.mp3) shared by all the games. The owner took out 1 and 2 (2026-12-27): never bring them back.
 // Only one line is ever heard at a time, comments are spaced out, and a line is not repeated until its group has been used up.
 (function () {
   "use strict";
+  // this file is on every game page of the TV, so it also brings the part that wakes the sound when nobody has touched the TV
+  { const g = document.createElement("script"); g.src = "soundgate.js" + (window.VOICE_VER ? "?v=" + window.VOICE_VER : ""); document.head.append(g); }
   const GAP = 15;                      // quiet seconds after a comment before another small one may come
   const GROUPS = {
-    start: [1, 2, 3], good: [4, 5, 6, 7], bad: [8, 9, 10, 11], ten: [12, 13], timeup: [14], win: [15], tie: [16], again: [17],
+    start: [3], good: [4, 5, 6, 7], bad: [8, 9, 10, 11], ten: [12, 13], timeup: [14], win: [15], tie: [16], again: [17],
     wall: [18, 19], trick: [20], loop: [21, 22], turbo: [23], coins: [24],
     bonk: [25], ground: [26, 27], boss: [28], bossdown: [29], bomb: [30],
     bull: [31], miss: [32, 33], smash: [34], whiff: [35], net: [36],
@@ -14,10 +16,13 @@
   const USES = { cook: ["turbo", "coins"], cars: ["wall", "turbo"], slice: [], runner: ["wall", "trick", "loop", "turbo", "coins"], munch: ["turbo", "ghost", "coins", "loop"], screen: ["bull", "miss"],
     tennis: ["smash", "whiff", "net"], directions: ["turn", "memory", "forgot"], fish: ["boss", "bossdown"] };
   const game = (location.pathname.split("/").pop() || "").replace(".html", "");
+  // newer lines, files v-<name>.mp3: some for all games, and of every game its own (they come first). picks/sound/voices.py fills this in
+  const OWN = /*own*/{}/*own-end*/, mine = id => typeof id === "string" && id.startsWith(game + "-") ? 1 : 0;
+  for (const o of [OWN.common, (OWN.games || {})[game]]) for (const k in o || {}) GROUPS[k] = (GROUPS[k] || []).concat(o[k]);
   const clips = {}, bags = {}, lastOf = {};
   let ctx = null, now = null, next = null, quietUntil = 0, timer = 0, lastId = 0;
   const T = () => performance.now() / 1000;
-  const file = id => "voice" + String(id).padStart(2, "0") + ".mp3" + (window.VOICE_VER ? "?v=" + window.VOICE_VER : "");
+  const file = id => (typeof id === "string" ? "v-" + id : "voice" + String(id).padStart(2, "0")) + ".mp3" + (window.VOICE_VER ? "?v=" + window.VOICE_VER : "");
 
   async function load() {               // one after the other, so the game itself loads first
     let dec; try { dec = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100); } catch (_) { return; }
@@ -26,18 +31,19 @@
     }
   }
   function unlock() {
-    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } }
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (_) { return; } (window.SNDCTX = window.SNDCTX || []).push(ctx); }
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
   }
+  const other = () => typeof Snd !== "undefined" && Snd.hold;      // sound.js: the effects step back while a line is spoken, and its button for silence counts here too
   function pick(group) {
     let bag = (bags[group] || []).filter(id => clips[id]);
-    if (!bag.length) { bag = GROUPS[group].filter(id => clips[id]); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } }
+    if (!bag.length) { bag = GROUPS[group].filter(id => clips[id]); for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; } bag.sort((a, b) => mine(a) - mine(b)); }
     const id = bag.pop(); bags[group] = bag; return id;
   }
   function play(group) {
     const id = pick(group); if (!id) return false;
     const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = clips[id]; g.gain.value = 1;
-    s.connect(g).connect(ctx.destination); s.start();
+    s.connect(g).connect(ctx.destination); s.start(); if (other()) Snd.hold(s.buffer.duration);
     const me = now = { s, g, id, end: T() + s.buffer.duration }; lastOf[group] = T(); lastId = id;
     log.push({ id, group, at: T(), dur: s.buffer.duration }); if (log.length > 200) log.shift();
     s.onended = () => { if (now !== me) return; now = null; quietUntil = T() + GAP; if (next) { const n = next; next = null; timer = setTimeout(() => say(n, { must: true }), 450); } };
@@ -46,7 +52,7 @@
   // opts.chance: how often this event gets a comment · opts.every: seconds before the same group again
   // opts.must: start / end of a round: skips the quiet time, but still waits for the line that is playing
   function say(group, opts) {
-    const o = opts || {};
+    const o = opts || {}; if (other() && Snd.muted) return false; if (group === "start" && Math.random() > (GROUPS.start.length > 2 ? .75 : .35)) return false;      // one line only is left for the start: not every time
     if (!ctx || ctx.state !== "running") {
       if (ctx && o.must && !o.again) setTimeout(() => say(group, { must: true, again: true }), 120);
       return false;
@@ -71,5 +77,5 @@
   const log = [];
   window.VO = { say, stop, finish, unlock, log, clips, groups: GROUPS };
   if (document.readyState === "complete") load(); else addEventListener("load", load);
-  addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true);
+  addEventListener("pointerdown", unlock, true); addEventListener("keydown", unlock, true); addEventListener("soundwake", unlock);
 })();

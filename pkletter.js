@@ -1,5 +1,5 @@
 // إنسان حيوان جماد on the phone: a sheet with the columns, one line for each. A word with the wrong first letter turns red at once. Later: words the game does not know, and what one's own word was worth.
-import { quizPad } from "./pkquiz.js?v=1798370720";
+import { quizPad } from "./pkquiz.js?v=1798380721";
 export default P => {
   const N = quizPad(P), { V, U, esc, q, qa, INK } = N, vv = window.visualViewport; let L = [], key = "", to = 0, sent = "";
   if (!document.getElementById("ltcss")) document.head.insertAdjacentHTML("beforeend", `<style id="ltcss">

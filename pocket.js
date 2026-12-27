@@ -25,6 +25,32 @@ const Pocket = (() => {
     letter: ["إنسان حيوان جماد", "draw", "يطلع حرف، واكتبوا من جوالكم كلمات تبدأ فيه", 0],
     bomb: ["القنبلة", "flick", "قولوا كلمة من التصنيف، وانفضوا الجوال عشان ترمونها لغيركم", 1],
     night: ["ليلة البطولة", "steps", "ألعاب ورا بعض، والنقاط تنجمع لين التتويج", 0],
+    dish: ["وش الطبخة؟", "tap", "شوفوا المكونات تطيح بالقدر، واختاروا الطبخة بدري", 0],
+    grow: ["وش يطلع منها؟", "tap", "شوفوا الصورة، وخمّنوا وش يطلع منها", 0],
+    trick: ["عيونكم تكذب", "vote", "جاوبوا بسرعة، وبعدها نقيس ونشوف مين انخدع", 0],
+    track: ["عينكم عليه!", "tap", "لا تضيّعون البطريق، ولما يوقفون اختاروا رقمه", 0],
+    count: ["كم شفتوا؟", "tap", "اضغطوا الزر بعدد اللي شفتوه، وأول واحد صح يفوز", 0],
+    dress: ["لبّسوها مثله!", "tap", "احفظوا اللبس، ولبّسوا شخصيتكم مثله من ذاكرتكم", 0],
+    door: ["البواب الغريب", "vote", "أرسلوا أغراض للبواب، واكتشفوا قاعدته السرية", 0],
+    mimic: ["قلّدوا الصوت", "talk", "اسمعوا الصوت، وقلّدوه على المايك", 0],
+    loud: ["علّوا الصوت!", "talk", "صوتكم يرفع الطيارة، والهدوء ينزّلها", 0],
+    mosquito: ["الناموسة", "tap", "اسمعوا وين الناموسة، واضربوا الشاشة وهي عندكم", 0],
+    glass: ["نفّاخ الزجاج", "blow", "ميّلوا الجوال وانفخوا على المايك عشان تشكّلون الزجاج", 1],
+    feel: ["قولوها كأنكم..", "talk", "سجّلوا الجملة بإحساسكم السري، والباقين يخمّنون", 0],
+    flip: ["اقلبها!", "raise", "الجوال مقلاة: انفضوه لفوق وارجعوا القطوا الفطيرة", 1],
+    safe: ["فتّاح الأقفال", "circle", "حطّوا الجوال عند أذنكم، ولفّوه شوي شوي لين تسمعون «تك»", 1],
+    barber: ["صالون الوحوش", "aim", "وجّهوا الجوال على الوحش، واضغطوا عشان تحلقون", 1],
+    chute: ["آخر لحظة!", "tilt", "اضغطوا عشان تفتحون المظلة، وميّلوا الجوال للهدف", 1],
+    rescue: ["رسمتكم تنقذهم", "draw", "ارسموا اللي ينقذهم، ورسمتكم تصير حقيقية", 0],
+    shapes: ["ثلاث أشكال وبس", "swipe", "حرّكوا الأشكال وكبّروها ولفّوها لين تصير رسمة", 0],
+    invent: ["وش فايدة اختراعي؟", "draw", "ارسموا اختراع يحل مشكلتكم السرية", 0],
+    hide: ["دوّروا شخصيتي", "camera", "خبّوا شخصيتكم بالبيت بالكاميرا، والباقين يدوّرونها", 0],
+    stash: ["وين خبّيتها؟", "camera", "خبّوا الشي وصوّروا مكانه، والباقين يركضون", 0],
+    clue: ["قضية الليلة", "talk", "كل جوال معه أدلة: قولوا لبعض وش شايفين", 0],
+    tidy: ["كانت كذا!", "swipe", "واحد يوصف الغرفة، والباقين يرجّعون الأثاث بإصبعهم", 0],
+    feast: ["كُلوا بعد!", "flick", "انفضوا الجوال يمين أو يسار وارموا الأكل بصحن غيركم", 1],
+    chairs: ["الكرسي لي!", "swipe", "أول ما يقول المعلّق «اجلسوا!» اركضوا لكرسي", 0],
+
   };
   // the other games have pages of their own, and between two games the phone is the list of all of them (phone.html)
   const OLD = { archery: ["bow", "auto=1"], directions: ["dirs", "auto=1"], runner: ["run", "auto=1"], tennis: ["tpick"], slice: ["blade", "auto=1"], cars: ["wheel", "auto=1"], munch: ["stick", "auto=1"], cook: ["chef", "auto=1"], home: ["phone"] };
@@ -164,7 +190,7 @@ const Pocket = (() => {
   }
   // whoever wins gets something new for the character: a present comes down (gift.js). It is kept at once, whether it is opened or not
   let taken = keep.get("mochiGift") || ""; function gift(m) {
-    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798370720" + (VER ? "?v=" + VER : "")), it = Mochi.prize() || undefined;
+    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798380721" + (VER ? "?v=" + VER : "")), it = Mochi.prize() || undefined;
     setTimeout(() => kit.then(() => { if (view !== "lob" || !ros || ros.phase !== "over") return; Gift.phone({ it, into: $("app"), look, color: P.color, text: m.co ? "لأنكم فزتوا مع بعض" : "هدية المركز الأول", pt: P.pt, vib: P.vib, snd: wsnd, opened: i => send({ t: "won", it: i }), wear: l => { look = P.look = l; tellLook(); }, done: () => { sig = ""; lobby(); } }); }).catch(e => console.error(e)), 900 + (m.late || 600));
   }
   let editing = !name || (!lab && !Wardrobe.met()); function route() {

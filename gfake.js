@@ -1,11 +1,11 @@
 // حقيقي ولا مفبرك؟ : the printing hall of the evening paper. A giant page rolls in with a piece of news or a photo; everybody jumps on «حقيقي» or «مفبرك»,
 // the big stamp comes down, and the wrong platform throws its people into the waste paper.
-import { quizKit, fitText, wiki, img } from "./quizkit.js?v=1798370720";
-import { NEWS, PICS } from "./fakes.js?v=1798370720";
-import { PLACES } from "./places.js?v=1798370720";
-import { FIRSTS } from "./firsts.js?v=1798370720";
-import { tint } from "./tint.js?v=1798370720";
-import { toys, faceImg } from "./toys.js?v=1798370720";
+import { quizKit, fitText, wiki, img } from "./quizkit.js?v=1798380721";
+import { NEWS, PICS } from "./fakes.js?v=1798380721";
+import { PLACES } from "./places.js?v=1798380721";
+import { FIRSTS } from "./firsts.js?v=1798380721";
+import { tint } from "./tint.js?v=1798380721";
+import { toys, faceImg } from "./toys.js?v=1798380721";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S;

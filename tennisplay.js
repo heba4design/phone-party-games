@@ -58,30 +58,31 @@ let audio = null, noiseBuf = null;
 function initAudio() {
   if (audio) { if (audio.state === "suspended") audio.resume(); return; }
   try {
-    audio = new (window.AudioContext || window.webkitAudioContext)(); noiseBuf = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
+    audio = new (window.AudioContext || window.webkitAudioContext)(); (window.SNDCTX = window.SNDCTX || []).push(audio); noiseBuf = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   } catch (_) { audio = null; }
 }
 function tone(freq, dur, type, vol, slideTo, delay = 0) {
-  if (!audio) return;
+  if (!audio || audio.state !== "running" || window.Snd && Snd.muted) return;
   const o = audio.createOscillator(), a = audio.createGain(), t = audio.currentTime + delay;
   o.type = type; o.frequency.setValueAtTime(freq, t); if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
   a.gain.setValueAtTime(vol, t); a.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(a).connect(audio.destination); o.start(t); o.stop(t + dur);
 }
 function noise(dur, vol, filterType, freq, q) {
-  if (!audio) return;
+  if (!audio || audio.state !== "running" || window.Snd && Snd.muted) return;
   const s = audio.createBufferSource(), f = audio.createBiquadFilter(), a = audio.createGain(), t = audio.currentTime;
   s.buffer = noiseBuf; s.loop = true; f.type = filterType; f.frequency.value = freq; f.Q.value = q || 1;
   a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.08, dur / 4)); a.gain.exponentialRampToValueAtTime(0.001, t + dur);
   s.connect(f).connect(a).connect(audio.destination); s.start(t, Math.random()); s.stop(t + dur);
 }
-const sHit = p => { tone(240 + p * 120, 0.12, "triangle", 0.5, 70); noise(0.07, 0.35 + p * 0.3, "highpass", 1800); };
+addEventListener("soundwake", initAudio);      // soundgate.js
+let sHit = p => { tone(240 + p * 120, 0.12, "triangle", 0.5, 70); noise(0.07, 0.35 + p * 0.3, "highpass", 1800); };
 const sBounce = () => tone(150, 0.08, "sine", 0.3, 60), sWall = () => { tone(1250, 0.12, "sine", 0.12, 900); noise(0.05, 0.16, "highpass", 2600); };
-const sWhiff = () => noise(0.16, 0.12, "bandpass", 900, 2);
-const sCheer = (k = 1) => { noise(1.7 * k, 0.24, "bandpass", 1500, 0.6); noise(1.1 * k, 0.1, "bandpass", 2600, 1.4); tone(660, 0.12, "sine", 0.15); tone(880, 0.2, "sine", 0.15, 0, 0.11); };
-const sAww = () => { noise(1.0, 0.10, "bandpass", 500, 0.8); tone(300, 0.35, "sine", 0.15, 180); };
+let sWhiff = () => noise(0.16, 0.12, "bandpass", 900, 2);
+let sCheer = (k = 1) => { noise(1.7 * k, 0.24, "bandpass", 1500, 0.6); noise(1.1 * k, 0.1, "bandpass", 2600, 1.4); tone(660, 0.12, "sine", 0.15); tone(880, 0.2, "sine", 0.15, 0, 0.11); };
+let sAww = () => { noise(1.0, 0.10, "bandpass", 500, 0.8); tone(300, 0.35, "sine", 0.15, 180); };
 const sPerfect = () => { tone(1175, 0.09, "triangle", 0.16); tone(1568, 0.16, "triangle", 0.16, 0, 0.07); };
-const sFire = () => { noise(0.7, 0.3, "bandpass", 700, 0.7); tone(180, 0.5, "sawtooth", 0.1, 620); };
+let sFire = () => { noise(0.7, 0.3, "bandpass", 700, 0.7); tone(180, 0.5, "sawtooth", 0.1, 620); };
 
 // ---------------------------------------------------------------- game state
 const body = (x, y) => ({ x, y, swing: 0, side: 1, kind: "flat", run: 0, tx: x, ty: y, homeX: x, mood: 0 });
@@ -147,7 +148,7 @@ function shoot(who, type, fx_, fy, fz, tx, ty, T, netAt) {
 // Whoever has won gets a present, a piece of clothes for their character (gift.js): it comes down on the TV and on the racket phone at the same time, and the phone opens it. L: the numbers of the rackets.
 let kit = null, giftNo = 0, holdTo = 0; function presents(L, why) {
   const mine = ++giftNo, ms = 1900; kit = null; L = L.filter(n => held(n)); if (!L.length) return; const no = Date.now().toString(36); for (const n of L) notify({ t: "gift", to: n, no, ms, why }); holdTo = performance.now() + ms + 14000;      // no new match by an accidental swing before it is opened
-  kit = import("./gift.js?v=1798370720").then(() => Gift.award(L.map(n => ({ id: String(n), name: pname(n), color: n === 2 ? "#2f9bff" : "#ff4f93" })), { ms, tone: (f, to, dur, type, vol, delay) => tone(f, dur, type, vol, to === f ? 0 : to, delay), still: () => phase === "over" && giftNo === mine && !setupOpen(), side: "right", head: p => VIEW.head(p.id === "1" ? "p" : mode === "team" ? "p2" : "a") })).catch(e => console.error(e));
+  kit = import("./gift.js?v=1798380721").then(() => Gift.award(L.map(n => ({ id: String(n), name: pname(n), color: n === 2 ? "#2f9bff" : "#ff4f93" })), { ms, tone: (f, to, dur, type, vol, delay) => tone(f, dur, type, vol, to === f ? 0 : to, delay), still: () => phase === "over" && giftNo === mine && !setupOpen(), side: "right", head: p => VIEW.head(p.id === "1" ? "p" : mode === "team" ? "p2" : "a") })).catch(e => console.error(e));
 }
 function endPoint(winner, reason) {
   if (phase !== "rally") return;

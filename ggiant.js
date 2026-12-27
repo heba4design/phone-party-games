@@ -1,7 +1,7 @@
 // الروبوت العملاق: one huge robot on its first day at work, and every player drives one part of it. The limbs hang on springs, so nothing is ever quite still.
 // This file: the robot, the town, the drivers in their glass cabins, the newspaper after every work order. The work orders themselves: gianttasks.js
-import { toys } from "./toys.js?v=1798370720";
-import { giantTasks } from "./gianttasks.js?v=1798370720";
+import { toys } from "./toys.js?v=1798380721";
+import { giantTasks } from "./gianttasks.js?v=1798380721";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, put = toys(S), hex = c => new THREE.Color(c).getHex(), ZP = 2.5, LV = { e: 0, m: 1, h: 2 };
@@ -142,9 +142,11 @@ export default async function () {
     K.finish({ coop: true, won: q >= .45, title: q >= .8 ? "موظف الشهر!" : q >= .45 ? "نجح بالتجربة!" : "يحتاج تدريب!", color: "#ffc23d", sub: "جمعتوا " + arNum(total, "نجمة وحدة", "نجمتين", "نجوم", "نجمة") + " من " + max, rows: T.map(p => ({ p, score: total, note: [...(p.did || [])].slice(0, 3).map(j => NAME[j].replace("ال", "").replace(" ال", " ")).join("، ") })), awards: L.length > 1 ? [{ icon: "💪", title: "أنشط سوّاق", who: L[0].name }, { icon: "🧊", title: "أثبت سوّاق", who: L[L.length - 1].name }] : [], tie: false, delay: 1700 });
   }
 
+  // the joints are heard while somebody moves them
+  let servoV = 0; const servoAt = {}, servo = dt => { let q = 0; for (const k in H) for (const c of ["u", "v"]) { const n = k + c, v = H[k][c]; q += Math.abs(v - (servoAt[n] === undefined ? v : servoAt[n])); servoAt[n] = v; } servoV += (Math.min(1, q / Math.max(dt, .004) * .4) - servoV) * Math.min(1, dt * 7); Snd.loop("machine", on && W && W.live && !K.paused && servoV > .05 ? .3 + servoV * .9 : 0); };
   let lastS = -1; function update(dt) {
     if (mode !== "play" || !on) { const t = S.t, up = mode === "end"; if (!W) { H.hR.u = up ? .3 + sin(t * 5) * .4 : sin(t * .9) * .2; H.hR.v = up ? 1 : mode === "menu" ? .9 + sin(t * 5) * .12 : -.3 + sin(t * 1.1) * .15; H.hL.u = up ? -.3 - sin(t * 5) * .4 : sin(t * .7) * .2; H.hL.v = up ? 1 : -.5 + sin(t * 1.3) * .15; box = up ? { hR: [3.2, 7.4, 1.6, 1.6], hL: [-3.2, 7.4, 1.6, 1.6] } : mode === "menu" ? { hR: [3.9, 6.6, .7, 1.9], hL: REST.hL } : REST; H.hR.ta = mode === "menu" ? sin(t * 5) * .4 : 0; if (up && Math.random() < dt * .6) HD.jaw = 1; } }
-    robot(dt); if (W && W.live) { W.k.tick(W, dt); const s = Math.ceil(W.end - S.t); K.clock(Math.max(0, s), "", s <= 10); if (s !== lastS) { lastS = s; if (s <= 5 && s > 0) sfx.tick(1.1); } } drops.step(dt); sit(dt);
+    robot(dt); servo(dt); if (W && W.live) { W.k.tick(W, dt); const s = Math.ceil(W.end - S.t); K.clock(Math.max(0, s), "", s <= 10); if (s !== lastS) { lastS = s; if (s <= 5 && s > 0) sfx.tick(1.1); } } drops.step(dt); sit(dt);
     fair.rotation.z -= dt * .16; if (street.visible) for (const c of cars) { c.position.x += c.d * c.v * dt; if (c.position.x * c.d > 16) c.position.x = -16 * c.d; } else for (const b of boats) { b.position.set(b.s * (10.4 + sin(S.t * .2) * .7), -.45 + sin(S.t * 1.3 + b.s) * .06, 4.2); b.rotation.z = sin(S.t * 1.1 + b.s) * .06; }
   }
   void sea; menu(); K.run(S, update); window.__game = { K, S, C, D, R, H, B, HD, TASKS, IDS, drops, tor, arm, leg, VIEW, setPlace, shot, work, over, get W() { return W; }, get on() { return on; }, get T() { return T; }, get my() { return my; }, get mode() { return mode; }, get box() { return box; } };

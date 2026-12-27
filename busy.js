@@ -2,8 +2,8 @@
 // busyMaker(S, put).make(id, level) → { g, set(t), cues, dur, qs, folk, sky, loop, drop() }: everything moves as a function of time, so any moment can be shown again as proof.
 // A question: { kind, w, who, q, OP: [{ s, c, i, ok }], us, ev: { t, d, k, at(t) → place to look at, r: distance, marks: [t → place], tick, arrow: t → place } }
 // Who is where (z): 3.4 small things · 2.75 passes in front · 1.9 what goes wrong · 1.15 walks · .45/-.5 stands · -1.3 walks · -2.45 passes behind · -4 things to count · from -5 on: the place itself
-import { fitText } from "./quizkit.js?v=1798370720";
-import { plate } from "./toys.js?v=1798370720";
+import { fitText } from "./quizkit.js?v=1798380721";
+import { plate } from "./toys.js?v=1798380721";
 
 const PI = Math.PI, TAU = PI * 2, YEL = 0xffc23d, CREAM = 0xfff4e4;
 // somebody for a scene: everything about them in one colour, only trousers and shoes without one. So "the red one" is clear from far away and from behind too. i: an index of HUE

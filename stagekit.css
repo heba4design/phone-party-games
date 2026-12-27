@@ -47,7 +47,7 @@ button:focus-visible { outline: calc(var(--u) * .3) solid var(--red); outline-of
 .chip .x { background: none; font-size: calc(var(--u) * 1.3); opacity: .55; padding: 0 calc(var(--u) * .2); } .chip .tm { background: var(--tc); color: #fff; border-radius: 99px; font-size: calc(var(--u) * 1.05); font-weight: 800; padding: calc(var(--u) * .3) calc(var(--u) * .8); }
 .corner { position: fixed; z-index: 7; top: calc(var(--u) * 1.4); inset-inline-end: calc(var(--u) * 1.6); display: flex; gap: calc(var(--u) * .7); direction: rtl; }
 .corner button { background: var(--ink); color: #fff; font-weight: 800; font-size: calc(var(--u) * 1.15); border-radius: calc(var(--u) * .9); padding: calc(var(--u) * .7) calc(var(--u) * 1.2); box-shadow: 0 calc(var(--u) * .3) 0 rgba(0, 0, 0, .45); display: flex; align-items: center; gap: calc(var(--u) * .4); min-height: calc(var(--u) * 3); }
-.corner button:hover { background: #4a2110; } .corner svg { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); } body.live .corner .lob { display: none; } body:not(.live) .corner .pau { display: none; } body.live .corner { opacity: .55; } body.live .corner:hover { opacity: 1; }
+.corner button:hover { background: #4a2110; } .corner svg { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); } body.live .corner .lob { display: none; } body:not(.live) .corner .pau { display: none; } body.live .corner { opacity: .55; } body.live .corner:hover { opacity: 1; } .corner.quiet, body.live .corner.quiet { opacity: 1; } .corner.quiet #bMute { background: #c8382c; }
 
 /* ---------------------------------------------------------------- during the game */
 #hud { position: fixed; inset: 0; z-index: 3; pointer-events: none; }

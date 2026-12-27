@@ -1,0 +1,18 @@
+// The phone in the copying game: hold the button and make the sound; the others clap.
+import { pad } from "./pickpad.js?v=1798380721";
+import { ears, askMic, MICCSS, pack, loudest, trim, ship } from "./pickaudio.js?v=1798380721";
+export default P => {
+  const U = n => "calc(var(--p)*" + n + ")", A = pad(P, MICCSS + `.mb{position:relative;flex:none;width:${U(74)};height:${U(74)};touch-action:none;display:grid;place-items:center}.mb svg.rg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}.mb .kn{width:${U(58)};height:${U(58)};font-size:${U(11.5)}}.mb.on .kn{background:#e5322c;transform:none}.mb .lv{position:absolute;inset:0;border-radius:50%;background:#fff4e4;opacity:.28;transform:scale(.7)}.bg{font:400 ${U(17)}/1 var(--display)}`), E = ears();
+  let st = null, t0 = 0, aim = 0, n = 0; const now = () => performance.now() / 1000, C = 2 * Math.PI * 46;
+  const begin = () => { if (!st || st.done || st.rec) return; Snd.on(); E.start(); st.rec = true; t0 = now(); P.act("rec1"); P.vib(30); const b = A.$(".mb"); if (b) { b.classList.add("on"); A.$(".kn").innerHTML = "سجّل..<br>اتركوه"; const a = A.$(".ag"); if (a) a.style.visibility = "hidden"; } };
+  const end = () => { if (!st || !st.rec || st.done) return; if (now() - t0 < .22) { setTimeout(end, 260); return; } st.done = true; const x = E.stop(), y = trim(x); P.vib([30, 30, 60]); if (!y && !st.second) { st.done = st.rec = false; st.second = true; const b = A.$(".mb"); if (b) { b.classList.remove("on"); A.$(".kn").innerHTML = "مرة ثانية!"; } P.toast("ما سمعنا شي، قرّبوا الجوال وعلّوا الصوت", 2600); return; } A.V.note({ ti: "وصل صوتكم!", tx: "شوفوا الشاشة" }); ship(P, "rec", pack(loudest(y || x.slice(0, 2000)))); };
+  const mic = async () => { if (E.ok) return true; const ok = await askMic(A, E, { tx: "نسجّل بس وأنتم ماسكين الزر", other: "ألعب بدون مايك" }); if (!ok) P.act("nomic"); return ok; };
+  const page = A.page({
+    open() { mic(); }, close() { E.close(); st = null; },
+    v: {
+      turn(m) { if (m.again && st && st.done) return A.V.note({ ti: "وصل صوتكم!", tx: "شوفوا الشاشة" }); st = { mx: m.mx || 4 }; A.wrap(A.head("دوركم!", m.nm) + '<div class="md"><div class="mb"><div class="lv"></div><svg class="rg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(43,18,6,.35)" stroke-width="6"/><circle class="pr" cx="50" cy="50" r="46" fill="none" stroke="#ffc23d" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + C + '" stroke-dashoffset="' + C + '"/></svg><button class="kn">امسكوا<br>وقلّدوا</button></div></div><button class="go gy ag">سمّعونا الأصل مرة ثانية</button>', "", "turn"); A.clock(m.s - (m.ago || 0)); A.press(".kn", begin, end); let k = 0; A.press(".ag", () => { P.act("again"); P.vib(15); if (++k > 1) A.$(".ag").style.visibility = "hidden"; }); if (!m.again) { P.vib([80, 50, 80]); sfx.ding(1); } if (!E.ok) mic(); },
+      clap(m) { n = 0; A.wrap('<div class="md"><h2 class="lg">' + P.esc(m.ti) + '</h2><p>عجبكم؟ صفّقوا بسرعة!</p><button class="kn" style="--b:#ff9a2a">👏</button><div class="big1 cn">0</div></div>', "", "clap"); A.clock(m.s); A.press(".kn", () => { if (n >= 15) return; n++; P.act("clap"); P.vib(12); A.$(".cn").textContent = n; Snd.noise(.05, 1700, 1100, .3, "bandpass", 0, { q: 1.4 }); }); },
+    },
+    tick(dt) { if (!st || !st.rec || st.done) return; const k = (now() - t0) / st.mx, r = A.$(".pr"), l = A.$(".lv"); if (r) r.setAttribute("stroke-dashoffset", String(C * (1 - Math.min(1, k)))); if (l) l.style.transform = "scale(" + (.62 + E.level * .55) + ")"; aim += dt; if (aim > .05) { aim = 0; P.aim({ v: Math.round(E.level * 100) / 100, r: 1 }, 20); } if (k >= 1) end(); },
+  }); page.ears = E; return page;
+};

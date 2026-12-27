@@ -10,8 +10,8 @@ let race = null, T = null, cars = [], things = [], shots = [], gt = 0, raceT = 0
 const see = (k, ...a) => { if (window.VIEW && VIEW[k]) VIEW[k](...a); }, mode = () => K.opts.mode, humans = () => cars.filter(c => c.p), live = () => cars.filter(c => !c.gone), names = () => Object.keys(PLACES);
 
 const K = makeKit({
-  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1798370720",
-  phoneUrl: info => (info.url.replace("phone.html", "wheel.html") + "&v=1798370720"),
+  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1798380721",
+  phoneUrl: info => (info.url.replace("phone.html", "wheel.html") + "&v=1798380721"),
   defaults: { mode: "race", level: "easy", track: "any", laps: 3, rivals: 5, duo: 0 },
   opts: [
     { k: "mode", label: "اللعبة", items: Object.entries(MODES) },
@@ -54,7 +54,7 @@ function engines(off) {
     if (!m) {
       const o = AC.createOscillator(), o2 = AC.createOscillator(), f = AC.createBiquadFilter(), v = AC.createGain(), n = AC.createBufferSource(), nf = AC.createBiquadFilter(), nv = AC.createGain();
       o.type = "sawtooth"; o2.type = "square"; f.type = "lowpass"; v.gain.value = nv.gain.value = 0; n.buffer = noiseBuf; n.loop = true; nf.type = "bandpass"; nf.frequency.value = 1500; nf.Q.value = 5;
-      o.connect(f); o2.connect(f); f.connect(v).connect(master); n.connect(nf).connect(nv).connect(master); o.start(); o2.start(); n.start(); m = motors[i] = { o, o2, f, v, nv };
+      o.connect(f); o2.connect(f); const low = AC.createGain(); low.gain.value = .2; low.connect(master); f.connect(v).connect(low); n.connect(nf).connect(nv).connect(low); o.start(); o2.start(); n.start(); m = motors[i] = { o, o2, f, v, nv };
     }
     const c = p.car, on = !off && c && !c.gone && (K.phase === "play" || K.phase === "countdown") && !K.paused, t = AC.currentTime, s = c ? Math.abs(c.v) : 0, gear = Math.min(4, Math.floor(s / 11)), r = (s - gear * 11) / 11, hz = (52 + r * 46 + gear * 13 + (c && c.boost > 0 ? 25 : 0)) * (c && c.tiny > 0 ? 1.7 : c && c.giant > 0 ? .65 : 1), revs = K.phase === "countdown" && p.in.g ? 45 : 0;
     m.o.frequency.setTargetAtTime(hz + revs, t, .05); m.o2.frequency.setTargetAtTime((hz + revs) / 2, t, .05); m.f.frequency.setTargetAtTime(260 + s * 14 + revs * 3, t, .05); m.v.gain.setTargetAtTime(on ? .045 + (c.gas ? .02 : 0) : 0, t, .06); m.nv.gain.setTargetAtTime(on && c.drift && c.air <= 0 ? .09 : 0, t, .05);

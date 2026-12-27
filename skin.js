@@ -17,7 +17,33 @@
     first: ["مين جا أول؟", "#5e2313", "#5cc8f2", "#ffd98c"], place: ["وين هالمكان؟", "#14305e", "#8fdc5a", "#ffd27f"], size: ["كم حجمه؟", "#0e4a55", "#ffd54a", "#c5f7a8"],
     fake: ["حقيقي ولا مفبرك؟", "#2c2a33", "#ff6257", "#fff1cf"],
     recall: ["شاهد عيان", "#571420", "#ffd257", "#ffdccf"], giant: ["الروبوت العملاق", "#27323d", "#ffc62b", "#9fe0ff"], ice: ["طيّحهم", "#17407a", "#9be8ff", "#e9fbff"],
-    letter: ["إنسان حيوان جماد", "#3b2a78", "#ff7d5c", "#ffe27a"], bomb: ["القنبلة", "#1f1f2e", "#ff5fa2", "#7ff0d0"], night: ["ليلة البطولة", "#33186b", "#ffd23e", "#fff0b0"]
+    letter: ["إنسان حيوان جماد", "#3b2a78", "#ff7d5c", "#ffe27a"], bomb: ["القنبلة", "#1f1f2e", "#ff5fa2", "#7ff0d0"], night: ["ليلة البطولة", "#33186b", "#ffd23e", "#fff0b0"],
+    dish: ["وش الطبخة؟", "#5a1d16", "#ff9b42", "#ffe7a6"],
+    grow: ["وش يطلع منها؟", "#1d4a24", "#ffcb47", "#dcf7a8"],
+    trick: ["عيونكم تكذب", "#2a2450", "#ff6f61", "#fff3c4"],
+    track: ["عينكم عليه!", "#12406a", "#ff9d5c", "#e2f6ff"],
+    count: ["كم شفتوا؟", "#17415c", "#ffb84a", "#d9f0ff"],
+    dress: ["لبّسوها مثله!", "#5a1c4d", "#ffb3d9", "#fff0c0"],
+    door: ["البواب الغريب", "#4a1233", "#ffcf4a", "#ffd9e6"],
+    mimic: ["قلّدوا الصوت", "#33185f", "#ff8d4e", "#b9f5e6"],
+    loud: ["علّوا الصوت!", "#0f4a78", "#ffd23f", "#d6f2ff"],
+    mosquito: ["الناموسة", "#1a1d4a", "#9be86a", "#ffe28a"],
+    glass: ["نفّاخ الزجاج", "#3b1420", "#ff9a3d", "#a8f0ff"],
+    feel: ["قولوها كأنكم..", "#4b1638", "#ff9fb8", "#ffe9a0"],
+    flip: ["اقلبها!", "#5a2a12", "#ffb938", "#ffe6b0"],
+    safe: ["فتّاح الأقفال", "#2b2f3f", "#f2b33d", "#ffe9a8"],
+    barber: ["صالون الوحوش", "#23405a", "#ff8fb0", "#c9f3ff"],
+    chute: ["آخر لحظة!", "#0d4f7a", "#ff8a4f", "#fff2b0"],
+    rescue: ["رسمتكم تنقذهم", "#274d3d", "#ffcf5e", "#ffe9d0"],
+    shapes: ["ثلاث أشكال وبس", "#3d2168", "#ffd447", "#ffc4dd"],
+    invent: ["وش فايدة اختراعي؟", "#123c5e", "#7ee0c2", "#fff0a8"],
+    hide: ["دوّروا شخصيتي", "#4a2560", "#6fe3a1", "#ffe4a0"],
+    stash: ["وين خبّيتها؟", "#5c3310", "#6fd0ff", "#ffe0a6"],
+    clue: ["قضية الليلة", "#1b2340", "#ffb84d", "#ffe9b8"],
+    tidy: ["كانت كذا!", "#3a2a5e", "#ff9f6b", "#ffe3b0"],
+    feast: ["كُلوا بعد!", "#4d1f10", "#ffc04a", "#ffd9c0"],
+    chairs: ["الكرسي لي!", "#5b1730", "#ffd34d", "#ffe0ea"]
+
   };
   // skies that looked too much like those of other games: found by the "top" colour the game asks for
   const NIGHT = { top: 0x0a1040, mid: 0x2b2f7e, low: 0x7a4a9a, sunC: 0xfff3d0, size: .035, dir: [-.3, .34, -1], light: 0xffe2b8, power: 1.95, amb: 0xc9c0ff, ground: 0xb0643c, ambP: 1.45, fog: [0x4a3a86, 26, 70], stars: 1 };

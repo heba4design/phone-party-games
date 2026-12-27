@@ -1,7 +1,7 @@
 // طيّحهم : a floe that breaks up piece by piece. Everybody on it wears a big swimming ring, slides about and pushes the others into the sea.
 // A whale brings everybody back once; who falls again swims round the ice and throws snowballs. The floe is one drawing: every piece has its own stretch in the list of points.
-import { quizKit } from "./quizkit.js?v=1798370720";
-import { toys } from "./toys.js?v=1798370720";
+import { quizKit } from "./quizkit.js?v=1798380721";
+import { toys } from "./toys.js?v=1798380721";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, SEA = -.5, sin = Math.sin, cos = Math.cos;

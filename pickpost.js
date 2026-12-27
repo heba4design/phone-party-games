@@ -1,0 +1,6 @@
+// Long texts from the TV to a phone, in small pieces and one after the other, so the connection never chokes.
+//   TV: const mail = post(X.K); mail.to(p, "pose", text, { … }); mail.step() in every frame; mail.busy(p)      phone: const take = inbox(); const r = take(m); if (r) r.b, r.d, r.x
+export function post(K, per = 2) {
+  let Q = [], n = 0; return { to(p, b, d, x = {}) { const q = ++n, N = Math.ceil(d.length / 9000) || 1; for (let i = 0; i < N; i++) Q.push([p, { t: "b", b, q, i, n: N, d: d.slice(i * 9000, i * 9000 + 9000), x: i ? undefined : x }]); return q; }, step() { for (let i = 0; i < per && Q.length; i++) { const [p, m] = Q.shift(); if (K.players.get(p.id) === p && !p.bot) K.tell(p, m); } }, busy: p => Q.some(q => !p || q[0] === p), drop(p) { Q = p ? Q.filter(q => q[0] !== p) : []; }, get left() { return Q.length; } };
+}
+export function inbox() { const L = new Map(); return m => { if (m.t !== "b" || typeof m.d !== "string") return null; let b = L.get(m.q); if (!b) { b = { d: [], got: 0, x: {} }; L.set(m.q, b); if (L.size > 30) L.delete(L.keys().next().value); } if (b.d[m.i] === undefined) { b.d[m.i] = m.d; b.got++; } if (m.x) b.x = m.x; if (b.got < m.n) return null; L.delete(m.q); return { b: m.b, d: b.d.join(""), x: b.x }; }; }
