@@ -109,14 +109,6 @@
           <g style="animation:hgDrive 5s ease-in-out infinite;transform-origin:120px 152px" stroke="#2b1206" stroke-width="3"><rect x="109" y="152" width="22" height="18" rx="8" fill="#fff"/><circle cx="120" cy="146" r="9" fill="#f3c08f"/><path d="M112 139v-11h16v11z" fill="#fff"/></g></svg>`,
       steps: ["امسكوا الجوال <b>بالعرض</b>، وحرّكوا الشيف <b>بالدائرة</b>.", "<b>زر واحد</b> يتغيّر لحاله حسب اللي قدامكم: خذ، اشوِ، قدّم، أو نادِ الزبون.", "للخطف: قربوا من زبون الجار واضغطوا الزر <b>بسرعة</b> لين تشدّونه. وإذا شدّوا زبونكم، اضغطوا ورجّعوه!"],
     },
-    hands: {
-      icon: "", color: "#ffc23d", head: "طريقة وضع الكاميرا", sub: "الجوال على الطاولة تحت الشاشة، وأنتم قدامه",
-      art: `<svg viewBox="0 0 240 190" style="position:absolute;inset:0;width:100%;height:100%" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0 170H240" stroke="#7a4a30" stroke-width="3"/><path d="M52 124L236 34V166Z" fill="#ffc23d" opacity=".14"/>
-          <rect x="6" y="30" width="66" height="44" rx="5" fill="#150803" stroke="#fff4e4" stroke-width="3"/><path d="M39 74v8M26 82h26" stroke="#fff4e4" stroke-width="4"/><circle cx="39" cy="50" r="9" fill="#ff7a1a"/><path d="M34 50q5 6 10 0" stroke="#150803" stroke-width="2.6"/>
-          <rect x="14" y="132" width="56" height="38" rx="4" fill="#7a4a30"/><rect x="38" y="94" width="17" height="38" rx="4" fill="#1b1b24" stroke="#fff4e4" stroke-width="2.5" transform="rotate(-8 46 113)"/><circle cx="51" cy="101" r="3" fill="#3ddc84"/>
-          ${[[142, "#ff5238", 0], [200, "#2b9bff", .7]].map(([x, c, d]) => `<g stroke="${c}" stroke-width="8"><circle cx="${x}" cy="72" r="11" fill="${c}" stroke="none"/><path d="M${x} 88v36M${x} 124l-11 44M${x} 124l11 44M${x} 96l15 16"/><g style="transform-origin:${x}px 96px;animation:hgPoint 2.6s ease-in-out ${d}s infinite"><path d="M${x} 96l-20-18"/><g stroke="#fff4e4" stroke-width="5"><path d="M${x - 24} 72l-3-12M${x - 19} 70l2-13M${x - 28} 77l-9-6"/><circle cx="${x - 22}" cy="75" r="6" fill="#fff4e4" stroke="none"/></g></g></g>`).join("")}</svg>`,
-      steps: ["سنّدوا الجوال <b>تحت الشاشة</b> وكاميرته الخلفية عليكم، أو استخدموا كاميرا الكمبيوتر.", "وقفوا على بعد <b>متر إلى مترين</b>، والإضاءة قدامكم مو وراكم.", "ارفعوا أيديكم <b>قدام صدوركم</b>. لاعبين؟ كل واحد في نصه من الصورة."],
-    },
     munch: {
       icon: "", color: "#ffc23d", sub: "الجوال بالعرض، واللاعب يركض مع إبهامك",
       art: pad(btn(6, 8, 54, 22, "#ffc23d") + btn(6, 36, 54, 30, "#1f9cf0")) + `

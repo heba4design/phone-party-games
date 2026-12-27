@@ -118,7 +118,7 @@ function makeKit(cfg) {
       p.ready = !!m.on; K.refresh();
       const live = [...players.values()].filter(K.online);
       if (live.length && live.every(q => q.ready)) K.start();
-    } else if (m.t !== "hello") cfg.message(p, m);
+    } else if (m.t === "won") { if (K.phase === "over" && kit) kit.then(() => Gift.won(p.id, m.it)); } else if (m.t !== "hello") cfg.message(p, m);
   };
   new EventSource("/events").onmessage = e => { try { K.onMessage(JSON.parse(e.data)); } catch (_) {} };
 
@@ -143,13 +143,18 @@ function makeKit(cfg) {
   };
   K.setPaused = on => { if (K.phase !== "play") return; K.paused = on; if (on) VO.stop(); if (cfg.pause) cfg.pause(on); K.overlay(on ? "pause" : null); K.refresh(); };
   K.toMenu = () => { VO.stop(); K.phase = "setup"; K.paused = false; $("msg").innerHTML = ""; cfg.menu(); K.overlay("setup"); K.refresh(); };
-  // rows: [{color, name, note, score}]
-  K.results = (title, color, rows) => {
+  // whoever has won gets a present, a piece of clothes for their character (gift.js): it comes down on the TV and on the phone at the same time, and the phone opens it
+  let kit = null; function presents(L, why, rows) {
+    const mine = K.over0 = {}, ms = 1500; kit = null; L = L.filter(p => p && !p.kb && !p.bot && players.get(p.id) === p); if (!L.length) return; const no = Date.now().toString(36); for (const p of L) K.tell(p, { t: "gift", no, ms, why: why || "" });
+    kit = import("./gift.js?v=1798345050").then(() => Gift.award(L, { ms, tone, still: () => K.phase === "over" && K.over0 === mine, free: Gift.beside($("over")), side: cfg.side || "left", row: p => { let i = rows.length - 1; while (i >= 0 && rows[i].color !== p.color) i--; return $("ranks").children[i]; } })).catch(e => console.error(e));
+  }
+  // rows: [{color, name, note, score}]; win: the players who get a present, why: "" for the first place, "co" all of them together, "rec" for a new record, "solo" for a game won alone
+  K.results = (title, color, rows, win = [], why = "") => {
     const medals = ["🥇", "🥈", "🥉"], place = []; rows.forEach((r, i) => { place[i] = i && typeof r.score === "number" && r.score === rows[i - 1].score ? place[i - 1] : i; });      // the same points, the same medal
     $("winner").textContent = title; $("winner").style.color = color || ""; for (const p of players.values()) p.rank = rows.findIndex(r => r.color === p.color);
     $("ranks").innerHTML = rows.map((r, i) => '<div class="rank" style="border-inline-start:6px solid ' + r.color + '"><span class="md">' + (r.md !== undefined ? r.md : medals[place[i]] || place[i] + 1) +
       '</span><span class="nm">' + esc(r.name) + '<div class="st">' + esc(r.note || "") + '</div></span><span class="sc">' + esc(r.score) + "</span></div>").join("");
-    K.phase = "over"; setTimeout(() => { if (K.phase === "over") K.overlay("over"); }, 600); K.refresh();
+    K.phase = "over"; setTimeout(() => { if (K.phase === "over") K.overlay("over"); }, 600); K.refresh(); presents(win, why, rows);
   };
   K.tick = () => {
     if (K.dirty) { K.dirty = false; renderDom(); roster(); }

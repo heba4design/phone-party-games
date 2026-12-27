@@ -13,7 +13,11 @@
     snap: ["صوّرها أول!", "#1d4a3a", "#57d3c8", "#ffd56b"], tray: ["لا تكبّ الشاهي", "#4d1d33", "#ffa24a", "#ffd0b0"], runner: ["نيون 360", "#160a3a", "#ff5cbc", "#5ff0ff"],
     buzz: ["أنا أعرف!", "#2c1650", "#ffbf3f", "#ffb0da"], balloon: ["نفخة زيادة", "#4b1f45", "#3fcadc", "#ffd06b"], bid: ["مين يزوّد؟", "#0d3f31", "#ffc23d", "#ffe3a0"],
     bridge: ["مين عنده الزر؟", "#123e6b", "#ffb43a", "#fff0c2"], quick: ["رمشة عين", "#0b4560", "#6be08a", "#ffe04a"], hush: ["لا تقولها!", "#40175c", "#ff8fac", "#ffd54a"],
-    robo: ["الروبوت العطلان", "#1d2157", "#45d6b8", "#ffd77a"], witness: ["الشاهد والرسام", "#31204f", "#c9a2ff", "#fff0b8"]
+    robo: ["الروبوت العطلان", "#1d2157", "#45d6b8", "#ffd77a"], witness: ["الشاهد والرسام", "#31204f", "#c9a2ff", "#fff0b8"],
+    first: ["مين جا أول؟", "#5e2313", "#5cc8f2", "#ffd98c"], place: ["وين هالمكان؟", "#14305e", "#8fdc5a", "#ffd27f"], size: ["كم حجمه؟", "#0e4a55", "#ffd54a", "#c5f7a8"],
+    fake: ["حقيقي ولا مفبرك؟", "#2c2a33", "#ff6257", "#fff1cf"], noise: ["وش هالصوت؟", "#44211c", "#ff9aa8", "#ffe0a8"], next: ["وش بيصير؟", "#33245e", "#b9e34d", "#ffd977"],
+    recall: ["شاهد عيان", "#571420", "#ffd257", "#ffdccf"], giant: ["الروبوت العملاق", "#27323d", "#ffc62b", "#9fe0ff"], ice: ["طيّحهم", "#17407a", "#9be8ff", "#e9fbff"],
+    letter: ["إنسان حيوان جماد", "#3b2a78", "#ff7d5c", "#ffe27a"], bomb: ["القنبلة", "#1f1f2e", "#ff5fa2", "#7ff0d0"], night: ["ليلة البطولة", "#33186b", "#ffd23e", "#fff0b0"]
   };
   // skies that looked too much like those of other games: found by the "top" colour the game asks for
   const NIGHT = { top: 0x0a1040, mid: 0x2b2f7e, low: 0x7a4a9a, sunC: 0xfff3d0, size: .035, dir: [-.3, .34, -1], light: 0xffe2b8, power: 1.95, amb: 0xc9c0ff, ground: 0xb0643c, ambP: 1.45, fog: [0x4a3a86, 26, 70], stars: 1 };

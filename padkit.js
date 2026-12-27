@@ -4,9 +4,9 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const RAD = Math.PI / 180, axes = Motion.axes;
 // where a phone goes when the TV opens another game
-const GAME_PAGE = { archery: "bow.html?v=1798336290&auto=1", directions: "dirs.html?v=1798336290&auto=1", runner: "run.html?v=1798336290&auto=1", tennis: "tpick.html?v=1798336290", slice: "blade.html?v=1798336290&auto=1", cars: "wheel.html?v=1798336290&auto=1", munch: "stick.html?v=1798336290&auto=1", cook: "chef.html?v=1798336290&auto=1",
-  fish: "pocket.html?v=1798336290&g=fish", bowl: "pocket.html?v=1798336290&g=bowl", tray: "pocket.html?v=1798336290&g=tray", quick: "pocket.html?v=1798336290&g=quick", box: "pocket.html?v=1798336290&g=box", pearl: "pocket.html?v=1798336290&g=pearl", row: "pocket.html?v=1798336290&g=row", bridge: "pocket.html?v=1798336290&g=bridge", fourway: "pocket.html?v=1798336290&g=fourway", tower: "pocket.html?v=1798336290&g=tower", balloon: "pocket.html?v=1798336290&g=balloon", spy: "pocket.html?v=1798336290&g=spy", sketch: "pocket.html?v=1798336290&g=sketch", hush: "pocket.html?v=1798336290&g=hush", buzz: "pocket.html?v=1798336290&g=buzz", bid: "pocket.html?v=1798336290&g=bid", snap: "pocket.html?v=1798336290&g=snap", odd: "pocket.html?v=1798336290&g=odd", diff: "pocket.html?v=1798336290&g=diff", robo: "pocket.html?v=1798336290&g=robo", witness: "pocket.html?v=1798336290&g=witness",
-  home: "phone.html?v=1798336290" };
+const GAME_PAGE = { archery: "bow.html?v=1798345050&auto=1", directions: "dirs.html?v=1798345050&auto=1", runner: "run.html?v=1798345050&auto=1", tennis: "tpick.html?v=1798345050", slice: "blade.html?v=1798345050&auto=1", cars: "wheel.html?v=1798345050&auto=1", munch: "stick.html?v=1798345050&auto=1", cook: "chef.html?v=1798345050&auto=1",
+  fish: "pocket.html?v=1798345050&g=fish", bowl: "pocket.html?v=1798345050&g=bowl", tray: "pocket.html?v=1798345050&g=tray", quick: "pocket.html?v=1798345050&g=quick", box: "pocket.html?v=1798345050&g=box", pearl: "pocket.html?v=1798345050&g=pearl", row: "pocket.html?v=1798345050&g=row", bridge: "pocket.html?v=1798345050&g=bridge", fourway: "pocket.html?v=1798345050&g=fourway", tower: "pocket.html?v=1798345050&g=tower", balloon: "pocket.html?v=1798345050&g=balloon", spy: "pocket.html?v=1798345050&g=spy", sketch: "pocket.html?v=1798345050&g=sketch", hush: "pocket.html?v=1798345050&g=hush", buzz: "pocket.html?v=1798345050&g=buzz", bid: "pocket.html?v=1798345050&g=bid", snap: "pocket.html?v=1798345050&g=snap", odd: "pocket.html?v=1798345050&g=odd", diff: "pocket.html?v=1798345050&g=diff", robo: "pocket.html?v=1798345050&g=robo", witness: "pocket.html?v=1798345050&g=witness", first: "pocket.html?v=1798345050&g=first", place: "pocket.html?v=1798345050&g=place", size: "pocket.html?v=1798345050&g=size", fake: "pocket.html?v=1798345050&g=fake", noise: "pocket.html?v=1798345050&g=noise", next: "pocket.html?v=1798345050&g=next", recall: "pocket.html?v=1798345050&g=recall", giant: "pocket.html?v=1798345050&g=giant", ice: "pocket.html?v=1798345050&g=ice", letter: "pocket.html?v=1798345050&g=letter", bomb: "pocket.html?v=1798345050&g=bomb", night: "pocket.html?v=1798345050&g=night",
+  home: "phone.html?v=1798345050" };
 // between two games: this phone can call the TV back to the list of games (pressed twice, so that nobody does it by accident)
 function leaveButton(post, status, before = $("mute")) {
   const b = document.createElement("button"); b.id = "others"; let sure = 0; const paint = () => { b.textContent = sure ? "أكيد؟" : "لعبة ثانية"; b.classList.toggle("on", !!sure); }; paint(); before.before(b);
@@ -97,13 +97,14 @@ function makePad(cfg) {
       if (m.t === "roster" && m.game === cfg.game) {
         queue(m);
         if (m.view) Motion.view = m.view;
-        P.phase = m.phase; P.mine = (m.players || []).find(p => p.id === id) || null;
+        P.phase = m.phase; if (window.Gift && Gift.open && m.phase !== "over" && m.phase !== "setup") Gift.close(); P.mine = (m.players || []).find(p => p.id === id) || null;
         if (P.mine) {
           document.documentElement.style.setProperty("--c", P.mine.color); $("me").textContent = P.mine.name;
           if (performance.now() - readyAt > 1200) P.ready = P.mine.ready;
         } else $("me").textContent = P.name + " (بانتظار الشاشة)";
         cfg.roster(P.mine, P.phase, m); P.paint(); P.status();
       } else if (m.t === "swap") { P.mine = null; P.ready = false; P.paint(); buzz([40, 60, 40]); }
+      else if (m.t === "gift") { const from = performance.now(); import("./gift.js?v=1798345050").then(() => Gift.present(m, { still: () => P.phase === "over" || performance.now() - from < 2500, color: P.mine && P.mine.color, tone, vib: buzz, turn: () => typeof Land === "undefined" ? 0 : Land.r, opened: it => P.post({ t: "won", it }) })).catch(() => {}); }      // it has won: a piece of clothes for its character
       else if (m.t === "kicked") { P.mine = null; P.ready = false; P.paint(); P.status("تم إخراجك — اضغط «جاهز» للرجوع", 5000); }
       else if (m.t === "recenter") { if (P.center) P.center(m.ms || 700, !m.ms); if (m.ms && P.sensors) P.status("وجّه الجوال لنص الشاشة", m.ms); if (cfg.recenter) cfg.recenter(m); }
       else cfg.message(m);

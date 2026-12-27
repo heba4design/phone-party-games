@@ -637,6 +637,15 @@ Shoes:'سنيكرز|سنيكرز عالي|قماش|جري|سهل اللبس|سي
     const cv = paint(mo, { w: px * 2, h: px * 2, yaw: q.yaw === undefined ? yaw : q.yaw, pitch, mid: k === "h" ? [0, mid[1] + SHAPE[o.shape][5] - 434 + (tall > 1 ? 40 : 0), 0] : long ? [0, 142, 0] : mid, half: long ? 215 : k === "k" && [13, 14, 20].includes(n) ? 200 : half * tall, ink: half * .017, mood: k === "f" || k === "m" || k === "h" ? "happy" : null }); g.clearRect(0, 0, px, px); g.imageSmoothingQuality = "high"; g.drawImage(cv, 0, 0, px, px);
   }
 
+  // a piece without anybody in it (a present that has just been opened): how it stands in the middle of a picture, whichever way it is turned. mid and half are for paint()
+  const boxes = new Map(); function solo(it, lk, dye) {
+    const o = parse(look(lk)), k = it[0], n = +it.slice(1); for (const s of SLOTS) if (s !== k && s !== "m") o[s] = 0; if (o[k] !== n) delete o.paint[k]; if (dye) o.paint[k] = dye; o[k] = n; const mo = model(code(o), { only: k, fine: 1 }), key = it + o.shape; let b = boxes.get(key);
+    if (!b) { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9], P = mo.P; for (let i = 0; i < P.length; i += 3) for (let j = 0; j < 3; j++) { if (P[i + j] < lo[j]) lo[j] = P[i + j]; if (P[i + j] > hi[j]) hi[j] = P[i + j]; } const mid = lo.map((v, j) => (v + hi[j]) / 2); let r = 0, h = 0; for (let i = 0; i < P.length; i += 3) { r = M(r, H(P[i] - mid[0], P[i + 2] - mid[2])); h = M(h, A(P[i + 1] - mid[1])); } b = { mid, r, h, half: M(r, h * 1.04 + r * .16) * 1.1 }; boxes.set(key, b); }
+    return { mo, mid: b.mid, half: b.half, r: b.r, h: b.h };
+  }
+  // the same as a still picture of px × px in the canvas g
+  function alone(g, px, it, lk, q = {}) { const s = solo(it, lk, q.paint), back = it[0] === "k", cv = paint(s.mo, { w: px * 2, h: px * 2, yaw: q.yaw === undefined ? back ? PI - .5 : -.5 : q.yaw, pitch: q.pitch === undefined ? .16 : q.pitch, mid: s.mid, half: s.half, ink: s.half * .02, mood: null }); g.clearRect(0, 0, px, px); g.imageSmoothingQuality = "high"; g.drawImage(cv, 0, 0, px, px); }
+
   // ---------------------------------------------------------------- for the 3D figures of the games: which bones a point follows. Numbers as in stage3d.js: body 0, head 1, upper and lower arm left 2 3, right 5 6, leg 8 11, foot 10 13
   const step = (a, b, v) => { v = clamp((v - a) / (b - a), 0, 1); return v * v * (3 - 2 * v); };
   function weights(mo) {
@@ -660,6 +669,6 @@ Shoes:'سنيكرز|سنيكرز عالي|قماش|جري|سهل اللبس|سي
   // the look of this phone's player; the first time somebody new
   const mine = v => { if (v) { const c = clean(v); if (c) store.set("mochiLook", c); return c; } let c = clean(store.get("mochiLook")); if (!c) { c = starter(); store.set("mochiLook", c); } return c; };
 
-  return { KINDS, ITEMS, SKINS, DYES, SLOTS, SHAPE, MW, MH, TYPE, parse, code, clean, wear, look, of, starter, guest, shuffle, model, colours, patch, mouth, paint, face: portrait, thumb, weights, kindOf, itemsOf, isFree, isGirl, nameOf, has, won, keep, wish, prize, fresh, seen, count, mine, piece, shows, dark, hex3, store, raster };
+  return { KINDS, ITEMS, SKINS, DYES, SLOTS, SHAPE, MW, MH, TYPE, parse, code, clean, wear, look, of, starter, guest, shuffle, model, colours, patch, mouth, paint, face: portrait, thumb, solo, alone, weights, kindOf, itemsOf, isFree, isGirl, nameOf, has, won, keep, wish, prize, fresh, seen, count, mine, piece, shows, dark, hex3, store, raster };
 })();
 if (typeof module !== "undefined") module.exports = { Mochi };

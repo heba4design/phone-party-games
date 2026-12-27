@@ -109,7 +109,6 @@ html[data-game="screen"] { --scene: url("scenescreen.webp"); --sx: 54%; --edge2:
 html[data-game="directions"] { --scene: url("scenedirections.webp"); --sx: 44%; --edge2: #7a2c3c; }
 html[data-game="runner"] { --scene: url("scenerunner.webp"); --sx: 47%; --edge2: #16021f; }
 html[data-game="tennis"] { --scene: url("scenetennis.webp"); --sx: 60%; --edge2: #0d1748; }
-html[data-game="hands"] { --scene: url("scenehands.webp"); --sx: 50%; --edge2: #2a1450; }
 html[data-game="cook"] { --scene: url("scenecook.webp"); --sx: 50%; --edge2: #3b4657; }
 html[data-game="munch"] { --scene: url("scenemunch.webp"); --sx: 36%; --edge2: #1d4a16; }
 html[data-game="slice"] { --scene: url("sceneslice.webp"); --sx: 55%; --edge2: #3a2412; }

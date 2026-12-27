@@ -10,8 +10,8 @@ let race = null, T = null, cars = [], things = [], shots = [], gt = 0, raceT = 0
 const see = (k, ...a) => { if (window.VIEW && VIEW[k]) VIEW[k](...a); }, mode = () => K.opts.mode, humans = () => cars.filter(c => c.p), live = () => cars.filter(c => !c.gone), names = () => Object.keys(PLACES);
 
 const K = makeKit({
-  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1798336290",
-  phoneUrl: info => (info.url.replace("phone.html", "wheel.html") + "&v=1798336290"),
+  game: "cars", from: "wheel", max: 2, colors: ["#ff4fa3", "#35c8ff"], store: "carOpts", home: "home.html?v=1798345050",
+  phoneUrl: info => (info.url.replace("phone.html", "wheel.html") + "&v=1798345050"),
   defaults: { mode: "race", level: "easy", track: "any", laps: 3, rivals: 5, duo: 0 },
   opts: [
     { k: "mode", label: "اللعبة", items: Object.entries(MODES) },
@@ -312,7 +312,7 @@ function results() {
   const l = cars.slice().sort((a, b) => a.place - b.place), hum = humans().sort((a, b) => a.place - b.place), w = hum[0], m = mode(); let rec = null; $("msg").innerHTML = "";
   if (m !== "last" && K.opts.track !== "new") { const key = "carBest" + built + K.opts.level; for (const c of hum) { const old = +(localStorage.getItem(key) || 0); if (c.best && (!old || c.best < old)) { localStorage.setItem(key, c.best.toFixed(2)); if (old) rec = c; } } }
   const time = c => m === "last" ? (c.gone ? "طلع عند " + clockOf(c.out) : "صمد للنهاية") : m === "clock" ? (c.best ? clockOf(c.best) : "—") : c.done ? clockOf(c.done) : c.p ? "ما كمّل" : clockOf(raceT + (T.L * K.opts.laps - c.prog) / Math.max(12, c.prog / raceT));
-  K.results(hum.length > 1 ? "الفايز: " + w.name : m === "clock" ? "أسرع لفّة " + (w.best ? clockOf(w.best) : "—") : w.place === 1 ? "أنت الأول!" : "المركز " + w.place, w.color, l.map(c => ({ color: c.color, name: c.name + (c.p ? "" : " (كمبيوتر)"), note: (c.best && m !== "clock" ? "أسرع لفّة " + clockOf(c.best) : m === "clock" && ghost && ghost.old ? "الرقم السابق " + clockOf(ghost.old) : "") + (rec === c || (m === "clock" && record && ghost.old && c === l[0]) ? " · رقم قياسي جديد!" : ""), score: time(c) })));
+  K.results(hum.length > 1 ? "الفايز: " + w.name : m === "clock" ? "أسرع لفّة " + (w.best ? clockOf(w.best) : "—") : w.place === 1 ? "أنت الأول!" : "المركز " + w.place, w.color, l.map(c => ({ color: c.color, name: c.name + (c.p ? "" : " (كمبيوتر)"), note: (c.best && m !== "clock" ? "أسرع لفّة " + clockOf(c.best) : m === "clock" && ghost && ghost.old ? "الرقم السابق " + clockOf(ghost.old) : "") + (rec === c || (m === "clock" && record && ghost.old && c === l[0]) ? " · رقم قياسي جديد!" : ""), score: time(c) })), hum.length > 1 || (m === "clock" ? record : w.place === 1 || rec) ? [w.p] : [], hum.length > 1 ? "" : m === "clock" || w.place > 1 ? "rec" : "solo");
 }
 function step(dt) {                                      // one tick of the race
   gt += dt; if (K.phase !== "play") return; raceT += dt;

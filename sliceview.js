@@ -1,6 +1,6 @@
 // What is seen of the cutting game: the camera, the aiming line, the laser, the signs. The rules are in sliceplay.js, the 3D world in slice3d.js.
-import { createKitchen, S, Z0, HALF } from "./slice3d.js?v=1798336290";
-import { pacer } from "./toon3d.js?v=1798336290";
+import { createKitchen, S, Z0, HALF } from "./slice3d.js?v=1798345050";
+import { pacer } from "./toon3d.js?v=1798345050";
 const soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mixv = (a, b, t) => a.map((v, i) => lerp(v, b[i], t)), add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], hex = c => parseInt(c.slice(1), 16);
 let R = null, W = 1, H = 1, U = 1, HD = 1, ctx = null, push = 0, night = 0; const pace = pacer({ full: Math.min(devicePixelRatio || 1, 1.5), set: q => R.size(W, H, q), easy: n => R.easy(n) }), shade = document.createElement("canvas");
 

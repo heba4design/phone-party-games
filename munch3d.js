@@ -1,6 +1,6 @@
 // The world of munch.html in 3D: eight places built out of the map, the thieves, the monsters and their king, the loot, and whatever else lies about.
 // munchplay.js holds the rules, munchview.js the cameras and the display. Here everything is in metres: x sideways, y away from the viewer, z up; a tile is S metres wide.
-import { studio } from "./toon3d.js?v=1798336290";
+import { studio } from "./toon3d.js?v=1798345050";
 export const S = 1.5, WALL = 0.92;
 
 export function createWorld(THREE, canvas) {

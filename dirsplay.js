@@ -18,8 +18,8 @@ const sfx = {
 };
 
 const K = makeKit({
-  game: "directions", from: "dirs", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "dirOpts2", home: "home.html?v=1798336290",
-  phoneUrl: info => (info.url.replace("phone.html", "dirs.html") + "&v=1798336290"),
+  game: "directions", from: "dirs", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "dirOpts2", home: "home.html?v=1798345050",
+  phoneUrl: info => (info.url.replace("phone.html", "dirs.html") + "&v=1798345050"),
   defaults: { mode: "classic", place: "auto", dirs: 4, speed: "mid", goal: "time", time: 60, points: 400, hex: 1 },
   opts: [
     { k: "mode", label: "اللعبة", items: Object.entries(MODES).map(([k, v]) => [k, v[0]]) },
@@ -79,7 +79,7 @@ function finish() {
   sfx.end(); K.overlay(null); VIEW.win(l[0]); const title = solo ? (top > old ? "رقم قياسي جديد!" : "انتهى التحدي") : tie ? "تعادل!" : "الفايز: " + l[0].name; K.big(title, many(l[0].score, "نقطة", "نقطتين", "نقاط"), l[0].color);
   const rows = l.map(p => { const n = p.right + p.wrong + p.late; return { color: p.color, name: p.name, note: "صح " + p.right + " · غلط " + p.wrong + " · تأخير " + p.late + " · دقة " + (n ? Math.round(p.right / n * 100) : 0) + "% · أطول سلسلة " + p.best, score: p.score }; });
   rows.push({ color: "#2b1206", name: top > old ? "رقم قياسي جديد!" : "أعلى نتيجة هنا", note: MODES[mode()][0] + " · " + K.opts.dirs + " اتجاهات", score: Math.max(top, old), md: "" }); K.refresh();
-  setTimeout(() => { if (K.phase !== "won") return; K.clearMsg(); K.results(title, l[0].color, rows); VO.finish({ timeup: !last && K.opts.goal === "time", tie, players: l.length, still: () => K.phase === "over" }); }, 5000);
+  setTimeout(() => { if (K.phase !== "won") return; K.clearMsg(); K.results(title, l[0].color, rows, solo ? (top > old ? l : []) : tie ? l.filter(p => p.score === l[0].score) : [l[0]], solo ? "rec" : ""); VO.finish({ timeup: !last && K.opts.goal === "time", tie, players: l.length, still: () => K.phase === "over" }); }, 5000);
 }
 function goal() {
   if (K.phase !== "play") return; if (mode() === "last") { const a = alive().filter(K.online); if (!a.length || (people().length > 1 && a.length < 2)) finish(); } else if (K.opts.goal === "points" && people().some(p => p.score >= K.opts.points)) finish();

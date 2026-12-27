@@ -1,0 +1,2 @@
+// a picture of a player in a round frame, for pins and signs: faceImg(p) → Promise<Image>
+const faces = new Map(); export function faceImg(p, mood = "happy") { const k = p.look + p.color + mood; if (!faces.has(k)) faces.set(k, new Promise(done => { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(Faces.svg(p.look, p.color, { mood, data: true, px: 200 }).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ')); })); return faces.get(k); }

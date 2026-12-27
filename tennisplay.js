@@ -144,6 +144,11 @@ function shoot(who, type, fx_, fy, fz, tx, ty, T, netAt) {
   return Math.hypot(ball.vx, ball.vy, ball.vz) * 3.6;                              // km/h
 }
 
+// Whoever has won gets a present, a piece of clothes for their character (gift.js): it comes down on the TV and on the racket phone at the same time, and the phone opens it. L: the numbers of the rackets.
+let kit = null, giftNo = 0, holdTo = 0; function presents(L, why) {
+  const mine = ++giftNo, ms = 1900; kit = null; L = L.filter(n => held(n)); if (!L.length) return; const no = Date.now().toString(36); for (const n of L) notify({ t: "gift", to: n, no, ms, why }); holdTo = performance.now() + ms + 14000;      // no new match by an accidental swing before it is opened
+  kit = import("./gift.js?v=1798345050").then(() => Gift.award(L.map(n => ({ id: String(n), name: pname(n), color: n === 2 ? "#2f9bff" : "#ff4f93" })), { ms, tone: (f, to, dur, type, vol, delay) => tone(f, dur, type, vol, to === f ? 0 : to, delay), still: () => phase === "over" && giftNo === mine && !setupOpen(), side: "right", head: p => VIEW.head(p.id === "1" ? "p" : mode === "team" ? "p2" : "a") })).catch(e => console.error(e));
+}
 function endPoint(winner, reason) {
   if (phase !== "rally") return;
   for (const w of cast()) if (isHuman(w) && sideOf(w) !== winner && ball.last === winner) { const Hm = HUM[w]; if (performance.now() - (Hm.soon || -1e9) < 1700) notify({ t: "miss", to: w === "p" ? 1 : 2, why: "early" }); Hm.soon = 0; }
@@ -164,7 +169,7 @@ function endPoint(winner, reason) {
   if (phase === "over") duo ? VO.finish({ players: 2, still: () => phase === "over" }) : VO.say(winner === "p" ? "good" : "again", { must: true });
   else if (net) VO.say("net", { chance: 0.5, every: 50 }); else if (winner === "p" || duo) VO.say("good", { chance: 0.3 }); else VO.say(Math.random() < 0.5 ? "whiff" : "bad", { chance: 0.4, every: 50 });
   winner === "p" || duo ? sCheer(big ? 1.6 : 1) : sAww(); setMsg(text); showScore();
-  phaseT = VIEW.point({ winner, smash: ball.type === "smash" || ball.fire, rally, net, big, over: phase === "over" }); if (phase === "over") VIEW.over(winner);
+  phaseT = VIEW.point({ winner, smash: ball.type === "smash" || ball.fire, rally, net, big, over: phase === "over" }); if (phase === "over") { VIEW.over(winner); const won = winner === "p"; presents(duo ? [won ? 1 : 2] : !won ? [] : mode === "team" ? [1, 2] : [1], duo ? "" : mode === "team" ? "co" : "solo"); }
 }
 
 // ---------------------------------------------------------------- effects
@@ -214,7 +219,7 @@ function launch(who, type, power, aim, bx, by, bz, redo, net, extra) {
 function playerSwing(m, who = "p") {
   const power = clamp(+m.power || 0.5, 0.05, 1), lat = +m.lat || 0, vert = +m.vert || 0, o = who2o(who), D = sideDir(who), Hm = HUM[who], last = Hm.lastShot, to = who === "p" ? 1 : 2;
   if (paused) return; o.swing = 0.28; o.kind = "flat"; if (phase === "wait" || VIEW.busy(true)) return;
-  if (phase === "over") { startMatch(); return; } if (phase === "point") return;
+  if (phase === "over") { if (performance.now() > holdTo) startMatch(); return; } if (phase === "point") return;
   // The phone first reported the backswing, then the real (stronger) swing: correct the shot just hit.
   if (m.up && last && phase === "rally" && ball.last === sideOf(who) && (ball.y - NET) * D < 0 && performance.now() - last.t < 700) { if (power > last.power) launch(who, last.type, power, last.aim, ball.x, ball.y, Math.max(ball.z, 0.5), true, null, last.extra); return; }
   if (phase === "serve" && server === sideOf(who)) { launch(who, "serve", power, Math.abs(lat) > 0.12 ? D * Math.sign(lat) * 1.8 : 0, o.x, o.y, 2.5, false); return; }        // in a team either partner may serve
@@ -338,6 +343,7 @@ function onMessage(m) {
     const n = seat(m, now); if (!n) return; const who = n === 2 ? (mode === "team" ? "p2" : "a") : "p", Hm = HUM[who]; Hm.lastRacket = now; if (m.hand === "auto" || m.hand === "L" || m.hand === "R") Hm.handPref = m.hand;
     if (m.name && m.name !== Hm.name) { Hm.name = String(m.name).slice(0, 14); if (window.named) named(); }
     if (m.t === "pause") { togglePause(); return; } if (m.t === "menu") { setPaused(true); return; } if (m.t === "ready") { readyMsg(n, !!m.on); return; }
+    if (m.t === "won") { if (phase === "over" && kit) { kit.then(() => Gift.won(String(n), m.it)); holdTo = now + 2500; } return; }
     if (n === 2 && mode === "solo") return;                                      // a second racket only plays in the two-player modes
     if (m.t === "swing") { notify({ t: "swung", p: n }); playerSwing(m, who); } else if (m.t === "cal") measure(who, m.which);
     else if (m.t === "o" && Array.isArray(m.d) && Array.isArray(m.n) && m.d.length === 3 && m.n.length === 3) { Hm.lastOrient = now; Hm.rk.td = m.d.map(v => (+v || 0) / 100); Hm.rk.tn = m.n.map(v => (+v || 0) / 100); }      // where the phone's top points and where its screen looks: right, forward, up

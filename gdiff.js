@@ -124,7 +124,7 @@ gl_FragColor = vec4(k, a);
 
   // ---------------------------------------------------------------- state
   let T = [], my = 0, mode = "menu", J = null, pod = null, co = false, hearts = 5, R = 0, plan = [], total = 0, got = 0, talkAt = 0; const tell = (p, k, o) => { if (p && !p.bot) K.tell(p, Object.assign({ t: "d", k }, o)); }, all = (k, o) => { for (const p of T) tell(p, k, typeof o === "function" ? o(p) : o); }, hideFigs = () => { const v = S.cam.position.z > 5; for (const p of K.players.values()) if (p.fig) p.fig.root.visible = mode !== "play" || v; };
-  const nextScene = () => { const ks = Object.keys(al.scenes), last = mem.last || (mem.last = []); const k = pick(shuffle(ks.filter(x => !last.includes(x))).slice(0, 4)) || ks.find(x => x === last[0]) || ks[0]; mem.last = last.filter(x => x !== k).concat(k).slice(-(ks.length - 3)); save(); return k; };
+  const nextScene = () => K.deck("diff.scene", Object.keys(al.scenes), x => x, mem.last || []).next();
   const lvl = i => K.opts.lv === "easy" ? .12 + i * .16 : K.opts.lv === "hard" ? .72 + i * .28 : .08 + i * .82, wants = ty => { const n = T.length; return ty === "six" ? 2 : ty === "blink" ? 4 + (n > 3) : Math.min(8, 5 + (n > 2) + (n > 4) + (ty === "gold")); };
   const setAll = (k, v) => { for (const p of PH) p.u[k].value = v; };
 
@@ -232,5 +232,5 @@ gl_FragColor = vec4(k, a);
     for (const m of hintM) { const k = clamp(J.hintT / 8, 0, 1), r = lerp(.62, .16, Ease.out(k)) * (1 + Math.sin(t * 5) * .05); m.scale.set(r, r, .3); } if (J && J.hd) J.hintT += dt;
     if (J && J.open) { J.t -= dt; J.quiet += dt; const s = Math.ceil(J.t); if (s !== J.s) { J.s = s; if (s <= 10 && s > 0) sfx.tick(1.2); if (s === 10) say("ten", { chance: .6 }); } K.clock(Math.max(0, s), "", s <= 10); if (!J.hd && J.ty !== "six" && J.quiet > (K.opts.lv === "easy" ? 13 : K.opts.lv === "hard" ? 26 : 18) && J.left.length) hint(pick(J.left)); if (J.ty === "six" && J.t < 7 && !J.away) { J.away = PH.filter(p => !p.b); } if (J.t <= 0) close("time"); }
   }
-  menu(); K.run(S, update); window.__game = { K, S, al, PH, TYPE, at, spot, far, press, close, close1: w => close(w), get J() { return J; }, get T() { return T; }, get hearts() { return hearts; }, set hearts(v) { hearts = v; }, set plan(v) { plan = v; }, get plan() { return plan; }, PLAN, over, host, talk, VIEW };
+  K.deck("diff.scene", Object.keys(al.scenes), x => x, mem.last || []); menu(); K.run(S, update); window.__game = { K, S, al, PH, TYPE, at, spot, far, press, close, close1: w => close(w), get J() { return J; }, get T() { return T; }, get hearts() { return hearts; }, set hearts(v) { hearts = v; }, set plan(v) { plan = v; }, get plan() { return plan; }, PLAN, over, host, talk, VIEW };
 }

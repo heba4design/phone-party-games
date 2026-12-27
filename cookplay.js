@@ -69,8 +69,8 @@ function stepTo(e, x, y) {                               // the next few steps f
 
 // ------------------------------------------------------------------ players and teams
 const K = makeKit({
-  game: "cook", from: "chef", max: 4, colors: ["#ff5238", "#2b9bff", "#ff9d2e", "#1fc7b6"], store: "cookOpts", home: window.NET_ROLE ? "home.html" : "home.html?v=1798336290",
-  phoneUrl: info => (info.url.replace("phone.html", "chef.html") + "&v=1798336290"),
+  game: "cook", from: "chef", max: 4, colors: ["#ff5238", "#2b9bff", "#ff9d2e", "#1fc7b6"], store: "cookOpts", home: window.NET_ROLE ? "home.html" : "home.html?v=1798345050",
+  phoneUrl: info => (info.url.replace("phone.html", "chef.html") + "&v=1798345050"),
   defaults: { time: 3, level: "easy", fun: "many" },
   opts: [
     { k: "level", label: "الصعوبة", items: [["easy", "على مهلكم"], ["mid", "حامية"], ["hard", "نار"]] },
@@ -345,5 +345,5 @@ function finish() {
   for (const m of chefs) { say(m, tie ? "تعادل؟!" : m.team === w ? "الأووول!" : "السوق كان نايم...", 4); tell(m, { k: "done", win: !tie && m.team === w, text: tie ? "تعادل!" : m.team === w ? "مطعمكم الفايز!" : "الجار سبقكم هالمرة" }); }
   const rows = (tie ? [0, 1] : [w, 1 - w]).map((q, i) => ({ color: TEAMS[q].color, name: TEAMS[q].name, note: chefs.filter(m => m.team === q).map(m => m.name).join(" و ") + " · طفش منهم " + sides[q].lost, score: sides[q].score, md: tie ? "🤝" : i ? "🥈" : "🏆" }));
   for (const m of [...chefs].sort((x, y) => y.served + y.robbed - x.served - x.robbed)) if (!m.ai) rows.push({ color: m.color, name: m.name + " — " + t.get(m), note: "قدّم " + m.served + " · جاب " + m.brought + " · خطف " + m.robbed + " · ضرب " + m.bonks, score: "", md: "🧑‍🍳" });
-  K.results(tie ? "تعادل!" : "الفايز: " + TEAMS[w].name, tie ? "" : TEAMS[w].dark, rows); VO.finish({ timeup: true, tie, players: 2, still: () => K.phase === "over" });
+  K.results(tie ? "تعادل!" : "الفايز: " + TEAMS[w].name, tie ? "" : TEAMS[w].dark, rows, chefs.filter(m => m.p && !m.ai && (tie || m.team === w)).map(m => m.p), chefs.filter(m => m.p && !m.ai).length > 1 ? "" : "solo"); VO.finish({ timeup: true, tie, players: 2, still: () => K.phase === "over" });
 }

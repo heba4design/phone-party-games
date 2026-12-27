@@ -18,8 +18,8 @@ const sfx = {
 };
 
 const K = makeKit({
-  game: "archery", from: "bow", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "archeryOpts2", home: "home.html?v=1798336290",
-  phoneUrl: info => (info.url.replace("phone.html", "bow.html") + "&v=1798336290"),
+  game: "archery", from: "bow", max: 6, colors: ["#ff4f6d", "#3aa0ff", "#ffc93d", "#45d06a", "#c06bff", "#ff8b2e"], store: "archeryOpts2", home: "home.html?v=1798345050",
+  phoneUrl: info => (info.url.replace("phone.html", "bow.html") + "&v=1798345050"),
   defaults: { mode: "fair", place: "auto", level: "easy", goal: "time", time: 90, points: 200, arrows: 15, more: 0, wind: 0, reload: .5 },
   opts: [
     { k: "mode", label: "اللعبة", items: Object.entries(MODES) },
@@ -187,7 +187,7 @@ function finish(won) {
   const title = castle ? (won ? "القلعة بخير!" : "وصلوا القلعة!") : tie ? "تعادل!" : l.length === 1 ? (l[0].score > +(localStorage.getItem("archeryBest" + mode() + o2()) || 0) ? "رقم قياسي جديد!" : "انتهى التحدي") : "الفايز: " + l[0].name; K.big(title, castle ? (won ? "صدّيتوا كل الموجات" : "وصلتوا الموجة " + waveNo + " من " + SIEGE.length) : many(l[0].score, "نقطة", "نقطتين", "نقاط"), castle ? (won ? "#ffd23b" : "#ff6b6b") : l[0].color);
   const rows = l.map(p => ({ color: p.color, name: p.name, note: castle ? (p.kills ? "طيّح " + many(p.kills, "وحش", "وحشين", "وحوش") : "ما طيّح وحوش") + " · " + note(p) : note(p), score: p.score })), sum = l.reduce((s, p) => s + p.score, 0), key = "archeryBest" + mode() + o2(), best = +(localStorage.getItem(key) || 0), top = castle ? sum : l[0].score; if (top > best) localStorage.setItem(key, top);
   rows.push({ color: "#2b1206", name: top > best ? "رقم قياسي جديد!" : "أعلى نتيجة هنا", note: MODES[mode()] + " · " + { easy: "سهلة", mid: "متوسطة", hard: "صعبة" }[K.opts.level], score: Math.max(top, best), md: "" }); K.refresh();
-  setTimeout(() => { if (K.phase !== "won") return; K.clearMsg(); K.results(title, castle ? "" : l[0].color, rows); VO.finish({ timeup: !castle && K.opts.goal === "time", tie, players: l.length, still: () => K.phase === "over" }); }, 5200);
+  setTimeout(() => { if (K.phase !== "won") return; K.clearMsg(); K.results(title, castle ? "" : l[0].color, rows, castle ? (won ? l : []) : l.length > 1 ? l.filter(p => p.score === l[0].score) : top > best ? l : [], l.length < 2 ? castle ? "solo" : "rec" : castle ? "co" : ""); VO.finish({ timeup: !castle && K.opts.goal === "time", tie, players: l.length, still: () => K.phase === "over" }); }, 5200);
 }
 const o2 = () => K.opts.level + (mode() === "castle" ? "" : K.opts.goal + K.opts[K.opts.goal]);
 
