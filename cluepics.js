@@ -1,6 +1,6 @@
 // Pictures (608 × 560) and plans (720 × 880) of the papers of قضية الليلة. What the clues depend on is in FACT: dev/cluecheck.mjs reads it there, so the proof and the drawing cannot differ.
-import { TAU, INK, put, rr, lin, ink, box, disc, poly, star, curve, emoji, noise, cup } from "./cluedraw.js?v=1798818600";
-import { WHO } from "./cluecases.js?v=1798818600";
+import { TAU, INK, put, rr, lin, ink, box, disc, poly, star, curve, emoji, noise, cup } from "./cluedraw.js?v=1798834051";
+import { WHO } from "./cluecases.js?v=1798834051";
 export const FACT = {
   mirror: { clock: [3, 50], hand: "اليمين", way: "اليمين" }, museum: { "اليمين": "باب الحديقة", "اليسار": "باب القهوة", "فوق": "الباب الكبير", "زاوية": "باب المخزن" }, sort: { down: ["سعاد", "أبو صالح"], up: ["عبود", "ليلى"] }, label: "16", hotel: ["201", "202", "203", "204", "205", "206"],
   string: "منقار", cuts: ["مقص", "أسنان", "منقار", "نار"], field: { "المنصة": [3, "أ"], "دكة الاحتياط": [3, "ج"], "غرفة الملابس": [1, "ج"], "البوفيه": [4, "د"], "البوابة": [1, "أ"] }, tracks: { ate: "يمينها", limp: true }, rain: "فوق",

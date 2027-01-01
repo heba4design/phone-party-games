@@ -1,6 +1,6 @@
 // عيونكم تكذب: a museum full of tricks. Is this line longer, or do the eyes lie? A quick answer, then the ruler comes and shows it.
-import { game, TAU } from "./pickkit.js?v=1798818600";
-import { ILL, W, H, setLevel } from "./illusions.js?v=1798818600";
+import { game, TAU } from "./pickkit.js?v=1798834051";
+import { ILL, W, H, setLevel } from "./illusions.js?v=1798834051";
 export default async function () {
   let K = null; const X = await game({ air: ["room", 0.9],
     game: "trick", title: "عيونكم تكذب", people: "1–8 لاعبين", min: 1, max: 8, bots: true,

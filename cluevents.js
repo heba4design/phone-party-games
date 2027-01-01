@@ -1,8 +1,8 @@
 // What happens in «قضية الليلة» while the detectives are still thinking: somebody calls, a letter comes, a knock at the door, the light goes out, the papers change hands, a wave, and twice the Shadow is hunted.
 //   const V = events(B) → V.run(e) (in the middle of a question), await V.now(e) (the question is solved and it has not happened yet), V.tick(dt), V.picked(how) (the phone is answered), V.sheet(from, p, late) (a paper flies to a detective), V.clear()
-import { bird, KOKO, lens } from "./clueplaces.js?v=1798818600";
-import { BY, BZ, DOOR, VIEW } from "./clueroom.js?v=1798818600";
-import { PX } from "./clueplaces.js?v=1798818600";
+import { bird, KOKO, lens } from "./clueplaces.js?v=1798834051";
+import { BY, BZ, DOOR, VIEW } from "./clueroom.js?v=1798834051";
+import { PX } from "./clueplaces.js?v=1798834051";
 
 export function events(B) {
   const { X, O, K, WHO } = B, { S, G, THREE, v3, Ease, Acts } = X, V = {}, bin = new Set(), offs = new Set(), on = f => { const o = S.on(f), q = () => { o(); offs.delete(q); }; offs.add(q); return q; }, keep = (o, off) => { bin.add(off); return o; };

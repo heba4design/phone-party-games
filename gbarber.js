@@ -1,7 +1,7 @@
 // صالون الوحوش: every barber gets the same shaggy monster and the same picture of the wished cut. It sits on the phone's screen too: the finger is the clipper (or the spray that brings hair back).
 // What falls on the floor becomes the wig of the next customer.
-import { game, TAU, fit, hex } from "./pickkit.js?v=1798818600";
-import { TUFTS, CUTS, CUT, plan, like, shave, unpack } from "./barbercore.js?v=1798818600";
+import { game, TAU, fit, hex } from "./pickkit.js?v=1798834051";
+import { TUFTS, CUTS, CUT, plan, like, shave, unpack } from "./barbercore.js?v=1798834051";
 const N = TUFTS.length, SKIN = [0x8ad8ff, 0xffb8d8, 0xc8f08a, 0xffd48a, 0xd0b8ff, 0xffb09a, 0x9af0d8], FUR = [0x7a4aff, 0xff5a9a, 0x18b0a0, 0xff8a2a, 0x3a7aff, 0xe5484d, 0x57b84a, 0xffc23d];
 const SAY = [[93, ["عريس!", "طبق الأصل!", "فنّان!"]], [80, ["نعيماً!", "حلوة مرة!", "كشخة!"]], [60, ["مو بطّالة", "يمشي الحال", "قريبة.."]], [35, ["وش ذا؟", "وين الصورة؟", "طيّب.. شكراً"]], [-1, ["أبغى شعري!", "لييييش؟", "رجّعوا شعري!"]]];
 export default async function () {

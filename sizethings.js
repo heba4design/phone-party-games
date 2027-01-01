@@ -1,7 +1,7 @@
 // كم حجمه؟ : things with their true size, a story, and a 3D model for each. Everything alive has only a mouth, no eyes.
 // The game shows them alone: no story and no name says how large something is next to something else.
-import { MORE, MOREPART, moreModels } from "./sizemore.js?v=1798818600";
-export { UN, fmt, fmtAs, unitOf } from "./sizefmt.js?v=1798818600";
+import { MORE, MOREPART, moreModels } from "./sizemore.js?v=1798834051";
+export { UN, fmt, fmtAs, unitOf } from "./sizefmt.js?v=1798834051";
 // [id, name, what is measured, "h" height | "l" from left to right, metres, level, story, whose model if it is a second measure of the same thing]
 export const SIZES = [
   ["giraffe", "الزرافة", "الارتفاع", "h", 5.5, 1, "أطول حيوان في العالم، وفي رقبتها 7 فقرات بس.. نفس عددنا!"],

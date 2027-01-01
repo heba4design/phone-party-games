@@ -1,7 +1,7 @@
 // The phone: one sees the tidy room for ten seconds and tells the others; the others push and turn their own things on a plan of the room.
-import { pad, rr, hexa, INK, TAU, own } from "./pickpad.js?v=1798818600";
-import { GW, GD, SI, PPU, ROOMS, wide, deep, mid, free, near } from "./tidycore.js?v=1798818600";
-import { SHEET } from "./tidysheet.js?v=1798818600";
+import { pad, rr, hexa, INK, TAU, own } from "./pickpad.js?v=1798834051";
+import { GW, GD, SI, PPU, ROOMS, wide, deep, mid, free, near } from "./tidycore.js?v=1798834051";
+import { SHEET } from "./tidysheet.js?v=1798834051";
 // a name that fits on a small card
 const short = n => { const w = n.split(" "); return w.length === 2 && w[0].startsWith("ال") && w[1].startsWith("ال") ? w[0].slice(2) + " " + w[1].slice(2) : n; };
 const TOP = 3.66, BOT = -2.72, WID = 7.44;
@@ -41,7 +41,7 @@ export default P => {
     if (o) { if (done) setDone(false); drag = { o, id: e.pointerId, dx: o.px - gx, dz: o.pz - gz, x: px, y: py, t: performance.now(), on: false, spot: [o.x, o.z] }; o.up = 1; P.vib(12); return; }
     if (role === "tell" && Math.abs(gx) < GW / 2 && Math.abs(gz) < GD / 2) { if (wool && wool.t < 4) return; wool = { x: gx, z: gz, t: 0 }; P.act("wool", { x: +gx.toFixed(2), z: +gz.toFixed(2) }); P.vib(20); sfx.plop && sfx.plop(); }
   }
-  function move(e, el) { if (!drag || drag.id !== e.pointerId) return; const [px, py] = at(P.pt(e, el)), [gx, gz] = ground(px, py), o = drag.o, d = drag; if (!d.on && Math.hypot(px - d.x, py - d.y) < u * .2) return; if (!d.on) { d.on = true; sfx.pop(.9); } o.px = P.clamp(gx + d.dx, -GW / 2 + .3, GW / 2 - .3); o.pz = P.clamp(gz + d.dz, -GD / 2 + .3, GD / 2 - .3); const s = near(L, ROOMS[room], o.n, o.px, o.pz, o.r, 1.5); if (s && (!d.spot || s[0] !== d.spot[0] || s[1] !== d.spot[1])) P.vib(6); d.spot = s; P.aim({ i: o.n, x: +o.px.toFixed(2), z: +o.pz.toFixed(2), r: o.r }, 14); }
+  function move(e, el) { if (!drag || drag.id !== e.pointerId) return; const [px, py] = at(P.pt(e, el)), [gx, gz] = ground(px, py), o = drag.o, d = drag; if (!d.on && Math.hypot(px - d.x, py - d.y) < u * .2) return; if (!d.on) { d.on = true; sfx.pop(.9); } o.px = P.clamp(gx + d.dx, -GW / 2 + .3, GW / 2 - .3); o.pz = P.clamp(gz + d.dz, -GD / 2 + .3, GD / 2 - .3); const s = near(L, ROOMS[room], o.n, o.px, o.pz, o.r, 1.5); if (s && (!d.spot || s[0] !== d.spot[0] || s[1] !== d.spot[1])) P.vib(6); d.spot = s; P.aim({ i: o.n, x: +o.px.toFixed(2), z: +o.pz.toFixed(2), r: o.r }, 25); }
   function up(e) {
     if (!drag || drag.id !== e.pointerId) return; const d = drag, o = d.o; drag = null; o.up = 0;
     if (!d.on) { const n = o.t.s === 1 ? 1 : o.t.s === 2 ? 2 : 4; if (n === 1) { o.wob = 1; P.act("drop", { i: o.n, x: o.x, z: o.z, r: o.r }); return; } const r = (o.r + 1) % n, [cx, cz] = mid(o.t, o.x, o.z, o.r), s = near(L, ROOMS[room], o.n, cx, cz, r, 1.3); if (!s) { P.vib([40, 40, 40]); o.wob = 1; sfx.no && sfx.no(.5); P.act("drop", { i: o.n, x: o.x, z: o.z, r: o.r }); return; } lay(o, s[0], s[1], r); o.sq = 1; P.vib(20); sfx.tock(.8); }

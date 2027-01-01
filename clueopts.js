@@ -1,7 +1,7 @@
 // What is drawn on the answers of «قضية الليلة», the same on the TV and on the phones: a clock for a time, a colour, a shape, a direction, a little picture.
 //   order(q) → in which order the answers stand (numbers and days stay in their order, everything else is mixed) · hasPic(q, i) · pic(g, x, y, s, q, i) draws into a square of side s around x, y · split(q, i) → [small word, big word] or null
-import { TAU, INK, disc, poly, star, ink, put, emoji, lin, box } from "./cluedraw.js?v=1798818600";
-import { pearl } from "./cluepics.js?v=1798818600";
+import { TAU, INK, disc, poly, star, ink, put, emoji, lin, box } from "./cluedraw.js?v=1798834051";
+import { pearl } from "./cluepics.js?v=1798834051";
 const COL = { "الحمرا": "#e8413c", "الزرقا": "#2b8cf5", "الخضرا": "#2fae57", "الصفرا": "#ffc23d", "الأحمر": "#e8413c", "الأبيض": "#ffffff", "الأخضر": "#2fae57", "الأزرق": "#2b8cf5" }, WAY = { "الشمال": 0, "الشرق": 1, "الجنوب": 2, "الغرب": 3 }, SHAPE = { "النجمة": 1, "الهلال": 1, "القلب": 1, "المثلث": 1 };
 const EMO = {
   "المخبز": "🍞", "البقالة": "🛒", "المدرسة": "🏫", "المكتبة": "📚", "الملعب": "⚽", "خزانة المحطة": "🚂", "باب المنارة": "⛯", "دولاب المكتبة": "📚", "مخزن النادي": "⚽", "صندوق البريد": "📮", "السوق": "🏪", "المنارة": "⛯", "المزرعة": "🐄", "الجسر": "🌉", "الطريق": "🚗", "الرصيف": "⚓", "الجبل": "⛰️",

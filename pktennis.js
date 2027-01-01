@@ -1,7 +1,7 @@
 // The phone is the racket. A swing hits the ball: its way picks the shot (upwards, downwards, flat), its strength the pace. The racket on the TV turns exactly like the phone.
 // On the phone's start page this game has two buttons of its own: which hand holds the racket, and the phone that stands aside as a camera (tcam.html).
-import { pad, INK } from "./pickpad.js?v=1798818600";
-import { Motion, sensing } from "./remote.js?v=1798818600";
+import { pad, INK } from "./pickpad.js?v=1798834051";
+import { Motion, sensing } from "./remote.js?v=1798834051";
 
 const U = n => "calc(var(--p)*" + n + ")", CSS = `
 .pp .rk{position:relative;flex:1;min-height:0;width:100%;box-sizing:border-box;border:${U(1.1)} solid var(--line);border-radius:${U(7)};box-shadow:0 ${U(1.8)} 0 var(--drop);overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 30%,#22919a,#0e4450 74%)}.pp .rk.hot{background:radial-gradient(circle at 50% 30%,#e8641c,#611a07 74%)}
@@ -64,7 +64,7 @@ export default P => {
 
   // ---------------------------------------------------------------- two buttons on the start page
   const old = document.getElementById("tnl"); if (old) old.remove(); const row = document.createElement("div"); row.id = "tnl"; row.innerHTML = '<button class="pill lt"></button><button class="pill lt">كاميرا الملعب</button>'; const [hb, cb] = row.children; let told = null; const label = () => { hb.textContent = hand === "L" ? "اليد اليسرى ⇄" : "اليد اليمنى ⇄"; }; label();
-  hb.onclick = () => { hand = hand === "L" ? "" : "L"; try { localStorage.setItem("racketHand", hand || "R"); } catch (_) { void _; } label(); told = null; care(); sfx.pop(1.2); P.vib(20); }; cb.onclick = () => { sfx.click(); P.vib(20); location.href = "tcam.html?v=1798818600"; };
+  hb.onclick = () => { hand = hand === "L" ? "" : "L"; try { localStorage.setItem("racketHand", hand || "R"); } catch (_) { void _; } label(); told = null; care(); sfx.pop(1.2); P.vib(20); }; cb.onclick = () => { sfx.click(); P.vib(20); location.href = "tcam.html?v=1798834051"; };
   const how = document.getElementById("how"); if (how) how.after(row); const care = () => { const K = window.__pocket; if (K && K.game() && K.game() !== "tennis" || !row.isConnected && !document.getElementById("how")) { clearInterval(timer); row.remove(); return; } row.hidden = P.phase === "over"; if (P.me && told !== hand) { told = hand; if (hand || told !== null) P.act("hand", { v: hand || "R" }); } if (!P.me) told = null; }, timer = setInterval(care, 700);
 
   return A.page({

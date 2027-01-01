@@ -1,6 +1,6 @@
 // The rules of «اخطف الزبون»: two restaurants facing each other, the customers between them, and every way of taking them from next door. Also the computer's cooks: the rival of somebody who plays alone, the
 // missing half of a pair, and whoever lost the connection. What it looks like is in cook3d.js, players, screens and results in gcook.js. x goes from left to right, y towards the people in front of the TV, one is a metre.
-import { CRATES, DISH, ING, RAW, dishOf, done, fits } from "./cookfood.js?v=1798818600";
+import { CRATES, DISH, ING, RAW, dishOf, done, fits } from "./cookfood.js?v=1798834051";
 export const COLS = 20, ROWS = 9, KW = 6.4;      // KW: how wide a restaurant is; the street is what is left between the two
 export const TEAMS = [
   { name: "أبو شطة", color: "#ff5238", dark: "#a81f0d", soft: "#ffe6d8", soft2: "#ffd3bd", wall: "#d9492e" }, { name: "أبو ثلجة", color: "#2b9bff", dark: "#0e5ba6", soft: "#e0f3ff", soft2: "#c6e6fb", wall: "#2f86d6" },

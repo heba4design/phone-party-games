@@ -2,7 +2,7 @@
 //   const L = await makePlaces(X), p = L.open("club") → p.g (group) · p.wide, p.near (cameras) · p.row (where the suspects stand) · p.cold(f) (the mystery happens: f is the black figure)
 //   · p.flash(f, f2) (the same with the real person) · p.set(0 | 1) (before | after it happened) · p.party() (only the big finales) · p.see(on) · p.look() (wide camera) · p.lamp(on, secs); L.close()
 // All numbers are those of the place: its middle stands at x = PX in the scene, the back wall at z -4, the suspects at z -.4, the camera looks from z +10. Nobody here tells the answers of the first two questions.
-import { MORE } from "./clueplaces2.js?v=1798818600";
+import { MORE } from "./clueplaces2.js?v=1798834051";
 const TAU = Math.PI * 2, PI = Math.PI, cl = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, t) => a + (b - a) * t, wrap = a => { while (a > PI) a -= TAU; while (a < -PI) a += TAU; return a; };
 export const PX = 90;
 // a screen that is less wide than 16:9 shows just as much of a place from left to right: the lens opens instead, so the detectives at the sides stay in the picture

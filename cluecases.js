@@ -4,8 +4,8 @@
 // say what the guilty one (the answer of the third question) says in the end, next what is seen of the next episode, card the letter and the birds of the Shadow.
 // A question: ti, o options, r the right one, k 1 persons / 2 pairs, p pictures of the options, u the papers that prove it, why, hint.
 // A paper: k kind, ti title, rub / dark / rot = it is under dust, in the dark, upside down. dev/cluecheck.mjs proves that the papers leave exactly one answer.
-import { PART2 } from "./cluecases2.js?v=1798818600";
-import { PART3 } from "./cluecases3.js?v=1798818600";
+import { PART2 } from "./cluecases2.js?v=1798834051";
+import { PART3 } from "./cluecases3.js?v=1798834051";
 // id → name, what they do, look, colour, how: m f (grammar), x = not a person
 export const WHO = {
   saleh: ["أبو صالح", "البقالة", "C93e6c3.m2.h11.t41.b1.s21", "#2fae7a", "m"], noura: ["نورة", "المخبز", "Affe071.m1.h15.t48.b1.s43", "#ff8ab0", "f"], sultan: ["سلطان", "مدرب الفريق", "A8ed1ff.m1.h2.t5.b3.s1", "#e8413c", "m"], hind: ["هند", "المصوّرة", "Dff9cc2.m1.h14.t46.b1.s26", "#9a62e6", "f"],

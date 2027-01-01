@@ -1,7 +1,7 @@
 // يمين يسار!: a tall lane for everybody, and in it one very big arrow inside a ring of time. The finger on the phone goes where the arrow points, the faster the more points.
 // The lanes are a flat picture that is read from the other end of the room, the way they were in the beginning (1 January 2027): no figures in them, only the player's own head beside the name, no tricks on the others.
 // The place behind them, a dance floor at night where the characters dance the arrows, is for the menu and the winners.
-import { game, TAU } from "./pickkit.js?v=1798818600";
+import { game, TAU } from "./pickkit.js?v=1798834051";
 export const ANG = { right: 0, ur: 45, up: 90, ul: 135, left: 180, dl: -135, down: -90, dr: -45 }, OPP = { right: "left", left: "right", up: "down", down: "up", ur: "dl", dl: "ur", ul: "dr", dr: "ul" };
 const SAY = { right: "يمين", left: "يسار", up: "فوق", down: "تحت", ur: "فوق يمين", ul: "فوق يسار", dr: "تحت يمين", dl: "تحت يسار" };
 const MODES = { classic: ["مع السهم", "اسحبوا باتجاه السهم"], reverse: ["عكس السهم", "اسحبوا عكس السهم!"], traffic: ["إشارة المرور", "أخضر: اسحبوا · أحمر: اثبتوا"], memory: ["ذاكرة", "احفظوا السلسلة وأعيدوها"], chaos: ["خلطة", "أخضر معه · برتقالي عكسه · أحمر اثبتوا"], last: ["آخر واحد", "3 قلوب، والأسهم تسرع أكثر وأكثر"] };

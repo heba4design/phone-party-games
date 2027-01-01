@@ -8,12 +8,12 @@
 <meta name="theme-color" content="#ff7a1a">
 <title>كاميرا الملعب</title>
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="theme.css?v=1798818600">
-<link rel="stylesheet" href="pocket.css?v=1798818600">
-<script src="skin.js?v=1798818600"></script>
-<script src="park.js?v=1798818600"></script>
-<script src="parkpad.js?v=1798818600"></script>
-<link rel="stylesheet" href="parkpad.css?v=1798818600">
+<link rel="stylesheet" href="theme.css?v=1798834051">
+<link rel="stylesheet" href="pocket.css?v=1798834051">
+<script src="skin.js?v=1798834051"></script>
+<script src="park.js?v=1798834051"></script>
+<script src="parkpad.js?v=1798834051"></script>
+<link rel="stylesheet" href="parkpad.css?v=1798834051">
 <style>
   /* the phone that stands aside and sees the players of the tennis game. It is used upright for one player and lying for two, so the page is not turned like the other phone pages */
   :root { --p: min(1vw, .633vh); } html body { background: var(--page) var(--pat-orange) !important; }
@@ -55,10 +55,10 @@
     <button class="ok" id="enter">شغّلوا الكاميرا</button><p id="js"></p>
   </div>
 </section>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798818600";</script>
-<script src="net.js?v=1798818600"></script>
-<script src="mochi.js?v=1798818600"></script>
-<script src="sound.js?v=1798818600"></script>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798834051";</script>
+<script src="net.js?v=1798834051"></script>
+<script src="mochi.js?v=1798834051"></script>
+<script src="sound.js?v=1798834051"></script>
 <script type="module">
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), tone = (...a) => Snd.tone(...a), tune = (l, gap, type, v) => Snd.run(l, gap, type, v, .2, 0);
 const look = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), keep = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { void _; } } };
@@ -75,12 +75,12 @@ function send(obj) {
 }
 // Somebody who plays in front of the camera without a phone in the hand is a player like all the others: this page says so to the TV, in place of the phone page (pocket.js).
 let ownGameAt = performance.now(), playsToo = false, ready = false, phase = "setup"; let id = keep.get("archerId"); if (!id) { id = Math.random().toString(36).slice(2, 10); keep.set("archerId", id); }
-const asPlayer = o => fetch("/send", { method: "POST", body: JSON.stringify(Object.assign({ from: "pk", id }, o)) }).catch(() => {}), who = () => ({ name: keep.get("archerName") || "لاعب", look: Mochi.mine() }), leave = () => { if (stream) stream.getTracks().forEach(t => t.stop()); location.href = "pocket.html?v=1798818600&g=tennis"; };
+const asPlayer = o => fetch("/send", { method: "POST", body: JSON.stringify(Object.assign({ from: "pk", id }, o)) }).catch(() => {}), who = () => ({ name: keep.get("archerName") || "لاعب", look: Mochi.mine() }), leave = () => { if (stream) stream.getTracks().forEach(t => t.stop()); location.href = "pocket.html?v=1798834051&g=tennis"; };
 const paintReady = () => { const on = playsToo && (phase === "setup" || phase === "over"); $("rdy").hidden = !on; $("rdy").textContent = ready ? "جاهز ✔" : phase === "over" ? "مرة ثانية!" : "جاهز"; $("rdy").classList.toggle("done", ready); $("swap").hidden = gameMode === "solo"; };
 new EventSource("/events").onmessage = e => {
   let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.from !== "screen" || m.to && m.to !== id) return;
   if (m.t === "preview") pvAt = performance.now();
-  else if (m.t === "game") { if (m.game === "tennis") ownGameAt = performance.now(); else if (performance.now() - ownGameAt > 3500) { ownGameAt = 1e12; if (stream) stream.getTracks().forEach(t => t.stop()); location.href = m.game === "home" ? "pocket.html?v=1798818600" : "pocket.html?v=1798818600&g=" + m.game; } }
+  else if (m.t === "game") { if (m.game === "tennis") ownGameAt = performance.now(); else if (performance.now() - ownGameAt > 3500) { ownGameAt = 1e12; if (stream) stream.getTracks().forEach(t => t.stop()); location.href = m.game === "home" ? "pocket.html?v=1798834051" : "pocket.html?v=1798834051&g=" + m.game; } }
   else if (m.t === "mode") { gameMode = m.mode; for (const i of [1, 2]) { names[i] = String(m.names && m.names[i] || "").slice(0, 14); if (m.cols && /^#[0-9a-f]{6}$/i.test(m.cols[i])) COL[i] = m.cols[i]; } paintReady(); }
   else if (m.t === "state") playing = !m.setup;
   else if (m.t === "roster" && playsToo) { phase = m.phase; const me = (m.players || []).find(p => p.id === id); if (me) ready = !!me.ready; paintReady(); }

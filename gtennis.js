@@ -1,9 +1,9 @@
 // «مضرب نار»: tennis for one or two people. The phone is the racket in the hand: its swing picks the shot, its strength the pace, its moment the direction.
 // The rules (ball, points, the computer's players) are in tennisplay.js; the six places, the ball and the rackets in tennis3d.js. Here: the players (their own characters), the camera, replays and the course of a match.
 // The court: x sideways, y from the near baseline to the far one, z up. In the scene that is (x, z, -y).
-import { game, TAU } from "./pickkit.js?v=1798818600";
-import { createCourt, VENUES } from "./tennis3d.js?v=1798818600";
-import { rules, STAGES, DIFFS, TIME_SCALE, CL, NET, YN, YF } from "./tennisplay.js?v=1798818600";
+import { game, TAU } from "./pickkit.js?v=1798834051";
+import { createCourt, VENUES } from "./tennis3d.js?v=1798834051";
+import { rules, STAGES, DIFFS, TIME_SCALE, CL, NET, YN, YF } from "./tennisplay.js?v=1798834051";
 
 const NEAR = ["الحارة", "الشاطئ", "النادي", "الصحراء", "الاستاد", "النهائي"], SIZE = 1.4, FIRE = "#ff7a2e";      // SIZE: how tall the players are on the court
 const soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, damp = (dt, rate) => 1 - Math.exp(-dt * rate);

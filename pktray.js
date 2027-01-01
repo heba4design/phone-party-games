@@ -38,7 +38,7 @@ export default P => {
     tick(dt) {
       const l = M.level(), k = 1 - Math.exp(-dt / .03); if (P.noMotion || !M.live()) { sx = lerp(sx, tx, k); sy = lerp(sy, ty, k); } else { sx = lerp(sx, Math.sin(clamp(l.x - ox, -.9, .9)), k); sy = lerp(sy, Math.sin(clamp(-(l.y - oy), -.9, .9)), k); }
       if (st === "go") { const out = T.step(dt, sx, sy); if (T.clink) { if (T.clink > .3) Snd.tone(2600 + Math.random() * 500, 2300, .05, "sine", Math.min(.16, T.clink * .12)); T.clink = 0; } for (const c of out) { fallen.push(Object.assign(c, { t: 0, vx: c.x * 1.6, vy: c.y * 1.6 })); P.act("drop", { x: +c.x.toFixed(2), y: +c.y.toFixed(2) }); P.vib([90, 30, 60]); sfx.glass(); P.flash("#ff7b6b", 200, .4); } const w = T.worst(); if (w > .8 && now() - warn > 220) { warn = now(); P.vib(12); } }
-      const o = { x: +sx.toFixed(3), y: +sy.toFixed(3) }; if (st === "go") o.c = T.cups.map(c => [+c.x.toFixed(2), +c.y.toFixed(2)]); P.aim(o, 22); if (st === "go" && T.cups.length !== sentN) { sentN = T.cups.length; } cv.paint(dt);
+      const o = { x: +sx.toFixed(3), y: +sy.toFixed(3) }; if (st === "go") o.c = T.cups.map(c => [+c.x.toFixed(2), +c.y.toFixed(2)]); P.aim(o, 33); if (st === "go" && T.cups.length !== sentN) { sentN = T.cups.length; } cv.paint(dt);
     },
   };
   function arNum(n) { return n === 3 ? "3 كاسات" : n > 10 ? n + " كاسة" : n + " كاسات"; }

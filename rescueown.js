@@ -1,9 +1,9 @@
 // رسمتكم تنقذهم: the stops where everybody saves their own character. Here is the picture of them: the place, the four papers, the camera, what happens to the lucky and the unlucky.
 // What a drawing does is decided in rescuesim.js. One round: owner(T).round(my, r, N, id) → how many stars
-import { TAU } from "./pickkit.js?v=1798818600";
-import { arena, LANE, DT, at } from "./rescuesim.js?v=1798818600";
-import { OWN, PEN, GUEST, cut, length, rig, bowl } from "./rescuecore.js?v=1798818600";
-import { land, waves, hull, rows } from "./rescueplaces.js?v=1798818600";
+import { TAU } from "./pickkit.js?v=1798834051";
+import { arena, LANE, DT, at } from "./rescuesim.js?v=1798834051";
+import { OWN, PEN, GUEST, cut, length, rig, bowl } from "./rescuecore.js?v=1798834051";
+import { land, waves, hull, rows } from "./rescueplaces.js?v=1798834051";
 const PALE = ["#9ad8ff", "#ffc4e0", "#cdbcff", "#b8efc0"], SIZE = .85, num = (v, a, b) => { v = +v || 0; return v < a ? a : v > b ? b : v; }, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 // what went wrong, in words: [big, small]
 const WHY = {

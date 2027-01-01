@@ -1,5 +1,5 @@
 // عينكم عليه!: one penguin hides a golden fish and goes among others that look the same. They swap, slide, change hats, vanish in the snow. Which one is it?
-import { game, TAU } from "./pickkit.js?v=1798818600";
+import { game, TAU } from "./pickkit.js?v=1798834051";
 export default async function () {
   const X = await game({ air: ["wind", 0.6],
     game: "track", title: "عينكم عليه!", people: "1–8 لاعبين", min: 1, max: 8, bots: true,

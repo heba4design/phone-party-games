@@ -1,11 +1,11 @@
 // رسمتكم تنقذهم: a journey of 5, 8 or 12 stops. At every stop the phones draw, then the drawing becomes a real thing and its shape decides what happens.
 // Two kinds of stops take turns: everybody draws for their own character (rescueown.js: wheels, a boat, a parachute …) and all draw one thing together (rescueteam.js: a bridge, a roof, a ship …).
 // Here is what both need: the lines on the screen, the pens, the computer's own little ones, the pictures for the end, and the way from stop to stop.
-import { game, loadRapier } from "./pickkit.js?v=1798818600";
-import { TROUBLES, OWN, PAIR, cut } from "./rescuecore.js?v=1798818600";
-import { build } from "./rescueplaces.js?v=1798818600";
-import { owner } from "./rescueown.js?v=1798818600";
-import { together } from "./rescueteam.js?v=1798818600";
+import { game, loadRapier } from "./pickkit.js?v=1798834051";
+import { TROUBLES, OWN, PAIR, cut } from "./rescuecore.js?v=1798834051";
+import { build } from "./rescueplaces.js?v=1798834051";
+import { owner } from "./rescueown.js?v=1798834051";
+import { together } from "./rescueteam.js?v=1798834051";
 const MAX = 900, TEAM = Object.keys(TROUBLES), ALONE = Object.keys(OWN), ALL = [...TEAM, ...ALONE];
 // how hard the stops are: 1 comes early, 3 late
 const LEVEL = { gap: 1, rain: 1, wall: 1, sun: 1, bees: 2, slide: 2, fruit: 2, goat: 2, parts: 2, pool: 2, rock: 3, camel: 3, pillar: 3, wide: 3, cliff: 3, ark: 3, fire: 3, boat: 1, chute: 1, hat: 1, wing: 2, hook: 2, balloon: 2, wheel: 2, legs: 3 };

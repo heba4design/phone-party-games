@@ -1,5 +1,5 @@
 // The other half of the toy box: toys, beach, market, farm, desert, sea bed, space, street, workshop, fair, snow, school, garden.
-import { racStill } from "./diffrac.js?v=1798818600";
+import { racStill } from "./diffrac.js?v=1798834051";
 export function moreToys(X, S) {
   const G0 = S.G;
   const { def, V, V2, two, ring, seq, g, mouth, flower, leaf, sh, H } = X, { RED, ORG, YEL, GRN, TEAL, BLU, SKY, PUR, PNK, WHT, BRN, GRY, DK, GOLD, WD, DW, LEAF, SAND, STONE, FIRE, GLOW } = X.C, PI = Math.PI, TAU = PI * 2, { ball: o, cyl: c, cone: n, torus: t, pill: p, lathe: l, box: b, push: e, tube: u, star: s, rock: rk } = g;

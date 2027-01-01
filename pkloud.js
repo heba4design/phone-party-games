@@ -1,7 +1,7 @@
 // The phone in the voice plane: it listens how loud its owner is. Without a microphone a finger does it (higher = louder).
-import { pad, rr, INK } from "./pickpad.js?v=1798818600";
-import { ears, askMic } from "./pickaudio.js?v=1798818600";
-import { cancel } from "./allow.js?v=1798818600";
+import { pad, rr, INK } from "./pickpad.js?v=1798834051";
+import { ears, askMic } from "./pickaudio.js?v=1798834051";
+import { cancel } from "./allow.js?v=1798834051";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.wg{flex:1 1 0;min-height:0;width:100%;position:relative}.hh{flex:none;font:400 ${U(15)}/1.05 var(--display);color:#fff4e4;-webkit-text-stroke:${U(2.6)} var(--ink);paint-order:stroke fill}.sd{flex:none}`), E = ears(), H = { up: ["علّوا!", "#ff7a2d"], down: ["اهدوا..", "#2f8cf0"], ok: ["كذا تمام!", "#38b76a"], left: ["اليسار يعلّي!", "#9a62e6"], right: ["اليمين يعلّي!", "#9a62e6"], hush: ["همس..", "#141a3e"], land: ["اهدوا شوي شوي..", "#2f8cf0"], shout: ["آآآآآه!", "#ff7a2d"] };
   let cv = null, lv = 0, finger = 0, tok = false, h = "shout", side = 1, hit = 0, ring = 0, down = false;
@@ -20,6 +20,6 @@ export default P => {
     open() { mic(); }, close() { E.close(); cv = null; },
     v: { fly(m) { side = m.sd || 1; A.wrap('<div class="hh"></div><div class="wg"></div><div class="cd sd">' + wing() + "</div>", "pl", "fly"); h = "shout"; const w = A.$(".wg"); cv = P.canvas(w, draw); const f = e => { const b = w.getBoundingClientRect(); finger = P.clamp(1 - (e.clientY - b.top - b.height * .1) / (b.height * .8), 0, 1); }; w.addEventListener("pointerdown", e => { down = true; f(e); }); w.addEventListener("pointermove", e => { if (down) f(e); }); for (const k of ["pointerup", "pointercancel", "pointerleave"]) w.addEventListener(k, () => { down = false; finger = 0; }); show(); if (!m.again) P.vib([50, 40, 50]); if (!E.ok && !tok) mic(); } },
     msg(m) { if (m.t !== "l") return; if (m.k === "h") { if (h !== m.h) { h = m.h; show(); if (h === "hush") P.vib([120, 60, 120]); } } else if (m.k === "ring") { ring = 1; P.vib(35); P.flash("#ffe45c", 160); sfx.coin(1); } else if (m.k === "hit") { hit = 1; P.vib([160, 50, 160]); P.flash("#e5322c", 260); } },
-    tick(dt) { const v = tok ? finger : E.level; lv += (v - lv) * Math.min(1, dt * 14); hit = Math.max(0, hit - dt * 2.5); if (A.mode !== "fly") return; P.aim({ v: Math.round(v * 50) / 50 }, 15); if (cv && cv.isConnected) cv.paint(dt); },
+    tick(dt) { const v = tok ? finger : E.level; lv += (v - lv) * Math.min(1, dt * 14); hit = Math.max(0, hit - dt * 2.5); if (A.mode !== "fly") return; P.aim({ v: Math.round(v * 50) / 50 }, 25); if (cv && cv.isConnected) cv.paint(dt); },
   }); page.ears = E; page.finger = v => { tok = true; finger = v; cancel(); }; return page;
 };

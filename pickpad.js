@@ -19,19 +19,35 @@ const U = n => "calc(var(--p)*" + n + ")", BASE = `<style id="pkpad">
 .pp .em{display:grid;grid-template-columns:repeat(6,1fr);gap:${U(1.8)};width:100%;flex:none}.pp .em button{height:${U(13)};border-radius:${U(4)};background:rgba(255,244,228,.22);font-size:${U(7)};padding:0}.pp .em button:active{background:rgba(255,244,228,.5)}.pp .em svg{width:70%;height:70%}
 .pp .br{width:100%;height:${U(6)};border:${U(.9)} solid var(--ink);border-radius:99px;background:rgba(43,18,6,.35);overflow:hidden;direction:ltr;flex:none}.pp .br i{display:block;height:100%;width:100%;background:var(--amber);transform-origin:0 50%;border-radius:99px}
 .pp .fc{width:${U(34)};height:${U(34)};flex:none}.pp .ar{flex:1;min-height:0;width:100%;position:relative;touch-action:none}.pp .big1{font:400 ${U(30)}/1 var(--display);color:var(--amber);-webkit-text-stroke:${U(3.4)} var(--ink);paint-order:stroke fill;direction:ltr}
+/* held sideways (.lie, see P.wide in pocket.js). What was made for the upright shape keeps its own unit; a page with a sideways shape of its own has the class tp: its title stands in the bar */
+.lie .pp:not(.tp){--p:var(--q);padding-inline:max(${U(6)},var(--sl),var(--sr));padding-bottom:max(${U(3.4)},var(--sb))}.lie .pp .md{flex-flow:row wrap;align-content:center;gap:${U(3)} ${U(8)}}.lie .pp .md>p{flex:0 0 100%}.lie .pp.tp{padding:${U(15)} max(${U(2.6)},var(--sl),var(--sr)) max(${U(3.6)},var(--sb));gap:${U(2.6)}}.lie .pp.tp>.hd{position:absolute;top:${U(1.6)};left:50%;transform:translateX(-50%);width:${U(90)};min-height:0;padding:${U(1.1)} ${U(3)} ${U(.7)}}.lie .pp.tp>.hd b{display:flex;align-items:center;justify-content:center;gap:${U(3.2)};font-size:${U(6.4)};white-space:nowrap}.lie .pp.tp>.hd b small{display:inline;font-size:${U(4.5)}}
+/* the stick */
+.pp .jy{position:relative;border:${U(1)} dashed rgba(255,244,228,.55);border-radius:${U(8)};background:rgba(43,18,6,.22);touch-action:none;overflow:hidden;min-width:0;min-height:0}.pp .jy .jb,.pp .jy .jk{position:absolute;left:50%;top:56%;border-radius:50%;pointer-events:none}.pp .jy .jb{width:${U(48)};height:${U(48)};margin:${U(-24)} 0 0 ${U(-24)};background:rgba(255,244,228,.2);border:${U(1.2)} solid rgba(255,244,228,.7)}.pp .jy .jk{width:${U(25)};height:${U(25)};margin:${U(-12.5)} 0 0 ${U(-12.5)};background:var(--card);border:${U(1.3)} solid var(--line);box-shadow:0 ${U(1.8)} 0 var(--drop)}.pp .jy.on .jb{background:rgba(255,244,228,.3);border-color:#fff4e4}.pp .jy .jt{position:absolute;inset:0;color:rgba(255,244,228,.8);font:800 ${U(5)}/1.3 var(--text);text-align:center;padding-top:${U(3.6)};direction:rtl;pointer-events:none}.pp .jy.was .jt{display:none}
 .pp input.tx{flex:none;width:100%;border:${U(1.2)} solid var(--line);border-radius:${U(6)};background:var(--field);color:var(--on);font:800 ${U(6.6)}/1.2 var(--text);text-align:center;padding:${U(3.8)} ${U(3)};outline:0;-webkit-user-select:text;user-select:text}
 </style>`;
 
 export function pad(P, css = "") {
-  const esc = P.esc, now = () => performance.now() / 1000; let root = null, end = 0, last = -1, st = null, mode = "", first = true;
+  const esc = P.esc, now = () => performance.now() / 1000; let root = null, end = 0, last = -1, st = null, mode = "", joy = null, lay = P.lie;
   if (!document.getElementById("pkpad")) document.head.insertAdjacentHTML("beforeend", BASE); const old = document.getElementById("pkown"); if (old) old.remove(); if (css) document.head.insertAdjacentHTML("beforeend", '<style id="pkown">' + css + "</style>");
   const A = { P, U, esc, INK, get root() { return root; }, get mode() { return mode; }, get st() { return st; } };
   A.$ = s => root && root.querySelector(s); A.all = s => root ? [...root.querySelectorAll(s)] : [];
   // a new screen. cls: nt = night, pl = plain
-  A.wrap = (h, cls = "", name = "") => { root = P.html('<div class="pp ' + cls + '">' + h + "</div>").firstElementChild; mode = name; end = 0; last = -1; return root; };
+  A.wrap = (h, cls = "", name = "") => { if (joy) { joy.free(); joy = null; } root = P.html('<div class="pp ' + cls + '">' + h + "</div>").firstElementChild; mode = name; end = 0; last = -1; return root; };
   A.head = (t, sub = "") => '<div class="hd"><b class="' + (t.length > 19 ? "lg" : "") + '">' + esc(t) + (sub ? "<small>" + esc(sub) + "</small>" : "") + '</b><div class="tk"></div></div>';
   A.clock = s => { end = s ? now() + s : 0; last = -1; }; A.left = () => end ? Math.max(0, end - now()) : 0;
   A.press = (e, down, up) => { const el = typeof e === "string" ? A.$(e) : e; if (el) P.press(el, down, up || (() => {})); return el; };
+  // A stick for the thumb: it starts where the thumb lands and comes along when the thumb goes further than its edge, so turning round is always quick; near the middle it is still, then it grows softly to full speed.
+  // It sends { x, y } by itself (right and down are positive, 1 = full speed). A.stick(".sk", { say }) → { x, y, held, set(x, y), free() }
+  A.stick = (sel, o = {}) => {
+    const e = A.$(sel), R = o.r || 15, J = { x: 0, y: 0, get held() { return id !== null; } }; let id = null, cx = 0, cy = 0, px = 0, py = 0; e.classList.add("jy"); e.innerHTML = '<div class="jt">' + esc(o.say || "حرّكوا من هنا") + '</div><div class="jb"></div><div class="jk"></div>'; const [, b, k] = e.children;
+    const put = () => { const off = id === null, u = P.u * R; e.classList.toggle("on", !off); for (const q of [b, k]) { q.style.left = off ? "" : cx + "px"; q.style.top = off ? "" : cy + "px"; } k.style.transform = off ? "" : "translate(" + px * u + "px," + py * u + "px)"; };
+    const to = (x, y) => { px = x; py = y; const l = Math.hypot(x, y), m = l < .12 ? 0 : Math.min(1, (l - .12) / .7); J.x = m ? x / l * m : 0; J.y = m ? y / l * m : 0; put(); };
+    J.send = hz => P.aim({ x: +J.x.toFixed(2), y: +J.y.toFixed(2) }, hz || 40); J.free = () => { if (id === null) return; id = null; to(0, 0); J.send(999); }; J.set = (x, y) => { const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } if (id === null) { id = "t"; cx = e.clientWidth * .5; cy = e.clientHeight * .56; } px = x; py = y; J.x = x; J.y = y; put(); };
+    e.addEventListener("pointerdown", v => { v.preventDefault(); if (id !== null) return; const q = P.pt(v, e); id = v.pointerId; cx = q.x; cy = q.y; e.classList.add("was"); try { e.setPointerCapture(id); } catch (_) { void _; } to(0, 0); });
+    e.addEventListener("pointermove", v => { if (v.pointerId !== id) return; const q = P.pt(v, e), u = P.u * R; let x = (q.x - cx) / u, y = (q.y - cy) / u; const l = Math.hypot(x, y); if (l > 1) { cx += x / l * (l - 1) * u; cy += y / l * (l - 1) * u; x /= l; y /= l; } to(x, y); J.send(); });
+    for (const t of ["pointerup", "pointercancel", "lostpointercapture"]) e.addEventListener(t, v => { if (v.pointerId === id) J.free(); }); put(); return joy = J;
+  };
+  const turned = () => { if (P.lie === lay) return; lay = P.lie; if (joy) joy.free(); };      // the phone was turned: the thumb takes the stick anew
   A.buzz = p => P.vib(p); const emos = () => '<div class="em">' + ["clap", "ha", "wow", "fire", "love", "boo"].map(e => '<button data-e="' + e + '">' + Faces.react(e) + "</button>").join("") + "</div>"; A.emos = emos;
   const wire = () => A.all("[data-e]").forEach(b => { b.onclick = () => { P.send({ t: "emo", e: b.dataset.e }); P.vib(12); sfx.pop(1.3); }; }); A.wire = wire;
   A.fitCols = (L, cols) => { const n = L.length, long = Math.max(...L.map(s => s.length)); return cols || (n <= 5 ? 1 : n <= 8 ? 2 : long > 11 ? 2 : 3); };
@@ -44,14 +60,14 @@ export function pad(P, css = "") {
     // everybody else closes the eyes
     eyes(m) { A.wrap('<div class="md"><div class="fc" style="width:' + U(52) + ";height:" + U(40) + '"><svg viewBox="0 0 100 78" style="width:100%;height:100%"><path d="M58 6a33 33 0 1 0 25 48A28 28 0 0 1 58 6z" fill="#ffd977"/><g fill="#fff4e4"><path d="M80 10l2.6 6.4L89 19l-6.4 2.6L80 28l-2.6-6.4L71 19l6.4-2.6z"/><circle cx="92" cy="38" r="2.6"/><circle cx="70" cy="34" r="2"/></g></svg></div><h2>' + esc(m.ti || "غمّضوا!") + "</h2><p>" + esc(m.tx || "") + '</p><div class="big1"></div></div>', "nt", "eyes"); A.clock(m.s ? m.s - (m.ago || 0) : 0); if (!m.again) { P.vib([90, 60, 90]); sfx.down(1); } },
   };
-  // screens: o.v[name](m) or the common ones above. More: msg(m) for everything else, tick(dt), open(), close(), center(), touch(), me(row, ros), motion
+  // screens: o.v[name](m) or the common ones above. More: msg(m) for everything else, tick(dt), open(), close(), center(), touch(), me(row, ros), motion, wide (a game for two thumbs: true = it opens sideways, "may" = it opens upright and lies when the phone does; css under .lie, P.lie)
   A.show = m => { st = m; if (!m) return; const f = o.v && o.v[m.k] || V[m.k]; if (f) f(m); else console.warn("no screen", m.k); }; A.V = V; let o = {};
   A.page = q => { o = q; return {
-    open() { P.bare(true); root = null; if (st) A.show(st); else V.note({ ti: "يلا!", tx: "شوفوا الشاشة الكبيرة" }); if (o.open) o.open(); }, close() { if (o.close) o.close(); root = null; st = null; end = 0; mode = ""; }, me(r, ros) { if (o.me) o.me(r, ros); }, center() { if (o.center) o.center(); }, touch() { if (o.touch) o.touch(); }, motion: !!o.motion,
+    open() { P.bare(true); root = null; lay = P.lie; P.fits.add(turned); if (st) A.show(st); else V.note({ ti: "يلا!", tx: "شوفوا الشاشة الكبيرة" }); if (o.open) o.open(); }, close() { P.fits.delete(turned); if (joy) { joy.free(); joy = null; } if (o.close) o.close(); root = null; st = null; end = 0; mode = ""; }, me(r, ros) { if (o.me) o.me(r, ros); }, center() { if (o.center) o.center(); }, touch() { if (o.touch) o.touch(); }, motion: !!o.motion, wide: o.wide || false,
     early(m) { if (m.t === "q") st = m; else if (o.early) o.early(m); }, msg(m) { if (m.t === "q") A.show(m); else if (o.msg) o.msg(m); },
-    tick(dt) { dt = Math.max(0, dt || 0); if (end) { const s = Math.max(0, end - now()), n = Math.ceil(s); if (n !== last) { last = n; const e = A.$(".tk") || mode === "eyes" && A.$(".big1"); if (e) { e.textContent = n; e.classList.toggle("hr", n <= 5); } if (n <= 5 && n > 0 && mode !== "eyes") P.vib(12); } } if (o.tick) o.tick(dt); },
+    tick(dt) { dt = Math.max(0, dt || 0); if (end) { const s = Math.max(0, end - now()), n = Math.ceil(s); if (n !== last) { last = n; const e = A.$(".tk") || mode === "eyes" && A.$(".big1"); if (e) { e.textContent = n; e.classList.toggle("hr", n <= 5); } if (n <= 5 && n > 0 && mode !== "eyes") P.vib(12); } } if (o.tick) o.tick(dt); if (joy) joy.send(); },
   }; };
-  void first; return A;
+  return A;
 }
 // round rectangle for older browsers too
 export const rr = (g, x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };

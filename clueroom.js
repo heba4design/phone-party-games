@@ -1,9 +1,9 @@
 // The office of the detectives at night: the board with its cards, the shelves on both sides where the detectives stand, the door where somebody knocks, the white ball on the board.
 //   const O = makeOffice(X, put) → O.night(secs) (its light), O.show(on), O.lamp(on, secs), O.nook(i, n) (where a detective stands), O.bulbs(f), O.stuff(f), O.card(…) pinUp fall stamp (the board), O.option(…) (an answer),
 //   O.token(p) (the face of a player), O.hall O.door(k) O.beam(k) (the door), O.actor(id, q) (somebody of the quarter), O.poster(id, q), O.icon(i) (a picture for the card of an episode), O.koko, O.ball
-import { WHO } from "./cluecases.js?v=1798818600";
-import { bird, KOKO, eyes, shadow } from "./clueplaces.js?v=1798818600";
-import { hasPic, pic, split } from "./clueopts.js?v=1798818600";
+import { WHO } from "./cluecases.js?v=1798834051";
+import { bird, KOKO, eyes, shadow } from "./clueplaces.js?v=1798834051";
+import { hasPic, pic, split } from "./clueopts.js?v=1798834051";
 const INK = "#2b1206", TAU = Math.PI * 2, PI = Math.PI;
 export const BY = 3.28, BZ = -2.84, DOOR = 26, VIEW = [[0, 3.45, 9.15], [0, 3.28, -2.8], 40];
 const NIGHT = { top: 0x141a3c, mid: 0x242c5c, low: 0x3a3f78, sunC: 0xfff4d0, size: 0, dir: [.3, .7, .5], lightDir: [-.22, .75, 1], light: 0xffe6c0, power: 2.25, amb: 0xc4c8ff, ground: 0x6a5468, ambP: 1.4, fog: [0x242c5c, 40, 110], stars: 0 }, OFF = { light: 0x7a86ff, power: .4, amb: 0x5560cc, ground: 0x241a50, ambP: .42 };

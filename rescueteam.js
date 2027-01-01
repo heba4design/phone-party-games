@@ -1,9 +1,9 @@
 // رسمتكم تنقذهم: the stops where all draw one thing together. The drawing falls, rests on the ground, bends, breaks when it is too weak; the four of them walk over it, hide under it, slide or sail on it.
 // together(T).round(my, r, N, id) → how many stars. When it goes wrong the drawing stays, the weak place is marked, and there is paint for a repair
-import { TAU } from "./pickkit.js?v=1798818600";
-import { AREA, TROUBLES, COST, top, cut, length, weld, inGround, stand, blocked, rests, weakest, stops, roof, wetness, hole, far, bowl } from "./rescuecore.js?v=1798818600";
-import { arena, DT, at as place } from "./rescuesim.js?v=1798818600";
-import { build, waves, hull, rows } from "./rescueplaces.js?v=1798818600";
+import { TAU } from "./pickkit.js?v=1798834051";
+import { AREA, TROUBLES, COST, top, cut, length, weld, inGround, stand, blocked, rests, weakest, stops, roof, wetness, hole, far, bowl } from "./rescuecore.js?v=1798834051";
+import { arena, DT, at as place } from "./rescuesim.js?v=1798834051";
+import { build, waves, hull, rows } from "./rescueplaces.js?v=1798834051";
 const GR = 14, LOW = -1.5, GAP = .72, SIZE = .78, MAX = 440, UP = .74, num = (v, a, b) => { v = +v || 0; return v < a ? a : v > b ? b : v; };
 // what the phones do while it happens
 const GO = {

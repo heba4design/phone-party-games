@@ -14,14 +14,14 @@
 <!-- The TV: one page that stays, with the home page and the games in a frame. So the full screen stays too, and a page may make sound as soon as somebody has pressed anything on this screen.
      The address says where we are (#fish): loading again comes back to the same game. -->
 <script>window.TVFRAME = { came() {}, arm() {}, go(u) { location.href = u; } };</script>
-<script src="full.js?v=1798818600"></script>
+<script src="full.js?v=1798834051"></script>
 </head>
 <body>
 <div id="wait">ألعاب الجوال</div>
 <script>
 "use strict";
 (() => {
-  const HOME = "home.html?v=1798818600", adr = (p, q) => HOME.replace("home", p) + (q ? (HOME.includes("?") ? "&" : "?") + q : ""), T = window.TVFRAME;
+  const HOME = "home.html?v=1798834051", adr = (p, q) => HOME.replace("home", p) + (q ? (HOME.includes("?") ? "&" : "?") + q : ""), T = window.TVFRAME;
   let phone = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600; try { phone = phone && !sessionStorage.getItem("asScreen"); } catch (_) { void _; }
   if (phone || top !== self) { location.replace(HOME); return; }      // a phone is asked first what it wants to be (net.js); no frame in a frame
   const base = (HOME.includes(".html") ? "./" : location.pathname) + (location.search.match(/[?&]room=\w+/) || [""])[0].replace("&", "?");      // the site's own short address

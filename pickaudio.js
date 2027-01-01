@@ -1,6 +1,6 @@
 // Sound for the picked games: the microphone of a phone (how loud, recording), sending a recording and playing it on the TV.
 // Used on phones and on the TV; the parts without a browser (pack, trim …) run in node too.
-import { allow } from "./allow.js?v=1798818600";
+import { allow } from "./allow.js?v=1798834051";
 export const RATE = 11025, FINE = 22050;      // RATE: for comparing. FINE: for listening, that is how voices travel from the phone to the TV
 const clamp01 = v => Math.min(1, Math.max(0, v));
 

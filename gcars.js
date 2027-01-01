@@ -1,8 +1,8 @@
 // «نيترو»: a car race for one or two phones, with computer drivers. The phone is the steering wheel (pkcars.js), the players' own characters sit in the cars.
 // The world, the cars and what lies on the road are in cars3d.js (metres, y up; forward is (sin h, cos h) in x/z); the rules, the drivers, the cameras and the display are here.
-import { game, TAU } from "./pickkit.js?v=1798818600";
-import { createRace, HALF, WALL } from "./cars3d.js?v=1798818600";
-import { CarArt } from "./carart.js?v=1798818600";
+import { game, TAU } from "./pickkit.js?v=1798834051";
+import { createRace, HALF, WALL } from "./cars3d.js?v=1798834051";
+import { CarArt } from "./carart.js?v=1798834051";
 
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), soft = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
 // top: full speed in m/s. skill: how close the rivals get to it. The next three help the hands: hold = how much of a bend the car takes by itself, back = how fast it lines up with the road when nobody steers, soft = how early it turns away from the fence

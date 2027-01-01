@@ -1,8 +1,8 @@
 // «نيون 360»: up to four people run through the neon world with their own characters, everybody in a picture of their own, side by side. To the finish line, as long as the hearts last, or against the clock.
 // neon3d.js draws the road, the worlds and the things on it; the rules, the runners, the pictures and the small words over them are here.
-import { game, TAU, FONT, INK, rr0 } from "./pickkit.js?v=1798818600";
-import { createNeon, ZONE_LEN, SEG_NAME, LW } from "./neon3d.js?v=1798818600";
-import { faceImg } from "./faceimg.js?v=1798818600";
+import { game, TAU, FONT, INK, rr0 } from "./pickkit.js?v=1798834051";
+import { createNeon, ZONE_LEN, SEG_NAME, LW } from "./neon3d.js?v=1798834051";
+import { faceImg } from "./faceimg.js?v=1798834051";
 
 const GOALS = { race: "سباق للنهاية", survive: "النجاة", time: "على الوقت" };
 // metres per second: a calm start that grows and then stays; gap: seconds between one obstacle and the next, at the start and later on

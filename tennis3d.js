@@ -1,6 +1,6 @@
 // The picture of the tennis game: six places, the ball, the rackets and everything that flashes. gtennis.js decides what is shown and from where.
 // Game coordinates: x sideways, y from the near baseline to the far one, z up. In three.js that is (x, z, -y).
-import { onStage } from "./toon3d.js?v=1798818600";
+import { onStage } from "./toon3d.js?v=1798834051";
 const CW = 8.23, CL = 23.77, NET = CL / 2, SVC = 6.4, RX = 8.5, YN = -4.5, YF = CL + 4.5;
 export const VENUES = ["ملعب الحارة", "شاطئ الغروب", "النادي الأخضر", "ليالي الصحراء", "استاد المدينة", "النهائي الكبير"];
 

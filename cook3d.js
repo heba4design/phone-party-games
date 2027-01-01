@@ -1,8 +1,8 @@
 // What «اخطف الزبون» looks like: two restaurants across a street, what lies in the crates, on the fire and on the plates, and everybody who walks between them. The rules are in cookrules.js, this file only reads them.
 // A place of the rules (x to the right, y towards the people in front of the TV) is [x - 10, height, y - 4.5] here.
-import { CRATES, DISH, dishOf, done, drawFood } from "./cookfood.js?v=1798818600";
-import { DOOR, FURN, SEATS, SEATX, TEAMS, flip } from "./cookrules.js?v=1798818600";
-import { FONT, INK, TAU, fit, rr0 } from "./pickkit.js?v=1798818600";
+import { CRATES, DISH, dishOf, done, drawFood } from "./cookfood.js?v=1798834051";
+import { DOOR, FURN, SEATS, SEATX, TEAMS, flip } from "./cookrules.js?v=1798834051";
+import { FONT, INK, TAU, fit, rr0 } from "./pickkit.js?v=1798834051";
 const CS = 1.5, FL = .05, H = Math.PI / 2;      // CS: how large the cooks are, FL: how high the floor is
 const DAY = { top: 0x3f9fe8, mid: 0x9ad6fa, low: 0xfff0cc, sunC: 0xfff6d8, size: .045, dir: [-.55, .5, -.7], lightDir: [-.5, 1, .55], light: 0xfff3dc, power: 2.3, amb: 0xeef4ff, ground: 0xd2aa80, ambP: 1.45, fog: [0xfbe6c6, 48, 140], stars: 0 };
 export const LOOKS = [

@@ -1,7 +1,7 @@
 // ليلة البطولة: an open-air stage in the evening. Posters of the games hang on a line, everybody stands on a column that grows with the points.
 // The games themselves are the site's own pages: this one opens them one after another (nightkit.js counts there) and is opened again after each of them.
-import { load, save, LIST, game, deck, plan, other, table, keep, total, hues } from "./nightkit.js?v=1798818600";
-import { toys, faceImg } from "./toys.js?v=1798818600";
+import { load, save, LIST, game, deck, plan, other, table, keep, total, hues } from "./nightkit.js?v=1798834051";
+import { toys, faceImg } from "./toys.js?v=1798834051";
 
 export default async function () {
   // the letters first: sign, posters and numbers are drawn with them

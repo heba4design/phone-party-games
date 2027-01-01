@@ -1,7 +1,7 @@
 // القنبلة: a ball full of paint with a burning wick goes round. Say a word of the category, throw it on. The room is as white as a colouring book, and every burst paints more of it.
-import { quizKit } from "./quizkit.js?v=1798818600";
-import { toys } from "./toys.js?v=1798818600";
-import { CATS } from "./bombcats.js?v=1798818600";
+import { quizKit } from "./quizkit.js?v=1798834051";
+import { toys } from "./toys.js?v=1798834051";
+import { CATS } from "./bombcats.js?v=1798834051";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, WALL = -4.6, PAL = [0xff4f8b, 0xffd23d, 0x35c8ff, 0x57d16b, 0xff8a3d, 0xb07bff];

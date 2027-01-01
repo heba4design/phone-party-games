@@ -1,7 +1,7 @@
 // The phone: a paper, a pencil and ink that runs out. "draw": the same picture as on the TV, all draw on it together. "own": everybody has a paper of their own, with their character on it, and sees what the drawing will become.
 // "go": it happens, the phone helps (hop, steer, pour the water out, draw a new wheel).
-import { pad, rr, INK, TAU } from "./pickpad.js?v=1798818600";
-import { AREA, COST, THICK, PEN, OWN, cut, closed, inside, bowl, rig } from "./rescuecore.js?v=1798818600";
+import { pad, rr, INK, TAU } from "./pickpad.js?v=1798834051";
+import { AREA, COST, THICK, PEN, OWN, cut, closed, inside, bowl, rig } from "./rescuecore.js?v=1798834051";
 // sky above, sky below, grass, earth
 const TH = { meadow: ["#6cc4f8", "#e8f8ff", "#6cc848", "#9a6a3e"], garden: ["#6cc4f8", "#e8f8ff", "#6cc848", "#9a6a3e"], orchard: ["#6cc4f8", "#e8f8ff", "#6cc848", "#9a6a3e"], rainy: ["#7a92a8", "#c8d4da", "#56a058", "#74563c"], desert: ["#7ac8f4", "#ffeccc", "#f0c070", "#c88a50"], desert2: ["#ffb070", "#ffeccc", "#f0b468", "#b8764a"], canyon: ["#7ac0ec", "#ffe4c4", "#f0804a", "#b05a38"], snow: ["#7ab8ec", "#f0f8ff", "#ffffff", "#8aa8d8"], beach: ["#5abcf8", "#fff4d4", "#ffe09a", "#d8a464"], mountain: ["#7ab4e8", "#f4f0e4", "#7cc070", "#7a82a0"], sea: ["#5abcf8", "#d8f4ff", "#6cc848", "#d8a464"], lava: ["#b8504a", "#ffc890", "#8a7080", "#54404c"], castle: ["#6cc4f8", "#e8f8ff", "#6cc848", "#8a7a74"], island: ["#4ab0f4", "#fff2cc", "#ffe09a", "#d8a464"] };
 export default P => {

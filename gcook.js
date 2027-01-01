@@ -1,9 +1,9 @@
 // اخطف الزبون: two restaurants facing each other. Call the people of the street in, take what they ordered out of the crates, grill it, serve it. And whatever sits or walks next door can be had too, by pulling or by the smell alone.
 // The rules and the computer's cooks are in cookrules.js, what one sees of them in cook3d.js, the food in cookfood.js. Here: lobby, sounds, score cards, phones, results.
-import { game } from "./pickkit.js?v=1798818600";
-import { DISH } from "./cookfood.js?v=1798818600";
-import { EVENTS, FURN, LEVELS, TEAMS, createRules } from "./cookrules.js?v=1798818600";
-import { LOOKS, cookPlace } from "./cook3d.js?v=1798818600";
+import { game } from "./pickkit.js?v=1798834051";
+import { DISH } from "./cookfood.js?v=1798834051";
+import { EVENTS, FURN, LEVELS, TEAMS, createRules } from "./cookrules.js?v=1798834051";
+import { LOOKS, cookPlace } from "./cook3d.js?v=1798834051";
 const BADGE = ['<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#ffe6d8" stroke="#2b1206" stroke-width="3"/><path d="M33 15c4 11-4 24-22 23 8-4 9-9 10-15 1-7 7-12 12-8z" fill="#ff4a2a" stroke="#2b1206" stroke-width="2.6" stroke-linejoin="round"/><path d="M26 15c2-4 9-4 10 1M32 13c-1-4 1-6 4-6" fill="none" stroke="#2f8a34" stroke-width="4" stroke-linecap="round"/><path d="M29 20c0 6-3 11-8 13" fill="none" stroke="#ffc2b0" stroke-width="2.4" stroke-linecap="round"/></svg>', '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#e0f3ff" stroke="#2b1206" stroke-width="3"/><g stroke-linecap="round" fill="none"><g stroke="#2b1206" stroke-width="7"><path d="M24 9v30M11 16.500l26 15M11 31.500l26-15"/></g><g stroke="#2b9bff" stroke-width="3.600"><path d="M24 9v30M11 16.500l26 15M11 31.500l26-15M20 12l4 4 4-4M20 36l4-4 4 4M12 21l5-1-1-5M36 21l-5-1 1-5M12 27l5 1-1 5M36 27l-5 1 1 5"/></g></g></svg>'];
 const small = k => { k.nm.scale.multiplyScalar(1 / 1.3); k.nm.renderOrder = 9; k.nm = null; }, FOOD = Object.keys(DISH), LX = -7.45, guests = n => arNum(n, "زبون واحد", "زبونين", "زباين", "زبون");
 

@@ -1,6 +1,6 @@
 // The phone is a bow. The mark on the TV goes where the phone points; a finger that stays on the bow pulls the string, letting go shoots.
-import { pad, INK } from "./pickpad.js?v=1798818600";
-import { Motion, remote } from "./remote.js?v=1798818600";
+import { pad, INK } from "./pickpad.js?v=1798834051";
+import { Motion, remote } from "./remote.js?v=1798834051";
 
 const U = n => "calc(var(--p)*" + n + ")", CSS = `
 .pp .bw{position:relative;flex:1;min-height:0;width:100%;box-sizing:border-box;border:${U(1.1)} solid var(--line);border-radius:${U(7)};box-shadow:0 ${U(1.8)} 0 var(--drop);overflow:hidden;touch-action:none;background:radial-gradient(circle at 50% 38%,#8a4a20,#43200e 72%)}.pp .bw.hot{background:radial-gradient(circle at 50% 38%,#d8521a,#5a1c08 72%)}

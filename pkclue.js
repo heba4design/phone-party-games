@@ -1,10 +1,10 @@
 // The phone of a detective: the own papers (dust to wipe, darkness with a torch, a mirror, a red lamp, a wheel of letters, voice messages), the answers of the question that is on the board, the suspects with what they said,
 // and what happens in between: the phone rings, somebody is at the door, all hold on together, the hunt, the drums.
-import { pad, TAU } from "./pickpad.js?v=1798818600";
-import { WHO, CASES } from "./cluecases.js?v=1798818600";
-import { draw, paper, timeline, COVER, PW, PH } from "./cluepapers.js?v=1798818600";
-import { hasPic, pic, split } from "./clueopts.js?v=1798818600";
-import { put, emoji } from "./cluedraw.js?v=1798818600";
+import { pad, TAU } from "./pickpad.js?v=1798834051";
+import { WHO, CASES } from "./cluecases.js?v=1798834051";
+import { draw, paper, timeline, COVER, PW, PH } from "./cluepapers.js?v=1798834051";
+import { hasPic, pic, split } from "./clueopts.js?v=1798834051";
+import { put, emoji } from "./cluedraw.js?v=1798834051";
 const KIND = { photo: "🖼️", note: "📝", voice: "🎧", map: "🗺️", plan: "📐", table: "📋", bill: "🧾", chat: "💬", print: "👣", seq: "🔢", scale: "⚖️", graph: "📈", code: "🔄", verse: "📜" };
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `#lead .o .is button[data-o="no"]{flex:1 0 17%}.cl{gap:${U(2.4)};padding-left:${U(3)};padding-right:${U(3)}}.cl .hd.nw{animation:clnw .7s}@keyframes clnw{0%{transform:scale(.9)}35%{transform:scale(1.05);background:#ffe48a;color:#2b1206}}.cl .vw{flex:1 1 0;min-height:0;width:100%;position:relative}.cl .bx{position:absolute;inset:0;display:flex;flex-direction:column;gap:${U(2)}}.cl .pp1{flex:1 1 0;min-height:0;position:relative;touch-action:none}

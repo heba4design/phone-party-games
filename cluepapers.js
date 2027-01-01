@@ -1,8 +1,8 @@
 // The papers of the cases, drawn on a canvas of 720 × 880: the same on the phones and on the TV. draw(g, doc, q). q: t seconds of the voice message · end everything as it is when solved (the TV)
 // · rot how far it is turned round (1 = upside down, 0 = right) · mir -1 mirrored … 1 right · red 0 … 1 the red lamp · step the wheel of letters
-import { TAU, INK, LA, TJ, put, rr, lin, ink, box, disc, poly, star, curve, emoji, noise, cup } from "./cluedraw.js?v=1798818600";
-import { PIC as MORE, PLAN, shade, pearl } from "./cluepics.js?v=1798818600";
-import { WHO } from "./cluecases.js?v=1798818600";
+import { TAU, INK, LA, TJ, put, rr, lin, ink, box, disc, poly, star, curve, emoji, noise, cup } from "./cluedraw.js?v=1798834051";
+import { PIC as MORE, PLAN, shade, pearl } from "./cluepics.js?v=1798834051";
+import { WHO } from "./cluecases.js?v=1798834051";
 export const PW = 720, PH = 880;
 
 const PIC = { ...MORE,

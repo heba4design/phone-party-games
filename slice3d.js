@@ -1,8 +1,8 @@
 // The cutting game in 3D: three places, the hanging board with a slab of food on it, the creatures that run about on the food, the hungry monster below.
 // gslice.js holds the rules, the players and the camera; shapes, cutting and the look of the food come from slicecore.js.
 // x sideways, y away from the camera, z up, in metres. One unit of a shape is S metres; shapes count y downwards.
-import { onStage } from "./toon3d.js?v=1798818600";
-import { TEX, PIVOT, FALL, edgeDist, paintFood, onBoard } from "./slicecore.js?v=1798818600";
+import { onStage } from "./toon3d.js?v=1798834051";
+import { TEX, PIVOT, FALL, edgeDist, paintFood, onBoard } from "./slicecore.js?v=1798834051";
 export const PLACES = [["kitchen", "مطبخ الوحش"], ["market", "سوق الليل"], ["candy", "جزيرة الحلويات"]];
 export const S = 2.4, Z0 = 4.2, HALF = 0.2;                // how high the middle of the food hangs, and half of its thickness
 

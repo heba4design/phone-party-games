@@ -1,14 +1,14 @@
 // قضية الليلة: a series in thirty episodes. Every phone holds other papers, the answers are only found by telling each other what is on them.
 // An episode: the mystery happens and nobody sees who it was → the office: two questions on the board, and things happen in between (events.js: cluevents.js) → the suspects stand in the place itself: who was it?
 // → the light goes from one to the other → what really happened → what comes in the next episode. When all faces stick on the same answer it is checked after three heartbeats; a wrong one costs a star and brings a hint.
-import { game, fit, TAU, INK } from "./pickkit.js?v=1798818600";
-import { WHO, CASES, PARTS } from "./cluecases.js?v=1798818600";
-import { paper } from "./cluepapers.js?v=1798818600";
-import { makePlaces, PX, lens } from "./clueplaces.js?v=1798818600";
-import { makeOffice, BY, BZ, DOOR, VIEW, PIN } from "./clueroom.js?v=1798818600";
-import { order } from "./clueopts.js?v=1798818600";
-import { bird } from "./cluepics.js?v=1798818600";
-import { events } from "./cluevents.js?v=1798818600";
+import { game, fit, TAU, INK } from "./pickkit.js?v=1798834051";
+import { WHO, CASES, PARTS } from "./cluecases.js?v=1798834051";
+import { paper } from "./cluepapers.js?v=1798834051";
+import { makePlaces, PX, lens } from "./clueplaces.js?v=1798834051";
+import { makeOffice, BY, BZ, DOOR, VIEW, PIN } from "./clueroom.js?v=1798834051";
+import { order } from "./clueopts.js?v=1798834051";
+import { bird } from "./cluepics.js?v=1798834051";
+import { events } from "./cluevents.js?v=1798834051";
 
 // ---------------------------------------------------------------- what this TV has seen: { v: 2, i: the next episode, s: { episode: stars } }. The form without v is from the time of eight episodes
 const SAVE = "pk.clue", ALL = CASES.length, load = () => { let o = {}; try { o = JSON.parse(localStorage.getItem(SAVE)) || {}; } catch (_) { o = {}; } const v2 = o.v === 2, s = {}; for (const k in o.s || {}) if (+k >= 0 && +k < (v2 ? ALL : 7)) s[+k] = Math.max(0, Math.min(3, +o.s[k] || 0)); return { v: 2, i: Math.max(0, Math.min(v2 ? ALL - 1 : 7, o.i | 0)), s }; }, save = o => { try { localStorage.setItem(SAVE, JSON.stringify(o)); } catch (_) { void _; } };

@@ -27,7 +27,7 @@ export default P => {
     g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = INK; g.fillStyle = "#fff4e4"; g.lineWidth = 1.5; g.lineCap = g.lineJoin = "round"; if (j[0] === "h" && j !== "head" && j !== "horn" || j[0] === "w" && j !== "waist") { if (j[1] === "L") g.scale(-1, 1); if (j[0] === "w") g.rotate(Math.sin(t * 3) * .3); g.beginPath(); g.roundRect(-4, -1, 8, 7, 3); g.fill(); g.stroke(); for (let i = 0; i < 4; i++) { g.beginPath(); g.roundRect(-4 + i * 2.05, -6.5 + (i === 0 || i === 3 ? 1.2 : 0), 1.9, 7, .9); g.fill(); g.stroke(); } g.beginPath(); g.roundRect(-7, .2, 4, 2.4, 1.1); g.fill(); g.stroke(); }
     else if (j[0] === "f" || j === "legs") { g.beginPath(); g.moveTo(-3.5, -6); g.lineTo(1.5, -6); g.lineTo(1.5, .5); g.quadraticCurveTo(7, .8, 7, 5); g.lineTo(-3.5, 5); g.closePath(); g.fill(); g.stroke(); } else if (j === "waist") { g.beginPath(); g.arc(0, 0, 4.6, 0, TAU); g.fill(); g.stroke(); for (const s of [1, -1]) { g.beginPath(); g.moveTo(s * 7, -2); g.lineTo(s * 9, 0); g.lineTo(s * 7, 2); g.stroke(); } } else { g.beginPath(); g.roundRect(-5, -3, 10, 8, 2.5); g.fill(); g.stroke(); g.beginPath(); g.arc(0, -3, 5.4, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); } g.restore();
   }
-  const send = () => { if (!job) return; const o = { r: +r.toFixed(2) }; pads.forEach((p, i) => { o[i ? "b" : "a"] = [+p.x.toFixed(3), +p.y.toFixed(3)]; }); P.aim(o, 25); };
+  const send = () => { if (!job) return; const o = { r: +r.toFixed(2) }; pads.forEach((p, i) => { o[i ? "b" : "a"] = [+p.x.toFixed(3), +p.y.toFixed(3)]; }); P.aim(o, 33); };
   const end = e => { const p = pt.get(e.pointerId); if (!p) return; pt.delete(e.pointerId); p.on = 0; };
   return {
     motion: true,

@@ -2,7 +2,7 @@
 //   const A = arena(R, "boat", [pieces, pieces, …], { seed }); while (!A.over) A.step(); A.men[i] → { x, y, a, st, ok, … }
 // pieces: { ax, ay, bx, by, t } in metres of the paper; 0, 0 is where the character holds the drawing (wheel: the middle of the axle).
 // A.key(i, "l" | "r" | "b", on) is a finger on the phone of i, A.draw(i, pieces) a new drawing in the middle of it. A.ev = what just happened, for the sounds and the pictures: { k, i, x, y, v }
-import { far, closed, bowl } from "./rescuecore.js?v=1798818600";
+import { far, closed, bowl } from "./rescuecore.js?v=1798834051";
 export const DT = 1 / 60, LANE = 1.8;
 const TAU = Math.PI * 2, cl = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t, ang = q => 2 * Math.atan2(q.z, q.w), wrap = a => Math.atan2(Math.sin(a), Math.cos(a)), rot = a => ({ x: 0, y: 0, z: Math.sin(a / 2), w: Math.cos(a / 2) });
 const dice = seed => { let s = seed >>> 0 || 1; return (a = 0, b = 1) => { s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 >>> 0; let t = s; t = Math.imul(t ^ t >>> 13, 3266489917); return a + ((t ^ t >>> 16) >>> 0) / 4294967296 * (b - a); }; };

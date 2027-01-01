@@ -1,8 +1,8 @@
 // The phone in «وين هالمكان؟»: a toy map of the world under the player's own character. It hangs from a parachute while the map moves below it, and lands where the finger lets go.
 // A touch on the map flies there, two fingers make it larger, the small world in the corner jumps to the other side. Afterwards the phone shows how far it was from the place.
-import { quizPad } from "./pkquiz.js?v=1798818600";
-import { loadLand, mapSteps, onMap, merc, unmerc, km, kmText, landAt, trace, INK } from "./mapkit.js?v=1798818600";
-import { CITIES } from "./worldnames.js?v=1798818600";
+import { quizPad } from "./pkquiz.js?v=1798834051";
+import { loadLand, mapSteps, onMap, merc, unmerc, km, kmText, landAt, trace, INK } from "./mapkit.js?v=1798834051";
+import { CITIES } from "./worldnames.js?v=1798834051";
 export default P => {
   let M = null, seen = 0; const now = () => performance.now(), N = quizPad(P, { tick: dt => { if (M) M.tick(Math.min(.05, dt)); }, msg: m => { if (m.t === "n" && m.k === "tip") { if (M && M.tip) M.tip(m.tx); return true; } return false; } }), { V, U, q, qa, press, wrap, head, esc } = N, land = loadLand(); let L = null;
   land.then(l => { L = l; }).catch(() => {});

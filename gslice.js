@@ -1,9 +1,9 @@
 // «قصّ ولا تلمسه»: a piece of food on a board, something alive that runs about on it, and a hungry monster underneath. Only what is cut off falls into the big mouth.
 // One or two people: each with an own monster, or both at the same shape. The phone points at the screen like a remote control: press for the beginning of a cut, let go for its end.
 // Shapes and cutting are in slicecore.js, the 3D world in slice3d.js (x sideways, y away from the camera, z up); the rules, the cutters (the players' own characters), the camera and what is drawn over the picture are here.
-import { game, TAU, INK, FONT, BOLD, rr0 } from "./pickkit.js?v=1798818600";
-import { createKitchen, S as UNIT, Z0, HALF } from "./slice3d.js?v=1798818600";
-import { FALL, areaOf, edgeDist, mark, centroid, inside, segDist, roomiest, newShape, lineOf, spans, cutPiece, FOODS, onSlab, onBoard } from "./slicecore.js?v=1798818600";
+import { game, TAU, INK, FONT, BOLD, rr0 } from "./pickkit.js?v=1798834051";
+import { createKitchen, S as UNIT, Z0, HALF } from "./slice3d.js?v=1798834051";
+import { FALL, areaOf, edgeDist, mark, centroid, inside, segDist, roomiest, newShape, lineOf, spans, cutPiece, FOODS, onSlab, onBoard } from "./slicecore.js?v=1798834051";
 
 // n: how many creatures in each of the five shapes, v: their speed, goal: how small the shape must get, laser: cutting speed, swing: how far a swinging board goes (radians)
 const LEVELS = {

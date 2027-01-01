@@ -1,8 +1,8 @@
 // The phone in «كم حجمه؟»: everything is said with the hand. The tape that is pulled out of its case, the wheel of the scales, the rope into the sea, the thing itself pulled larger and smaller,
 // and the two big buttons of the lift and of the falling melon. Nothing here says how large a thing is: its picture always fills the same place.
-import { quizPad } from "./pkquiz.js?v=1798818600";
-import { pieces } from "./snapkit.js?v=1798818600";
-import { UN } from "./sizefmt.js?v=1798818600";
+import { quizPad } from "./pkquiz.js?v=1798834051";
+import { pieces } from "./snapkit.js?v=1798834051";
+import { UN } from "./sizefmt.js?v=1798834051";
 export default P => {
   const PIC = pieces(8); let M = null, asked = 0; const pulled = {}, N = quizPad(P, { tick: dt => { if (M) M(dt); }, msg: m => { if (m.t === "pic") { PIC.take(m); return true; } return false; } }), { V, U, q, qa, press, wrap, head, INK, esc } = N, PI = Math.PI;
   if (!document.getElementById("pzcss")) document.head.insertAdjacentHTML("beforeend", `<style id="pzcss">.nq .sz{position:relative;flex:1;width:100%;min-height:0;border:${U(1.2)} solid ${INK};border-radius:${U(6)};overflow:hidden;background:#8fd4ff;touch-action:none;box-shadow:0 ${U(2)} 0 ${INK}}.nq .sz canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.nq .sz .vl{position:absolute;left:34%;top:${U(2.6)};transform:translateX(-50%);white-space:nowrap;background:${INK};color:#ffd23d;border-radius:${U(4)};font:400 ${U(11.5)}/1 var(--display);padding:.24em .5em .06em;pointer-events:none}.nq .sz .vl.lg{font-size:${U(8.8)};padding:.4em .55em .2em}.nq .sz .vl.no{color:#fff4e4;opacity:.85}
