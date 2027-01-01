@@ -10,7 +10,7 @@
   const MIX = {
     archery: { pull: only(() => L.stretch(.45)), loose: also(() => L.whip(.5)), thud: only(d => { L.thud(cl(.95 - (d || 0) * .006, .35, 1)); L.knock(.4); }), bull: also(rare("clap", 5, () => L.clap(.7))), gold: also(() => L.magic(.5)), miss: only(() => L.whish(.6)),
       pop: also(() => L.pop(1.3)), smash: only(() => L.glass(.8)), boom: only(() => L.boom()), bomb: only(() => L.boom()), wood: only(() => L.wood(.9)), hurt: only(() => { L.thud(1); L.aww(.6); }), gate: only(() => L.gate()), gift: also(() => L.coin(.7)), hot: only(() => L.fire(.9)), wave: also(() => L.drum(.8)), tick, go, end: won },
-    directions: { bad: only(() => L.no(.8)), fever: also(() => L.fire(.8)), hex: only(() => L.zap(.7)), hit: only(() => L.punch(.7)), out: only(() => L.aww(.8)), chain: also(rare("clap", 4, () => L.clap(.6))), tick, go, end: won },
+    directions: { bad: only(() => L.no(.8)), fever: also(() => L.fire(.8)), out: only(() => L.aww(.8)), chain: also(rare("clap", 4, () => L.clap(.6))), tick, go, end: won },
     runner: { jump: also(() => L.whoosh(.35)), flip: also(() => L.whip(.6)), slide: only(() => L.slide(.6)), turbo: also(() => L.whoosh(1.1)), smash: only(() => { L.wood(1); L.crack(.6); }), crash: only(() => L.crash(.9)), out: also(() => L.aww(.6)), power: also(() => L.magic(.5)), close: only(() => L.whish(.8)), tick, go, end: won },
     slice: { cut: also(() => L.swish(.9)), laser: also(() => L.zap(.4)), nom: only(() => { for (let i = 0; i < 3; i++) later(i * 170, () => L.chomp(.8)); }), hit: only(() => { L.punch(.9); L.zap(.5); }), split: only(() => L.unpop()), gift: also(() => L.coin(.6)), freeze: only(() => L.ice(.9)), fall: also(() => later(330, () => L.plop(.6))), tick, go, win: only(() => { L.tada(); L.clap(.9); }), lose: also(() => L.aww(.7)) },
     cars: { bump: only(s => s > .7 ? L.crash(.7) : L.bump(cl(.45 + (s || 0) * .5, .4, 1))), land: only(() => L.thud(.8)), nitro: only(() => { L.whoosh(1.1); L.fire(.5); }), rocket: also(() => L.whoosh(.9)), boom: only(() => L.boom(.9)), oil: only(() => L.splat(.7)), bolt: only(() => { L.zap(); L.boom(.7); }), jump: only(() => L.boing(.6)), shield: also(() => L.magic(.5)),
@@ -25,7 +25,7 @@
   // the sound of the place: names of loops and how strong each is. A function is asked again and again (places that change)
   let spot = 0; const here = (...l) => () => l[spot] || l[0], world = () => { try { return (0, eval)("WD").id; } catch (_) { return ""; } };
   const AIR = {
-    archery: here({ wind: .7 }, { wind: .6 }, { night: 1 }, { wind: 1 }), directions: here({ wind: .6 }, { crowd: .5 }, { waves: .7 }, { hum: .4 }), runner: { wind: .9 }, tennis: { crowd: .55 }, slice: { boil: .6 }, cars: { crowd: .3 },
+    archery: here({ wind: .7 }, { wind: .6 }, { night: 1 }, { wind: 1 }), directions: { hum: .35 }, runner: { wind: .9 }, tennis: { crowd: .55 }, slice: { boil: .6 }, cars: { crowd: .3 },
     munch: () => ({ ice: { wind: .8 }, garden: { night: .9 }, market: { talk: .8 }, volcano: { fire: .9 }, space: { hum: .4 } })[world()] || { wind: .4 }, cook: () => world() === "beach" ? { waves: .5, talk: .5 } : { talk: .8, fry: .25 },
     bowl: { night: .9 }, tray: { talk: .6, night: .6 }, sketch: { talk: .4 }, hush: { talk: .3 }, spy: { night: .85 }, buzz: { room: .5 }, bid: { talk: .8 }, snap: { talk: .4 }, odd: { room: .8 }, diff: { room: .9 }, witness: { night: .7, talk: .35 }, giant: { wind: .45 }, letter: { room: 1 },
     size: { wind: .5 }, place: { wind: .5 }, first: { wind: .5 }, fake: { talk: .5 }, recall: { crowd: .45 }, night: { crowd: .4 },

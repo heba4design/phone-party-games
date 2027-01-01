@@ -1,7 +1,7 @@
 // اقلبها!: a big kitchen, one stove for each. The phone is the pan: an upward flick throws the pancake, tilting brings the pan under it.
 // Too high and it sticks to the ceiling; a little later it comes down on somebody's head.
-import { game, TAU, fit } from "./pickkit.js?v=1798390882";
-import { CEIL, COOK, GOOD, toss, height, caught, airPts, plate, tint, stage } from "./flipcore.js?v=1798390882";
+import { game, TAU, fit } from "./pickkit.js?v=1798794774";
+import { CEIL, COOK, GOOD, toss, height, caught, airPts, plate, tint, stage } from "./flipcore.js?v=1798794774";
 export default async function () {
   let K = null; const X = await game({
     game: "flip", title: "اقلبها!", people: "1–6", min: 1, max: 6, bots: true,

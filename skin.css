@@ -3,19 +3,14 @@
 #over::before { background: linear-gradient(to left, rgba(var(--veil), .7), rgba(var(--veil), 0) 70%); }
 .vig { background: radial-gradient(ellipse at center, transparent 58%, rgba(var(--veil), .42)); }
 #pause { background: rgba(var(--veil), .78); }
-.opt button { box-shadow: 0 calc(var(--u) * .3) 0 var(--sandsh); } .opt button:hover { background: var(--sand2); }
-.opt button.on { box-shadow: 0 calc(var(--u) * .1) 0 var(--deep); }
+.opt button.on { box-shadow: 0 calc(var(--u) * .1) 0 var(--selsh); }
 button.go:hover { background: var(--amber); }
-.chip i { color: var(--edge); } .corner button:hover { background: var(--lift); }
+.chip i { color: var(--acc); } .corner button:hover { background: var(--lift); }
 #lobby .join { box-shadow: 0 calc(var(--u) * .75) 0 var(--deep); } #lobby .join #url, .pc .tx { color: var(--amber); }
 
 /* the eight older games */
-html.tv #setup .box > div { box-shadow: 0 8px 0 var(--ink); }
-html.tv #setup .pick button, html.tv #setup .mode { box-shadow: 0 3px 0 var(--sandsh); }
-html.tv #setup .pick button:hover { background: var(--sand2); }
-html.tv #setup .pick button.on, html.tv #setup .mode.on { box-shadow: 0 1px 0 var(--deep); }
-html.tv #setup h1 > svg.ln, html.tv #setup ol li::marker { color: var(--edge); }
-html.tv #url { color: var(--ink) !important; }
+html.tv #setup .box > div { box-shadow: 0 8px 0 var(--drop); }
+html.tv #setup h1 > svg.ln, html.tv #setup ol li::marker { color: var(--acc); }
+html.tv #url { color: var(--on) !important; }
 html.tv button.go { box-shadow: 0 7px 0 var(--edge) !important; } html.tv button.go:hover { background: var(--amber) !important; }
-html.tv button.alt, html.tv #setup button[onclick], html.tv #pause .pbox button:not(.go), html.tv #setup #pvBtn { box-shadow: 0 5px 0 var(--sandsh); }
 html.tv #setup .box > .hg { background: var(--ink); } html.tv #pause { background: rgba(var(--veil), .82) !important; }

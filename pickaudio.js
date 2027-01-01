@@ -1,63 +1,60 @@
-// Sound for the picked games: the microphone of a phone (how loud, recording), sending a recording, playing it on the TV, and how much two sounds are alike.
-// Used on phones and on the TV; the parts without a browser (pack, analyse, likeness …) run in node too.
-export const RATE = 11025;
+// Sound for the picked games: the microphone of a phone (how loud, recording), sending a recording and playing it on the TV.
+// Used on phones and on the TV; the parts without a browser (pack, trim …) run in node too.
+import { allow } from "./allow.js?v=1798794774";
+export const RATE = 11025, FINE = 22050;      // RATE: for comparing. FINE: for listening, that is how voices travel from the phone to the TV
 const clamp01 = v => Math.min(1, Math.max(0, v));
 
 // ---------------------------------------------------------------- samples ↔ text (8 bit µ-law, then base64)
 export function pack(x) { const b = new Uint8Array(x.length); for (let i = 0; i < x.length; i++) { const v = Math.max(-1, Math.min(1, x[i])), m = Math.round(127 * Math.log(1 + 255 * Math.abs(v)) / Math.log(256)); b[i] = v < 0 ? 127 - m : 128 + m; } let s = ""; for (let i = 0; i < b.length; i += 4096) s += String.fromCharCode.apply(null, b.subarray(i, i + 4096)); return btoa(s); }
 export function unpack(t) { const s = atob(t), x = new Float32Array(s.length); for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i), n = c < 128, m = n ? 127 - c : c - 128; x[i] = (n ? -1 : 1) * (Math.pow(256, m / 127) - 1) / 255; } return x; }
 export function resample(x, from, to) { if (from === to) return x; const k = from / to, n = Math.floor(x.length / k), y = new Float32Array(n), w = Math.max(1, k); for (let i = 0; i < n; i++) { const c = i * k, a = Math.max(0, Math.ceil(c - w / 2)), b = Math.min(x.length - 1, Math.floor(c + w / 2)); let s = 0, m = 0; for (let j = a; j <= b; j++) { const q = 1 - Math.abs(j - c) / (w / 2 + 1); s += x[j] * q; m += q; } y[i] = m ? s / m : 0; } return y; }
-export function loudest(x, top = .92) { let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i])); if (m < 1e-4) return x; const k = top / m, y = new Float32Array(x.length); for (let i = 0; i < x.length; i++) y[i] = x[i] * k; return y; }
 // without the silence before and after. Returns null when there was nothing but silence
 export function trim(x, rate = RATE, pad = .05) { const h = Math.round(rate * .02), n = Math.floor(x.length / h), e = []; for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < h; j++) s += x[i * h + j] ** 2; e.push(Math.sqrt(s / h)); } if (!n) return null; const so = e.slice().sort((a, b) => a - b), floor = so[Math.floor(n * .12)], top = so[n - 1]; if (top < .006) return null; const g = Math.max(top * .06, Math.min(floor * 2.4, top * .3)); let a = 0, b = n - 1; while (a < n && e[a] < g) a++; while (b > a && e[b] < g) b--; if (b - a < 2) return null; return x.slice(Math.max(0, Math.floor(a * h - pad * rate)), Math.min(x.length, Math.ceil((b + 1) * h + pad * rate))); }
-
-// ---------------------------------------------------------------- what a sound is like: loudness, height, brightness, 50 times a second
-export const FPS = 50;
-export function analyse(x, rate = RATE) {
-  if (rate !== RATE) { x = resample(x, rate, RATE); rate = RATE; } const hop = Math.round(rate / FPS), W = 512, n = Math.max(1, Math.floor((x.length - W * .5) / hop)), l = [], p = [], b = []; let top = 1e-6; const maxLag = Math.floor(rate / 62), minLag = 3;
-  for (let i = 0; i < n; i++) {
-    const s = i * hop, at = j => x[s + j] || 0; let e = 0, d = 0, prev = 0; for (let j = 0; j < W; j++) { const v = at(j); e += v * v; d += (v - prev) ** 2; prev = v; } const r = Math.sqrt(e / W); l.push(r); if (r > top) top = r; b.push(e > 1e-9 ? Math.sqrt(d / e) / 2 : 0);
-    // height: the first deep valley of the difference function
-    let f = 0; if (r > .004) { const D = new Float32Array(maxLag + 2); let sum = 0, best = 0, bv = 1; for (let t = 1; t <= maxLag; t++) { let q = 0; for (let j = 0; j < W - maxLag; j++) { const v = at(j) - at(j + t); q += v * v; } sum += q; D[t] = sum > 0 ? q * t / sum : 1; } for (let t = minLag; t < maxLag; t++) if (D[t] < .16 && D[t] <= D[t + 1]) { best = t; bv = D[t]; break; } if (!best) for (let t = minLag; t < maxLag; t++) if (D[t] < bv) { bv = D[t]; best = t; } if (best && bv < .38) { const a = D[best - 1], c = D[best + 1], q = a + c - 2 * D[best]; f = rate / (best + (q > 1e-6 ? (a - c) / (2 * q) : 0)); } } p.push(f);
-  }
-  // the height in half tones, holes filled, jumps by an octave taken out
-  const h = p.map(f => f > 0 ? 12 * Math.log2(f / 110) : NaN); for (let i = 1; i < n; i++) if (h[i] === h[i] && h[i - 1] === h[i - 1]) { while (h[i] - h[i - 1] > 9) h[i] -= 12; while (h[i] - h[i - 1] < -9) h[i] += 12; } const v = h.map((q, i) => q === q && l[i] > top * .03 ? 1 : 0);
-  return { n, l: l.map(q => clamp01(1 + 20 * Math.log10(Math.max(q, 1e-6) / top) / 38)), h: h.map((q, i) => v[i] ? q : 0), v, b: b.map((q, i) => l[i] > top * .012 ? clamp01(q) : 0), f: p };
-}
-const med = a => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : 0; };
-const squeeze = (F, n) => { if (F.n <= n) return F; const o = { n, l: [], h: [], v: [], b: [] }; for (let i = 0; i < n; i++) { const j = Math.min(F.n - 1, Math.round(i * (F.n - 1) / (n - 1))); o.l.push(F.l[j]); o.h.push(F.h[j]); o.v.push(F.v[j]); o.b.push(F.b[j]); } return o; };
-// how much b is like a, 0 … 100. a and b from analyse(). The height counts only as a shape (a deep voice may copy a whistle)
-export function likeness(A, B, q = {}) {
-  if (!A || !B || A.n < 3 || B.n < 3) return { pct: 0, path: [] }; const N = 110, a = squeeze(A, N), b = squeeze(B, N), va = a.v.reduce((s, v) => s + v, 0) / a.n, vb = b.v.reduce((s, v) => s + v, 0) / b.n, tune = q.tune === undefined ? Math.min(1, va * 1.25) : q.tune, wp = .52 * tune, wl = .34, wb = .14 + .2 * (1 - tune);
-  const ma = med(a.h.filter((_, i) => a.v[i])), mb = med(b.h.filter((_, i) => b.v[i])), ba = med(a.b.filter(v => v)), bb = med(b.b.filter(v => v)); let best = null;
-  for (const sh of vb > .12 && va > .12 ? [-3, -1.5, 0, 1.5, 3] : [0]) {
-    const n = a.n, m = b.n, D = new Float32Array((n + 1) * (m + 1)).fill(1e9), T = new Uint8Array((n + 1) * (m + 1)), I = (i, j) => i * (m + 1) + j, band = Math.max(6, .3 * Math.max(n, m)); D[0] = 0;
-    for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) { if (Math.abs(i * m / n - j) > band) continue; const x = i - 1, y = j - 1, dl = Math.abs(a.l[x] - b.l[y]), db = Math.min(1, Math.abs((a.b[x] - ba) - (b.b[y] - bb)) * 2.2 + Math.abs(ba - bb) * .5), dp = a.v[x] && b.v[y] ? Math.min(1, Math.abs((a.h[x] - ma) - (b.h[y] - mb - sh)) / 9) : a.v[x] !== b.v[y] ? .62 * Math.max(a.l[x], b.l[y]) : 0; const c = wl * dl + wb * db * Math.min(1, .15 + 1.3 * Math.max(a.l[x], b.l[y])) + wp * dp, d = D[I(i - 1, j - 1)] + c * 2, u = D[I(i - 1, j)] + c * 1.25, r = D[I(i, j - 1)] + c * 1.25; if (d <= u && d <= r) { D[I(i, j)] = d; T[I(i, j)] = 0; } else if (u <= r) { D[I(i, j)] = u; T[I(i, j)] = 1; } else { D[I(i, j)] = r; T[I(i, j)] = 2; } }
-    const v = D[I(n, m)] / (n + m) / (wl + wb + wp); if (!best || v < best.v) { const path = []; let i = n, j = m; while (i > 0 && j > 0) { path.push([(i - 1) / (n - 1), (j - 1) / (m - 1)]); const t = T[I(i, j)]; if (t !== 2) i--; if (t !== 1) j--; } best = { v, path: path.reverse(), sh }; }
-  }
-  const long = Math.abs(Math.log2(B.n / A.n)), off = best.v + Math.max(0, long - .35) * .1; best.pct = Math.round(100 * clamp01(1.03 * Math.exp(-off * off * 11.5) - .01 - off * .22)); best.off = off; return best;
-}
 
 // ---------------------------------------------------------------- a long text in pieces from a phone to the TV: ship(P, "rec", text, { … }) … const got = gather(); in message(): const r = got(p, m, "rec"); if (r) r.d is the whole text, r.x the extras
 export function ship(P, kind, d, extra = {}) { const id = Math.random().toString(36).slice(2, 9), n = Math.ceil(d.length / 9000) || 1; for (let i = 0; i < n; i++) P.act(kind, { q: id, i, n, d: d.slice(i * 9000, i * 9000 + 9000), x: i ? undefined : extra }); return id; }
 export const gather = (most = 40) => (p, m, kind) => { if (m.t !== "act" || m.k !== kind || typeof m.q !== "string" || typeof m.d !== "string" || m.d.length > 9600 || !(m.n > 0 && m.n <= most) || !(m.i >= 0 && m.i < m.n)) return null; const L = p.inbox || (p.inbox = new Map()); let b = L.get(m.q); if (!b) { b = { d: [], got: 0, n: m.n, x: {} }; L.set(m.q, b); if (L.size > 4) L.delete(L.keys().next().value); } if (b.d[m.i] === undefined) { b.d[m.i] = m.d; b.got++; } if (m.x) b.x = m.x; if (b.got < b.n || b.done) return null; b.done = true; L.delete(m.q); return { d: b.d.join(""), x: b.x || {} }; };
 
-// ---------------------------------------------------------------- the microphone. E = ears(); await E.open(); E.level (0 … 1, voices), E.start(), E.stop() → samples at RATE
+// a voice from a phone, ready for the TV: without the rumble of the hand, without the hiss between the words, and as loud as all the others whatever the microphone is like. clean = false: nothing is made quieter (a piece out of a video with its music)
+export function voice(x, rate = RATE, want = .25, clean = true) {
+  const n = x.length, y = new Float32Array(n); if (n < rate * .05) return y; const a = Math.exp(-2 * Math.PI * 85 / rate); let p = 0, u = 0, q = 0, v = 0; for (let i = 0; i < n; i++) { u = a * (u + x[i] - p); p = x[i]; v = a * (v + u - q); q = u; y[i] = v; }
+  const h = Math.max(1, Math.round(rate * .02)), m = Math.ceil(n / h), e = new Float32Array(m + 1); for (let f = 0; f < m; f++) { let s = 0, c = 0; for (let i = f * h; i < Math.min(n, f * h + h); i++) { s += y[i] * y[i]; c++; } e[f] = Math.sqrt(s / Math.max(1, c)); }
+  const so = Array.from(e.subarray(0, m)).sort((b, c) => c - b), third = Math.max(1, Math.round(m / 3)), top = so.slice(0, third).reduce((s, b) => s + b, 0) / third, floor = so[Math.floor(m * .9)] || 0; if (top < 1e-4) return y;
+  const k = Math.min(80, want / top), open = Math.min(Math.max(floor * 2.2, top * .05), top * .16), up = 1 - Math.exp(-1 / (rate * .006)), dn = 1 - Math.exp(-1 / (rate * .09)); let g = .15;
+  for (let i = 0; i < n; i++) { const f = Math.floor(i / h), l = Math.max(e[f], e[f + 1]), w = clean ? .12 + .88 * clamp01((l - open * .45) / (open * .55)) : 1; g += (w - g) * (w > g ? up : dn); const s = y[i] * k * g, b = Math.abs(s); y[i] = b < .7 ? s : Math.sign(s) * (.7 + .27 * Math.tanh((b - .7) / .27)); }
+  return y;
+}
+// what gather() put together, as a voice: { x, rate, secs }, or null when it is none. most: seconds
+export function heard(r, most = 7) { if (!r) return null; const rate = r.x && r.x.r === FINE ? FINE : RATE; let x = null; try { x = unpack(r.d); } catch (_) { return null; } return x.length > rate * .12 && x.length < rate * most ? { x, rate, secs: x.length / rate } : null; }
+
+// ---------------------------------------------------------------- the microphone. E = ears(); await E.open(); E.level (0 … 1, voices), E.start(), E.stop() → samples at RATE (or E.stop(FINE))
 export function ears() {
-  let st = null, src = null, proc = null, z = null, rec = null, sr = 44100, fl = -62, ref = -16; const E = { ok: false, denied: false, level: 0, db: -90, secs: 0 };
+  let st = null, src = null, proc = null, z = null, rec = null, sr = 44100, fl = -62, ref = -16, gen = 0; const E = { ok: false, denied: false, err: "", level: 0, db: -90, secs: 0 };
   E.open = async () => {
-    if (E.ok) return true; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { E.denied = true; return false; }
-    try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); Snd.on(); const ac = Snd.ac; if (ac.state !== "running") ac.resume().catch(() => {}); sr = ac.sampleRate; src = ac.createMediaStreamSource(st); proc = ac.createScriptProcessor(2048, 1, 1); z = ac.createGain(); z.gain.value = 0; src.connect(proc); proc.connect(z); z.connect(ac.destination);
-      proc.onaudioprocess = e => { const x = e.inputBuffer.getChannelData(0); let s = 0, p = 0; for (let i = 0; i < x.length; i++) { const v = x[i] - p * .92; p = x[i]; s += v * v; } const d = 10 * Math.log10(s / x.length + 1e-10) + 6, dt = x.length / sr; E.db = d; fl += Math.max(-1, Math.min(1, d - fl)) * (d < fl ? 6 : .7) * dt * 4; fl = Math.max(-80, Math.min(-34, fl)); ref = Math.max(ref - dt * .35, d - 1, fl + 30, -34); const want = clamp01((d - fl - 7) / (ref - fl - 7)); E.level += (want - E.level) * (want > E.level ? .75 : .35); if (rec) { rec.push(new Float32Array(x)); E.secs += dt; } }; E.ok = true; E.denied = false; return true; } catch (_) { E.denied = true; return false; }
+    if (E.ok) return true; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { E.denied = true; E.err = "none"; return false; }
+    const my = gen; let s = null; try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { E.denied = true; E.err = e.name || "err"; return false; }
+    const drop = () => s.getTracks().forEach(t => t.stop()); if (my !== gen || E.ok) { drop(); return E.ok; }      // the game is over already, or a second answer
+    try { Snd.on(); const ac = Snd.ac; if (ac.state !== "running") ac.resume().catch(() => {}); sr = ac.sampleRate; src = ac.createMediaStreamSource(s); proc = ac.createScriptProcessor(2048, 1, 1); z = ac.createGain(); z.gain.value = 0; src.connect(proc); proc.connect(z); z.connect(ac.destination);
+      proc.onaudioprocess = e => { const x = e.inputBuffer.getChannelData(0); let s = 0, p = 0; for (let i = 0; i < x.length; i++) { const v = x[i] - p * .92; p = x[i]; s += v * v; } const d = 10 * Math.log10(s / x.length + 1e-10) + 6, dt = x.length / sr; E.db = d; fl += Math.max(-1, Math.min(1, d - fl)) * (d < fl ? 6 : .7) * dt * 4; fl = Math.max(-80, Math.min(-34, fl)); ref = Math.max(ref - dt * .35, d - 1, fl + 30, -34); const want = clamp01((d - fl - 7) / (ref - fl - 7)); E.level += (want - E.level) * (want > E.level ? .75 : .35); if (rec) { rec.push(new Float32Array(x)); E.secs += dt; } };
+    } catch (e) { console.error(e); drop(); E.err = "err"; return false; }
+    st = s; E.ok = true; E.denied = false; E.err = ""; for (const t of s.getAudioTracks()) t.onended = () => { if (st === s) E.close(); }; return true;      // taken away by the phone (a call, another app): asked for again at the next turn
   };
-  E.close = () => { try { if (proc) { proc.onaudioprocess = null; proc.disconnect(); src.disconnect(); z.disconnect(); } } catch (_) {} if (st) st.getTracks().forEach(t => t.stop()); st = src = proc = null; rec = null; E.ok = false; E.level = 0; };
-  E.start = () => { rec = []; E.secs = 0; }; E.stop = () => { if (!rec) return new Float32Array(0); let n = 0; for (const c of rec) n += c.length; const x = new Float32Array(n); let o = 0; for (const c of rec) { x.set(c, o); o += c.length; } rec = null; return resample(x, sr, RATE); }; Object.defineProperty(E, "on", { get: () => !!rec }); return E;
+  E.close = () => { gen++; try { if (proc) { proc.onaudioprocess = null; proc.disconnect(); src.disconnect(); z.disconnect(); } } catch (_) {} if (st) st.getTracks().forEach(t => { t.onended = null; t.stop(); }); st = src = proc = null; rec = null; E.ok = false; E.level = 0; };
+  // a phone that was locked or had a call lets its sound sleep: it is woken up again in every touch
+  E.wake = () => { const ac = Snd.ac; if (ac && ac.state !== "running") ac.resume().catch(() => {}); };
+  E.start = () => { E.wake(); rec = []; E.secs = 0; };
+  // the finger that presses and lets go is heard too: a moment at both ends is left out
+  E.stop = (to = RATE) => { if (!rec) return new Float32Array(0); let n = 0; for (const c of rec) n += c.length; let x = new Float32Array(n), o = 0; for (const c of rec) { x.set(c, o); o += c.length; } rec = null; if (n > sr * .6) x = x.slice(Math.round(sr * .07), n - Math.round(sr * .05)); return resample(x, sr, to); };
+  Object.defineProperty(E, "on", { get: () => !!rec }); return E;
 }
-// the question for the microphone on a phone, with a second try and another way to play. A: from pickpad, E: ears. q: tx (why), other: text of the second button; resolves to true (microphone) or false (without)
-export function askMic(A, E, q = {}) {
-  return new Promise(done => { let over = false; const end = v => { if (over) return; over = true; const e = A.$(".mq"); if (e) e.remove(); done(v); }, put = (ti, tx, B) => { if (over || !A.root) return; let e = A.$(".mq"); if (!e) { e = document.createElement("div"); e.className = "mq"; A.root.appendChild(e); } e.innerHTML = '<svg viewBox="0 0 48 48"><rect x="17" y="4" width="14" height="25" rx="7"/><path d="M10 22c0 18 28 18 28 0M24 36v8M16 44h16"/></svg><h2 class="lg">' + ti + "</h2><p>" + tx + "</p>" + B.map((b, i) => '<button class="go' + (i ? " gy" : "") + '" data-b="' + i + '">' + b[0] + "</button>").join(""); e.querySelectorAll("button").forEach(b => { b.onclick = B[+b.dataset.b][1]; }); }, go = async () => { put("اسمحوا للمايك", q.tx || "نسمع أصواتكم بس وقت اللعب", []); const t = setTimeout(() => put("اسمحوا للمايك", "ما طلع لكم طلب؟", [["جرّبوا مرة ثانية", go], ...(q.other ? [[q.other, () => end(false)]] : [])]), 7000), ok = await E.open(); clearTimeout(t); if (ok) end(true); else put("المايك مقفول", "اسمحوا له من إعدادات المتصفح", [["جرّبوا مرة ثانية", go], ...(q.other ? [[q.other, () => end(false)]] : [])]); }; go(); });
+// a recording that is held with a button, sent to the TV: hold(P, E, "rec") → { begin(), end() → "ok", "none" (nothing but silence), "asleep" (the phone gave no sound at all) or "short" }
+export function hold(P, E, kind) {
+  let t0 = 0, on = false, zz = 0; return { get on() { return on; }, begin() { if (on || !E.ok) return false; Snd.on(); E.start(); on = true; t0 = performance.now(); return true; },
+    end(last) { if (!on) return ""; const held = (performance.now() - t0) / 1000; if (held < .26) return "short"; on = false; const secs = E.secs, x = E.stop(FINE), y = trim(x, FINE); if (secs < Math.min(.12, held * .3)) { E.wake(); if (++zz > 1) { zz = 0; E.close(); E.open(); } return "asleep"; } zz = 0; if (!y && !last) return "none"; ship(P, kind, pack(voice(y || x.slice(0, 4000), FINE)), { r: FINE }); return "ok"; } };
 }
-export const MICCSS = ".mq{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--p)*5);background:var(--me);background-image:linear-gradient(rgba(43,18,6,.55),rgba(43,18,6,.55));padding:0 calc(var(--p)*7)}.mq svg{width:calc(var(--p)*34);height:calc(var(--p)*34);fill:none;stroke:#ffc23d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.mq .go{max-width:calc(var(--p)*78)}";
+// the question for the microphone (allow.js). A: from pickpad, E: ears. q: tx (why), other: text of the button for playing without, later(): allowed after all; resolves to true (microphone) or false (without)
+export const askMic = (A, E, q = {}) => allow(A.P, { kind: "mic", open: E.open, err: () => E.err, why: q.tx || "نسمع أصواتكم بس وقت اللعب", other: q.other, later: q.later });
+export const MICCSS = "";
 
 // ---------------------------------------------------------------- playing samples on the TV (or the phone). q: rate, gain, speed, wet (room), at. Returns { secs, stop(), now() → 0 … 1, level() → 0 … 1 how loud at this moment }
 let out = null; const quiet = () => !!Snd.muted;

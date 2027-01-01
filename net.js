@@ -6,12 +6,22 @@
 // Each TV gets its own room code (kept in localStorage). The TV page registers as peer "<PREFIX><code>";
 // phones learn the code from the QR (?room=CODE) and connect to it. When the TV moves to another game page it
 // registers the same id again and the phones reconnect on their own.
+//
+// How a change of page stays quick: the introduction server keeps what a phone says to a room that is not there for
+// five seconds and hands it over as soon as the room is back. So the TV leaves the room the moment it says that it
+// opens another page ("open"), not when that page comes: a phone that is quicker than the TV then waits at the server
+// for the new page, and is not introduced to the old one that is just going away (that cost it seven seconds or more).
 (function () {
   "use strict";
   const PREFIX = "phonegames-v1-";
   const role = window.NET_ROLE === "screen" ? "screen" : "phone";
-  const listeners = [];
-  const deliver = text => { for (const fn of listeners) { try { fn({ data: text }); } catch (_) {} } };
+  const now = () => performance.now();
+  const listeners = [], hellos = new Map();      // who has just said hello to this TV: a part of the page that starts to listen later hears it too
+  const deliver = text => { if (role === "screen") greet(text); for (const fn of listeners) { try { fn({ data: text }); } catch (_) {} } };
+  function greet(text) {
+    if (text.length > 600 || !text.includes('"id":') || text.includes('"from":"screen"') || (text.includes('"t":') && !text.includes('"t":"hello"'))) return;
+    try { const m = JSON.parse(text); if (m.id && (!m.t || m.t === "hello")) hellos.set(m.from + m.id, [now(), text]); } catch (_) {}
+  }
 
   function code() {
     const p = new URLSearchParams(location.search).get("room");
@@ -26,19 +36,20 @@
   }
   const ROOM = code();
   window.NET_ROOM = ROOM;
-  window.__net = { state: () => ({ role, room: ROOM, link: !!(link && link.open), trying: !!trying, players: conns.size, registered: !!(peer && peer.open), stopped }), cut: () => dropPeer() };   // for testing
+  window.__net = { state: () => ({ role, room: ROOM, link: !!(link && link.open), trying: tries.size, players: conns.size, registered: !!(peer && peer.open), stopped }), cut: () => dropPeer() };   // for testing
 
   // One timer (tick) looks after the link on both sides: whatever breaks, the next tick sees it and repairs it.
   // Nothing depends on an error event arriving, because PeerJS stays silent in several of the failures.
-  const now = () => performance.now();
   const PING = '{"net":"ping"}', PONG = '{"net":"pong"}';
+  const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] };      // not the relays PeerJS comes with: their addresses no longer exist
   let peer = null, peerAt = 0, backAt = 0, stopped = false;
 
   function newPeer(id, opts) {
     dropPeer();
-    const p = id ? new Peer(id, opts) : new Peer(opts);
+    const p = new Peer(id, Object.assign({ debug: 0, config: ICE }, opts));
     peer = p; peerAt = backAt = now();
-    p.on("error", e => { if (p === peer && role === "phone" && e.type === "peer-unavailable") { noScreen = true; endTry(1000); } });
+    p.on("open", () => { if (p === peer) tick(); });      // at once, not with the next tick
+    p.on("error", e => { if (p === peer && role === "phone" && e.type === "peer-unavailable") { noScreen = true; loseAll(150); } });      // nobody came into the room for five seconds: everything that waited there is gone
     return p;
   }
   function dropPeer() { const p = peer; peer = null; if (p) { try { p.destroy(); } catch (_) {} } }
@@ -47,13 +58,13 @@
     const t = now();
     if (!peer || peer.destroyed) { if (t - peerAt > 1500 || !peerAt) make(); return false; }
     if (peer.open && !peer.disconnected) { peerAt = t; return true; }
-    if (peer.disconnected && t - backAt > 2500) { backAt = t; try { peer.reconnect(); } catch (_) {} }   // open links to the players stay up
+    if (peer.disconnected && t - backAt > 2500) { backAt = t; if (role === "phone") make(); else { try { peer.reconnect(); } catch (_) {} } }   // open links to the players stay up; a phone simply comes back under a new name
     if (t - peerAt > 12000 && !keep) make();
     return false;
   }
 
   // ---------------------------------------------------------------- TV
-  const conns = new Set();
+  const conns = new Set(); let leaving = 0, lastGame = "";      // leaving: when this page said that it opens another one
   // The same secret on every page of this TV, so the next page can take the room over at once instead of waiting
   // for the server to forget the previous one.
   let token = null;
@@ -62,10 +73,10 @@
     if (!token) { token = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); localStorage.setItem("tvToken", token); }
   }
   function makeScreen() {
-    const p = newPeer(PREFIX + ROOM, { debug: 0, token });
+    const p = newPeer(PREFIX + ROOM, { token });
     p.on("connection", c => {
       c.seen = now();
-      c.on("open", () => { c.seen = now(); conns.add(c); });
+      c.on("open", () => { c.seen = now(); conns.add(c); if (lastGame) { try { c.send(lastGame); } catch (_) {} } });      // the phone knows at once where the TV is
       c.on("data", d => {
         c.seen = now(); conns.add(c);
         if (d === PING) { c.pings = true; try { c.send(PONG); } catch (_) {} return; }
@@ -75,47 +86,55 @@
       c.on("error", () => { if (!c.open) conns.delete(c); });
     });
   }
+  // The next page takes the room over. The links that are open stay until this page is really gone
+  function leave() { leaving = now(); if (peer && !peer.disconnected) { try { peer.disconnect(); } catch (_) {} } }
   function tickScreen() {
     for (const c of conns) if (!c.open || (c.pings && now() - c.seen > 15000)) { conns.delete(c); try { c.close(); } catch (_) {} }
-    registered(makeScreen, conns.size > 0);
+    if (leaving && now() - leaving < 7000) return;
+    leaving = 0; registered(makeScreen, conns.size > 0);      // still here after all: back into the room
   }
 
   // ---------------------------------------------------------------- phone
-  let link = null, trying = null, tryAt = 0, nextTry = 0, fails = 0, lastRx = 0, lastPing = 0, noScreen = false, downSince = now();
+  let link = null, nextTry = 0, fails = 0, lastRx = 0, lastPing = 0, noScreen = false, downSince = now(), moving = 0, slept = false;
   const waiting = new Map();          // what to say once connected: only who I am and whether I'm ready, never old moves
-  const makePhone = () => newPeer(null, { debug: 0 });
-  function endTry(wait) {
-    const c = trying; trying = null; nextTry = now() + wait;
-    if (c) { fails++; try { c.close(); } catch (_) {} }
-  }
+  const tries = new Map();            // attempts on their way -> when they began. When one takes long the next one sets out beside it, and the first that gets through wins
+  const AGAIN = 2200, GIVE_UP = 8000, MOST = 3;
+  const makePhone = () => newPeer(PREFIX + ROOM + "-" + (Math.random().toString(36).slice(2, 10) || "0"));      // a name of its own: no need to ask the server for one first
+  const shut = c => { try { c.close(); } catch (_) {} };
+  function lose(c) { if (!tries.delete(c)) return; shut(c); }
+  function loseAll(wait) { for (const c of [...tries.keys()]) lose(c); nextTry = now() + wait; }
   function endLink() {
     const c = link; link = null; nextTry = 0;
-    if (c) { downSince = now(); try { c.close(); } catch (_) {} }
+    if (c) { downSince = now(); shut(c); }
   }
   function tryConnect() {
-    let c; try { c = peer.connect(PREFIX + ROOM, { reliable: true, serialization: "raw" }); } catch (_) { c = null; }
+    let c; nextTry = now() + AGAIN; try { c = peer.connect(PREFIX + ROOM, { reliable: true, serialization: "raw" }); } catch (_) { c = null; }
     if (!c) { fails++; nextTry = now() + 1000; return; }
-    trying = c; tryAt = now();
+    tries.set(c, now());
     c.on("open", () => {
-      if (c !== trying) { try { c.close(); } catch (_) {} return; }
-      trying = null; link = c; fails = 0; noScreen = false; lastRx = now();
+      if (!tries.delete(c) || link) { shut(c); return; }
+      link = c; fails = moving = 0; noScreen = slept = false; lastRx = now(); for (const o of [...tries.keys()]) lose(o);
       for (const t of waiting.values()) { try { c.send(t); } catch (_) {} }
       waiting.clear(); badge();
     });
-    c.on("data", d => { if (c !== link) return; lastRx = now(); if (d !== PONG) deliver(typeof d === "string" ? d : JSON.stringify(d)); });
-    c.on("close", () => { if (c === link) endLink(); else if (c === trying) endTry(500); });
-    c.on("error", () => { if (c === trying) endTry(500); });
+    c.on("data", d => { if (c !== link) return; lastRx = now(); if (d === PONG) return; d = typeof d === "string" ? d : JSON.stringify(d); if (d.includes('"t":"open"')) moving = now() + 9000; deliver(d); });
+    const broke = () => { if (c === link) { endLink(); tick(); } else if (tries.has(c)) { lose(c); fails++; if (!tries.size) nextTry = Math.min(nextTry, now() + 400); } };
+    c.on("close", broke); c.on("error", () => { if (c !== link) broke(); });
   }
+  // The TV talks every second. Silence means that the link is dead: soon when the TV has said that it opens another page, later when the
+  // connection itself is still alive (a TV that builds a big scene says nothing for a few seconds)
+  const patience = t => t < moving ? 2200 : link.peerConnection && link.peerConnection.connectionState === "connected" ? 9000 : 5000;
+  const answered = c => !!(c.peerConnection && c.peerConnection.remoteDescription);
   function tickPhone() {
     const t = now();
     if (link) {
-      if (!link.open || t - lastRx > 5000) endLink();      // the TV talks every second: silence means the link is dead
+      if (!link.open || t - lastRx > patience(t)) endLink();
       else if (t - lastPing > 1500) { lastPing = t; try { link.send(PING); } catch (_) {} }
     }
     if (!link) {
-      if (trying) { if (t - tryAt > 7000) endTry(0); }
-      else if (fails >= 3) { fails = 0; makePhone(); }     // start over completely
-      else if (registered(makePhone, false) && t >= nextTry) tryConnect();
+      let deaf = false; for (const [c, at] of [...tries]) if (t - at > GIVE_UP) { deaf = deaf || !answered(c); lose(c); fails++; }      // neither an answer nor "nobody there": the server does not hear us any more
+      if (deaf || slept || fails >= 4) { fails = 0; slept = false; nextTry = 0; makePhone(); }      // start over completely
+      else if (registered(makePhone, false) && t >= nextTry && tries.size < MOST) tryConnect();
     }
     badge();
   }
@@ -123,7 +142,7 @@
   let pill = null;
   function badge() {
     const down = link ? 0 : now() - downSince;
-    if (down < (window.NET_QUIET ? 12000 : 2500)) { if (pill) pill.style.display = "none"; return; }
+    if (down < (window.NET_QUIET ? 12000 : 4000)) { if (pill) pill.style.display = "none"; return; }
     if (!document.body) return;
     if (!pill) {
       pill = document.createElement("div");
@@ -146,22 +165,23 @@
     const t = now(), gap = t - lastTick; lastTick = t;
     if (stopped || !window.Peer) return;
     if (gap > 2500) {                                      // the page was asleep (screen locked, other app): its clocks are stale
+      slept = gap > 8000;                                  // and so, most likely, is its line to the server
       lastRx = Math.max(lastRx, t - 3000); for (const c of conns) c.seen = Math.max(c.seen, t - 5000);
       if (link) { try { link.send(PING); } catch (_) {} }
     }
     if (role === "screen") tickScreen(); else tickPhone();
   }
-  function start() { setInterval(tick, 400); tick(); }
+  function start() { lastTick = now(); setInterval(tick, 400); tick(); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) { if (role === "screen" && stopped && other) takeOver(); tick(); } });
   addEventListener("online", tick);
-  addEventListener("pagehide", () => { stopped = true; link = trying = null; conns.clear(); dropPeer(); });
+  addEventListener("pagehide", () => { stopped = true; link = null; tries.clear(); conns.clear(); dropPeer(); });
   addEventListener("pageshow", e => { if (e.persisted) { if (role === "screen") takeOver(); else { stopped = false; peerAt = 0; downSince = now(); tick(); } } });
 
   // Two TV pages open in one browser share the room; phones would land on either. The newest (or the one in front) has it.
-  let other = null, takeOver = () => { stopped = false; peerAt = 0; };
+  let other = null, takeOver = () => { stopped = false; peerAt = leaving = 0; };
   if (role === "screen" && window.BroadcastChannel) {
     const bc = new BroadcastChannel("phonegames-tv");
-    takeOver = () => { bc.postMessage("mine"); stopped = false; peerAt = 0; if (other) { other.remove(); other = null; } tick(); };
+    takeOver = () => { bc.postMessage("mine"); stopped = false; peerAt = leaving = 0; if (other) { other.remove(); other = null; } tick(); };
     bc.onmessage = () => {
       stopped = true; conns.clear(); dropPeer();
       if (other || !document.body) return;
@@ -178,6 +198,7 @@
     if (role === "screen") {
       deliver(text);   // the local server echoed messages back to the sender too
       for (const c of conns) if (c.open) { try { c.send(text); } catch (_) {} }
+      if (text.includes('"t":"game"')) lastGame = text; else if (text.includes('"t":"open"')) { lastGame = ""; leave(); }
       return;
     }
     if (link && link.open) {
@@ -207,7 +228,8 @@
   };
   window.EventSource = function () {
     const es = { onmessage: null, close() {} };
-    listeners.push(e => { if (es.onmessage) es.onmessage(e); });
+    const hear = e => { if (es.onmessage) es.onmessage(e); }; listeners.push(hear);
+    if (hellos.size) setTimeout(() => { for (const [at, text] of [...hellos.values()]) if (now() - at < 4000) { try { hear({ data: text }); } catch (_) {} } }, 0);      // a phone was quicker than the game's own script
     return es;
   };
 
@@ -251,7 +273,7 @@
       box.style.cssText = WALL + ";z-index:100";
       box.innerHTML = CARD + '<div style="' + TITLE + '">وش يكون هذا الجوال؟</div><button style="' + BTN + '">يد تحكم ألعب فيها</button><button style="' + BTN2 + '">هو الشاشة اللي نطالعها</button></div>';
       const pick = box.firstChild.children;
-      pick[1].onclick = () => { location.href = "phone.html?v=1798390882"; };
+      pick[1].onclick = () => { location.href = "phone.html?v=1798794774"; };
       pick[2].onclick = () => { sessionStorage.setItem("asScreen", "1"); box.remove(); };
       document.body.appendChild(box);
     }

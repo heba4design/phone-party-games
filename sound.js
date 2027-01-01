@@ -19,7 +19,7 @@ window.Snd = (() => {      // no const: the first games have an own "sfx", and t
       const n = Math.round(ac.sampleRate * 1.1), ir = ac.createBuffer(2, n, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const k = i / n; y += ((Math.random() * 2 - 1) - y) * (.75 - .55 * k); q[i] = y * (1 - k) ** 3.2; } }      // a room with soft walls
       const cv = ac.createConvolver(); cv.buffer = ir; wet = gain(.4); wet.connect(cv).connect(out); if (!PHONE) prepare();
     }
-    if (ac.state === "suspended") ac.resume().catch(() => {}); return true;
+    if (ac.state !== "running" && ac.state !== "closed") ac.resume().catch(() => {}); return true;
   }
   const ok = () => ac && ac.state === "running" && !muted, room = (g, w) => { if (w) { const k = gain(w); g.connect(k).connect(wet); } };
 

@@ -1,12 +1,12 @@
 // The phone in «كم حجمه؟»: the thing by itself, always drawn equally large, and a measuring tape that is pulled out of its case until it says the right number. Nothing to compare with.
-import { quizPad } from "./pkquiz.js?v=1798390882";
-import { pieces } from "./snapkit.js?v=1798390882";
-import { fmt } from "./sizethings.js?v=1798390882";
+import { quizPad } from "./pkquiz.js?v=1798794774";
+import { pieces } from "./snapkit.js?v=1798794774";
+import { fmt } from "./sizethings.js?v=1798794774";
 export default P => {
   const PIC = pieces(8); let M = null, asked = 0, pulled = 0; const N = quizPad(P, { tick: dt => { if (M) M(dt); }, msg: m => { if (m.t === "pic") { PIC.take(m); return true; } return false; } }), { V, U, q, qa, press, wrap, head, INK } = N;
   if (!document.getElementById("pzcss")) document.head.insertAdjacentHTML("beforeend", `<style id="pzcss">.nq .sz{position:relative;flex:1;width:100%;min-height:0;border:${U(1.2)} solid ${INK};border-radius:${U(6)};overflow:hidden;background:#8fd4ff;touch-action:none;box-shadow:0 ${U(2)} 0 ${INK}}.nq .sz canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.nq .sz .vl{position:absolute;left:34%;top:${U(2.6)};transform:translateX(-50%);white-space:nowrap;background:${INK};color:#ffd23d;border-radius:${U(4)};font:400 ${U(11.5)}/1 var(--display);padding:.24em .5em .06em;pointer-events:none}.nq .sz .vl.no{color:#fff4e4;opacity:.85}
   .nq .sz .hp{position:absolute;left:34%;bottom:${U(3)};transform:translateX(-50%);white-space:nowrap;background:rgba(43,18,6,.86);color:#fff4e4;border-radius:99px;font:800 ${U(4.1)}/1 var(--text);padding:.75em 1.1em .6em;pointer-events:none;transition:opacity .4s}.nq .sz .hp.off{opacity:0}.nq .sz .hp.sh{background:#e8322c;animation:pzs .4s}@keyframes pzs{20%,60%{transform:translateX(-54%)}40%,80%{transform:translateX(-46%)}}
-  .nq .sb{display:flex;gap:${U(3)};width:100%;flex:none}.nq .sb button.pn{flex:none;width:${U(20)};font:400 ${U(11)}/1 var(--display);background:#fff4e4;color:${INK};border:${U(1.2)} solid ${INK};border-radius:${U(6)};box-shadow:0 ${U(2)} 0 ${INK};padding:${U(3)} 0 ${U(1.4)};touch-action:none}.nq .sb button.pn.dn{transform:translateY(${U(1.6)});box-shadow:0 ${U(.4)} 0 ${INK}}.nq .sb .go{flex:1;width:auto;transition:opacity .2s}.nq .sb .go.lo{opacity:.55}</style>`);
+  .nq .sb{display:flex;gap:${U(3)};width:100%;flex:none}.nq .sb button.pn{flex:none;width:${U(20)};font:400 ${U(11)}/1 var(--display);background:var(--card);color:var(--on);border:${U(1.2)} solid var(--line);border-radius:${U(6)};box-shadow:0 ${U(2)} 0 var(--drop);padding:${U(3)} 0 ${U(1.4)};touch-action:none}.nq .sb button.pn.dn{transform:translateY(${U(1.6)});box-shadow:0 ${U(.4)} 0 ${INK}}.nq .sb .go{flex:1;width:auto;transition:opacity .2s}.nq .sb .go.lo{opacity:.55}</style>`);
   { const early = N.module.early; N.module.early = m => { if (m.t === "pic") PIC.take(m); else early(m); }; }
   const need = id => { const t = N.now(); if (PIC.has(id) || t - asked < 1.2) return; asked = t; P.act("need", { q: id }); };
   const short = v => v >= 1000 ? +(v / 1000).toFixed(1) + " كم" : v >= 1 ? +v.toFixed(1) + " م" : v >= .01 ? +(v * 100).toFixed(1) + " سم" : +(v * 1000).toFixed(1) + " ملم";

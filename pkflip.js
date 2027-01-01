@@ -1,6 +1,6 @@
 // The phone as a frying pan, seen from above. The pancake lives here: what is thrown and caught is decided without any delay.
-import { pad, rr, INK } from "./pickpad.js?v=1798390882";
-import { CEIL, COOK, GOOD, BURN, toss, height, caught, airPts, plate, tint, stage } from "./flipcore.js?v=1798390882";
+import { pad, rr, INK } from "./pickpad.js?v=1798794774";
+import { CEIL, COOK, GOOD, BURN, toss, height, caught, airPts, plate, tint, stage } from "./flipcore.js?v=1798794774";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.fg{flex:1 1 0;min-height:0;width:100%;position:relative;touch-action:none}.fs{flex:none;width:100%;height:${U(21)}}.fs .go{height:100%;padding:${U(3)} 0 0}`);
   let st = "off", a = 0, b = 0, up = 0, o = null, t0 = 0, px = 0, cv = null, ceil = 4.6, block = 0, sw = null, word = "", wT = 0, said = 0, thrown = 0, shown = false; const now = () => performance.now() / 1000, css = ([r, g, l]) => "rgb(" + r + "," + g + "," + l + ")", tell = (w, s = 1) => { word = w; wT = now() + s; };

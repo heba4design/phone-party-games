@@ -1,5 +1,5 @@
 // The parts of the inventions as things that move. One unit wide, the middle at 0, seen from the front. part(k).tick(t, wild)
-import { PARTS } from "./inventcore.js?v=1798390882";
+import { PARTS } from "./inventcore.js?v=1798794774";
 export function partMaker(X) {
   const { S, G, THREE } = X, PI = Math.PI, TAU = PI * 2, pair = c => [S.shade(c, .86), S.shade(c, 1.08)];
   const grp = to => { const g = new THREE.Group(); if (to) to.add(g); return g; }, front = [PI / 2, 0, 0];

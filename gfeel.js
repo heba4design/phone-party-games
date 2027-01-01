@@ -1,10 +1,10 @@
 // قولوها كأنكم..: a small theatre. Everybody says the same sentence, each with a secret feeling; the others sit in the boxes and guess.
 // The voice comes out of the mouth of one's own figure; when it is revealed the curtain opens on a set that goes with the feeling. At the end of a round: all of them one after the other.
-import { game, HUES, TAU, hex } from "./pickkit.js?v=1798390882";
-import { LINES, FEEL, IDS, others } from "./feelings.js?v=1798390882";
-import { trim, unpack, loudest, play as playPcm, gather, RATE } from "./pickaudio.js?v=1798390882";
+import { game, HUES, TAU, hex } from "./pickkit.js?v=1798794774";
+import { LINES, FEEL, IDS, others } from "./feelings.js?v=1798794774";
+import { heard, play as playPcm, gather, trim } from "./pickaudio.js?v=1798794774";
 export default async function () {
-  let K = null, take = null; const got = gather(20); const SEAT = i => { const l = i % 2 ? 1 : -1, up = i > 3 ? 1 : 0, k = Math.floor(i / 2) % 2; return { at: [l * (5.72 - k * 1.08), up ? 3.62 : .86, .1], turn: -l * .42, size: .8 }; };
+  let K = null, take = null; const got = gather(28); const SEAT = i => { const l = i % 2 ? 1 : -1, up = i > 3 ? 1 : 0, k = Math.floor(i / 2) % 2; return { at: [l * (5.72 - k * 1.08), up ? 3.62 : .86, .1], turn: -l * .42, size: .8 }; };
   const X = await game({ air: ["talk", 0.6],
     game: "feel", title: "قولوها كأنكم..", people: "2–8", min: 2, max: 8, bots: false,
     steps: [["secret", "إحساس سري", "يوصل لجوال واحد منكم"], ["talk", "قولوا الجملة", "بنفس الإحساس، والمايك بيدكم"], ["vote", "الباقين يخمّنون", "جوعان؟ خايف؟ ولا روبوت؟"]],
@@ -57,7 +57,7 @@ export default async function () {
     return { id, f, mood: e[4], step(dt, l) { t += dt; lv = l; dtt = dt; for (const v of evs) { v.n -= dt; if (v.n <= 0) { v.n += v.s; v.fn(); } } for (const o of ons) o(t, dt, l); }, off() { for (const h of held) f.letGo(h); S.drop(g); f.act = Acts.idle; f.base("happy"); if (f.k0) f.root.scale.setScalar(f.k0); void at; } };
   }
   const mouth = (f, lv, mood = "neutral") => { const m = lv > .55 ? "wow" : lv > .16 ? "o" : mood; if (f.said !== m) { f.said = m; f.feel(m); } if (f.p) f.p[23] = 1 + lv * .07; };
-  const speak = async (f, y, q = {}) => { const my = run; if (snd) snd.stop(); snd = playPcm(y, { rate: RATE, gain: q.gain === undefined ? 1 : q.gain, fx: q.fx, speed: q.speed }); snd.f = f; snd.mood = q.mood; const s = snd; await S.until(() => s.now() >= 1 || s !== snd || my !== run); if (my === run) { mouth(f, 0, q.mood); if (s === snd) snd = null; } }, hush = () => { if (snd) { snd.stop(); snd = null; } };
+  const speak = async (f, y, q = {}) => { const my = run; if (snd) snd.stop(); snd = playPcm(y.x, { rate: y.rate, gain: q.gain === undefined ? 1 : q.gain, fx: q.fx, speed: q.speed }); snd.f = f; snd.mood = q.mood; const s = snd; await S.until(() => s.now() >= 1 || s !== snd || my !== run); if (my === run) { mouth(f, 0, q.mood); if (s === snd) snd = null; } }, hush = () => { if (snd) { snd.stop(); snd = null; } };
   const hop = async (f, to, secs = .7, turn = 0, size) => { const a = f.root.position.clone(), r = f.root.rotation.y, k = f.root.scale.x, h = Math.max(a.y, to[1]) - Math.min(a.y, to[1]) + 1; f.act = Acts.cheer; sfx.whoosh(.6); await S.tween(secs, e => { f.root.position.set(lerp(a.x, to[0], e), lerp(a.y, to[1], e) + Math.sin(e * Math.PI) * h * .6, lerp(a.z, to[2], e)); f.root.rotation.y = lerp(r, turn, e); if (size) f.root.scale.setScalar(lerp(k, size, e)); }, Ease.lin); f.act = Acts.idle; sfx.pop(.7); S.puff([to[0], to[1] + .05, to[2]], { n: 5, v: 1, up: .5, life: .5, size: .22, colors: [0xffffff] }); };
   const home = (p, secs) => { const i = K.team.indexOf(p), s = SEAT(i < 0 ? 0 : i); return p.fig ? hop(p.fig, s.at, secs, s.turn, s.size) : null; };
 
@@ -74,17 +74,17 @@ export default async function () {
   }
   function message(p, m) {
     if (!take || take.p !== p) return; if (m.t === "aim") { if (typeof m.v === "number") { take.lv = clamp(m.v, 0, 1); if (m.r) take.rec = true; } return; } if (m.t !== "act") return;
-    if (m.k === "rec1") take.rec = true; else if (m.k === "swap" && !take.rec && !take.sw) take.sw = 1; else if (m.k === "said") take.said = true; else { const r = got(p, m, "rec"); if (r) { let x = null; try { x = unpack(r.d); } catch (_) {} if (x && x.length > RATE * .12 && x.length < RATE * 8) take.x = x; else take.said = true; } }
+    if (m.k === "rec1") take.rec = true; else if (m.k === "swap" && !take.rec && !take.sw) take.sw = 1; else if (m.k === "said") take.said = true; else { const r = got(p, m, "rec"); if (r) { const v = heard(r, 8); if (v && trim(v.x, v.rate)) take.x = v; else take.said = true; } }
   }
   async function turn(p, line, need, r, N, pool) {
     const my = run, f = p.fig; let id = need.shift(); if (!f) return null; take = { p, lv: 0 }; for (const q of K.team) X.mark(q); K.clock("", "الجولة " + (r + 1) + " من " + N); const ti = X.title("«" + line + "»", "الدور على " + p.name, ""); for (const o of K.team) if (o !== p) K.tell(o, { t: "q", k: "note", ti: "الدور على " + p.name, tx: "اسمعوا زين.. بأي إحساس؟" });
     f.k0 = 1; f.x0 = 0; wantOpen = 1; sfx.cloth(.8); sky("#5a1a34", "#c84a72", "rays"); wide(1); await hop(f, [0, .97, -1.45], .8, 0, 1); if (my !== run) return; const ask = () => K.tell(p, { t: "q", k: "act", ti: FEEL[id][0], hi: FEEL[id][3], ln: line, s: 28, mx: 6, sw: take.swd ? 0 : 1 }); ask(); let left = 28;
     await S.until(() => { left -= S.dt; const t = take; if (t.sw && !t.swd) { t.swd = 1; need.push(id); id = need.shift(); left = Math.max(left, 20); ask(); } if (t.rec && !t.on) { t.on = 1; Snd.soft(.12); left = 14; K.clock("", "يسجّل.."); } if (t.on && !t.x) mouth(f, t.lv); return t.x || t.said || t.gone || left <= 0 || !K.team.includes(p); }); if (my !== run) return; Snd.soft(); const t = take; take = null; mouth(f, 0); if (!K.team.includes(p)) return null;
-    const y0 = t.x && trim(t.x), y = y0 ? loudest(y0) : null; if (!y && !t.said) { ti.set("ما سمعنا شي!", p.name + " نسي الجملة"); sfx.aww(); K.tell(p, { t: "q", k: "note", ti: "راح الوقت!", tx: "المرة الجاية امسكوا الزر وقولوا الجملة" }); await S.wait(1.8); ti.off(); wantOpen = 0; await home(p, .7); return null; }
+    const y = t.x || null; if (!y && !t.said) { ti.set("ما سمعنا شي!", p.name + " نسي الجملة"); sfx.aww(); K.tell(p, { t: "q", k: "note", ti: "راح الوقت!", tx: "المرة الجاية امسكوا الزر وقولوا الجملة" }); await S.wait(1.8); ti.off(); wantOpen = 0; await home(p, .7); return null; }
     // the others guess while the voice is heard again and again
     const who = K.team.filter(q => q !== p); let A = new Map(); if (who.length) {
       const L = shuffle([id, ...others(id, 5, pool.length > 12 ? pool : IDS)]), o = L.map(i => FEEL[i][0]), C = X.cards(o, { cls: "small fee", cols: 3 }); ti.set("«" + line + "»", "كيف قالها " + p.name + "؟"); let on = true; (async () => { for (let k = 0; y && k < 3 && on && my === run; k++) { await speak(f, y); await S.wait(1.3); } })();
-      A = await X.ask({ ti: "كيف قالها " + p.name + "؟", tx: line, o, secs: Math.round((y ? y.length / RATE : 0) + 13), who, right: L.indexOf(id), wait: "الباقين يخمّنون", waitx: "لا تعطونهم تلميح!", live: q => { X.mark(q, "✔"); if (q.bub) { q.bub.position.set(q.fig.root.position.x < 0 ? .46 : -.46, 1.02, .5); q.bub.material.depthTest = false; q.bub.scale.multiplyScalar(.8); } }, cols: 2, line: "وش كان الإحساس؟" }); on = false; if (my !== run) return; K.clock(null); hush(); C.show(A); await S.wait(1.1); if (my !== run) return; C.right(L.indexOf(id)); sfx.ding(); await S.wait(.8); if (my !== run) return; C.off();
+      A = await X.ask({ ti: "كيف قالها " + p.name + "؟", tx: line, o, secs: Math.round((y ? y.secs : 0) + 13), who, right: L.indexOf(id), wait: "الباقين يخمّنون", waitx: "لا تعطونهم تلميح!", live: q => { X.mark(q, "✔"); if (q.bub) { q.bub.position.set(q.fig.root.position.x < 0 ? .46 : -.46, 1.02, .5); q.bub.material.depthTest = false; q.bub.scale.multiplyScalar(.8); } }, cols: 2, line: "وش كان الإحساس؟" }); on = false; if (my !== run) return; K.clock(null); hush(); C.show(A); await S.wait(1.1); if (my !== run) return; C.right(L.indexOf(id)); sfx.ding(); await S.wait(.8); if (my !== run) return; C.off();
     }
     // the curtain falls, the set is put up, and the voice sounds as it should
     X.saw("feel", id, null, pool); ti.off(); wantOpen = 0; sfx.cloth(.7); await S.wait(.42); if (my !== run) return; if (set) set.off(); set = stage(id, f); micS.visible = !["news", "service", "far", "tiny", "giant"].includes(id); const tt = X.title(FEEL[id][0] + "!", "«" + line + "»", "dark"); near(.8); sfx.tada(); wantOpen = 1; const oks = [...A].filter(([, a]) => a.ok), first = oks.sort((a, b) => a[1].t - b[1].t)[0]; await S.wait(.45); if (my !== run) return;

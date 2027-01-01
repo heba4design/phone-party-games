@@ -55,7 +55,7 @@ window.many = (n, one, two, few) => { n = Math.round(n); const r = n % 100; retu
   // Back to the games: with the button here, or from any phone while a menu or the results are up. The phones hear it first, so that they come along at once.
   if (!phone && name !== "home") {
     let going = false; const up = k => { const o = document.getElementById(k); return !!o && getComputedStyle(o).display !== "none"; };
-    const goHome = () => { if (going) return; going = true; fetch("/send", { method: "POST", body: JSON.stringify({ from: "screen", t: "open", game: "home" }), keepalive: true }).catch(() => {}); setTimeout(() => { location.href = "home.html?v=1798390882"; }, 150); };
+    const goHome = () => { if (going) return; going = true; fetch("/send", { method: "POST", body: JSON.stringify({ from: "screen", t: "open", game: "home" }), keepalive: true }).catch(() => {}); setTimeout(() => { location.href = "home.html?v=1798794774"; }, 150); };
     document.addEventListener("click", e => { if (e.target.closest && e.target.closest("#homeBtn, [data-home]")) { e.preventDefault(); e.stopImmediatePropagation(); goHome(); } }, true);
     new EventSource("/events").onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.t === "leave" && m.from !== "screen" && (up("setup") || up("over"))) goHome(); };
   }

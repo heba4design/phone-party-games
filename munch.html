@@ -2,18 +2,20 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>(function () { var gone = false; window.loadAgain = function (late) { if (gone || !late && performance.now() > 30000) return false; var n = []; try { n = JSON.parse(sessionStorage.getItem("loadAgain") || "[]").filter(function (t) { return Date.now() - t < 60000; }); if (n.length > 2) return false; n.push(Date.now()); sessionStorage.setItem("loadAgain", JSON.stringify(n)); } catch (_) { return false; } gone = true; setTimeout(function () { location.reload(); }, 400 * n.length); return true; }; addEventListener("error", function (e) { var s = e.target; if (s && (s.tagName === "SCRIPT" && s.src || s.tagName === "LINK" && s.rel === "stylesheet") && (s.src || s.href).indexOf(location.origin) === 0) loadAgain(); }, true); addEventListener("unhandledrejection", function (e) { if (/dynamically imported module|importing a module|module script/i.test(String(e.reason && e.reason.message || e.reason))) loadAgain(); }); })();</script>
+<link rel="preconnect" href="https://0.peerjs.com"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js">
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>كُل واهرب — الشاشة</title>
-<link rel="stylesheet" href="kit.css?v=1798390882">
-<link rel="stylesheet" href="theme.css?v=1798390882">
+<link rel="stylesheet" href="kit.css?v=1798794774">
+<link rel="stylesheet" href="theme.css?v=1798794774">
 <style>
   body { background: #2b1206; } #hud { pointer-events: none; z-index: 1; } #pauseBtn { top: 14px; bottom: auto; right: auto; left: 126px; }
   #topBar { padding: 3px 18px 11px; min-width: 214px; background: linear-gradient(to left, #ffc23d var(--q, 0%), #5b3421 var(--q, 0%)) bottom / 100% 9px no-repeat, #2b1206 !important; } #topBar.hot { background: #2b8a3e !important; } body.intro #topBar { visibility: hidden; }
   #msg.event { font-size: 92px; } #msg.event small { font-size: 34px; } body.end #msg { top: 13%; font-size: 76px; } body.end #topBar { visibility: hidden; } #over .rank { padding: 7px 14px; margin: 5px 0; }
 </style>
-<link rel="stylesheet" href="skin.css?v=1798390882">
-<script src="skin.js?v=1798390882"></script>
+<link rel="stylesheet" href="skin.css?v=1798794774">
+<script src="skin.js?v=1798794774"></script>
 </head>
 <body>
 <canvas id="gl"></canvas><canvas id="hud"></canvas>
@@ -45,19 +47,19 @@
     </div>
   </div>
 </div>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798390882";</script>
-<script src="net.js?v=1798390882"></script>
-<script src="theme.js?v=1798390882"></script>
-<script src="news.js?v=1798390882"></script>
-<script src="voice.js?v=1798390882"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798794774";</script>
+<script src="net.js?v=1798794774"></script>
+<script src="theme.js?v=1798794774"></script>
+<script src="news.js?v=1798794774"></script>
+<script src="voice.js?v=1798794774"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="kit.js?v=1798390882"></script>
-<script src="faces.js?v=1798390882"></script>
-<script src="munchart.js?v=1798390882"></script>
-<script src="munchcore.js?v=1798390882"></script>
-<script src="munchplay.js?v=1798390882"></script>
-<script type="module" src="./munchview.js?v=1798390882"></script>
-<script src="guide.js?v=1798390882"></script>
+<script src="kit.js?v=1798794774"></script>
+<script src="faces.js?v=1798794774"></script>
+<script src="munchart.js?v=1798794774"></script>
+<script src="munchcore.js?v=1798794774"></script>
+<script src="munchplay.js?v=1798794774"></script>
+<script type="module" src="./munchview.js?v=1798794774"></script>
+<script src="guide.js?v=1798794774"></script>
 <script>holdGuide("munch", "260px 1fr");</script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 /* The controllers in the look of the park. Loaded last on every phone page; the colours come from skin.js. */
-:root { --stripes: repeating-linear-gradient(90deg, rgba(255, 255, 255, .15) 0 26px, transparent 26px 52px); --pat-orange: var(--stripes); }
+:root { --stripes: repeating-linear-gradient(90deg, rgba(255, 255, 255, .15) 0 26px, transparent 26px 52px); --pat-orange: var(--stripes); } html[data-tone=dark] { --stripes: repeating-linear-gradient(90deg, rgba(255, 255, 255, .045) 0 26px, transparent 26px 52px); }
 .prop { display: block; } .prop svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* pages that lie dark in the hand */
@@ -14,7 +14,7 @@ html.ph #pads { background: var(--deep); } html.ph .z { border-color: var(--deep
 /* the name card is a booth */
 html.ph .jc { position: relative; padding-top: 34px; margin-top: 30px !important; box-shadow: 0 10px 0 var(--edge); border-radius: 0 0 26px 26px; }
 html.ph .jc::before { content: ""; position: absolute; top: -32px; left: -10px; right: -10px; height: 52px; background: var(--awn) 0 0 / 100% 100% no-repeat; }
-html.ph #join h1 { gap: 6px; color: var(--ink); } html.ph #join h1 .prop { width: 132px; height: 92px; } html.ph #enter { background: var(--orange) !important; color: var(--ink) !important; box-shadow: 0 8px 0 var(--edge); }
+html.ph #join h1 { gap: 6px; color: var(--on); } html.ph #join h1 .prop { width: 132px; height: 92px; } html.ph #enter { background: var(--orange) !important; color: var(--ink) !important; box-shadow: 0 8px 0 var(--edge); }
 @media (max-height: 460px) { html.ph body #join .jc { padding-top: 24px !important; } html.ph .jc::before { top: -24px; height: 40px; } html.ph #join h1 .prop { display: none; } }
 
 /* pocket.html: the games that share one page */

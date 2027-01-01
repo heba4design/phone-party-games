@@ -1,6 +1,6 @@
 // علّوا الصوت!: one aeroplane for everybody. Their voices carry it: loud = up, quiet = down. Half of them sit on the left wing, half on the right one:
 // who shouts alone tilts the plane to that side. Rings, bridges, storm clouds, wind, a tunnel with somebody asleep, and a soft landing.
-import { game, TAU } from "./pickkit.js?v=1798390882";
+import { game, TAU } from "./pickkit.js?v=1798794774";
 export default async function () {
   let K = null, F = null; const X = await game({
     game: "loud", title: "علّوا الصوت!", people: "2–10", min: 2, max: 10, bots: false,

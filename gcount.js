@@ -1,5 +1,5 @@
 // كم شفتوا؟: the curtain opens for a moment. How many were there? Whoever sets the same number first gets the most.
-import { game, TAU } from "./pickkit.js?v=1798390882";
+import { game, TAU } from "./pickkit.js?v=1798794774";
 export default async function () {
   const COL = [["أحمر", 0xf0443e], ["أزرق", 0x2f8cf0], ["أصفر", 0xffc61a], ["أخضر", 0x35b45a], ["بنفسجي", 0x9457e0], ["برتقالي", 0xff8a2a]];
   const X = await game({ air: ["talk", 0.5],

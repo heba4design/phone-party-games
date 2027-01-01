@@ -2,24 +2,26 @@
 <html lang="ar" dir="rtl" data-side="tv">
 <head>
 <meta charset="utf-8">
+<script>(function () { var gone = false; window.loadAgain = function (late) { if (gone || !late && performance.now() > 30000) return false; var n = []; try { n = JSON.parse(sessionStorage.getItem("loadAgain") || "[]").filter(function (t) { return Date.now() - t < 60000; }); if (n.length > 2) return false; n.push(Date.now()); sessionStorage.setItem("loadAgain", JSON.stringify(n)); } catch (_) { return false; } gone = true; setTimeout(function () { location.reload(); }, 400 * n.length); return true; }; addEventListener("error", function (e) { var s = e.target; if (s && (s.tagName === "SCRIPT" && s.src || s.tagName === "LINK" && s.rel === "stylesheet") && (s.src || s.href).indexOf(location.origin) === 0) loadAgain(); }, true); addEventListener("unhandledrejection", function (e) { if (/dynamically imported module|importing a module|module script/i.test(String(e.reason && e.reason.message || e.reason))) loadAgain(); }); })();</script>
+<link rel="preconnect" href="https://0.peerjs.com"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>كم حجمه؟</title>
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
-<link rel="stylesheet" href="theme.css?v=1798390882">
-<link rel="stylesheet" href="stagekit.css?v=1798390882">
-<link rel="stylesheet" href="skin.css?v=1798390882">
-<script src="skin.js?v=1798390882"></script>
+<link rel="stylesheet" href="theme.css?v=1798794774">
+<link rel="stylesheet" href="stagekit.css?v=1798794774">
+<link rel="stylesheet" href="skin.css?v=1798794774">
+<script src="skin.js?v=1798794774"></script>
 </head>
 <body>
 <canvas id="c"></canvas>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798390882";</script>
-<script src="net.js?v=1798390882"></script>
-<script src="voice.js?v=1798390882"></script>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798794774";</script>
+<script src="net.js?v=1798794774"></script>
+<script src="voice.js?v=1798794774"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="mochi.js?v=1798390882"></script>
-<script src="facekit.js?v=1798390882"></script>
-<script src="sound.js?v=1798390882"></script>
-<script src="stagekit.js?v=1798390882"></script>
+<script src="mochi.js?v=1798794774"></script>
+<script src="facekit.js?v=1798794774"></script>
+<script src="sound.js?v=1798794774"></script>
+<script src="stagekit.js?v=1798794774"></script>
 <script type="module">import(mod("gsize.js")).then(m => m.default()).catch(noStage);</script>
 </body>
 </html>

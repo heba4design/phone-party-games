@@ -107,9 +107,10 @@ const Motion = (() => {
   // ---------------------------------------------------------------- quick moves: up, down, left, right, corners
   // Counted by how far the phone turned, in degrees, so it takes the same move on every phone, and told as soon as it is clear, not when it is over.
   // said(angle, back): angle 0 = right, 90 = up; back = this was only the way home from the last move.
+  // Only what is really flicked counts: a hand that wanders, or lifts the phone to look at it, turns it slower than that. Somebody who flicks softly (a child) needs less after a few flicks, somebody who flicks hard needs more.
   M.flicker = said => {
-    const NEED = 11, FAST = 62, REST = 42, F = { ok: false, speed: 0, eight: false };
-    let tall = false, prev = null, at = 0, vx = 0, vz = 0, rest = 0, base = null, home = null, mode = "idle", peak = 0, unsure = false;
+    const NEED = 12, F = { ok: false, speed: 0, eight: false, fast: 125 }, peaks = [];
+    let tall = false, prev = null, at = 0, vx = 0, vz = 0, rest = 0, base = null, home = null, reach = 0, mode = "idle", top = 0, unsure = false;      // base: where the phone last was calm; home: where the last flick came from, and how far it went
     // from one direction to another, as degrees to the right and up
     const diff = (b, w) => {
       const n = Math.hypot(b[0], b[1]) || 1e-6, r = [b[1] / n, -b[0] / n, 0], u = [r[1] * b[2], -r[0] * b[2], r[0] * b[1] - r[1] * b[0]];
@@ -119,23 +120,24 @@ const Motion = (() => {
     F.feed = e => {
       if (e.beta == null) return; const now = M.now(), R = M.axes(e), up = tall ? [0, 0, -1] : ahead(), dt = (now - at) / 1000, w = world(R, up); F.ok = true;
       if (!prev || dt > .4) { prev = w; at = now; vx = vz = 0; F.reset(); base = w; return; } if (dt < .002) return;
-      const [mx, mz] = diff(prev, w), k = ease(dt, .03); vx += (mx / dt - vx) * k; vz += (mz / dt - vz) * k; prev = w; at = now; F.speed = Math.hypot(vx, vz); rest = F.speed < REST ? rest + dt : 0;
+      const [mx, mz] = diff(prev, w), k = ease(dt, .03); vx += (mx / dt - vx) * k; vz += (mz / dt - vz) * k; prev = w; at = now; F.speed = Math.hypot(vx, vz); rest = F.speed < 42 ? rest + dt : 0;
       if (rest > (home ? .9 : .15)) {                     // held up like a mirror, or flat like a remote?
         const lie = Math.hypot(...world(R, ahead()).slice(0, 2)); if (tall ? lie > .5 : lie < .35) { tall = !tall; prev = null; return; }
       }
-      const fast = F.speed >= FAST, [hx, hz] = home ? diff(home, w) : [0, 0], fromHome = Math.hypot(hx, hz);
-      if (rest > .05) { base = w; unsure = false; if (home && fromHome < Math.max(NEED * .6, mode === "idle" ? 0 : peak * .4)) home = null; mode = "idle"; return; }
-      if (mode === "out") { peak = Math.max(peak, fromHome); if (fromHome < peak * .4) mode = "back"; return; }
-      if (mode === "back") { if (fast && fromHome > 20 && hx * vx + hz * vz > 0) go(hx, hz, fromHome); return; }      // straight through the middle to the other side: that is a new move
+      const fast = F.speed >= F.fast, [hx, hz] = home ? diff(home, w) : [0, 0], fromHome = Math.hypot(hx, hz); if (mode === "out") top = Math.max(top, F.speed);
+      if (rest > .05) { base = w; unsure = false; if (mode === "out") learn(); if (home && fromHome < reach * .5) home = null; mode = "idle"; return; }
+      if (mode === "out") { reach = Math.max(reach, fromHome); if (fromHome < reach * .5) { mode = "back"; learn(); } return; }
+      if (mode === "back") { if (fast && fromHome > 18 && hx * vx + hz * vz > 0) go(hx, hz, fromHome); return; }      // straight through the middle to the other side: that is a new move
       if (!base) { base = w; return; }
       const [dx, dz] = diff(base, w), far = Math.hypot(dx, dz), away = dx * vx + dz * vz > 0;
       if (far >= NEED && fast && away) {
-        if (home) { const [bx, bz] = diff(base, home); if (Math.abs(turn((Math.atan2(dz, dx) - Math.atan2(bz, bx)) / RAD)) < 62) { mode = "back"; peak = fromHome; said(Math.atan2(dz, dx) / RAD, true); return; } }
+        if (home) { const [bx, bz] = diff(base, home); if (Math.hypot(bx, bz) > reach * .5 && Math.abs(turn((Math.atan2(dz, dx) - Math.atan2(bz, bx)) / RAD)) < 62) { mode = "back"; said(Math.atan2(dz, dx) / RAD, true); return; } }      // still out there from the last flick, and now on the way home
         const part = F.eight ? 45 : 90, a = Math.atan2(dz, dx) / RAD, edge = Math.abs((((a % part) + part) % part) - part / 2); if (edge < 9 && far < NEED * 1.9) { unsure = true; return; }      // between two directions: a little more will tell
         home = base; go(dx, dz, far);
       } else if (unsure && far > NEED * .8) { home = base; go(dx, dz, far); }
     };
-    function go(x, z, far) { mode = "out"; peak = far; unsure = false; said(Math.atan2(z, x) / RAD, false); }
+    function go(x, z, far) { mode = "out"; reach = far; top = F.speed; unsure = false; said(Math.atan2(z, x) / RAD, false); }
+    function learn() { if (top < 120) return; peaks.push(top); if (peaks.length > 9) peaks.shift(); if (peaks.length > 2) F.fast = lim([...peaks].sort((a, b) => a - b)[peaks.length >> 1] * .4, 95, 200); top = 0; }
     return F;
   };
 

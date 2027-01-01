@@ -1,7 +1,7 @@
 // الكرسي لي!: the announcer tells stories. When he says «اجلسوا!» everybody runs for a chair, and there is always one too few. Words that sound almost the same send the hasty ones back.
 // Everybody walks on a ring that turns; an elastic rope is between them and the chairs. Those who are out choose the next trick: chairs that run away, wet ones, a spring, soap on the floor ..
-import { game, hex, INK, TAU } from "./pickkit.js?v=1798390882";
-import { GO, SAY, TALES, TRAPS, TRICKS } from "./chairwords.js?v=1798390882";
+import { game, hex, INK, TAU } from "./pickkit.js?v=1798794774";
+import { GO, SAY, TALES, TRAPS, TRICKS } from "./chairwords.js?v=1798794774";
 const R0 = 2.95, R1 = 4.32, SPEED = 3.75, SC = .95, COLS = [0x35a7ff, 0xff5a5a, 0x38b76a, 0xffb02a, 0x9a62e6, 0xff7ab0, 0x14b8b0], GOLD = [0xc88414, 0xffd866];
 export default async function () {
   let K = null, run = 0, ph = "idle", alive = [], outs = [], chairs = [], OM = .3, trick = "", need = 0, taken = 0, goT = 0, round = 0, force = null, rope = 1, demo = false, dark = 0, bub = null, pill = null, vote = null, said = [], order = 0, nobody = 0, zoom = null;

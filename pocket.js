@@ -16,7 +16,7 @@ const Pocket = (() => {
     odd: ["وش هالشي؟", "tap", "شوفوا الصورة على الشاشة، واختاروا فايدتها من الجوال", 1], diff: ["وش الفرق؟", "aim", "وجّهوا الجوال على الشاشة مثل الريموت، واضغطوا على كل اختلاف", 1],
     robo: ["الروبوت العطلان", "talk", "كل جوال له دور: العيون، والأذن، والجسم. تكلّموا مع بعض!", 0], witness: ["الشاهد والرسام", "talk", "كل جوال يشوف جزء من اللص: وصّفوه، ارسموه، وامسكوه سوا!", 0],
     first: ["مين جا أول؟", "tap", "شوفوا القطار على الشاشة، واختاروا اللي جا قبل", 0],
-    place: ["وين هالمكان؟", "swipe", "حرّكوا الخريطة بإصبعكم، وحطّوا الدبوس على المكان", 0],
+    place: ["وين هالمكان؟", "rub", "حرّكوا الخريطة بإصبعكم، وحطّوا الدبوس على المكان", 0],
     size: ["كم حجمه؟", "swipe", "اسحبوا المتر بإصبعكم لين يوصل الحجم الحقيقي", 0],
     fake: ["حقيقي ولا مفبرك؟", "tilt", "ميّلوا الجوال: يمين يعني حقيقي، ويسار يعني مفبرك", 1],
     recall: ["شاهد عيان", "tap", "ركّزوا في المشهد، وبعدها جاوبوا على الأسئلة", 0],
@@ -25,27 +25,20 @@ const Pocket = (() => {
     letter: ["إنسان حيوان جماد", "draw", "يطلع حرف، واكتبوا من جوالكم كلمات تبدأ فيه", 0],
     bomb: ["القنبلة", "flick", "قولوا كلمة من التصنيف، وانفضوا الجوال عشان ترمونها لغيركم", 1],
     night: ["ليلة البطولة", "steps", "ألعاب ورا بعض، والنقاط تنجمع لين التتويج", 0],
-    dish: ["وش الطبخة؟", "tap", "شوفوا المكونات تطيح بالقدر، واختاروا الطبخة بدري", 0],
-    grow: ["وش يطلع منها؟", "tap", "شوفوا الصورة، وخمّنوا وش يطلع منها", 0],
     trick: ["عيونكم تكذب", "vote", "جاوبوا بسرعة، وبعدها نقيس ونشوف مين انخدع", 0],
     track: ["عينكم عليه!", "tap", "لا تضيّعون البطريق، ولما يوقفون اختاروا رقمه", 0],
     count: ["كم شفتوا؟", "tap", "اضغطوا الزر بعدد اللي شفتوه، وأول واحد صح يفوز", 0],
     dress: ["لبّسوها مثله!", "tap", "احفظوا اللبس، ولبّسوا شخصيتكم مثله من ذاكرتكم", 0],
     door: ["البواب الغريب", "vote", "أرسلوا أغراض للبواب، واكتشفوا قاعدته السرية", 0],
-    mimic: ["قلّدوا الصوت", "talk", "اسمعوا الصوت، وقلّدوه على المايك", 0],
     loud: ["علّوا الصوت!", "talk", "صوتكم يرفع الطيارة، والهدوء ينزّلها", 0],
     mosquito: ["الناموسة", "tap", "اسمعوا وين الناموسة، واضربوا الشاشة وهي عندكم", 0],
     glass: ["نفّاخ الزجاج", "blow", "ميّلوا الجوال وانفخوا على المايك عشان تشكّلون الزجاج", 1],
     feel: ["قولوها كأنكم..", "talk", "سجّلوا الجملة بإحساسكم السري، والباقين يخمّنون", 0],
     flip: ["اقلبها!", "raise", "الجوال مقلاة: انفضوه لفوق وارجعوا القطوا الفطيرة", 1],
-    safe: ["فتّاح الأقفال", "circle", "حطّوا الجوال عند أذنكم، ولفّوه شوي شوي لين تسمعون «تك»", 1],
-    barber: ["صالون الوحوش", "aim", "وجّهوا الجوال على الوحش، واضغطوا عشان تحلقون", 1],
-    chute: ["آخر لحظة!", "tilt", "اضغطوا عشان تفتحون المظلة، وميّلوا الجوال للهدف", 1],
+    barber: ["صالون الوحوش", "rub", "الوحش على شاشة جوالكم: مرّروا اصبعكم واحلقوا شعره", 0],
     rescue: ["رسمتكم تنقذهم", "draw", "ارسموا اللي ينقذهم، ورسمتكم تصير حقيقية", 0],
     shapes: ["ثلاث أشكال وبس", "swipe", "حرّكوا الأشكال وكبّروها ولفّوها لين تصير رسمة", 0],
     invent: ["وش فايدة اختراعي؟", "draw", "ارسموا اختراع يحل مشكلتكم السرية", 0],
-    hide: ["دوّروا شخصيتي", "camera", "خبّوا شخصيتكم بالبيت بالكاميرا، والباقين يدوّرونها", 0],
-    stash: ["وين خبّيتها؟", "camera", "خبّوا الشي وصوّروا مكانه، والباقين يركضون", 0],
     clue: ["قضية الليلة", "talk", "كل جوال معه أدلة: قولوا لبعض وش شايفين", 0],
     tidy: ["كانت كذا!", "swipe", "واحد يوصف الغرفة، والباقين يرجّعون الأثاث بإصبعهم", 0],
     feast: ["كُلوا بعد!", "flick", "انفضوا الجوال يمين أو يسار وارموا الأكل بصحن غيركم", 1],
@@ -62,7 +55,7 @@ const Pocket = (() => {
   let name = qs.get("name") || keep.get("archerName") || "", look = qs.has("look") ? Mochi.look(isNaN(+qs.get("look")) ? qs.get("look") : +qs.get("look")) : Mochi.mine();
   const ico = { cog: '<circle cx="24" cy="24" r="7"/><path d="M24 6v6M24 36v6M6 24h6M36 24h6M11 11l5 5M32 32l5 5M37 11l-5 5M16 32l-5 5"/>', pause: '<path d="M17 11v26M31 11v26"/>', list: '<rect x="7" y="7" width="14" height="14" rx="4"/><rect x="27" y="7" width="14" height="14" rx="4"/><rect x="7" y="27" width="14" height="14" rx="4"/><rect x="27" y="27" width="14" height="14" rx="4"/>', snd: '<path d="M7 18v12h8l11 9V9L15 18zM33 17q5 7 0 14"/>', off: '<path d="M7 18v12h8l11 9V9L15 18zM33 18l10 12M43 18L33 30"/>' }, svg = k => '<svg class="ln" viewBox="0 0 48 48" aria-hidden="true">' + ico[k] + "</svg>";
   $("app").innerHTML = '<div id="stage"></div><div id="bar"><div class="f"></div><b></b><button class="pill" id="cen">توسيط</button><button class="rnd" id="pau" aria-label="وقفة">' + svg("pause") + "</button></div>" +
-    '<section class="full" id="lob"><div class="top"><button id="mine"><i class="f"></i><div><b></b><small>اللبس والألوان</small></div></button><button class="rnd" id="oth" aria-label="لعبة ثانية">' + svg("list") + '</button><button class="rnd" id="snd" aria-label="الصوت"></button></div><div id="mid"><div id="tag"></div><div id="res"><div class="pl"></div><div class="ad"></div><p></p></div><h1></h1><div id="ges"></div><p id="how"></p><button class="pill lt" id="teamb"></button><div id="mates"></div></div><div id="lead" class="sheet"></div><button class="ok" id="rdy">جاهز</button></section>' +
+    '<section class="full" id="lob"><div class="top"><button id="mine"><i class="f"></i><div><b></b><small>اللبس والألوان</small></div></button><button class="rnd" id="oth" aria-label="لعبة ثانية">' + svg("list") + '</button><button class="rnd" id="snd" aria-label="الصوت"></button><button class="rnd" id="ton"></button></div><div id="mid"><div id="tag"></div><div id="res"><div class="pl"></div><div class="ad"></div><p></p></div><h1></h1><div id="ges"></div><p id="how"></p><button class="pill lt" id="teamb"></button><div id="mates"></div></div><div id="lead" class="sheet"></div><button class="ok" id="rdy">جاهز</button></section>' +
     '<section class="full" id="wait"><div id="mid2" style="margin:auto;text-align:center"><h1 class="big">ألعاب الجوال</h1><p class="med">اختاروا اللعبة من الشاشة الكبيرة،<br>وجوالكم يلحقها بنفسه</p></div></section>' +
     '<section class="full" id="hold"><div class="f"></div><h2>لحظة!</h2><p>الجولة شغّالة، تدخلون اللي بعدها</p></section><section class="full" id="paus"><h2>وقفة</h2><p id="pwhy"></p><button class="ok" id="p1">كمّلوا</button><button class="pill lt" id="p2">من البداية</button><button class="pill lt" id="p3">القائمة</button></section>' +
     '<section class="full" id="tip"><h2>المسوا الشاشة</h2><p id="tipt"></p></section><section class="full" id="lost"><h2>ننتظر الشاشة..</h2><p>تأكدوا إن اللعبة مفتوحة على التلفزيون أو الكمبيوتر</p></section><div id="fl"></div><div id="toast"></div>';
@@ -145,9 +138,10 @@ const Pocket = (() => {
 
   // ---------------------------------------------------------------- the microphone: how strongly somebody blows into it (0 … 1), the same for quiet and loud microphones
   P.mic = (() => {
-    let st = null, an = null, buf = null, top = .12, floor = .01; const m = { on: false, denied: false, level: 0, raw: 0 };
-    m.start = async () => { if (m.on) return true; try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); Snd.on(); const ac = Snd.ac; an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0; ac.createMediaStreamSource(st).connect(an); buf = new Float32Array(an.fftSize); m.on = true; m.denied = false; return true; } catch (_) { m.denied = true; return false; } };
-    m.stop = () => { if (st) st.getTracks().forEach(t => t.stop()); st = null; m.on = false; m.level = 0; };
+    let st = null, an = null, buf = null, top = .12, floor = .01, gen = 0; const m = { on: false, denied: false, err: "", level: 0, raw: 0 };
+    m.start = async () => { if (m.on) return true; if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { m.denied = true; m.err = "none"; return false; } const my = gen; let s = null; try { s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); } catch (e) { m.denied = true; m.err = e.name || "err"; return false; }
+      if (my !== gen || m.on) { s.getTracks().forEach(t => t.stop()); return m.on; } st = s; Snd.on(); const ac = Snd.ac; if (ac.state !== "running") ac.resume().catch(() => {}); an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0; ac.createMediaStreamSource(st).connect(an); buf = new Float32Array(an.fftSize); for (const t of s.getAudioTracks()) t.onended = () => { if (st === s) { m.stop(); m.denied = true; } }; m.on = true; m.denied = false; m.err = ""; return true; };
+    m.stop = () => { gen++; if (st) st.getTracks().forEach(t => { t.onended = null; t.stop(); }); st = null; m.on = false; m.level = 0; };
     m.read = dt => { if (!m.on) return 0; an.getFloatTimeDomainData(buf); let e = 0, lo = 0, lp = 0, turns = 0, p = 0; const k = 1 - Math.exp(-2 * Math.PI * 350 / Snd.ac.sampleRate); for (let i = 0; i < buf.length; i++) { const v = buf[i]; e += v * v; lp += (v - lp) * k; lo += lp * lp; if (v * p < 0) turns++; p = v; } const rms = Math.sqrt(e / buf.length), low = Math.sqrt(lo / buf.length), windy = clamp(low / (rms + 1e-6) * 1.7 - .35, .25, 1); const v = rms * windy; m.raw = v; floor += (Math.min(v, floor * 2 + .002) - floor) * dt * .4; top = Math.max(top * (1 - dt * .02), v * .85, .07); const want = clamp((v - floor * 1.8 - .008) / (top - floor), 0, 1); m.level += (want - m.level) * (1 - Math.exp(-dt / (want > m.level ? .05 : .11))); return m.level; }; return m;
   })();
 
@@ -165,7 +159,7 @@ const Pocket = (() => {
   const show = v => { if (view === v) return; view = v; if (v !== "who") Wardrobe.close(); if (window.Gift) Gift.close(); for (const k of ["lob", "wait", "hold"]) $(k).classList.toggle("on", k === v); $("stage").classList.toggle("on", v === "play"); $("bar").classList.toggle("on", v === "play"); if (v !== "play") { P.dark(false); if (v !== "who" && document.activeElement) document.activeElement.blur(); } };
   async function open(g) {
     if (game === g || loading === g) return; loading = g; close(); if (window.parkpad) { parkpad.wear(g); const old = $("mid").querySelector(".prop"); if (old) old.remove(); $("mid").querySelector("h1").insertAdjacentHTML("beforebegin", parkpad.prop(g)); } $("mid").querySelector("h1").textContent = window.skin && skin.name(g) || GAMES[g][0]; $("ges").innerHTML = Gest(GAMES[g][1]); $("how").textContent = GAMES[g][2]; $("cen").style.display = GAMES[g][3] ? "" : "none";
-    let m; try { const file = "./pk" + g + ".js" + (VER ? "?v=" + VER : ""); m = await import(file); } catch (e) { console.error(e); if (loading === g) { loading = null; setTimeout(() => open(g), 1200); } return; } if (loading !== g) return; loading = null; game = g; res = null; G = m.default(P); G.isOpen = false; hello(true, 1); for (let i = 0; i < 6; i++) setTimeout(ping, 150 + i * 260);
+    let m; try { const file = "./pk" + g + ".js" + (VER ? "?v=" + VER : ""); m = await import(file); } catch (e) { console.error(e); if (window.loadAgain && loadAgain(true)) return; if (loading === g) { loading = null; setTimeout(() => open(g), 1200); } return; } if (loading !== g) return; loading = null; game = g; res = null; G = m.default(P); G.isOpen = false; hello(true, 1); for (let i = 0; i < 6; i++) setTimeout(ping, 150 + i * 260);
   }
   function close() { if (G) { try { if (G.isOpen && G.close) G.close(); } catch (e) { console.error(e); } } G = null; game = null; M.off(); $("stage").innerHTML = ""; P.bare(false); P.dark(false); offs = []; best = 1e9; ros = me = null; }
   function begin() { if (!G || G.isOpen) return; G.isOpen = true; M.off(); $("stage").innerHTML = ""; P.bare(false); P.dark(false); try { G.open($("stage")); } catch (e) { console.error(e); } if (G.me && me) G.me(me, ros); }
@@ -174,7 +168,7 @@ const Pocket = (() => {
   // a little phone and many buttons: what has no room on the start page goes, the least important first
   const snug = () => { const l = $("lob"), m = $("mid"), C = ["s1", "s2", "s3", "s4"]; l.classList.remove(...C); if (l.offsetParent) for (const c of C) { if (m.scrollHeight <= m.clientHeight + 2) break; l.classList.add(c); } }; P.fits.add(snug);
   let sig = ""; function lobby() {
-    const over = ros && ros.phase === "over", boss = ros && ros.lead === id, s = JSON.stringify([over, boss, me, ros && ros.players, ros && ros.o, ros && ros.bots, ros && ros.n, res, name, look, Snd.muted, ros && ros.tag, ros && ros.go]); if (s === sig) return; sig = s; const c = me ? me.color : "#ffc23d"; $("mine").querySelector(".f").innerHTML = Faces.svg(look, c, { mood: over ? (res && (res.place === 1 || res.co) ? "joy" : "happy") : me && me.ready ? "joy" : "happy" }); $("mine").querySelector("b").textContent = name || "اسمك؟"; $("snd").innerHTML = svg(Snd.muted ? "off" : "snd");
+    const over = ros && ros.phase === "over", boss = ros && ros.lead === id, s = JSON.stringify([over, boss, me, ros && ros.players, ros && ros.o, ros && ros.bots, ros && ros.n, res, name, look, Snd.muted, ros && ros.tag, ros && ros.go]); if (s === sig) return; sig = s; const c = me ? me.color : "#ffc23d"; $("mine").querySelector(".f").innerHTML = Faces.svg(look, c, { mood: over ? (res && (res.place === 1 || res.co) ? "joy" : "happy") : me && me.ready ? "joy" : "happy" }); $("mine").querySelector("b").textContent = name || "اسمك؟"; $("mine").classList.toggle("lg", String(name).length > 8); $("snd").innerHTML = svg(Snd.muted ? "off" : "snd");
     $("tag").textContent = ros && ros.tag || ""; $("res").children[1].textContent = over && res && res.add || "";      // in the middle of a tournament: which game of how many, and what this one was worth
     $("res").classList.toggle("on", !!(over && res)); $("ges").style.display = $("how").style.display = over && res ? "none" : ""; $("mid").querySelector("h1").style.display = over && res ? "none" : ""; if (over && res) { $("res").firstChild.textContent = res.co ? res.title : res.n > 1 ? res.place === 1 ? "الأول!" : "المركز " + res.place : res.score === undefined ? "خلصنا!" : res.score; $("res").classList.toggle("lg", $("res").firstChild.textContent.length > 8); $("res").lastChild.textContent = res.co ? res.note || "" : res.n > 1 ? (res.score !== undefined && res.score !== "" ? "النتيجة: " + res.score : res.title || "") : res.note || res.title || ""; }
     $("rdy").classList.toggle("done", !!(me && me.ready)); $("rdy").textContent = me && me.ready ? "جاهز ✔" : over ? ros.go || "مرة ثانية!" : "جاهز"; $("mates").innerHTML = ros ? ros.players.filter(q => q.id !== id).slice(0, 8).map(q => '<i class="' + (q.ready ? "r" : "") + '">' + Faces.svg(q.look, q.color, { mood: q.ready ? "joy" : "happy" }) + "</i>").join("") : "";
@@ -188,13 +182,16 @@ const Pocket = (() => {
     Wardrobe.open({ into: $("app"), name, look, first: !name || !Wardrobe.met(), tab, pt: P.pt, vib: P.vib, snd: wsnd, live: l => { look = P.look = l; if (name) tellLook(); },
       done: (n, l) => { name = P.name = n; look = P.look = l; if (!lab) keep.set("archerName", name); editing = false; sfx.good(); sig = ""; hello(true); route(); setTimeout(fit, 300); } });
   }
+  // a girl or a boy (who.js)? Every phone is asked once, before anything else, but never over a running game. Somebody new is dressed by the answer
+  let known = lab || !!Who.get(); const which = () => Who.ask({ into: $("app"), feel: () => { sfx.pop(1.3); P.vib(18); } }).then(() => { if (known) return; known = true; const l = Mochi.greet(); if (l !== look) { look = P.look = l; tellLook(); } sig = ""; route(); });
   // whoever wins gets something new for the character: a present comes down (gift.js). It is kept at once, whether it is opened or not
   let taken = keep.get("mochiGift") || ""; function gift(m) {
-    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798390882" + (VER ? "?v=" + VER : "")), it = Mochi.prize() || undefined;
-    setTimeout(() => kit.then(() => { if (view !== "lob" || !ros || ros.phase !== "over") return; Gift.phone({ it, into: $("app"), look, color: P.color, text: m.co ? "لأنكم فزتوا مع بعض" : "هدية المركز الأول", pt: P.pt, vib: P.vib, snd: wsnd, opened: i => send({ t: "won", it: i }), wear: l => { look = P.look = l; tellLook(); }, done: () => { sig = ""; lobby(); } }); }).catch(e => console.error(e)), 900 + (m.late || 600));
+    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798794774" + (VER ? "?v=" + VER : "")), from = T(); (known ? Promise.resolve() : which()).then(() => { const it = Mochi.prize({ of: m.of, not: m.not });
+    setTimeout(() => kit.then(() => { if (view !== "lob" || !ros || ros.phase !== "over") return; Gift.phone({ it, into: $("app"), look, color: P.color, text: m.co ? "لأنكم فزتوا مع بعض" : "هدية المركز الأول", pt: P.pt, vib: P.vib, snd: wsnd, opened: i => send({ t: "won", it: i }), wear: l => { look = P.look = l; tellLook(); }, done: () => { sig = ""; lobby(); } }); }).catch(e => console.error(e)), Math.max(300, 900 + (m.late || 600) - (T() - from))); });
   }
   let editing = !name || (!lab && !Wardrobe.met()); function route() {
     if (editing && name && me && !me.wait && ros && ros.phase !== "setup" && ros.phase !== "over") { editing = false; sig = ""; P.toast("بدت اللعبة!"); }      // the game does not wait for the wardrobe
+    if (!known) { if (me && !me.wait && ros && ros.phase !== "setup" && ros.phase !== "over") Who.close(); else { if (!Who.open) which(); if (editing) { show("who"); return; } } }
     if (editing) { if (view !== "who") { show("who"); dress(); } return; } if (kicked) { show("hold"); $("hold").querySelector("h2").textContent = "طلعتوا من اللعبة"; $("hold").querySelector("p").textContent = "المسوا الشاشة عشان ترجعون"; return; }
     if (!game || !ros) { if (!game && !loading) { end(); show("wait"); } else show("lob"), lobby(); return; }
     const live = ros.phase !== "setup" && ros.phase !== "over"; if (!live) { end(); $("paus").classList.remove("on"); show("lob"); lobby(); return; }
@@ -216,6 +213,7 @@ const Pocket = (() => {
 
   // ---------------------------------------------------------------- buttons
   const first = () => { Snd.on(); awake(); if (!game || GAMES[game][3]) M.ask(); }; document.addEventListener("click", first); document.addEventListener("touchend", first, { passive: true });
+  skin.tone.button($("ton")).addEventListener("click", () => sfx.pop());
   $("rdy").onclick = () => { fullscreen(); const on = !(me && me.ready); sfx.pop(on ? 1.4 : .9); P.vib(on ? 30 : 12); send({ t: "ready", on, rejoin: true, name, look }); if (me) { me.ready = on; lobby(); } }; $("mine").onclick = () => { editing = true; route(); }; $("snd").onclick = () => { Snd.mute(); lobby(); sfx.pop(); }; $("teamb").onclick = () => { cmd("team"); sfx.pop(); };
   let sure = 0; $("oth").onclick = () => { P.vib(20); if (sure) { clearTimeout(sure); sure = 0; $("oth").classList.remove("on"); sfx.good(); P.toast("نرجع لقائمة الألعاب", 2500); cmd("home"); return; } sfx.pop(); $("oth").classList.add("on"); P.toast("اضغطوا مرة ثانية ونختار لعبة ثانية", 2600); sure = setTimeout(() => { sure = 0; $("oth").classList.remove("on"); }, 3000); };      // twice, so that nobody does it by accident
   $("lead").onclick = e => { const b = e.target.closest("button"); if (!b) return; sfx.click(); P.vib(10); if (b.dataset.b) cmd(b.dataset.b); else cmd("opt", { o: b.dataset.o, v: JSON.parse(b.dataset.v) }); };
@@ -226,7 +224,7 @@ const Pocket = (() => {
     $("tip").classList.toggle("on", need); if (need) $("tipt").innerHTML = M.denied ? "الحساسات مقفولة. سكّروا الصفحة وافتحوها من جديد، ولما يسألكم الجوال اضغطوا «سماح».<br><br>أو المسوا هنا والعبوا باللمس." : !dead() ? "عشان اللعبة تحس بحركة جوالكم، المسوا الشاشة واضغطوا «سماح»" : isSecureContext ? "ما نقدر نحس بحركة هذا الجوال. المسوا الشاشة والعبوا باللمس." : "افتحوا الرابط من رمز الشاشة عشان تشتغل الحركة"; }
 
   // ---------------------------------------------------------------- upkeep
-  setInterval(() => { hello(false); if (T() - seenAt > 4500 && (game || view === "play") && !editing) $("lost").classList.add("on"); if (P.noMotion && M.live()) { P.noMotion = false; tipOff = 0; if (G && G.touch) G.touch(); } tips(); }, 1500); setInterval(ping, 2600);
+  setInterval(() => { hello(false); if (T() - seenAt > 6000 && (game || view === "play") && !editing) $("lost").classList.add("on"); if (P.noMotion && M.live()) { P.noMotion = false; tipOff = 0; if (G && G.touch) G.touch(); } tips(); }, 1500); setInterval(ping, 2600);
   let last = T(); const loop = () => { requestAnimationFrame(loop); const t = T(), dt = Math.min(.1, (t - last) / 1000); last = t; if (quiet && M.live()) tips(); if (G && G.isOpen && G.tick && ros && ros.phase !== "paused") { try { G.tick(dt); } catch (e) { console.error(e); } } }; requestAnimationFrame(loop);
   P.name = name; P.look = look; Object.defineProperty(P, "ros", { get: () => ros }); if (NEW(qs.get("g")) && !lab) { seenAt = ownAt = T(); open(qs.get("g")); } route(); hello(false); addEventListener("contextmenu", e => e.preventDefault()); document.addEventListener("gesturestart", e => e.preventDefault()); document.addEventListener("touchmove", e => { if (!(e.target.closest && e.target.closest(".scroll, #lead"))) e.preventDefault(); }, { passive: false });
   window.__pocket = { P, M, game: () => game, view: () => view, G: () => G, ros: () => ros }; return P;

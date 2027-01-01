@@ -1,8 +1,8 @@
 // رسمتكم تنقذهم: four little ones walk through the world and meet one trouble after the other. Everybody draws on the phones, then the drawing becomes real:
 // it falls, rests on the ground, bends, breaks when it is too weak. They walk over it, sit under it, slide down on it.
-import { game, loadRapier, TAU } from "./pickkit.js?v=1798390882";
-import { AREA, TROUBLES, ORDER, THICK, COST, top, cut, length, weld, inGround, stand, blocked, rests, weakest, stops, roof, wetness, hole, far } from "./rescuecore.js?v=1798390882";
-import { build } from "./rescueplaces.js?v=1798390882";
+import { game, loadRapier, TAU } from "./pickkit.js?v=1798794774";
+import { AREA, TROUBLES, ORDER, THICK, COST, top, cut, length, weld, inGround, stand, blocked, rests, weakest, stops, roof, wetness, hole, far } from "./rescuecore.js?v=1798794774";
+import { build } from "./rescueplaces.js?v=1798794774";
 const GR = 14, MAX = 460, GAP = .72, num = (v, a, b) => { v = +v || 0; return v < a ? a : v > b ? b : v; };
 export default async function () {
   let K = null, R = null; const rap = loadRapier().then(r => R = r, () => null); const X = await game({

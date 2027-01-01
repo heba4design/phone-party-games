@@ -4,9 +4,9 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const RAD = Math.PI / 180, axes = Motion.axes;
 // where a phone goes when the TV opens another game
-const GAME_PAGE = { archery: "bow.html?v=1798390882&auto=1", directions: "dirs.html?v=1798390882&auto=1", runner: "run.html?v=1798390882&auto=1", tennis: "tpick.html?v=1798390882", slice: "blade.html?v=1798390882&auto=1", cars: "wheel.html?v=1798390882&auto=1", munch: "stick.html?v=1798390882&auto=1", cook: "chef.html?v=1798390882&auto=1",
-  fish: "pocket.html?v=1798390882&g=fish", bowl: "pocket.html?v=1798390882&g=bowl", tray: "pocket.html?v=1798390882&g=tray", quick: "pocket.html?v=1798390882&g=quick", pearl: "pocket.html?v=1798390882&g=pearl", row: "pocket.html?v=1798390882&g=row", bridge: "pocket.html?v=1798390882&g=bridge", fourway: "pocket.html?v=1798390882&g=fourway", tower: "pocket.html?v=1798390882&g=tower", balloon: "pocket.html?v=1798390882&g=balloon", spy: "pocket.html?v=1798390882&g=spy", sketch: "pocket.html?v=1798390882&g=sketch", hush: "pocket.html?v=1798390882&g=hush", buzz: "pocket.html?v=1798390882&g=buzz", bid: "pocket.html?v=1798390882&g=bid", snap: "pocket.html?v=1798390882&g=snap", odd: "pocket.html?v=1798390882&g=odd", diff: "pocket.html?v=1798390882&g=diff", robo: "pocket.html?v=1798390882&g=robo", witness: "pocket.html?v=1798390882&g=witness", dish: "pocket.html?v=1798390882&g=dish", grow: "pocket.html?v=1798390882&g=grow", trick: "pocket.html?v=1798390882&g=trick", track: "pocket.html?v=1798390882&g=track", count: "pocket.html?v=1798390882&g=count", dress: "pocket.html?v=1798390882&g=dress", door: "pocket.html?v=1798390882&g=door", mimic: "pocket.html?v=1798390882&g=mimic", loud: "pocket.html?v=1798390882&g=loud", mosquito: "pocket.html?v=1798390882&g=mosquito", glass: "pocket.html?v=1798390882&g=glass", feel: "pocket.html?v=1798390882&g=feel", flip: "pocket.html?v=1798390882&g=flip", safe: "pocket.html?v=1798390882&g=safe", barber: "pocket.html?v=1798390882&g=barber", chute: "pocket.html?v=1798390882&g=chute", rescue: "pocket.html?v=1798390882&g=rescue", shapes: "pocket.html?v=1798390882&g=shapes", invent: "pocket.html?v=1798390882&g=invent", hide: "pocket.html?v=1798390882&g=hide", stash: "pocket.html?v=1798390882&g=stash", clue: "pocket.html?v=1798390882&g=clue", tidy: "pocket.html?v=1798390882&g=tidy", feast: "pocket.html?v=1798390882&g=feast", chairs: "pocket.html?v=1798390882&g=chairs", first: "pocket.html?v=1798390882&g=first", place: "pocket.html?v=1798390882&g=place", size: "pocket.html?v=1798390882&g=size", fake: "pocket.html?v=1798390882&g=fake", recall: "pocket.html?v=1798390882&g=recall", giant: "pocket.html?v=1798390882&g=giant", ice: "pocket.html?v=1798390882&g=ice", letter: "pocket.html?v=1798390882&g=letter", bomb: "pocket.html?v=1798390882&g=bomb", night: "pocket.html?v=1798390882&g=night",
-  home: "phone.html?v=1798390882" };
+const GAME_PAGE = { archery: "bow.html?v=1798794774&auto=1", directions: "dirs.html?v=1798794774&auto=1", runner: "run.html?v=1798794774&auto=1", tennis: "tpick.html?v=1798794774", slice: "blade.html?v=1798794774&auto=1", cars: "wheel.html?v=1798794774&auto=1", munch: "stick.html?v=1798794774&auto=1", cook: "chef.html?v=1798794774&auto=1",
+  fish: "pocket.html?v=1798794774&g=fish", bowl: "pocket.html?v=1798794774&g=bowl", tray: "pocket.html?v=1798794774&g=tray", quick: "pocket.html?v=1798794774&g=quick", pearl: "pocket.html?v=1798794774&g=pearl", row: "pocket.html?v=1798794774&g=row", bridge: "pocket.html?v=1798794774&g=bridge", fourway: "pocket.html?v=1798794774&g=fourway", tower: "pocket.html?v=1798794774&g=tower", balloon: "pocket.html?v=1798794774&g=balloon", spy: "pocket.html?v=1798794774&g=spy", sketch: "pocket.html?v=1798794774&g=sketch", hush: "pocket.html?v=1798794774&g=hush", buzz: "pocket.html?v=1798794774&g=buzz", bid: "pocket.html?v=1798794774&g=bid", snap: "pocket.html?v=1798794774&g=snap", odd: "pocket.html?v=1798794774&g=odd", diff: "pocket.html?v=1798794774&g=diff", robo: "pocket.html?v=1798794774&g=robo", witness: "pocket.html?v=1798794774&g=witness", trick: "pocket.html?v=1798794774&g=trick", track: "pocket.html?v=1798794774&g=track", count: "pocket.html?v=1798794774&g=count", dress: "pocket.html?v=1798794774&g=dress", door: "pocket.html?v=1798794774&g=door", loud: "pocket.html?v=1798794774&g=loud", mosquito: "pocket.html?v=1798794774&g=mosquito", glass: "pocket.html?v=1798794774&g=glass", feel: "pocket.html?v=1798794774&g=feel", flip: "pocket.html?v=1798794774&g=flip", barber: "pocket.html?v=1798794774&g=barber", rescue: "pocket.html?v=1798794774&g=rescue", shapes: "pocket.html?v=1798794774&g=shapes", invent: "pocket.html?v=1798794774&g=invent", clue: "pocket.html?v=1798794774&g=clue", tidy: "pocket.html?v=1798794774&g=tidy", feast: "pocket.html?v=1798794774&g=feast", chairs: "pocket.html?v=1798794774&g=chairs", first: "pocket.html?v=1798794774&g=first", place: "pocket.html?v=1798794774&g=place", size: "pocket.html?v=1798794774&g=size", fake: "pocket.html?v=1798794774&g=fake", recall: "pocket.html?v=1798794774&g=recall", giant: "pocket.html?v=1798794774&g=giant", ice: "pocket.html?v=1798794774&g=ice", letter: "pocket.html?v=1798794774&g=letter", bomb: "pocket.html?v=1798794774&g=bomb", night: "pocket.html?v=1798794774&g=night",
+  home: "phone.html?v=1798794774" };
 // between two games: this phone can call the TV back to the list of games (pressed twice, so that nobody does it by accident)
 function leaveButton(post, status, before = $("mute")) {
   const b = document.createElement("button"); b.id = "others"; let sure = 0; const paint = () => { b.textContent = sure ? "أكيد؟" : "لعبة ثانية"; b.classList.toggle("on", !!sure); }; paint(); before.before(b);
@@ -26,6 +26,13 @@ function tone(f0, f1, dur, type, vol, delay = 0) {
 }
 const tune = (notes, gap = .09, type = "triangle", vol = .2, len = .18) => notes.forEach((f, i) => tone(f, f, len, type, vol, i * gap));
 
+// «بنت ولا ولد؟» (who.js) beside the name, on a phone that was never asked; the presents and the character go by the answer. Comes back with a function: may they go on?
+function askWho(before) {
+  let r = null; try { if (localStorage.getItem("mochiWho")) return () => true; } catch (_) { return () => true; }
+  import("./who.js?v=1798794774").then(() => { r = Who.row(before, () => { audio(); buzz(18); tone(440, 990, .1, "sine", .2); }); }).catch(() => {});
+  return () => { if (!r || r.ok()) return true; audio(); buzz([30, 40, 30]); tone(300, 220, .14, "triangle", .2); $("name").blur(); r.nudge(); return false; };
+}
+
 // cfg: from (this page's name in messages), game, entered(), roster(mine, phase, m), message(m), hint(phase) -> text, tap() on the first touch, and what it needs from the motion sensors:
 //   aim(x, y) -> the message that tells the TV where the phone points (x, y from -1 to 1): the page is a remote
 //   flick(angle, back)                a quick move in a direction
@@ -35,14 +42,14 @@ function makePad(cfg) {
   if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem("archerId", id); }
   const P = { id, name: localStorage.getItem("archerName") || "", phase: "setup", ready: false, mine: null, sensors: false, entered: false, get gotOrient() { return P.sensors; }, get touch() { return document.body.classList.contains("touch"); } };      // touch: by now it is certain that this phone has no motion sensors, the finger does it
   $("name").value = P.name;
-  let lastScreen = 0, ownGameAt = performance.now(), sayUntil = 0, readyAt = 0;
+  let lastScreen = 0, enteredAt = performance.now(), ownGameAt = performance.now(), sayUntil = 0, readyAt = 0;
   const senses = !!(cfg.aim || cfg.flick || cfg.orient || cfg.motion);
   const needAsk = senses && [window.DeviceOrientationEvent, window.DeviceMotionEvent].some(E => typeof E !== "undefined" && typeof E.requestPermission === "function");
   P.post = obj => { obj.from = cfg.from; obj.id = id; return fetch("/send", { method: "POST", body: JSON.stringify(obj), keepalive: true }).catch(() => {}); };
   P.status = (text, ms = 1800) => {
     if (text) { $("status").textContent = text; sayUntil = performance.now() + ms; return; }
     if (performance.now() < sayUntil) return;
-    $("status").textContent = !lastScreen || performance.now() - lastScreen > 4000 ? "لا يوجد اتصال بالشاشة..." : P.phase === "paused" ? "إيقاف مؤقت، ونكمّل من الشاشة" : cfg.hint(P.phase);
+    const quiet = performance.now() - (lastScreen || enteredAt); $("status").textContent = !lastScreen && quiet < 8000 ? "نوصّلكم بالشاشة..." : !lastScreen || quiet > 5000 ? "لا يوجد اتصال بالشاشة..." : P.phase === "paused" ? "إيقاف مؤقت، ونكمّل من الشاشة" : cfg.hint(P.phase);
   };
   P.flash = cls => { document.body.classList.add(cls); setTimeout(() => document.body.classList.remove(cls), 220); };
   P.paint = () => {
@@ -97,14 +104,14 @@ function makePad(cfg) {
       if (m.t === "roster" && m.game === cfg.game) {
         queue(m);
         if (m.view) Motion.view = m.view;
-        P.phase = m.phase; if (window.Gift && Gift.open && m.phase !== "over" && m.phase !== "setup") Gift.close(); P.mine = (m.players || []).find(p => p.id === id) || null;
+        P.phase = m.phase; if (m.phase !== "over" && m.phase !== "setup") { if (window.Gift && Gift.open) Gift.close(); if (window.Who && Who.open) Who.close(); } P.mine = (m.players || []).find(p => p.id === id) || null;
         if (P.mine) {
           document.documentElement.style.setProperty("--c", P.mine.color); $("me").textContent = P.mine.name;
           if (performance.now() - readyAt > 1200) P.ready = P.mine.ready;
         } else $("me").textContent = P.name + " (بانتظار الشاشة)";
         cfg.roster(P.mine, P.phase, m); P.paint(); P.status();
       } else if (m.t === "swap") { P.mine = null; P.ready = false; P.paint(); buzz([40, 60, 40]); }
-      else if (m.t === "gift") { const from = performance.now(); import("./gift.js?v=1798390882").then(() => Gift.present(m, { still: () => P.phase === "over" || performance.now() - from < 2500, color: P.mine && P.mine.color, tone, vib: buzz, turn: () => typeof Land === "undefined" ? 0 : Land.r, opened: it => P.post({ t: "won", it }) })).catch(() => {}); }      // it has won: a piece of clothes for its character
+      else if (m.t === "gift") { const from = performance.now(); import("./gift.js?v=1798794774").then(() => Gift.present(m, { still: () => P.phase === "over" || performance.now() - from < 2500, color: P.mine && P.mine.color, tone, vib: buzz, turn: () => typeof Land === "undefined" ? 0 : Land.r, opened: it => P.post({ t: "won", it }) })).catch(() => {}); }      // it has won: a piece of clothes for its character
       else if (m.t === "kicked") { P.mine = null; P.ready = false; P.paint(); P.status("تم إخراجك — اضغط «جاهز» للرجوع", 5000); }
       else if (m.t === "recenter") { if (P.center) P.center(m.ms || 700, !m.ms); if (m.ms && P.sensors) P.status("وجّه الجوال لنص الشاشة", m.ms); if (cfg.recenter) cfg.recenter(m); }
       else cfg.message(m);
@@ -112,7 +119,7 @@ function makePad(cfg) {
   }
   $("ready").onclick = () => { audio(); P.ready = !P.ready; readyAt = performance.now(); P.post({ t: "ready", on: P.ready, rejoin: true, name: P.name }); buzz(30); P.paint(); };
   async function enter() {
-    if (P.entered) return; P.entered = true;
+    if (P.entered) return; P.entered = true; enteredAt = performance.now();
     audio(); tone(523, 784, 0.15, "triangle", 0.2);
     P.name = ($("name").value || "").trim().slice(0, 14) || "لاعب"; localStorage.setItem("archerName", P.name);
     if (cfg.tap) cfg.tap();
@@ -124,7 +131,7 @@ function makePad(cfg) {
     const wake = async () => { try { if (navigator.wakeLock && !document.hidden) await navigator.wakeLock.request("screen"); } catch (_) {} };
     wake(); document.addEventListener("visibilitychange", wake);
   }
-  $("enter").onclick = enter; $("name").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
+  const may = askWho($("enter")); $("enter").onclick = () => { if (may()) enter(); }; $("name").addEventListener("keydown", e => { if (e.key === "Enter" && may()) enter(); });      // whoever comes in by itself (auto) is asked on the list of games, or at the first present
   const paintMute = () => { $("mute").textContent = muted ? "🔇" : "🔊"; };
   $("mute").onclick = () => { muted = !muted; localStorage.setItem("archerMute", muted ? "1" : "0"); paintMute(); audio(); tone(660, 880, 0.1, "triangle", 0.2); };
   paintMute(); leaveButton(P.post, P.status);

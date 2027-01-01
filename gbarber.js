@@ -1,14 +1,14 @@
-// صالون الوحوش: every barber gets the same shaggy monster and the same picture of the wished cut. The phone is the clipper.
+// صالون الوحوش: every barber gets the same shaggy monster and the same picture of the wished cut. It sits on the phone's screen too: the finger is the clipper (or the spray that brings hair back).
 // What falls on the floor becomes the wig of the next customer.
-import { game, TAU, fit, hex } from "./pickkit.js?v=1798390882";
-import { TUFTS, CUTS, CUT, plan, like, shave, unpack } from "./barbercore.js?v=1798390882";
+import { game, TAU, fit, hex } from "./pickkit.js?v=1798794774";
+import { TUFTS, CUTS, CUT, plan, like, shave, unpack } from "./barbercore.js?v=1798794774";
 const N = TUFTS.length, SKIN = [0x8ad8ff, 0xffb8d8, 0xc8f08a, 0xffd48a, 0xd0b8ff, 0xffb09a, 0x9af0d8], FUR = [0x7a4aff, 0xff5a9a, 0x18b0a0, 0xff8a2a, 0x3a7aff, 0xe5484d, 0x57b84a, 0xffc23d];
 const SAY = [[93, ["عريس!", "طبق الأصل!", "فنّان!"]], [80, ["نعيماً!", "حلوة مرة!", "كشخة!"]], [60, ["مو بطّالة", "يمشي الحال", "قريبة.."]], [35, ["وش ذا؟", "وين الصورة؟", "طيّب.. شكراً"]], [-1, ["أبغى شعري!", "لييييش؟", "رجّعوا شعري!"]]];
 export default async function () {
   let K = null; const X = await game({ air: ["shop", 1],
     game: "barber", title: "صالون الوحوش", people: "1–4", min: 1, max: 4, bots: true,
-    steps: [["aim", "وجّهوا الجوال على الوحش", "الجوال هو مكينة الحلاقة"], ["hold", "اضغطوا واحلقوا", "وخلّوا شعره مثل الصورة"], ["tap", "بالغلط؟", "رشّة ترجّع الشعر"]],
-    opts: [{ k: "c", label: "الزباين", items: [[3, "ثلاثة"], [5, "خمسة"]] }, { k: "s", label: "صبر الوحش", items: [[40, "طويل"], [28, "قصير"]] }], defaults: { c: 3, s: 40 },
+    steps: [["rub", "احلقوا باصبعكم", "الوحش يطلع على شاشة جوالكم"], ["watch", "خلّوه مثل الصورة", "الصورة عندكم فوق بالجوال"], ["tap", "حلقتوا بالغلط؟", "بدّلوا للرشّة ويرجع الشعر"]],
+    opts: [{ k: "c", label: "الزباين", items: [[3, "ثلاثة"], [5, "خمسة"]] }, { k: "s", label: "صبر الوحش", items: [[32, "طويل"], [20, "قصير"]] }], defaults: { c: 3, s: 32 },
     make(p) { p.best = p.bald = p.fast = 0; }, menu, play, clean, message, podium: [0, 0, 3], changed: p => { if (p.sa) seat(p, p.sa); }, left: p => { if (p.sa) p.sa.fig = null; },
     spot: (p, i, n) => ({ size: 1, at: [(i - (n - 1) / 2) * Math.min(1.35, 6.6 / n), 0, 2.6] }),
   }), { S, G, THREE, v3, Ease, Acts } = X, put = await X.things(); K = X.K; const ALL = CUTS.map((_, i) => i); X.deck("barber", ALL); let run = 0, live = false, wish = null, pile = 0, buzzT = 0; const all = X.grp({});
@@ -59,7 +59,7 @@ export default async function () {
   // ---------------------------------------------------------------- the game
   const LV = { 3: [0, 1, 2], 5: [0, 1, 1, 2, 2] };
   async function play() {
-    const my = run, L = K.team; L.forEach((p, i) => { p.best = p.bald = p.fast = 0; place(p, i, L.length); }); S.offset(0, 0, true); S.handheld(.3); S.cut([-4, 2.6, 7], [0, 2, 0], 40); const z = L.length === 1 ? 8.4 : 10.1; const n = L.length; board.g.position.set(...(n === 1 ? [-3, 3.7, -1.1] : n === 2 ? [0, 4.95, -1.4] : [0, 5.22, -1.4])); bz = n < 3 ? 1.45 : 1.28; S.glide([0, 2.95, z], [0, n === 1 ? 2.75 : n === 3 ? 2.95 : 2.66, 0], 40, 1.8); S.lit(0, 2, 0, 9); X.note("المكينة بيدكم!", "شوفوا الصورة اللي يبغاها");
+    const my = run, L = K.team; L.forEach((p, i) => { p.best = p.bald = p.fast = 0; place(p, i, L.length); }); S.offset(0, 0, true); S.handheld(.3); S.cut([-4, 2.6, 7], [0, 2, 0], 40); const z = L.length === 1 ? 8.4 : 10.1; const n = L.length; board.g.position.set(...(n === 1 ? [-3, 3.7, -1.1] : n === 2 ? [0, 4.95, -1.4] : [0, 5.22, -1.4])); bz = n < 3 ? 1.45 : 1.28; S.glide([0, 2.95, z], [0, n === 1 ? 2.75 : n === 3 ? 2.95 : 2.66, 0], 40, 1.8); S.lit(0, 2, 0, 9); X.note("المكينة بيدكم!", "احلقوا باصبعكم على الجوال");
     const lv = LV[K.opts.c], used = new Set(); for (let r = 0; r < lv.length; r++) { const o = CUTS.map((c, i) => i).filter(i => CUTS[i].l === lv[r] && !used.has(i)), G0 = ALL.filter(i => CUTS[i].l === lv[r]), i = X.fresh("barber", o, 1, { all: ALL, group: G0 })[0], c = CUTS[used.has(i) || i === undefined ? pick(o) : i]; used.add(CUTS.indexOf(c)); await customer(my, r, lv.length, c); if (my !== run) return; if (!K.team.length) return K.toMenu(); } over();
   }
   async function customer(my, r, R, cut) {
@@ -94,5 +94,5 @@ export default async function () {
     if (on !== buzzT) { buzzT = on; X.air("clipper", on ? Math.min(1.5, .75 + on * .15) : 0); } if (wet && Snd.since("spray") > .45) sfx.spray(.6);
   }, { get wish() { return wish; }, get live() { return live; }, monster, CUTS, drawWish, show, set(i, t = 0) { wish = { cut: CUTS[i], plan: plan(CUTS[i]), t, skin: SKIN[t], fur: [FUR[t]] }; drawWish(); board.g.visible = true; } });
   // a computer player: from tuft to tuft, sometimes too far
-  function think(p, s, dt) { const a = s.ai, m = s.mon; a.t = (a.t || 0) - dt; if (a.i === undefined || m.cut[a.i] || a.t < 0) { let best = null, bd = 9; for (let i = 0; i < N; i++) if (!m.cut[i] && wish.plan[i] < 0) { const d = Math.hypot(TUFTS[i][0] - s.tx, TUFTS[i][1] - s.ty) + Math.random() * .22; if (d < bd) { bd = d; best = i; } } if (best === null || like(wish.plan, m.cut) > a.k * 100) return finish(p, s); a.i = best; a.t = 1.2; a.ex = rnd(-.07, .07) / a.k; a.ey = rnd(-.07, .07) / a.k; } const [x, y] = TUFTS[a.i], dx = x + a.ex - s.tx, dy = y + a.ey - s.ty, d = Math.hypot(dx, dy), v = Math.min(d, dt * 1.05); if (d > .001) { s.tx += dx / d * v; s.ty += dy / d * v; } s.on = d < .34 ? 1 : 0; if (s.on) { const b = m.cut.slice(); shave(b, s.tx, s.ty, 1, CUT * .92); cutTo(p, b); } }
+  function think(p, s, dt) { const a = s.ai, m = s.mon; a.t = (a.t || 0) - dt; if (a.i === undefined || m.cut[a.i] || a.t < 0) { let best = null, bd = 9; for (let i = 0; i < N; i++) if (!m.cut[i] && wish.plan[i] < 0) { const d = Math.hypot(TUFTS[i][0] - s.tx, TUFTS[i][1] - s.ty) + Math.random() * .22; if (d < bd) { bd = d; best = i; } } if (best === null || like(wish.plan, m.cut) > a.k * 100) return finish(p, s); a.i = best; a.t = 1.2; a.ex = rnd(-.07, .07) / a.k; a.ey = rnd(-.07, .07) / a.k; } const [x, y] = TUFTS[a.i], dx = x + a.ex - s.tx, dy = y + a.ey - s.ty, d = Math.hypot(dx, dy), v = Math.min(d, dt * 1.45); if (d > .001) { s.tx += dx / d * v; s.ty += dy / d * v; } s.on = d < .34 ? 1 : 0; if (s.on) { const b = m.cut.slice(); shave(b, s.tx, s.ty, 1, CUT * .92); cutTo(p, b); } }
 }

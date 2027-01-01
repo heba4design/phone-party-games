@@ -53,6 +53,7 @@ const Gest = (() => {
     circle: () => phone('<g class="mv"><circle cy="-1" r="9" fill="none" stroke="' + ink + '" stroke-width="4"/><circle cx="9" cy="-1" r="4.500" fill="#ee4a12"/></g>') + arrow("M34 -18a22 22 0 11-6 32M28 24l1-11 11 1"),
     hold: () => '<g class="mv">' + phone('<circle cy="0" r="9" fill="#ee4a12"/>') + hand + "</g>" + arrow("M36 -26v20M27 -14l9 9 9-9"),
     tap: () => phone('<circle cy="0" r="9" fill="#ee4a12" class="press"/>') + '<g class="mv"><path d="M4 6l-2 24c0 8 20 12 24 2V16c0-5-7-5-7 0v-3c0-5-7-5-7 0V6c0-5-8-5-8 0z" fill="#f3c9a2" ' + s + ' stroke-width="3.400"/></g>',
+    rub: () => phone('<path d="M-7 -14L7 -6L-7 2L7 10" fill="none" stroke="#ee4a12" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>') + '<g class="mv"><path d="M4 6l-2 24c0 8 20 12 24 2V16c0-5-7-5-7 0v-3c0-5-7-5-7 0V6c0-5-8-5-8 0z" fill="#f3c9a2" ' + s + ' stroke-width="3.400"/></g>',
     swipe: () => phone('<circle cy="12" r="6" fill="#fff4e4" stroke="' + ink + '" stroke-width="3" class="ball"/>') + arrow("M30 26C42 6 40 -14 26 -30M24 -18l1-13 12 4"),
     punch: () => '<g class="mv">' + phone() + hand + "</g>" + arrow("M-50 -12h14M-54 4h18M-50 20h14"),
     shake: () => '<g class="mv">' + phone() + hand + "</g>" + arrow("M-38 -22q-8 22 0 44M38 -22q8 22 0 44"),
