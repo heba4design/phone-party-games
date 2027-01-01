@@ -10,7 +10,6 @@ export const drop = () => { try { localStorage.removeItem(KEY); } catch (_) { vo
 // the games of a night: key, kind, fewest and most people, the short way to play it (the other settings stay as the people of this house like them), and what it is about
 const L = (g, kind, min, max, o, line) => ({ g, kind, min, max, o, line, coop: kind === "team" });
 export const LIST = [
-  L("balloon", "move", 1, 4, { n: 3 }, "انفخوا على المايك، بس لا تفجّرونه!"),
   L("bowl", "move", 1, 4, { rounds: 3 }, "مرجحوا يدكم ودحرجوا الكورة على القوارير"),
   L("fish", "move", 1, 4, { time: 90 }, "ارموا الصنارة، وأول ما تعض السمكة اسحبوا!"),
   L("pearl", "move", 1, 4, { trip: "one" }, "اسبحوا ولمّوا اللؤلؤ قبل ما يخلص النفَس"),
@@ -23,7 +22,7 @@ export const LIST = [
   L("buzz", "know", 2, 8, { n: 3 }, "أسئلة سريعة، والأسرع على الجرس يجاوب"),
   L("first", "know", 2, 8, { n: "6" }, "قطار الزمن: مين فيهم جا قبل الثاني؟"),
   L("place", "know", 2, 8, { n: "5" }, "صورة من مكان، حطّوا الدبوس على الخريطة"),
-  L("size", "know", 2, 8, { n: "6" }, "اسحبوا المتر لين يوصل حجم الشي الحقيقي"),
+  L("size", "know", 2, 8, { n: "6" }, "خمّنوا الطول والوزن والعمق، والأقرب يكسب"),
   L("fake", "know", 2, 8, { n: "10" }, "خبر أو صورة: ميّلوا الجوال، حقيقي ولا مفبرك؟"),
   L("diff", "eye", 2, 8, { mode: "solo", n: "5" }, "وجّهوا الجوال ودوّروا الفرق بين الصورتين"),
   L("odd", "eye", 2, 8, { n: "5" }, "صورة لشي غريب أو قديم، وش فايدته؟"),
@@ -77,7 +76,7 @@ const plus = v => "\u2066+" + v + "\u2069";
 
 // ---------------------------------------------------------------- a game in the middle of a night
 export function hook(K, cfg) {
-  const s = load(); if (!s) return; const back = q => location.replace(pageUrl("night", q)); if (s.games[s.at] !== cfg.game) { back("go=1"); return; }
+  const s = load(); if (!s) return; const back = q => Full.go(pageUrl("night", q)); if (s.games[s.at] !== cfg.game) { back("go=1"); return; }
   addEventListener("pageshow", e => { if (e.persisted) location.reload(); }); K.hues = () => hues(s);
   const me = game(cfg.game) || { o: {} }, last = s.at === s.n - 1, D = deck(K), send = K.send, start = K.start, menu = K.toMenu, finish = K.finish, name = "اللعبة " + (s.at + 1) + " من " + s.n; let got = null, gone = false;
   // the short way to play, without writing it down as this house's settings; nothing to set on the phones
@@ -91,7 +90,7 @@ export function hook(K, cfg) {
   const sw = document.createElement("button"); sw.className = "alt"; sw.id = "bSwap"; sw.textContent = "بدّلوا اللعبة"; acts.insertBefore(sw, $("note")); $("bAgain").textContent = last ? "يلا للتتويج!" : "كمّلوا البطولة"; $("bMenu2").style.display = "none"; $("over").querySelector(".hint").textContent = "أو اضغطوا كلكم «" + (last ? "للتتويج!" : "كمّلوا!") + "» في جوالاتكم";
   K.chip = p => { const o = s.P[p.id]; return '<em class="nt">' + (o ? o.pts : 0) + "</em>"; };
 
-  const go = (g, q) => { if (gone) return true; gone = true; sfx.whoosh(1); send({ t: "open", game: g }); setTimeout(() => { location.href = pageUrl(g, q); }, 150); return true; };
+  const go = (g, q) => { if (gone) return true; gone = true; sfx.whoosh(1); send({ t: "open", game: g }); setTimeout(() => Full.go(pageUrl(g, q)), 150); return true; };
   sw.onclick = () => { const g = other(D, Math.max(1, K.humans().length), s); if (!g) { K.note("ما بقى لعبة ثانية تناسب عددكم"); sfx.no(); return; } s.games[s.at] = g; save(s); go(g, "night=1"); };
   K.start = () => K.phase === "over" ? go("night", "go=1") : start(); K.toMenu = () => { if (K.phase === "over") go("night", "go=1"); else menu(); };
   $("bGo").onclick = $("bAgain").onclick = $("bRestart").onclick = () => K.start(); $("bMenu").onclick = $("bMenu2").onclick = () => K.toMenu();

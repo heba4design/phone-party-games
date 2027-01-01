@@ -1,7 +1,7 @@
 // البواب الغريب: one of the players keeps the palace door and lets things in by a secret rule. The others bring things, watch what happens, and find the rule out.
-import { game, fit, TAU, HUES } from "./pickkit.js?v=1798794774";
-import { food } from "./dishfood.js?v=1798794774";
-import { ITEMS, RULES, cell } from "./doorthings.js?v=1798794774";
+import { game, fit, TAU, HUES } from "./pickkit.js?v=1798809820";
+import { food } from "./dishfood.js?v=1798809820";
+import { ITEMS, RULES, cell } from "./doorthings.js?v=1798809820";
 export default async function () {
   let K = null, dm = null, R = null; const X = await game({ air: ["talk", 0.5],
     game: "door", title: "البواب الغريب", people: "3–8", min: 3, max: 8, bots: true,

@@ -1,8 +1,8 @@
 // كُلوا بعد!: a meal on the floor. The lady of the house fills the plates again and again. Whoever has the least left wins: flick bites onto the neighbours' plates while she does not look, or eat.
 // Her look is a cone of light. Caught = a bigger plate and more on it. An empty plate she fills up at once. When she is in the kitchen everybody throws.
-import { game, hex, fit, INK, TAU } from "./pickkit.js?v=1798794774";
-import { SETS, BIG, HEAVY, RAD, MOST, slots, weight } from "./feastcore.js?v=1798794774";
-import { bites } from "./feastfood.js?v=1798794774";
+import { game, hex, fit, INK, TAU } from "./pickkit.js?v=1798809820";
+import { SETS, BIG, HEAVY, RAD, MOST, slots, weight } from "./feastcore.js?v=1798809820";
+import { bites } from "./feastfood.js?v=1798809820";
 const NTH = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس"], PTS = [5, 3, 2, 1, 0, 0], SECS = 42;
 const CLOTH = [[0x1f8a80, 0x176a64, 0xffd98a], [0xb02a3a, 0x861d2e, 0xffd98a], [0x3f8f3a, 0x2f7030, 0xfff0b8], [0xd84f86, 0xb23a6c, 0xfff0d8], [0x3a3f8f, 0x2b2f70, 0xffd98a]];
 export default async function () {

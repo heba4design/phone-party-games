@@ -1,0 +1,2 @@
+// The first eight games had phone pages of their own until January 2027. Whoever still has such an address (a tab, a bookmark, a photo of an old code) lands on the page that all the games share.
+(() => { const g = { dirs: "directions", bow: "archery" }[location.pathname.split("/").pop().replace(/\.html$/, "")]; location.replace("pocket.html?v=1798809820&g=" + g + location.search.replace("?", "&")); })();

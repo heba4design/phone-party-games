@@ -1,7 +1,7 @@
 // The phone of a detective: the own papers, one behind the other, and the page with the three questions.
-import { pad } from "./pickpad.js?v=1798794774";
-import { WHO, CASES } from "./cluecases.js?v=1798794774";
-import { draw, timeline, PW, PH } from "./cluepapers.js?v=1798794774";
+import { pad } from "./pickpad.js?v=1798809820";
+import { WHO, CASES } from "./cluecases.js?v=1798809820";
+import { draw, timeline, PW, PH } from "./cluepapers.js?v=1798809820";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.cl{gap:${U(2.6)};padding-left:${U(3)};padding-right:${U(3)}}.cl .hd small{letter-spacing:.02em}.cl .vw{flex:1 1 0;min-height:0;width:100%;position:relative}.cl .pp1{position:absolute;inset:0;touch-action:none}.cl .sv{position:absolute;inset:0;display:flex;flex-direction:column;gap:${U(2.4)};overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:0 ${U(.6)} ${U(1)};-webkit-overflow-scrolling:touch;scrollbar-width:none}.cl .sv::-webkit-scrollbar{display:none}
 .cl .qs{flex:none;background:var(--card);color:var(--on);border:${U(1)} solid var(--line);border-radius:${U(5)};box-shadow:0 ${U(1.5)} 0 var(--drop);padding:${U(1.8)} ${U(2)} ${U(2.2)}}.cl .qs h3{margin:0 0 ${U(1.4)};display:flex;align-items:center;gap:${U(2)};font:400 ${U(6.6)}/1.1 var(--display)}.cl .qs h3 span{flex:1;text-align:start}.cl .qs h3 button{flex:none;border:${U(.7)} solid var(--ink);border-radius:99px;background:#fff0a8;font:800 ${U(3.8)}/1 var(--text);color:var(--ink);padding:${U(1.5)} ${U(2.6)}}.cl .qs em{color:var(--ink);display:block;font:800 ${U(4.3)}/1.35 var(--text);font-style:normal;background:#fff0a8;border-radius:${U(2.4)};padding:${U(1.2)} ${U(2)};margin-bottom:${U(1.6)};text-align:start}

@@ -1,5 +1,5 @@
 // The places of «رسمتكم تنقذهم»: a slice of earth like in a glass box, seen from the side, with hills, trees and houses behind it.
-import { TAU } from "./pickkit.js?v=1798794774";
+import { TAU } from "./pickkit.js?v=1798809820";
 const R = (a, b) => a + Math.random() * (b - a), DAY = { top: 0x3a9cf0, mid: 0x92d6fb, low: 0xfff3d2, light: 0xfff2dc, power: 2.6, amb: 0xf0f8ff, ground: 0x9aa060, ambP: 1.6, fog: [0xd4eefb, 40, 130] };
 const G1 = [0x4aa838, 0x9ae65c], S1 = [0x7a4c2c, 0xb88252];
 export const PLACE = {

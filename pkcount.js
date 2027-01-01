@@ -1,5 +1,5 @@
 // The phone in the counting game: one big button that adds one, a small one that takes one away, and a stamp.
-import { pad } from "./pickpad.js?v=1798794774";
+import { pad } from "./pickpad.js?v=1798809820";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.ct{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;flex:1;min-height:0;width:100%}.ct .nm{font:400 ${U(38)}/.95 var(--display);color:#fff4e4;-webkit-text-stroke:${U(4.4)} var(--ink);paint-order:stroke fill;direction:ltr;font-variant-numeric:tabular-nums;min-height:${U(36)}}.ct .nm.b{animation:ctb .16s}@keyframes ctb{40%{transform:scale(1.18)}}
   .ct .plus{width:${U(60)};height:${U(60)};font-size:${U(40)};line-height:.8;--b:#ff8a2a;padding-top:${U(6)}}.ct .rw .go{padding-block:${U(4.4)} ${U(3)}}.ct .rw .mn{flex:0 0 ${U(22)};font-size:${U(12)};line-height:.75}.dt{display:inline-block;width:${U(7)};height:${U(7)};border-radius:${U(1.6)};border:${U(.8)} solid var(--ink);vertical-align:-.18em;margin-inline-start:${U(2)}}`); let v = 0, sent = 0;

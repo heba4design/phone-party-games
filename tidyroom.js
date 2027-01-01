@@ -1,6 +1,6 @@
 // The doll's rooms of كانت كذا!, open from above: a floor with squares, one wall with a door, a low wall on both sides, the things in it, and the cat of the house.
 // const Q = rooms(X, put); const r = Q.build(ROOMS[0]) → { g, door(k), off() }; Q.piece(t) → { g, h }; Q.cat() → { g, mode, step(dt) }
-import { GW, GD, WALL } from "./tidycore.js?v=1798794774";
+import { GW, GD, WALL } from "./tidycore.js?v=1798809820";
 const H = n => "#" + n.toString(16).padStart(6, "0");
 export const LOOKS = {
   living: { wall: ["#ffe0ac", "#ffd290"], wk: "stripe", floor: ["#dba56a", "#d0975a"], fk: "wood", trim: 0x9a5a30, side: [0xf0b56a, 0xffd898], door: 0x2f9a8f, rug: ["#d8443a", "#ffd98a", "#8a1f2a"], sky: ["#7fd0ff", "#dff4ff"], ground: 0x3f86a0, dots: 0x4a96b0, sun: 1 },

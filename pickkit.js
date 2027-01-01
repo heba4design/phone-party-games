@@ -132,9 +132,9 @@ export async function game(cfg) {
 
   // ---------------------------------------------------------------- the end. Against each other: the winners on their steps
   X.over = (o = {}) => {
-    X.air(); Snd.soft(); S.clearTime(); asked = null; ui.innerHTML = ""; K.clock(null); K.dark(0); if (cfg.clean && o.clean !== false) cfg.clean(); const L = (o.rows || [...K.team].sort((a, b) => b.score - a.score).map(p => ({ p, score: p.score, note: p.note || "" }))), n = L.length, tie = n > 1 && L[0].score === L[1].score, at = o.at || cfg.podium || [0, 0, 0]; for (const p of K.players.values()) if (p.fig) p.fig.root.visible = false;
-    pod = S.podium(L.map(q => ({ look: q.p.look, color: q.p.color, name: q.p.name, score: q.score })), at, { crowned: () => sfx.tada() }); const [x, y, z] = at, c = o.cam || 1; S.cut([x + .8, y + 2.8, z + 10.6 * c], [x, y + 2.2, z], 40); S.glide([x, y + 2.4, z + 9.9 * c], [x, y + 2.15, z], 40, 1.2); S.offset(.24, 0); S.lit(x, y + 1, z, 8); sfx.cheer();
-    const none = n > 1 && !L.some(q => q.score > 0); K.finish({ title: o.title || (n < 2 ? "كفو عليكم!" : none ? "المرة الجاية أحلى!" : tie ? "تعادل!" : wins(L[0].p.name)), sub: o.sub, prize: none ? false : undefined, rows: L, awards: (o.awards || []).filter(Boolean), tie, delay: o.delay || 1900 });
+    X.air(); Snd.soft(); S.clearTime(); asked = null; ui.innerHTML = ""; K.clock(null); K.dark(0); if (cfg.clean && o.clean !== false) cfg.clean(); const L = (o.rows || [...K.team].sort((a, b) => b.score - a.score).map(p => ({ p, score: p.score, note: p.note || "" }))), n = L.length, tie = o.tie !== undefined ? !!o.tie : n > 1 && L[0].score === L[1].score, at = o.at || cfg.podium || [0, 0, 0]; for (const p of K.players.values()) if (p.fig) p.fig.root.visible = false;
+    pod = S.podium(L.map(q => ({ look: q.p.look, color: q.p.color, name: q.p.name, score: q.place ? null : q.score })), at, { crowned: () => sfx.tada() }); const [x, y, z] = at, c = o.cam || 1; S.cut([x + .8, y + 2.8, z + 10.6 * c], [x, y + 2.2, z], 40); S.glide([x, y + 2.4, z + 9.9 * c], [x, y + 2.15, z], 40, 1.2); S.offset(.24, 0); S.lit(x, y + 1, z, 8); sfx.cheer();
+    const none = n > 1 && !L.some(q => q.score > 0); K.finish({ title: o.title || (n < 2 ? "كفو عليكم!" : none ? "المرة الجاية أحلى!" : tie ? "تعادل!" : wins(L[0].p.name)), sub: o.sub, prize: o.prize !== undefined ? o.prize : none ? false : undefined, rows: L, awards: (o.awards || []).filter(Boolean), tie, delay: o.delay || 1900 });
   };
   // … or all together. o: won, title, sub, rows, awards, at, face
   X.overTeam = o => {

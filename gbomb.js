@@ -1,7 +1,7 @@
 // القنبلة: a ball full of paint with a burning wick goes round. Say a word of the category, throw it on. The room is as white as a colouring book, and every burst paints more of it.
-import { quizKit } from "./quizkit.js?v=1798794774";
-import { toys } from "./toys.js?v=1798794774";
-import { CATS } from "./bombcats.js?v=1798794774";
+import { quizKit } from "./quizkit.js?v=1798809820";
+import { toys } from "./toys.js?v=1798809820";
+import { CATS } from "./bombcats.js?v=1798809820";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, WALL = -4.6, PAL = [0xff4f8b, 0xffd23d, 0x35c8ff, 0x57d16b, 0xff8a3d, 0xb07bff];
@@ -60,9 +60,9 @@ export default async function () {
   // ---------------------------------------------------------------- the people round it
   const pose = p => (b, t, dt) => {
     const q = b.q, h = R ? R.heat : 0; if (p.fx === "boom") { Acts.sit(b, t); q[5] = sin(t * 2.6) * .13; q[8] = sin(t * 2.6 + .8) * .2; b.set("aL", .32, .3, .1).set("aR", -.32, .3, .1); return; } if (p.fx === "win") return Acts.cheer(b, t, dt); if (p.fx === "laugh") { b.reset(); q[1] = .41 + Math.abs(sin(t * 9)) * .02; q[3] = -.12 + sin(t * 9) * .05; b.set("aL", .16, .62, .3).set("aR", -.42, .72, .22 + sin(t * 9) * .05); return; }
-    if (B && B.p === p && B.st === "held") { b.reset(); const w = 10 + h * 26, s = sin(t * w) * .01 * (1 + h * 2.4), k = Math.max(0, h - .35) * .16; q[1] = .41 + s; q[3] = -.1; q[5] = sin(t * w * .5) * .03 * h; q[6] = .12; b.set("aL", .34, .5 + s, .4).set("aR", -.34, .5 + s, .4).set("fL", .14, Math.max(0, sin(t * w * .5)) * k, 0).set("fR", -.14, Math.max(0, -sin(t * w * .5)) * k, 0); return; }
+    if (B && B.p === p && B.st === "held" && !B.fly) { b.reset(); const w = 10 + h * 26, s = sin(t * w) * .01 * (1 + h * 2.4), k = Math.max(0, h - .35) * .16; q[1] = .41 + s; q[3] = -.1; q[5] = sin(t * w * .5) * .03 * h; q[6] = .12; b.set("aL", .34, .5 + s, .4).set("aR", -.34, .5 + s, .4).set("fL", .14, Math.max(0, sin(t * w * .5)) * k, 0).set("fR", -.14, Math.max(0, -sin(t * w * .5)) * k, 0); return; }
     p.wind = Math.max(0, (p.wind || 0) - dt); if (p.wind > 0) { b.reset(); const k = p.wind / .4; q[3] = .32 * k; q[1] = .4; b.set("aL", .22, 1.05 - k * .1, .5).set("aR", -.22, 1.05 - k * .1, .5); return; }
-    Acts.idle(b, t, dt); if (!R || !bomb.visible) return; const X = bomb.position.x - (p.x0 || 0), Z = Math.max(.9, bomb.position.z - (p.z0 || 0) + 1.6); q[7] = clamp(Math.atan2(X, Z) - (p.t0 || 0), -1, 1); q[6] = -.05; if (B && B.st === "fly" && B.p === p) { b.set("aL", .26, 1.12, .4).set("aR", -.26, 1.12, .4); q[6] = -.25; return; } const d = Math.abs(X); if (d < 2.6 && live) { const k = (1 - d / 2.6) * (.4 + h); q[5] = Math.sign(X) * k * .2; q[1] = .42 - k * .02; b.set("aL", .28, .74 + k * .12, .26 + k * .1).set("aR", -.28, .74 + k * .12, .26 + k * .1); }
+    Acts.idle(b, t, dt); if (!R || !bomb.visible) return; const X = bomb.position.x - (p.x0 || 0), Z = Math.max(.9, bomb.position.z - (p.z0 || 0) + 1.6); q[7] = clamp(Math.atan2(X, Z) - (p.t0 || 0), -1, 1); q[6] = -.05; if (B && B.fly && B.p === p) { b.set("aL", .26, 1.12, .4).set("aR", -.26, 1.12, .4); q[6] = -.25; return; } const d = Math.abs(X); if (d < 2.6 && live) { const k = (1 - d / 2.6) * (.4 + h); q[5] = Math.sign(X) * k * .2; q[1] = .42 - k * .02; b.set("aL", .28, .74 + k * .12, .26 + k * .1).set("aR", -.28, .74 + k * .12, .26 + k * .1); }
   };
   function stand(p) { const f = p.fig; if (!f) return; f.root.visible = true; f.root.position.set(p.x0, 0, p.z0); f.root.rotation.set(0, p.t0, 0); f.root.scale.setScalar(SZ()); f.act = pose(p); if (f.name) f.name.visible = true; }
   const SZ = () => T.length > 6 ? 1.02 : 1.14;
@@ -73,11 +73,13 @@ export default async function () {
 
   // ---------------------------------------------------------------- the ball is held, said over, thrown, sent back
   const holdMsg = p => ({ c: R.cat.t, i: R.cat.i, w: R.tw && R.tw.s || "", L: R.tw && R.tw.k === "rand" ? [] : T.filter(q => q !== p && (T.length < 3 || q !== B.from)).map(q => q.id), h: +R.heat.toFixed(2), hn: p.hints || 0 }), freeMsg = p => ({ c: R.cat.t, i: R.cat.i, w: R.tw && R.tw.s || "", p: B.p.id, f: B.from ? B.from.id : "", no: B.from && B.from !== p && (R.no.get(p) || 0) < 3 ? 1 : 0 });
-  const fresh = () => { for (const p of T) if (p === B.p) tell(p, "hold", holdMsg(p)); else tell(p, "free", freeMsg(p)); };
-  function caught() { const p = B.p; B.st = "held"; B.t = 0; B.can = B.from ? S.t + 3.6 : 0; B.votes.clear(); bomb.position.copy(handAt(p)); if (p.fig) { p.fig.feel(R.heat > .55 ? "wow" : "o", 1.2); p.fig.p[23] = .8; } sfx.slap(.6); T.forEach(q => Q.chip(q, q === p ? "hot" : "")); if (p.bot) { B.bt = rnd(1.3, 3.6) * (R.cat.lv === "h" ? 1.4 : 1) * (R.tw && R.tw.k === "two" ? 1.4 : 1) + (Math.random() < .09 ? 7 : 0); B.said = 0; } fresh(); }
+  const fresh = fly => { for (const p of T) if (p === B.p) tell(p, "hold", holdMsg(p)); else tell(p, "free", Object.assign(freeMsg(p), fly ? { fly: 1 } : {})); };
+  // Whoever it is thrown to has it from that moment on and may throw it further while it is still in the air: nobody ever waits for the ball (the owner, 2027-01-01)
+  function holds(fly) { const p = B.p; B.st = "held"; B.t = 0; B.can = B.from ? S.t + 3.6 + (fly ? fly.dur : 0) : 0; B.votes.clear(); B.fly = fly || null; T.forEach(q => Q.chip(q, q === p ? "hot" : "")); if (p.bot) { B.bt = (fly ? fly.dur : 0) + rnd(1, 3) * (R.cat.lv === "h" ? 1.4 : 1) * (R.tw && R.tw.k === "two" ? 1.4 : 1) + (Math.random() < .09 ? 7 : 0); B.said = 0; } fresh(!!fly); }
+  function landed() { const p = B.p; B.fly = null; core.rotation.z = 0; if (p.fig) { p.fig.feel(R.heat > .55 ? "wow" : "o", 1.2); p.fig.p[23] = .8; } sfx.slap(.6); }
+  function caught() { bomb.position.copy(handAt(B.p)); holds(); landed(); }
   function fly(q, back) {
-    const p = B.p, a = handAt(p), run = my, r = R; B.st = "fly"; B.p = q; const b = handAt(q), dur = .46 + a.distanceTo(b) * .05, h = back ? .7 : 1.3 + a.distanceTo(b) * .08; p.wind = .4; if (p.fig) p.fig.feel(back ? "grin" : "joy", 1); sfx.whoosh(.8); for (const x of T) if (x !== q) tell(x, "free", Object.assign(freeMsg(x), { fly: 1, no: 0 }));
-    S.tween(dur, (e, k) => { if (run !== my || R !== r || !B) return; const c = handAt(B.p); bomb.position.set(lerp(a.x, c.x, k), lerp(a.y, c.y, k) + sin(k * PI) * h, lerp(a.z, c.z, k) + sin(k * PI) * .5); core.rotation.z = -k * TAU * Math.sign(c.x - a.x || 1); }, Ease.lin).then(() => { if (run !== my || R !== r || !B) return; core.rotation.z = 0; caught(); });
+    const p = B.p, a = bomb.position.clone(), d = a.distanceTo(handAt(q)); B.p = q; p.wind = .4; if (p.fig) p.fig.feel(back ? "grin" : "joy", 1); sfx.whoosh(.8); holds({ a, t: 0, dur: Math.min(.62, .3 + d * .035), h: back ? .7 : 1 + d * .08 });
   }
   // whom: a player, or nothing: anybody but the one it came from
   function toss(p, whom) {
@@ -105,7 +107,7 @@ export default async function () {
     if (live && B) {
       R.e += dt; const f = clamp(R.e / R.total, 0, 1), n = .5 + .5 * sin(S.t * .9 + R.seed) * sin(S.t * .37 + R.seed * 3); R.heat = near(R.heat, clamp(f * .72 + n * .28, 0, 1), dt, .5); R.tk -= dt; if (R.tk <= 0) { R.tk = lerp(.86, .17, Math.pow(R.heat, 1.15)); R.odd = !R.odd; R.odd ? sfx.tick(1) : sfx.tock(1); R.beat = 1; } R.beat = Math.max(0, R.beat - dt * 6); core.scale.setScalar(1 + R.beat * (.05 + R.heat * .12) + R.heat * .16); glowEl.style.opacity = (R.heat > .5 ? (R.heat - .5) * 1.2 * (.5 + R.beat * .5) : 0).toFixed(2);
       if (B.st === "held") {
-        B.t += dt; bomb.position.lerp(handAt(B.p), 1 - Math.exp(-dt / .05)); const p = B.p; if (R.e >= R.total && B.t > Math.max(0, 1.25 - (R.e - R.total) * .5)) return burst();
+        B.t += dt; const p = B.p, y = B.fly; if (y) { y.t += dt; const k = Math.min(1, y.t / y.dur), c = handAt(p); bomb.position.set(lerp(y.a.x, c.x, k), lerp(y.a.y, c.y, k) + sin(k * PI) * y.h, lerp(y.a.z, c.z, k) + sin(k * PI) * .5); core.rotation.z = -k * TAU * Math.sign(c.x - y.a.x || 1); if (k >= 1) landed(); } else bomb.position.lerp(handAt(p), 1 - Math.exp(-dt / .05)); if (!B.fly && R.e >= R.total && B.t > Math.max(.75, 1.5 - (R.e - R.total) * .5)) return burst();
         if (p.bot) { if (!B.said && B.t > B.bt - .55) { const w = pick(R.cat.w.filter(x => !R.said.includes(x))); if (w) { B.said = 1; R.said.push(w); S.rise(w + "!", [p.x0, 2.25, p.z0 + .2], "#fff4e4", .56, 1.5); if (p.fig) p.fig.feel("o", .5); sfx.pop(1.1); if (R.tw && R.tw.k === "two") { const w2 = pick(R.cat.w.filter(x => !R.said.includes(x))); if (w2) { R.said.push(w2); S.soon(.5, () => S.rise(w2 + "!", [p.x0, 2.6, p.z0 + .2], "#ffd23d", .5, 1.3)); } } } else B.bt = 99; } if (B.said && B.t > B.bt) toss(p); } else if (K.away(p) && B.t > 3) { const w = p.words; toss(p); p.words = w; p.score = Math.max(0, p.score - R.mul); }
       }
     }
@@ -123,7 +125,7 @@ export default async function () {
   async function round(run, i, n, tw, first) {
     const alive = () => run === my, last = i === n - 1, mul = last ? 2 : 1, cat = D.next(fits()) || pick(CATS), base = { s: [9, 19], m: [15, 33], l: [24, 48] }[K.opts.t] || [15, 33]; R = { i, n, mul, cat, tw, total: rnd(...base) * (tw && tw.k === "fast" ? .55 : 1) * (.85 + T.length * .04), e: 0, heat: 0, tk: .4, beat: 0, seed: rnd(0, 9), said: [], no: new Map(), passes: 0, swapAt: rnd(.25, .55), cam: null }; B = null; bomb.visible = false; T.forEach(p => { p.fx = ""; if (p.fig) { p.fig.base("happy"); stand(p); } Q.chip(p, ""); });
     all("wait", { h: last ? "الجولة الأخيرة!" : "الجولة " + (i + 1), s: last ? "النقاط دبل" : tw ? tw.t : "شوفوا الشاشة" }); K.ribbon(last ? "الجولة الأخيرة" : "الجولة " + (i + 1), last ? "النقاط دبل!" : tw ? tw.t : i ? pick(["جهّزوا كلماتكم!", "لا تنفجر عندكم!", "بسرعة وبدون تكرار!"]) : "قولوا كلمة.. وارموها!", tw ? 2400 : 1900); if (!i) say("start"); await S.wait(tw ? 2.3 : 1.8); if (!alive()) return; banner(cat, tw ? tw.s : ""); sfx.magic(.8); await S.wait(1.35); if (!alive()) return;
-    let p = first && T.includes(first) ? first : pick(T); B = { p, from: null, st: "drop", t: 0, votes: new Set(), can: 0 }; bomb.visible = true; bomb.scale.setScalar(1); const c = handAt(p); sfx.whistle(.6); S.tween(.8, e => { bomb.position.set(c.x, lerp(8.5, c.y, e), c.z); }, Ease.in).then(() => { if (!alive() || !B) return; live = true; caught(); });
+    let p = first && T.includes(first) ? first : pick(T); B = { p, from: null, st: "drop", t: 0, votes: new Set(), can: 0 }; bomb.visible = true; bomb.scale.setScalar(1); const c = handAt(p); sfx.whistle(.6); S.tween(.6, e => { bomb.position.set(c.x, lerp(8.5, c.y, e), c.z); }, Ease.in).then(() => { if (!alive() || !B) return; live = true; caught(); });
     await S.until(() => !alive() || R.over); if (!alive()) return; await S.wait(3.7); if (!alive()) return; R.cam = null; return R.done;
   }
   function over() {

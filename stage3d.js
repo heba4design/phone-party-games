@@ -147,6 +147,8 @@ export async function makeStage(canvas, o = {}) {
   S.cut = (p, a, f) => { goal.p.set(...p); goal.a.set(...a); if (f) goal.f = f; view.p.copy(goal.p); view.a.copy(goal.a); view.f = goal.f; };
   S.glide = (p, a, f, r = .5) => { goal.p.set(...p); goal.a.set(...a); if (f) goal.f = f; goal.r = r; };
   // S.eye = [from, to, fov] holds the camera still (for looking at details while testing); null lets it go
+  // S.need: half of the width (in metres, where the camera looks) that has to be in the picture, whatever the shape of the window. 0: no such wish
+  S.need = 0;
   S.shake = k => { shake = Math.max(shake, k); }; S.punch = k => { kick = Math.max(kick, k); }; S.roll = k => { roll = k; }; S.handheld = k => { drift = k; };
   S.offset = (x, y, now) => { offTo = [x, y]; if (now) off = [x, y]; };      // moves the picture sideways (part of the screen), to make room for a panel
   S.screen = p => { const q = P3.copy(p).project(cam); return { x: (q.x + 1) / 2 * S.cw, y: (1 - q.y) / 2 * S.ch, on: q.z < 1 }; };
@@ -377,7 +379,7 @@ export async function makeStage(canvas, o = {}) {
   };
   S.draw = raw => {
     const k = ease(raw, goal.r); if (S.eye) { view.p.set(...S.eye[0]); view.a.set(...S.eye[1]); view.f = S.eye[2] || 40; } else { view.p.lerp(goal.p, k); view.a.lerp(goal.a, k); view.f += (goal.f - view.f) * k; } shake = Math.max(0, shake - raw * 1.9 * Math.max(.35, shake)); kick *= Math.exp(-raw * 6); const s = shake * shake, T = S.real * 31;
-    const dx = drift * Math.sin(S.real * .7) * .1, dy = drift * Math.sin(S.real * .53 + 1) * .07; cam.position.copy(view.p); cam.position.x += dx + s * .28 * Math.sin(T * 1.3); cam.position.y += dy + s * .28 * Math.sin(T * 1.7 + 2); cam.up.set(0, 1, 0); cam.lookAt(view.a.x + s * .1 * Math.sin(T * 2.1), view.a.y + s * .1 * Math.cos(T * 1.9), view.a.z); cam.rotateZ(roll + s * .05 * Math.sin(T * 1.1)); cam.aspect = S.W / S.H; const narrow = cam.aspect < 1.6 && !S.noFit ? Math.min(1.35, 1.6 / cam.aspect) : 1; cam.fov = Math.atan(Math.tan(view.f * Math.PI / 360) * narrow) * 360 / Math.PI * (1 - kick * .12);
+    const dx = drift * Math.sin(S.real * .7) * .1, dy = drift * Math.sin(S.real * .53 + 1) * .07; cam.position.copy(view.p); cam.position.x += dx + s * .28 * Math.sin(T * 1.3); cam.position.y += dy + s * .28 * Math.sin(T * 1.7 + 2); cam.up.set(0, 1, 0); cam.lookAt(view.a.x + s * .1 * Math.sin(T * 2.1), view.a.y + s * .1 * Math.cos(T * 1.9), view.a.z); cam.rotateZ(roll + s * .05 * Math.sin(T * 1.1)); cam.aspect = S.W / S.H; let narrow = cam.aspect < 1.6 && !S.noFit ? Math.min(1.35, 1.6 / cam.aspect) : 1; if (S.need) narrow = Math.max(narrow, S.need / (Math.tan(view.f * Math.PI / 360) * cam.aspect * view.p.distanceTo(view.a))); cam.fov = Math.atan(Math.tan(view.f * Math.PI / 360) * narrow) * 360 / Math.PI * (1 - kick * .12);
     off[0] += (offTo[0] - off[0]) * ease(raw, .35); off[1] += (offTo[1] - off[1]) * ease(raw, .35); if (Math.abs(off[0]) + Math.abs(off[1]) > .001) cam.setViewOffset(S.W, S.H, off[0] * S.W, off[1] * S.H, S.W, S.H); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     sky.position.copy(cam.position); const r = reach; sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(S.sunDir, 50); void r; renderer.render(scene, cam);
     // fewer pixels when the picture is slow, but only as long as that really helps (some screens simply show 30 pictures a second)

@@ -171,7 +171,7 @@ const Gift = (() => {
   // the phone: m is what the TV said ({ no: one number for every game won, ms, why }), opt as in phone(), and tone, still(). A piece is chosen at once: it is theirs even if they leave the page now
   const WHY = { co: "لأنكم فزتوا مع بعض", rec: "هدية الرقم القياسي", solo: "هدية الفوز" }; let taken = null; function present(m, opt = {}) {
     let old = taken; try { old = localStorage.getItem("mochiGift"); } catch (_) { void _; } if (!m.no || m.no === old || m.no === taken) return; taken = m.no; try { localStorage.setItem("mochiGift", m.no); } catch (_) { void _; } const t0 = T();
-    ready().then(async ok => { if (!ok) return; if (!Mochi.who()) { await import("./who.js?v=1798794774"); await Who.ask({ turn: opt.turn, feel: () => { if (opt.vib) opt.vib(18); if (opt.tone) opt.tone(440, 990, .1, "sine", .2); } }); }      // never asked whether a girl or a boy plays here: now, so that the present suits
+    ready().then(async ok => { if (!ok) return; if (!Mochi.who()) { await import("./who.js?v=1798809820"); await Who.ask({ turn: opt.turn, feel: () => { if (opt.vib) opt.vib(18); if (opt.tone) opt.tone(440, 990, .1, "sine", .2); } }); }      // never asked whether a girl or a boy plays here: now, so that the present suits
       const it = Mochi.prize({ of: m.of, not: m.not }); setTimeout(() => { if (opt.still && !opt.still()) return; phone(Object.assign({ it, text: WHY[m.why], see: "كذا تطلعون بألعاب الشخصيات", snd: opt.tone && sounds(opt.tone) }, opt)); }, Math.max(0, (m.ms || 0) - (T() - t0) * 1000)); });
   }
 

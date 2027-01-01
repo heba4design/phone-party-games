@@ -1,8 +1,8 @@
 // The phone is the pipe: breath widens the glass where the fire is, turning the wrist moves the fire, the tongs make it narrow.
 // The shape lives here (so there is no delay); the TV gets a copy a dozen times a second.
-import { pad, rr, INK } from "./pickpad.js?v=1798794774";
-import { N, RMAX, SHAPES, fresh, packR, work, likeness } from "./glasscore.js?v=1798794774";
-import { allow, cancel } from "./allow.js?v=1798794774";
+import { pad, rr, INK } from "./pickpad.js?v=1798809820";
+import { N, RMAX, SHAPES, fresh, packR, work, likeness } from "./glasscore.js?v=1798809820";
+import { allow, cancel } from "./allow.js?v=1798809820";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.gg{flex:1 1 0;min-height:0;width:100%;position:relative}.gb{flex:none;width:100%;display:flex;gap:${U(3)}}.gb .go{flex:1 1 0;padding:${U(6)} ${U(2)} ${U(4.6)};font-size:${U(10)}}.gb .mt{flex:1 1 0;position:relative;border:${U(1.2)} solid var(--ink);border-radius:${U(7)};background:rgba(43,18,6,.5);overflow:hidden;font:400 ${U(8.4)}/1 var(--display);color:#fff4e4;display:flex;align-items:center;justify-content:center;padding-top:${U(1.6)}}.gb .mt i{position:absolute;inset:0;background:linear-gradient(90deg,#57d16b,#ffc23d 60%,#ff5a3a);transform-origin:0 50%;transform:scaleX(0)}.gb .mt span{position:relative;-webkit-text-stroke:${U(1.8)} var(--ink);paint-order:stroke fill}`);
   let r = fresh(), t = null, ring = .5, touch = null, blow = 0, pinch = 0, fake = 0, tok = false, on = false, cv = null, hot = 0, popT = 0, sent = 0, pct = 0, good = 0, warn = 0, calm = 0, base = null;

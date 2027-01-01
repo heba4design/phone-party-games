@@ -1,6 +1,6 @@
 // The phone in the dressing game: the own character in the middle, a tab for every part, the pieces below.
-import { pad } from "./pickpad.js?v=1798794774";
-import { ASK, TALL, wear, pic, flat } from "./dresscore.js?v=1798794774";
+import { pad } from "./pickpad.js?v=1798809820";
+import { ASK, TALL, wear, pic, flat } from "./dresscore.js?v=1798809820";
 const ICON = {
   h: '<path d="M7 34c0-15 7-24 17-24s17 9 17 24z"/><path d="M4 34h40"/><circle cx="24" cy="8" r="3"/>', f: '<path d="M5 20h16v8a8 8 0 0 1-16 0zM27 20h16v8a8 8 0 0 1-16 0zM21 23c1-2 5-2 6 0"/>', t: '<path d="M17 8l-13 8 5 9 5-3v19h20V22l5 3 5-9-13-8c-2 5-12 5-14 0z"/>', b: '<path d="M13 7h22l3 34H27l-3-20-3 20H10z"/>', s: '<path d="M6 14v22h36c1-8-5-10-12-11-5-1-7-5-8-11z"/><path d="M6 30h34"/>', k: '<rect x="11" y="14" width="26" height="28" rx="7"/><path d="M18 14c0-9 12-9 12 0M16 28h16v8H16z"/>', w: '<circle cx="24" cy="10" r="5"/><path d="M24 16v14M24 30l-6 12M24 30l6 12M24 20L11 10M24 20l13-10"/>',
 };

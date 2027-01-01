@@ -1,21 +1,23 @@
 // كم حجمه؟ : things with their true size, a story, and a 3D model for each. Everything alive has only a mouth, no eyes.
 // The game shows them alone: no story and no name says how large something is next to something else.
+import { MORE, MOREPART, moreModels } from "./sizemore.js?v=1798809820";
+export { UN, fmt, fmtAs, unitOf } from "./sizefmt.js?v=1798809820";
 // [id, name, what is measured, "h" height | "l" from left to right, metres, level, story, whose model if it is a second measure of the same thing]
 export const SIZES = [
   ["giraffe", "الزرافة", "الارتفاع", "h", 5.5, 1, "أطول حيوان في العالم، وفي رقبتها 7 فقرات بس.. نفس عددنا!"],
-  ["elephant", "الفيل الأفريقي", "الارتفاع", "h", 3.3, 1, "أثقل حيوان يمشي على الأرض، ووزنه يوصل 6 طن."],
+  ["elephant", "الفيل الأفريقي", "الارتفاع", "h", 3.3, 1, "أثقل حيوان يمشي على الأرض، وأذانه الكبيرة تبرّد جسمه."],
   ["ostrich", "النعامة", "الارتفاع", "h", 2.7, 1, "أطول طير في العالم. ما تطير، بس تركض 70 كيلو في الساعة."],
-  ["bluewhale", "الحوت الأزرق", "الطول", "l", 30, 1, "أكبر حيوان عرفناه، وقلبه لحاله وزنه قريب 180 كيلو."],
+  ["bluewhale", "الحوت الأزرق", "الطول", "l", 30, 1, "أكبر حيوان عرفناه، ونفخته تطلع حوالي 9 متر فوق الموية."],
   ["trex", "التي ركس", "الطول من الراس للذيل", "l", 12.3, 1, "هذا طول أشهر هيكل له، ويدينه أقصر من مترين رغم حجمه."],
-  ["croc", "أكبر تمساح انمسك حي", "الطول", "l", 6.17, 2, "اسمه لولونغ، انمسك في الفلبين سنة 2011 ووزنه أكثر من طن."],
-  ["penguin", "البطريق الإمبراطور", "الارتفاع", "h", 1.15, 1, "أطول بطريق في العالم، ويغوص أعمق من 500 متر."],
+  ["croc", "أكبر تمساح انمسك حي", "الطول", "l", 6.17, 2, "اسمه لولونغ، انمسك في الفلبين سنة 2011 بعد مطاردة 3 أسابيع."],
+  ["penguin", "البطريق الإمبراطور", "الارتفاع", "h", 1.15, 1, "أطول بطريق في العالم، والأب يحضن البيضة شهرين وهو ما ياكل."],
   ["camel", "الجمل", "الارتفاع عند السنام", "h", 2.1, 1, "سنامه دهون مو موية، ويشرب أكثر من 100 لتر مرة وحدة."],
   ["polarbear", "الدب القطبي وهو واقف", "الارتفاع", "h", 3, 2, "جلده أسود تحت الفرو، وفروه شفاف يبين لنا أبيض."],
   ["kangaroo", "الكنغر الأحمر", "الارتفاع", "h", 1.8, 2, "ينقز أكثر من 8 أمتار بنقزة وحدة، وما يقدر يمشي لورا."],
   ["python", "أطول ثعبان في الأسر", "الطول", "l", 7.67, 2, "اسمه ميدوسا في أمريكا، ويشيلونه 15 شخص."],
   ["shark", "القرش الأبيض الكبير", "الطول", "l", 6, 2, "يشم نقطة دم من بعيد، وأسنانه تتبدّل طول حياته."],
   ["spidercrab", "السلطعون العنكبوتي الياباني", "من طرف رجل لطرف رجل", "l", 3.7, 3, "أطول رجول عند القشريات، ويعيش في قاع البحر."],
-  ["hummingbird", "أصغر طير في العالم", "الطول", "l", 0.057, 2, "الطنّان النحلي في كوبا، وزنه أقل من 2 غرام."],
+  ["hummingbird", "أصغر طير في العالم", "الطول", "l", 0.057, 2, "الطنّان النحلي، ما يعيش إلا في كوبا."],
   ["bee", "نحلة العسل", "الطول", "l", 0.013, 2, "تزور آلاف الزهور عشان ملعقة عسل وحدة."],
   ["ladybug", "الدعسوقة", "الطول", "l", 0.007, 2, "تاكل حشرات المن، فالمزارعين يحبونها."],
   ["butterfly", "أكبر فراشة في العالم", "من طرف جناح لطرف جناح", "l", 0.28, 3, "فراشة الملكة ألكسندرا، تعيش في غينيا الجديدة بس."],
@@ -77,7 +79,7 @@ export const SIZES = [
   ["pool", "المسبح الأولمبي", "الطول", "l", 50, 1, "يوسع مليونين ونص لتر موية."],
   ["field", "ملعب كرة القدم", "الطول", "l", 105, 1, "اللاعب يركض فيه 10 كيلو أو أكثر في المباراة."],
   // the same things measured another way
-  ["eiffelw", "برج إيفل", "عرض القاعدة", "l", 125, 3, "وزن الحديد اللي فيه حوالي 7300 طن.", "eiffel"],
+  ["eiffelw", "برج إيفل", "عرض القاعدة", "l", 125, 3, "يعيدون دهانه كله كل 7 سنين تقريباً.", "eiffel"],
   ["pyramidw", "هرم خوفو", "عرض القاعدة", "l", 230, 3, "انبنى من حوالي 2.3 مليون قطعة حجر.", "pyramid"],
   ["goalh", "مرمى كرة القدم", "ارتفاع العارضة", "h", 2.44, 2, "القياس 8 أقدام، من أيام ما كانوا يربطون شريط بدل العارضة.", "goal"],
   ["a380h", "أكبر طيارة ركاب", "ارتفاع الذيل عن الأرض", "h", 24.1, 3, "لها 22 كفر، وأول رحلة فيها ركاب كانت سنة 2007.", "a380"],
@@ -112,15 +114,10 @@ export const SIZES = [
   ["cd", "قرص السي دي", "القطر", "h", 0.12, 2, "يشيل 74 دقيقة صوت، وينقرا من النص للطرف."],
   ["floppy", "الديسكيت", "الارتفاع", "h", 0.094, 3, "سعته 1.44 ميجا بس، ما تكفي صورة وحدة من جوالكم."],
   ["phonebox", "كبينة التلفون الحمرا", "الارتفاع", "h", 2.51, 3, "تصميمها من سنة 1936، وصارت رمز لندن."],
-].map(a => ({ id: a[0], name: a[1], d: a[2], ax: a[3], m: a[4], lv: a[5], fact: a[6], mod: a[7] || a[0] }));
+].concat(MORE).map(a => ({ id: a[0], name: a[1], d: a[2], ax: a[3], m: a[4], lv: a[5], fact: a[6], mod: a[7] || a[0] }));
 
 // known by their shadow alone: nothing that could as well be something else, or that is far larger or smaller than one would think
-export const SHADE = new Set("giraffe elephant ostrich bluewhale trex croc penguin camel kangaroo polarbear shark bee ladybug burjk kingdomc clocktower eiffel pyramid pisa bigben taj goldengate faisaliah burjarab saturn iss rover a380 titanic bus2 f1 goal hoop pin pencil bottle kuwait frame empire cntower evergiven shuttle concorde racket hurdle phonebox".split(" "));
-export const fmt = m => { const f = (x, n) => String(+x.toFixed(n)); return m >= 1000 ? f(m / 1000, m < 10000 ? 2 : 1) + " كم" : m >= 100 ? f(m, 0) + " متر" : m >= 10 ? f(m, 1) + " متر" : m >= 1 ? f(m, 2) + " متر" : m >= .1 ? f(m * 100, 0) + " سم" : m >= .01 ? f(m * 100, 1) + " سم" : f(m * 1000, m < .003 ? 1 : 0) + " ملم"; };
-
-// the same with the unit of another size m: a number that runs up to 5.5 متر passes 0.8 متر and not 80 سم. dec: how many digits after the point
-export const unitOf = m => m >= 1000 ? { k: .001, u: "كم", d: m < 10000 ? 2 : 1 } : m >= 100 ? { k: 1, u: "متر", d: 0 } : m >= 10 ? { k: 1, u: "متر", d: 1 } : m >= 1 ? { k: 1, u: "متر", d: 2 } : m >= .1 ? { k: 100, u: "سم", d: 0 } : m >= .01 ? { k: 100, u: "سم", d: 1 } : { k: 1000, u: "ملم", d: m < .003 ? 1 : 0 };
-export const fmtAs = (v, m, dec) => { const q = unitOf(m); return String(+(v * q.k).toFixed(dec === undefined ? q.d : dec)) + " " + q.u; };
+export const SHADE = new Set("giraffe elephant ostrich bluewhale trex croc penguin camel kangaroo polarbear shark bee ladybug burjk kingdomc clocktower eiffel pyramid pisa bigben taj goldengate faisaliah burjarab saturn iss rover a380 titanic bus2 f1 goal hoop pin pencil bottle kuwait frame empire cntower evergiven shuttle concorde racket hurdle phonebox liberty sphinx petronas elephantrock titanosaur squid tarantula digger zeppelin".split(" "));
 
 // sizeMaker(S, put) → make(id) = { g, w, h, d, x0 }: a group whose measured side is exactly 1, standing on y = 0, middle at x = z = 0. x0: how far from its left end the measured part begins
 export function sizeMaker(S, put) {
@@ -170,7 +167,7 @@ export function sizeMaker(S, put) {
     rafflesia: () => [...many(5, i => { const a = i / 5 * P * 2 + P / 2; return [[G.ball(.52, 16), [0xb8322a, 0xe8563c], [Math.cos(a) * .72, .95 + Math.sin(a) * .72, 0], [0, 0, a], [1.05, .95, .3]], ...many(5, k => [[G.ball(.06, 7), 0xffe6cc, [Math.cos(a + (k - 2) * .2) * (.62 + (k % 2) * .28), .95 + Math.sin(a + (k - 2) * .2) * (.62 + (k % 2) * .28), .15]]])]; }), [G.torus(.4, .13, 26), 0xd8432a, [0, .95, .14]], [G.cyl(.36, .36, .1, 22), 0x7a1c16, [0, .95, .06], [P / 2, 0, 0]], ...many(7, i => [[G.cone(.035, .16, 6), 0xffd9b0, [Math.cos(i) * .18, .95 + Math.sin(i) * .18, .2], [P / 2, 0, 0]]])],
     fast() { const tilt = .95, q = (u, h, v) => [u, h * Math.cos(tilt) - v * Math.sin(tilt), h * Math.sin(tilt) + v * Math.cos(tilt)]; return [[G.lathe([[0, 0], [1, .1], [1.8, .42], [2.4, .95], [2.5, 1.02], [2.5, 1.1], [2.3, 1.06], [1.72, .56], [.95, .24], [0, .12]], 44), [0xb9c4d2, 0xffffff], [0, 0, 0], [tilt, 0, 0]], ...[[.6, .2], [1.2, .36], [1.75, .62], [2.15, .92]].map(([r, h]) => [G.torus(r, .022, 40), 0x8a98ad, q(0, h, 0), [tilt - P / 2, 0, 0]]), ...many(6, i => { const a = i / 6 * P * 2 + .5, p = q(Math.cos(a) * 2.62, .9, Math.sin(a) * 2.62); return [y(.035, .05, 1.5, 0xffffff, [p[0], p[1] + .55, p[2]]), tube([[p[0], p[1] + 1.3, p[2]], [p[0] * .45, 1.5 + p[1] * .3, 1.6 + p[2] * .1], [0, 1.25, 1.75]], .012, K, 8)]; }), b(.17, 0xffc23d, [0, 1.25, 1.75]), ...many(9, i => b(.42, i % 2 ? 0x3f8f3a : 0x5fae4a, [-2.4 + i * .6, -1.95 + Math.abs(i - 4) * .22, 1.1], [1.1, .7, .8]))]; },
     rover: () => T("rover"),
-    sputnik: () => [b(.5, [0x9aa7b8, 0xf6f9fc], [0, .5, 0]), [G.torus(.5, .02, 36), 0x7a8798, [0, .5, 0], [0, .9, 0]], ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, c]) => tube([[-.3, .5 + a * .3, c * .28], [-1.7, .5 + a * .62, c * .6]], .016, 0xdfe6ee, 4))],
+    sputnik: () => [b(.5, [0x9aa7b8, 0xf6f9fc], [0, .5, 0]), [G.torus(.5, .02, 36), 0x7a8798, [0, .5, 0], [0, .9, 0]], ...[[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([a, c]) => tube([[-.34, .56 + a * .24, c * .26], [-1.75, .74 + a * .56, c * .58]], .016, 0xdfe6ee, 4))],
     a380() { const c = [0xdfe5ee, 0xffffff]; return [[G.pill(.42, 5, 22), c, [0, 1, 0], [0, 0, P / 2]], [G.cone(.41, 1.3, 20), c, [-3.35, 1.06, 0], [0, 0, P / 2 - .06]], [G.push([[-.7, 0], [.45, 0], [-.55, 1.35], [-.95, 1.35]], .1, .02), 0x35b8f0, [-3, 1.3, 0]], ...two(s => [[G.push([[-.8, 0], [.9, 0], [-.7, 3.4], [-1.2, 3.4]], .12, .02), [0xb9c4d2, 0xe6ecf3], [.1, .85, s * .3], [s * P / 2, 0, 0]], [G.push([[-.3, 0], [.4, 0], [-.4, 1.2], [-.7, 1.2]], .08, .02), 0xe6ecf3, [-3.2, 1.2, s * .2], [s * P / 2, 0, 0]], ...[[.45, 1.3], [-.05, 2.2]].map(([a, z]) => [G.cyl(.19, .17, .62, 16), 0x35b8f0, [a + .2, .62, s * z], [0, 0, P / 2]])]), ...many(26, i => [x(.08, .1, .03, 0x2f4a6a, [-2.2 + i * .17, 1.16, .39], null, .01), x(.08, .1, .03, 0x2f4a6a, [-2.2 + i * .17, .92, .42], null, .01)]), x(.3, .14, .5, 0x2f4a6a, [2.62, 1.22, 0]), y(.03, .03, .5, 0x55565f, [2, .4, 0]), ...[-.4, 0].flatMap(a => two(s => [[G.cyl(.14, .14, .1, 14), K, [a, .16, s * .3], [P / 2, 0, 0]], y(.03, .03, .4, 0x55565f, [a, .4, s * .3])])), [G.cyl(.12, .12, .1, 14), K, [2, .16, 0], [P / 2, 0, 0]]]; },
     titanic() { return [[G.push([[-3.12, .2], [-3.02, .04], [-2.8, 0], [3, 0], [3.12, .2]], .74, .05), 0xb8322a, [0, 0, 0]], [G.push([[-3.25, .68], [-3.12, .2], [3.12, .2], [3.4, .72]], .8, .05), [0x2a2433, 0x453d55], [0, 0, 0]], [G.push([[-3.3, .88], [-3.25, .68], [3.4, .72], [3.5, .94], [2.9, .88]], .82, .04), 0xffffff, [0, 0, 0]], x(5.4, .26, .74, 0xffffff, [-.1, .98, 0]), x(4.2, .22, .6, 0xffffff, [-.1, 1.22, 0]), x(3.7, .05, .7, 0xc98a55, [-.1, 1.36, 0], null, .01), ...many(4, i => [y(.17, .17, .85, 0xf0a04a, [-1.5 + i * .95, 1.78, 0], [0, 0, .1]), y(.18, .18, .24, K, [-1.54 + i * .95, 2.2, 0], [0, 0, .1])]), y(.025, .035, 1.7, 0x8a5432, [2.6, 1.8, 0]), y(.025, .035, 1.5, 0x8a5432, [-2.7, 1.7, 0]), ...many(26, i => [[G.ball(.03, 6), 0xffe066, [-2.7 + i * .22, .45, .42]], x(.07, .08, .02, 0x4a5a78, [-2.6 + i * .2, 1, .38], null, .005)])]; },
     bus2() { const r = [0xb8201c, 0xec3f36]; return [x(4.6, 2.1, 1.3, r, [0, 1.4, 0], null, .14), ...[1.02, 1.98].map(h => x(4.3, .5, 1.34, 0xbfeaff, [0, h, 0], null, .06)), ...many(7, i => x(.09, 1.6, 1.36, r, [-1.95 + i * .65, 1.5, 0], null, .01)), x(.05, .52, 1.1, 0xbfeaff, [2.3, 2, 0]), x(.05, .7, 1.1, 0xbfeaff, [2.3, 1.05, 0]), x(4.62, .16, 1.32, W, [0, 1.5, 0], null, .02), ...[-1.45, 1.5].flatMap(a => two(s => [[G.cyl(.34, .34, .2, 20), K, [a, .34, s * .58], [P / 2, 0, 0]], [G.cyl(.16, .16, .22, 14), 0xdfe6ee, [a, .34, s * .58], [P / 2, 0, 0]]])), ...two(s => [b(.09, 0xffe066, [2.31, .55, s * .45])])]; },
@@ -224,14 +221,15 @@ export function sizeMaker(S, put) {
     floppy: () => [x(1.8, 1.88, .12, [0x1f3f7a, 0x3a66b8], [0, .94, 0], null, .05), x(.98, .66, .13, [0x9aa7b8, 0xe3e9f1], [.08, 1.56, 0], null, .01), x(.2, .46, .14, 0x23222e, [.3, 1.55, 0], null, .01), x(1.4, .98, .13, 0xfffdf4, [0, .52, 0], null, .02), ...many(4, i => x(1.2, .025, .14, 0x8fa8c8, [0, .32 + i * .17, 0], null, .002)), x(1.4, .13, .135, 0xe8322c, [0, .96, 0], null, .01)],
     phonebox() { const r = [0xa81a16, 0xec3f36], g = [x(1.02, .16, 1.02, 0x6a1210, [0, .08, 0], null, .02), x(.94, 2.2, .94, r, [0, 1.2, 0], null, .03), x(1.04, .3, 1.04, r, [0, 2.38, 0], null, .04), [G.ball(.62, 20), r, [0, 2.5, 0], null, [.84, .2, .84]]]; for (const t of [0, 1, 2, 3]) { const a = t * P / 2, q = (u, h, w2, h2, c, d = .475) => [G.box(w2, h2, .03, .004), c, [Math.sin(a) * d + Math.cos(a) * u, h, Math.cos(a) * d - Math.sin(a) * u], [0, a, 0]]; for (let i = 0; i < 7; i++) g.push(q(0, .52 + i * .245, .34, .2, 0xcfeeff), q(-.265, .52 + i * .245, .12, .2, 0xcfeeff), q(.265, .52 + i * .245, .12, .2, 0xcfeeff)); g.push(q(0, 2.4, .8, .15, 0xfffdf4, .525)); } return g; },
   };
+  Object.assign(M, moreModels({ G, THREE, b, y, x, tube, mouth, two, many, legs, tilt, K, W, P }));
   // a flat thing seen a little from above: q(shape, colour, along, across, up)
   function tilt(t = .62) { return (g, c, u, v, w = 0) => { const p = new THREE.Vector3(u, w, v).applyEuler(new THREE.Euler(t, 0, 0)); return [g, c, [p.x, p.y, p.z], [t, 0, 0]]; }; }
   function lerpA(a, b, t) { return a + (b - a) * t; }
   function pickC(i) { return [0xe8322c, 0xffd23d, 0x35b8f0, 0x3fc25a, 0xff8a1a, 0xff7ab8][i % 6]; }
   // the measured part, where it is not the whole model: [where it begins, how long it is] in the units of the model
-  const PART = { titanich: [-.05, 2.37], goal: [-2.6, 5.2], goalh: [-.05, 1.8], hoop: [0, 3.05], sputnik: [0, 1], tcourt: [-2.63, 5.26], bcourt: [-2.525, 5.05], lane: [-2.95, 5.65] }, box = new THREE.Box3(), v = new THREE.Vector3();
+  const PART = { titanich: [-.05, 2.37], goal: [-2.6, 5.2], goalh: [-.05, 1.8], hoop: [0, 3.05], sputnik: [0, 1], tcourt: [-2.63, 5.26], bcourt: [-2.525, 5.05], lane: [-2.95, 5.65], ...MOREPART }, box = new THREE.Box3(), v = new THREE.Vector3();
   return function make(id) {
-    const it = SIZES.find(q => q.id === id), m = S.solid(M[it.mod]().filter(Boolean).map(p => p.slice(0, 5)), { to: null }), g = new THREE.Group(), hz = it.ax === "h", pt = PART[id]; m.geometry.computeBoundingBox(); box.copy(m.geometry.boundingBox); box.getSize(v);
+    const it = SIZES.find(q => q.id === id) || { mod: id, ax: "l" }, m = S.solid(M[it.mod]().filter(Boolean).map(p => p.slice(0, 5)), { to: null }), g = new THREE.Group(), hz = it.ax === "h", pt = PART[id]; m.geometry.computeBoundingBox(); box.copy(m.geometry.boundingBox); box.getSize(v);
     const k = 1 / (pt ? pt[1] : hz ? v.y : v.x), y0 = hz && pt ? pt[0] : box.min.y; m.scale.setScalar(k); m.position.set(-(box.min.x + box.max.x) / 2 * k, -y0 * k, -(box.min.z + box.max.z) / 2 * k); g.add(m);
     return { g, m, w: v.x * k, h: (box.max.y - y0) * k, d: v.z * k, x0: !hz && pt ? (pt[0] - box.min.x) * k : 0, free() { m.geometry.dispose(); if (g.parent) g.parent.remove(g); } };
   };

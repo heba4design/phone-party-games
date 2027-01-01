@@ -1,18 +1,11 @@
 // The archery range in 3D: four places, what is shot at, the arrows and the archers. archery.js decides what happens and from where it is seen.
 // Coordinates: x sideways, y away from the archers, z up. The archers stand at y = 0 and look at three rows, each higher than the one before it.
-import { toolkit } from "./toon3d.js?v=1798794774";
+import { onStage } from "./toon3d.js?v=1798809820";
 export const PLACES = [["meadow", "مرج القلعة"], ["desert", "واحة الغروب"], ["forest", "الغابة المسحورة"], ["snow", "قمة الثلج"]];
 export const ROWS = [{ y: 15, z: 0.12, r: 1.15 }, { y: 24, z: 2.9, r: 1.25 }, { y: 34, z: 5.9, r: 1.45 }];      // on rails in the grass, on the wooden bridge, on top of the wall
 
-export function createRange(THREE, canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
-  const scene = new THREE.Scene(), moving = new THREE.Group(), cam = new THREE.PerspectiveCamera(42, 1, 0.2, 900), U = { uT: { value: 0 }, uCheer: { value: 0 } };
-  const sun = new THREE.DirectionalLight(0xffffff, 3), hemi = new THREE.HemisphereLight(0xffffff, 0x777777, 1.6); scene.add(sun, sun.target, hemi, moving);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.04; sun.shadow.radius = 3;
-  Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 26, bottom: -24, near: 5, far: 110 }); sun.target.position.set(0, 0, -15);
-  const T = toolkit(THREE, { scene, moving, sun, hemi, U, long: 38, mid: 15 }), { V3, TAU, lim, mix, G, raw, rnd, reseed, pick, between, paint, FONT, SPH, QUAD, mat4, Kit, solid, palm, cypress, glowTex, glows, view, crowd, stand, flags, lamps,
-    skyU, sky, grain, light, lantern, person, camel, tent, fire, furnish, clear, SK, makeActor, burst, stepDots, confetti, stepPaper, smash, stepChips, drift, LOOKS } = T;
+export function createRange(THREE, S) {
+  const W = onStage(THREE, S, { long: 38, mid: 15, r: 26 }), { scene, moving, cam, U, T } = W, { V3, TAU, lim, mix, G, raw, rnd, pick, between, paint, FONT, SPH, QUAD, mat4, Kit, solid, palm, glowTex, stand, flags, lamps, grain, light, lantern, camel, tent, fire, burst, confetti, smash, drift } = T;
   const Lam = o => new THREE.MeshLambertMaterial(o), noRay = m => { m.castShadow = false; return m; };
 
   // ---------------------------------------------------------------- the ground and what all places share
@@ -108,11 +101,7 @@ export function createRange(THREE, canvas) {
         fragmentShader: "varying vec2 vU; uniform float uT; void main(){ float r=.55+.45*sin(vU.x*70.+sin(vU.x*17.+uT*.5)*3.+uT*.7); float a=smoothstep(0.,.12,vU.y)*pow(1.-vU.y,1.8)*smoothstep(0.,.15,vU.x)*smoothstep(1.,.85,vU.x); vec3 c=mix(vec3(.2,1.,.65),vec3(.6,.35,1.),smoothstep(.15,.75,vU.y+.12*sin(vU.x*9.+uT*.3))); gl_FragColor=vec4(c*a*(.35+.65*r)*.75,1.); }" })); aur.position.copy(G(0, 250, 105)); aur.frustumCulled = false; p.add(aur); p.add(drift(420, { col: 0xffffff, size: 0.15, vx: 0.6, vy: -1.5 }));
     },
   ];
-  let here = null, density = 1, parapet = null;
-  function place(i) {
-    if (here && here.i === i) return; if (here) clear(here); reseed(31 + i * 53); const p = furnish({ i, g: new THREE.Group(), anim: [], seats: [], lights: [], bridge: null }); BUILD[i](p); p.fans = p.add(crowd(p.seats)); for (let a = p.seats.length - 1; a > 0; a--) { const b = Math.floor(rnd() * (a + 1)); const A = new THREE.Matrix4(), B = new THREE.Matrix4(); p.fans.getMatrixAt(a, A); p.fans.getMatrixAt(b, B); p.fans.setMatrixAt(a, B); p.fans.setMatrixAt(b, A); }
-    p.fans.count = Math.round(p.seats.length * density); if (p.lights.length) p.add(glows(p.lights)); scene.add(p.g); here = p; renderer.shadowMap.needsUpdate = true;
-  }
+  let parapet = null; const place = i => W.place(i, BUILD[i]);
   // a low stone wall before the archers, for the game in which they defend the castle
   { const k = new Kit(); k.box(0, 2.6, 0, 26, 1, 1.05, 0xd8cdb8, 0, 0.25); k.box(0, 2.6, 1.05, 26.3, 1.15, 0.14, 0xf0e6d2); for (let x = -12.4; x < 12.6; x += 1.65) k.box(x, 2.75, 1.19, 0.85, 0.7, 0.55, 0xe6dcc6); for (let i = 0; i < 60; i++) k.box(between(-12.6, 12.6), 2.07, between(0.05, 0.75), between(0.5, 1), 0.06, 0.22, rnd() < 0.5 ? 0xc4b79f : 0xeee4d0); parapet = k.mesh(solid); parapet.castShadow = parapet.receiveShadow = true; parapet.visible = false; scene.add(parapet); }
 
@@ -174,30 +163,22 @@ export function createRange(THREE, canvas) {
     for (let i = 0; i < RN; i++) { const j = Math.min(n - 1, i), a = pts[j], b = pts[Math.min(n - 1, j + 1)]; v1.copy(G(...a)); v2.copy(G(...b)).sub(v1); if (v2.lengthSq() < 1e-8) v2.set(0, 0, 1); v3.subVectors(cam.position, v1); v2.cross(v3).normalize(); const k = 1 - i / (RN - 1), w = wide * (0.3 + 0.7 * k) * (1 + v3.length() * 0.03), al = i < n ? alpha * k * k : 0; p.setXYZ(i * 2, v1.x + v2.x * w, v1.y + v2.y * w, v1.z + v2.z * w); p.setXYZ(i * 2 + 1, v1.x - v2.x * w, v1.y - v2.y * w, v1.z - v2.z * w); c.setXYZW(i * 2, q1.r, q1.g, q1.b, al); c.setXYZW(i * 2 + 1, q1.r, q1.g, q1.b, al); } p.needsUpdate = c.needsUpdate = true;
   }
 
-  // ---------------------------------------------------------------- the archers: the same figures as in the tennis game, with a bow
-  const LIMB = s => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0.1, 0.02], [0, 0.34, 0.07], [0, 0.6, 0.0], [0, 0.78, -0.13], [0, 0.86, -0.12]].map(([x, y, z]) => new V3(x, y * s, z))), 18, 0.026, 8);
-  const bow = (add, K, s, P) => {
-    const qv = add("quiver", new THREE.CylinderGeometry(0.075, 0.055, 0.42, 14), 0x8a5a32, P.torso); qv.position.set(-0.07, 0.34, -0.175); qv.rotation.set(0.12, 0, -0.42); for (const [x, z] of [[-0.03, 0.01], [0.03, -0.01], [0, 0.035]]) { const f = add("qf" + x, new THREE.BoxGeometry(0.014, 0.12, 0.05), parseInt(s.shirt[0].slice(1), 16), qv); f.position.set(x, 0.26, z); } const rm = add("qr", new THREE.TorusGeometry(0.076, 0.012, 8, 18).rotateX(Math.PI / 2), 0xffc93d, qv); rm.position.y = 0.2;
-    const c = parseInt(s.shirt[0].slice(1), 16), wood = add("grip", new THREE.CylinderGeometry(0.034, 0.034, 0.24, 12), 0x5a3420, K); for (const q of [-1, 1]) { add("limb" + q, LIMB(q), c, K); const t = add("tip" + q, new THREE.SphereGeometry(0.036, 10, 8), 0xffc93d, K); t.position.set(0, q * 0.86, -0.12); const b = add("bind" + q, new THREE.CylinderGeometry(0.04, 0.04, 0.05, 12), 0xffc93d, K); b.position.set(0, q * 0.13, 0.02); }
-    const line = [-1, 1].map(q => add("str" + q, new THREE.CylinderGeometry(0.0075, 0.0075, 1, 5).translate(0, 0.5, 0), 0xffffff, K)), ar = new THREE.Group(), a = new THREE.Mesh(SHAFT, solid), v = new THREE.Mesh(VANE, vane(s.shirt[0])); ar.add(a, v); ar.scale.setScalar(0.78); K.add(ar); const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff7a1f, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); fl.scale.setScalar(0.75); K.add(fl);
-    const nock = new V3(), tip = new V3(), d = new V3(), up = new V3(0, 1, 0);
-    return (pull, loaded, hot) => { nock.set(0, 0, -0.12 - pull * 0.5); line.forEach((m, i) => { tip.set(0, (i ? 1 : -1) * 0.86, -0.12); m.position.copy(tip); d.subVectors(nock, tip); m.scale.set(1, d.length(), 1); m.quaternion.setFromUnitVectors(up, d.normalize()); }); ar.visible = loaded; ar.rotation.y = Math.PI; ar.position.set(0.02, 0, nock.z); fl.visible = !!(hot && loaded); fl.position.set(0, 0, nock.z + 1.15); };
-  };
-  const archers = [...Array(6)].map(() => { const a = makeActor(bow); a.hide(); return a; });
+  // ---------------------------------------------------------------- what the archers hold: the players' own characters
+  // the bow: the hand in the middle, +y along it, +z to where it bulges. NOCK: where the string rests (in the bow's own measure)
+  const NOCK = new V3(0, 0, -0.36), TIP = [0.88, -0.36], REST = new V3(0, 0.05, 0), Q = S.G;
+  function bow(col) {
+    const g = new THREE.Group(), c = new THREE.Color(col).getHex(), limb = q => Q.tube([[0, 0.08 * q, 0.03], [0, 0.34 * q, 0.05], [0, 0.62 * q, -0.08], [0, 0.81 * q, -0.27], [0, TIP[0] * q, TIP[1]], [0, 0.95 * q, -0.36]], 0.042, 24, 8), parts = [[Q.cyl(0.055, 0.055, 0.27, 12), 0x6b3f24], [limb(1), c], [limb(-1), c]];
+    for (const q of [-1, 1]) parts.push([Q.ball(0.055, 10), 0xffc93d, [0, q * 0.95, -0.36]], [Q.cyl(0.062, 0.062, 0.055, 12), 0xffc93d, [0, q * 0.14, 0.01]]); S.solid(parts, { to: g, ink: 0.7 });
+    const string = S.rope(2, 0.016, { color: 0xffffff, ink: 0, to: g, cast: false }), ends = [new V3(0, TIP[0], TIP[1]), new V3(), new V3(0, -TIP[0], TIP[1])], dir = new V3(), side = new V3(0, 1, 0), turn = new THREE.Quaternion(), fl = S.glow(0xff7a1f, 1, 1, [0, 0, 1], { to: g, k: 0.95 });
+    const ars = [0, 1, -1].map(i => { const ar = new THREE.Group(), a = new THREE.Mesh(SHAFT, solid), v = new THREE.Mesh(VANE, vane(col)); a.castShadow = true; ar.add(a, v); ar.scale.setScalar(0.86); ar.userData.i = i; g.add(ar); return ar; });
+    // nock: where the string is held (null: nobody holds it); n: how many arrows lie on it
+    return { g, set(nock, n, hot) { ends[1].copy(nock || NOCK); string.set(ends); dir.copy(REST).sub(ends[1]).normalize(); for (const ar of ars) { const i = ar.userData.i; ar.visible = n > Math.abs(i) * 2; if (!ar.visible) continue; ar.position.copy(ends[1]); ar.quaternion.setFromUnitVectors(Z, dir); if (i) ar.quaternion.premultiply(turn.setFromAxisAngle(side, i * 0.16)); } fl.visible = !!(hot && n); fl.position.copy(ends[1]).addScaledVector(dir, 1.25); } };
+  }
+  function quiver1(col) { const c = new THREE.Color(col).getHex(), L = [[Q.cyl(0.1, 0.075, 0.42, 14), [0x6b3f24, 0xa5693a], [0, 0, 0]], [Q.torus(0.1, 0.02, 16), 0xffc93d, [0, 0.2, 0], [Math.PI / 2, 0, 0]]]; for (const [x, z, t] of [[-0.045, 0.02, 0.12], [0.045, -0.015, -0.1], [0, 0.05, 0.02]]) L.push([Q.cyl(0.011, 0.011, 0.3, 6), 0xd9a566, [x, 0.28, z], [0, 0, t]], [Q.box(0.075, 0.13, 0.014, 0.004), c, [x - t * 0.14, 0.4, z], [0, 0, t]], [Q.box(0.014, 0.13, 0.075, 0.004), c, [x - t * 0.14, 0.4, z], [0, 0, t]]); const g = new THREE.Group(); S.solid(L, { to: g, ink: 0.7 }); return g; }
 
   // ---------------------------------------------------------------- a picture
-  let W = 1, H = 1, cheer = 0, shadows = true;
-  function size(w, h, q) { W = w; H = h; renderer.setPixelRatio(q); renderer.setSize(w, h, false); }
-  function easy(level) { shadows = level < 1; if (sun.castShadow !== shadows) { sun.castShadow = shadows; renderer.shadowMap.needsUpdate = true; } density = level < 2 ? 1 : 0.5; if (here) here.fans.count = Math.round(here.seats.length * density); }
-  const m4 = new THREE.Matrix4(), inv = new THREE.Matrix4(), p4 = new THREE.Vector4();
-  // c: { pos, at, fov, roll }
-  function look(c) { cam.aspect = W / H; cam.fov = c.fov; cam.position.copy(G(...c.pos)); cam.up.set(Math.sin(c.roll || 0), Math.cos(c.roll || 0), 0); cam.lookAt(G(...c.at)); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); view.uH.value = H * renderer.getPixelRatio() / (2 * Math.tan(c.fov * Math.PI / 360)); sky.position.copy(cam.position); m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); inv.copy(m4).invert(); }
-  function draw(dt, clock, excite) {
-    U.uT.value = clock; cheer += (excite - cheer) * (1 - Math.exp(-dt * (excite > cheer ? 9 : 1.5))); U.uCheer.value = cheer; if (here) for (const a of here.anim) a(dt); for (const t of live) lay(t, clock); stepDots(dt); stepPaper(dt); stepChips(dt); for (let i = rn; i < ribbons.length; i++) ribbons[i].visible = false; rn = 0; if (shadows) renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam);
-  }
-  const project = (x, y, z) => { p4.set(x, z, -y, 1).applyMatrix4(m4); return p4.w <= 0.1 ? null : { x: (p4.x / p4.w * 0.5 + 0.5) * W, y: (0.5 - p4.y / p4.w * 0.5) * H, k: H / (2 * Math.tan(cam.fov * Math.PI / 360)) / p4.w }; };      // k: pixels in a metre there
-  const ray = (px, py) => { const a = new V3(px / W * 2 - 1, 1 - py / H * 2, 0.5).applyMatrix4(inv).sub(cam.position).normalize(); return [a.x, -a.z, a.y]; };      // which way a point of the picture lies
-  function defend(on) { parapet.visible = on; if (here && here.bridge) here.bridge.visible = !on; renderer.shadowMap.needsUpdate = true; }
+  function step(dt, clock, excite) { for (const t of live) lay(t, clock); W.step(dt, clock, excite); for (let i = rn; i < ribbons.length; i++) ribbons[i].visible = false; rn = 0; }
+  function defend(on) { parapet.visible = on; if (W.here && W.here.bridge) W.here.bridge.visible = !on; }
   function reset() { for (const t of [...live]) drop(t); for (const a of quiver) { a.visible = false; if (a.parent !== moving) moving.add(a); } }
-  return { place, size, easy, look, draw, project, ray, add, drop, arrow, aim, stick, streak, archers, LOOKS, burst, confetti, smash, defend, waves, reset, SPOTS, SK, renderer, scene, cam, get at() { return here ? here.i : -1; } };
+  return { place, step, look: W.look, lit: W.lit, project: W.project, G, add, drop, arrow, aim, stick, streak, bow, quiver: quiver1, NOCK, burst, confetti, smash, defend, waves, reset, SPOTS, get at() { return W.here ? W.here.i : -1; } };
 }

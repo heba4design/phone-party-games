@@ -1,6 +1,6 @@
 // The 3D side of the car race: tracks and what stands beside them, cars with their drivers, dust, the winners' steps. Distances are metres, y is up.
 // Headings: forward is (sin h, cos h) in x/z, and "off" is the distance to the right of the middle of the road. The rules are in carsplay.js, the pictures in carsview.js.
-import { toolkit } from "./toon3d.js?v=1798794774";
+import { toolkit } from "./toon3d.js?v=1798809820";
 export const HALF = 7.5, WALL = HALF + 6.5;              // half the road's width, and where the fence stands
 
 // Road shapes: points the road passes through, in tens of metres. Every race can also draw a new one ("new").

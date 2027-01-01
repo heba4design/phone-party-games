@@ -1,6 +1,6 @@
 // The phone in the barber game: the monster's head fills the screen, the finger is the clipper or the spray. No sensors. What is cut is decided here (no delay), the TV gets the state of every tuft.
-import { pad, INK } from "./pickpad.js?v=1798794774";
-import { TUFTS, CUTS, shave, pack } from "./barbercore.js?v=1798794774";
+import { pad, INK } from "./pickpad.js?v=1798809820";
+import { TUFTS, CUTS, shave, pack } from "./barbercore.js?v=1798809820";
 const CLIP = .135, MIST = .24, N = TUFTS.length;      // how wide the two tools are, the head has radius 1. The spray is wide and never empty: a mistake is gone with one stroke
 const ART = {
   1: '<path d="M13 21h22v17a6 6 0 0 1-6 6H19a6 6 0 0 1-6-6z" fill="#fff"/><path d="M11 13h26v8H11zM14 13V6M20 13V6M26 13V6M33 13V6M24 28v7"/>',

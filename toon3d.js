@@ -1,6 +1,6 @@
 // Building blocks for the games in 3D (tennis, archery): many simple shapes in one mesh, people, houses, palms, tents, lights, the sky, sparks and paper.
 // Game coordinates everywhere: x sideways, y away from the viewer, z up. In three.js that is (x, z, -y).
-// c: scene, moving (what sparks belong to), sun, hemi, U {uT time, uCheer}, long: how deep the playing field is (rows of seats stand round it), mid: its middle
+// c: scene, moving (what sparks belong to), sun, hemi, U {uT time, uCheer}, stage (the common stage of stage3d.js, see onStage below), long: how deep the playing field is (rows of seats stand round it), mid: its middle
 // A computer that cannot keep up gets a coarser picture first, then no shadows, then a smaller crowd. If nothing of that makes it quicker, the browser itself holds the pictures
 // back (to save the battery, or an old TV set): then everything is put back as it was. o: full (pixel ratio), set(ratio), easy(level 0 to 2)
 export function pacer(o) {
@@ -71,23 +71,34 @@ export function toolkit(THREE, c) {
   const view = { uH: { value: 1000 } };                                                          // how many pixels one metre is at one metre's distance
 
   // ---------------------------------------------------------------- the crowd: one mesh, everybody jumps when uCheer rises
-  const fanGeo = (() => {
-    const parts = [[new THREE.LatheGeometry([[0, 0], [0.2, 0], [0.23, 0.3], [0.19, 0.52], [0.07, 0.6], [0, 0.6]].map(p => new THREE.Vector2(...p)), 7), 0, 0], [new THREE.SphereGeometry(0.155, 8, 6).translate(0, 0.76, 0), 1, 0], [new THREE.SphereGeometry(0.172, 8, 5, 0, TAU, 0, 1.75).rotateX(-0.55).translate(0, 0.775, -0.012), 2, 0],
-      [new THREE.BoxGeometry(0.07, 0.42, 0.07).translate(0, 0.21, 0).rotateZ(0.5).translate(-0.2, 0.5, 0), 1, 1], [new THREE.BoxGeometry(0.07, 0.42, 0.07).translate(0, 0.21, 0).rotateZ(-0.5).translate(0.2, 0.5, 0), 1, 1]];
-    const P = [], N = [], T = [], A = [], I = []; for (const [g, tone, arm] of parts) { const b = P.length / 3; P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) { T.push(tone); A.push(arm); } for (const i of g.index.array) I.push(b + i); }
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("aTone", new THREE.Float32BufferAttribute(T, 1)); g.setAttribute("aArm", new THREE.Float32BufferAttribute(A, 1)); g.setIndex(I); return g;
+  // everybody is of the same kind as the players: a small body, a large round head with only a mouth. aTone: 0 the shirt, 1 the skin, 2 what is on the head, 3 the mouth; aHat: only who wears this one shows it (0 = everybody)
+  const fanGeos = (() => {
+    const lathe = (pts, n) => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n), ball = (r, x, y, z, sx = 1, sy = 1, sz = 1, a = 7, b = 5) => new THREE.SphereGeometry(r, a, b).scale(sx, sy, sz).translate(x, y, z);
+    // a hood is a ball that is open in front
+    const hood = (r, open, y, z, down) => lathe(Array.from({ length: 5 }, (_, i) => { const a = Math.PI + (open - Math.PI) * i / 4; return [Math.sin(a) * r + 1e-4, Math.cos(a) * r]; }), 9).rotateX(Math.PI / 2 + down).scale(1.05, 1, .99).translate(0, y, z), lip = new THREE.CircleGeometry(0.095, 6, Math.PI, Math.PI).translate(0, 0.7, 0.335);
+    const parts = [[lathe([[0.25, 0], [0.28, 0.1], [0.21, 0.34], [0, 0.43]], 8), 0, 0, 0], [ball(0.33, 0, 0.73, 0, 1.06, 0.97, 1, 11, 7), 1, 0, 0], [lip, 3, 0, 0],
+      ...[-1, 1].flatMap(s => [[new THREE.CylinderGeometry(0.06, 0.07, 0.24, 5, 1, true).rotateZ(-s * 0.8).translate(s * 0.31, 0.48, 0.02), 0, 1, 0], [ball(0.085, s * 0.42, 0.6, 0.03, 1, 1, 1, 5, 4), 1, 1, 0]]),
+      [hood(0.385, 0.83, 0.755, -0.02, -0.12), 2, 0, 1], [new THREE.BoxGeometry(0.52, 0.4, 0.1).translate(0, 0.46, -0.25), 2, 0, 1], [new THREE.TorusGeometry(0.32, 0.032, 4, 11).rotateX(1.42).translate(0, 0.95, -0.05), 4, 0, 1],
+      [hood(0.385, 0.85, 0.75, -0.02, 0), 2, 0, 2], [lathe([[0.12, 0], [0.3, 0.02], [0.24, 0.17]], 9).translate(0, 0.38, 0), 2, 0, 2], [lathe([[0.375, 0], [0.36, 0.12], [0.27, 0.24], [0, 0.31]], 9).translate(0, 0.82, -0.02), 2, 0, 3], [new THREE.BoxGeometry(0.44, 0.05, 0.24).rotateX(0.16).translate(0, 0.84, 0.4), 2, 0, 3],
+      [hood(0.37, 1.12, 0.77, -0.03, 0.42), 2, 0, 4], [ball(0.13, 0, 1.0, -0.38, 1, 1.5, 1, 6, 5), 2, 0, 4]];
+    return hats => { const P = [], N = [], T = [], A = [], H = [], I = []; for (const [g, tone, arm, hat] of parts) { if (hat && !hats.includes(hat)) continue; const b = P.length / 3, n = g.attributes.position.count; P.push(...g.attributes.position.array); N.push(...g.attributes.normal.array); for (let i = 0; i < n; i++) { T.push(tone); A.push(arm); H.push(hat); } for (const i of g.index.array) I.push(b + i); }
+    const g = new THREE.BufferGeometry(), F = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); F("position", P, 3); F("normal", N, 3); F("aTone", T, 1); F("aArm", A, 1); F("aHat", H, 1); g.setIndex(I); return g; };
   })();
-  const fanMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
+  const fanMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide });
   fanMat.onBeforeCompile = s => {
-    s.uniforms.uT = U.uT; s.uniforms.uCheer = U.uCheer; s.vertexShader = "attribute float aTone,aArm,aPh; attribute vec3 aSk,aHr; uniform float uT,uCheer;\n" + s.vertexShader.replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n vColor.xyz=aTone<.5?vColor.xyz:aTone<1.5?aSk:aHr;\n#endif")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\n float w=clamp(uCheer*1.4-fract(aPh*7.13)*.4,0.,1.); if(aArm>.5) transformed.y=mix(.46,transformed.y+.09*sin(uT*9.+aPh*20.),w); transformed.y+=abs(sin(uT*(5.+fract(aPh*3.7)*3.)+aPh*6.28))*w*.3; transformed.x+=sin(uT*1.4+aPh*6.28)*.025*position.y;");
+    s.uniforms.uT = U.uT; s.uniforms.uCheer = U.uCheer; s.vertexShader = "attribute float aTone,aArm,aHat,aPh; attribute vec4 aSk; attribute vec3 aHr; uniform float uT,uCheer;\n" + s.vertexShader.replace("#include <color_vertex>", "#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n vColor.xyz=aTone<.5?vColor.xyz:aTone<1.5?aSk.xyz:aTone<2.5?aHr:aTone<3.5?vec3(.2,.012,.01):vec3(.03,.02,.03);\n#endif")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n float w=clamp(uCheer*1.4-fract(aPh*7.13)*.4,0.,1.); if(aHat>.5&&abs(aHat-aSk.w)>.5) transformed=vec3(0.,.6,0.); if(aArm>.5) transformed=mix(vec3(transformed.x*.62,transformed.y-.24,.16),transformed+vec3(0.,.07*sin(uT*9.+aPh*20.),0.),w); transformed.y+=abs(sin(uT*(5.+fract(aPh*3.7)*3.)+aPh*6.28))*w*.3; transformed.x+=sin(uT*1.4+aPh*6.28)*.025*position.y;");
   };
-  const SKINS = [0xffdcbc, 0xf1bd92, 0xd99a66, 0xb67a4a, 0x8a5733], HAIRS = [0x1c1512, 0x2b1a10, 0x4a2c17, 0x14243f, 0x7a1f3d, 0x1f5c57, 0xe9e2d6], SHIRTS = [0xff5a5f, 0xffc23d, 0x3b9dff, 0x35c46a, 0xff8f3d, 0xb06bff, 0xf5f5f5, 0x24c3c9, 0xff7fb0];
-  function crowd(seats, shirts = SHIRTS, skins = SKINS, hairs = HAIRS) {                                                       // [x, y, z, turned]
-    const m = new THREE.InstancedMesh(fanGeo.clone(), fanMat, seats.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new V3(0, 1, 0), ph = [], sk = [], hr = [], c = new THREE.Color();
-    seats.forEach(([x, y, z, a = 0], i) => { const s = between(0.95, 1.16); M.compose(G(x, y, z), q.setFromAxisAngle(up, a), new V3(s, s * between(0.94, 1.08), s)); m.setMatrixAt(i, M); m.setColorAt(i, c.set(pick(shirts))); ph.push(rnd()); c.set(pick(skins)); sk.push(c.r, c.g, c.b); c.set(pick(hairs)); hr.push(c.r, c.g, c.b); });
-    m.geometry.setAttribute("aPh", new THREE.InstancedBufferAttribute(new Float32Array(ph), 1)); m.geometry.setAttribute("aSk", new THREE.InstancedBufferAttribute(new Float32Array(sk), 3)); m.geometry.setAttribute("aHr", new THREE.InstancedBufferAttribute(new Float32Array(hr), 3)); m.frustumCulled = false; m.userData.full = seats.length; return m;
+  const SKINS = [0xff9cc0, 0x8fd0ff, 0xffc23d, 0x8ee6c4, 0xb9a1ff, 0xff8a70, 0xa5e65c, 0x6fe0ea, 0xff7a3d, 0xf6f1ff], HAIRS = [0x8447c4, 0x19b3a6, 0xff5f8f, 0xffb01e, 0x3f7ae0, 0x7a4a2a, 0xe23a4a, 0x46a852, 0x2f3a66, 0xffd7e6, 0xfffaf2], SHIRTS = [0xff5a5f, 0xffc23d, 0x3b9dff, 0x35c46a, 0xff8f3d, 0xb06bff, 0xf5f5f5, 0x24c3c9, 0xff7fb0];
+  const sit = seats => seats.map(([x, y, z, a = 0]) => { const s = between(0.8, 0.96); return { m: new THREE.Matrix4().compose(G(x, y, z), new THREE.Quaternion().setFromAxisAngle(new V3(0, 1, 0), a), new V3(s, s * between(0.94, 1.08), s)), hat: Math.floor(rnd() * 5), ph: rnd() }; });
+  function seated(L, geo, shirts) {
+    const m = new THREE.InstancedMesh(geo, fanMat, L.length), ph = [], sk = [], hr = [], c = new THREE.Color();
+    L.forEach((p, i) => { m.setMatrixAt(i, p.m); m.setColorAt(i, c.set(pick(shirts))); ph.push(p.ph); c.set(pick(SKINS)); sk.push(c.r, c.g, c.b, p.hat); c.set(p.hat === 1 && rnd() < 0.6 ? 0xfffaf2 : pick(HAIRS)); hr.push(c.r, c.g, c.b); });
+    geo.setAttribute("aPh", new THREE.InstancedBufferAttribute(new Float32Array(ph), 1)); geo.setAttribute("aSk", new THREE.InstancedBufferAttribute(new Float32Array(sk), 4)); geo.setAttribute("aHr", new THREE.InstancedBufferAttribute(new Float32Array(hr), 3)); m.frustumCulled = false; m.userData.full = L.length; return m;
   }
+  const crowd = (seats, shirts = SHIRTS) => seated(sit(seats), fanGeos([1, 2, 3, 4]), shirts);   // [x, y, z, turned]. One mesh
+  // the same with a mesh of its own for every kind of hat: nobody carries the hats of the others along. thin(k): only this part of them
+  function fans(seats, shirts = SHIRTS) { const g = new THREE.Group(), all = sit(seats); for (let h = 0; h < 5; h++) { const L = all.filter(p => p.hat === h); if (L.length) g.add(seated(L, fanGeos([h]), shirts)); } g.userData.thin = k => { for (const m of g.children) m.count = Math.round(m.userData.full * k); }; return g; }
   // Rows of seats that rise away from the court. side: "f" behind the far end, "n" behind the near end, "l", "r" along it.
   function stand(k, seats, side, from, to, dist, rows, col, o = {}) {
     const rise = o.rise || 0.42, deep = o.deep || 0.82, full = o.full ?? 0.86, base = o.base || 0, along = side === "f" || side === "n", sgn = side === "r" || side === "f" ? 1 : -1, turned = { f: 0, n: Math.PI, l: Math.PI / 2, r: -Math.PI / 2 }[side], mid = (from + to) / 2, len = to - from;
@@ -116,11 +127,11 @@ export function toolkit(THREE, c) {
         if(uK.w>0.){ vec2 q=vec2(atan(d.x,-d.z)*38.,d.y*52.); vec2 i=floor(q),f=fract(q)-.5; float r=h1(i); float st=smoothstep(.16*r,0.,length(f-(vec2(h1(i+3.),h1(i+5.))-.5)*.6))*step(.8,r); c+=st*(.6+.4*sin(uT*2.+r*60.))*uK.w*smoothstep(.0,.12,d.y); float mw=smoothstep(.42,0.,abs(d.x*.55+d.y*.7-.42+.12*fb(d.xy*4.)))*fb(d.xy*9.)*.34; c+=vec3(.62,.55,1.)*mw*uK.w; }
         c+=uSunC*pow(s,uK.y)*.34; float disc=smoothstep(uK.x,uK.x+(1.-uK.x)*.12,s); c=mix(c,uSunC,disc);
         if(uK.z>0.){ vec2 q=d.xz/(d.y+.16)*1.25+vec2(uT*.006,0.); float n=fb(q+3.); float m=smoothstep(.5,.72,n)*smoothstep(.015,.16,d.y)*uK.z; float sh=smoothstep(.5,.9,fb(q*1.3+vec2(.25,.4))); c=mix(c,mix(uCloud,uCloud*.82+uHor*.12,sh),m*.92); }
-        gl_FragColor=vec4(c,1.); }` })); sky.frustumCulled = false; scene.add(sky);
+        gl_FragColor=vec4(c,1.); }` })); sky.frustumCulled = false; if (c.stage) { c.stage.skyMesh.material.visible = false; c.stage.skyMesh.add(sky); } else scene.add(sky);      // the sky of the common stage goes along with the camera, and ours with it
   const grain = (base, dots, n, size = 512, more) => paint(size, size, (g, w) => { g.fillStyle = base; g.fillRect(0, 0, w, w); for (let i = 0; i < n; i++) { g.globalAlpha = Math.random() * 0.35; g.fillStyle = dots[i % dots.length]; const r = Math.random() * 2.4 + 0.5; g.fillRect(Math.random() * w, Math.random() * w, r, r); } g.globalAlpha = 1; if (more) more(g, w); });
   function ground(tex, col, every = 6) { tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(320 / every, 320 / every); const m = new THREE.Mesh(new THREE.PlaneGeometry(320, 320).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tex, color: col })); m.position.set(0, -0.04, -20); m.receiveShadow = true; return m; }
   const light = o => {
-    sun.position.copy(G(0, mid, 0)).addScaledVector(G(...o.dir).normalize(), 50); sun.color.set(o.col); sun.intensity = o.k; hemi.color.set(o.above); hemi.groundColor.set(o.below); hemi.intensity = o.hk; scene.fog = new THREE.Fog(o.fog[0], o.fog[1], o.fog[2]); rim.value.set(o.rim || 0xffffff);
+    if (c.stage) c.stage.sunDir.copy(G(...o.dir)).normalize(); sun.position.copy(G(0, mid, 0)).addScaledVector(G(...o.dir).normalize(), 50); sun.color.set(o.col); sun.intensity = o.k; hemi.color.set(o.above); hemi.groundColor.set(o.below); hemi.intensity = o.hk; scene.fog = new THREE.Fog(o.fog[0], o.fog[1], o.fog[2]); rim.value.set(o.rim || 0xffffff);
     skyU.uTop.value.copy(raw(o.top)); skyU.uMid.value.copy(raw(o.mid)); skyU.uHor.value.copy(raw(o.hor)); skyU.uSunC.value.copy(raw(o.sunC || 0xffffff)); skyU.uCloud.value.copy(raw(o.cloudC || 0xffffff)); skyU.uSun.value.copy(G(...(o.sun || o.dir)).normalize()); skyU.uK.value.set(o.disc || 0.9995, o.glow || 90, o.clouds || 0, o.stars || 0);
   };
   const rim = { value: new THREE.Color(1, 1, 1) };
@@ -256,7 +267,7 @@ export function toolkit(THREE, c) {
 
   const LOOKS = [{ girl: true, hair: "pony", skin: 0xf6c9a4, hairCol: 0x3a2114 }, { girl: false, hair: "ghutra", skin: 0xdca274, scarf: 1 }, { girl: true, hair: "hijab", skin: 0xf1c19a }, { girl: false, hair: "short", skin: 0xe0a873, hairCol: 0x1c1512 }, { girl: true, hair: "curly", skin: 0xb87a4a, hairCol: 0x2b1a10 }, { girl: false, hair: "cap", skin: 0xc98d5c, hairCol: 0x1c1512 }];
 
-  return { V3, TAU, lim, mix, G, raw, rnd, reseed: s => { seed = s; }, pick, between, paint, FONT, BOX, SPH, QUAD, CYL, PRISM, mat4, Kit, solid, bright, leaf, palm, tree, cypress, glowTex, glows, view, SKINS, HAIRS, SHIRTS, crowd, stand, board, flags, lamps,
+  return { V3, TAU, lim, mix, G, raw, rnd, reseed: s => { seed = s; }, pick, between, paint, FONT, BOX, SPH, QUAD, CYL, PRISM, mat4, Kit, solid, bright, leaf, palm, tree, cypress, glowTex, glows, view, SKINS, HAIRS, SHIRTS, crowd, fans, stand, board, flags, lamps,
     skyU, sky, grain, ground, light, rim, lantern, parasol, person, house, cat, car, camel, tent, fire, furnish, clear, skinMat, limb, SK, N, makeActor, blobMat, burst, stepDots, confetti, stepPaper, noPaper() { paper.visible = false; }, eye, smash, stepChips, drift, LOOKS };
 }
 
@@ -271,7 +282,7 @@ export function studio(THREE, canvas, o) {
     renderer, scene, moving, cam, sun, hemi, U, T, get here() { return here; },
     place(i, build) {
       if (here && here.i === i) return; if (here) T.clear(here); T.reseed(31 + i * 53); const p = T.furnish({ i, g: new THREE.Group(), anim: [], seats: [], lights: [] }); build(p);
-      if (p.seats.length) { const f = p.fans = p.add(T.crowd(p.seats, p.shirts, p.skins, p.hairs)), A = new THREE.Matrix4(), B = new THREE.Matrix4(); for (let a = p.seats.length - 1; a > 0; a--) { const b = Math.floor(rnd() * (a + 1)); f.getMatrixAt(a, A); f.getMatrixAt(b, B); f.setMatrixAt(a, B); f.setMatrixAt(b, A); } f.count = Math.round(p.seats.length * density); }      // mixed, so that half of them can go on a slow computer
+      if (p.seats.length) { const f = p.fans = p.add(T.crowd(p.seats, p.shirts)), A = new THREE.Matrix4(), B = new THREE.Matrix4(); for (let a = p.seats.length - 1; a > 0; a--) { const b = Math.floor(rnd() * (a + 1)); f.getMatrixAt(a, A); f.getMatrixAt(b, B); f.setMatrixAt(a, B); f.setMatrixAt(b, A); } f.count = Math.round(p.seats.length * density); }      // mixed, so that half of them can go on a slow computer
       if (p.lights.length) p.add(T.glows(p.lights)); scene.add(p.g); here = p; renderer.shadowMap.needsUpdate = true;
     },
     size(w, h, q) { W = w; H = h; renderer.setPixelRatio(q); renderer.setSize(w, h, false); },
@@ -280,5 +291,24 @@ export function studio(THREE, canvas, o) {
     draw(dt, clock, excite) { U.uT.value = clock; cheer += (excite - cheer) * (1 - Math.exp(-dt * (excite > cheer ? 9 : 1.5))); U.uCheer.value = cheer; if (here) for (const a of here.anim) a(dt, clock); T.stepDots(dt); T.stepPaper(dt); T.stepChips(dt); if (shadows) renderer.shadowMap.needsUpdate = true; renderer.render(scene, cam); },
     project(x, y, z) { p4.set(x, z, -y, 1).applyMatrix4(m4); return p4.w <= 0.1 ? null : { x: (p4.x / p4.w * 0.5 + 0.5) * W, y: (0.5 - p4.y / p4.w * 0.5) * H, k: H / (2 * Math.tan(cam.fov * Math.PI / 360)) / p4.w }; },      // k: pixels in a metre there
     ray(px, py) { const a = new V3(px / W * 2 - 1, 1 - py / H * 2, 0.5).applyMatrix4(inv).sub(cam.position).normalize(); return [a.x, -a.z, a.y]; },
+  };
+}
+
+// The world of an older game on the stage that all the games share (stage3d.js): its renderer, camera, lights and clock. o: { long, mid, r (metres around the middle in which there are shadows) }
+// step(dt, clock, excite) moves everything, the stage draws. look({ pos, at, fov, roll }) leads the camera, look(null) gives it back to the stage.
+export function onStage(THREE, S, o = {}) {
+  const { renderer, scene, cam, sun, hemi } = S, moving = new THREE.Group(), U = { uT: { value: 0 }, uCheer: { value: 0 } }; scene.add(moving); const mid = o.mid || 0, lit = () => S.lit(0, 0, -mid, o.r || 26); lit();
+  const T = toolkit(THREE, { scene, moving, sun, hemi, U, long: o.long || 0, mid, stage: S }), { G, V3, rnd, view } = T, m4 = new THREE.Matrix4(), inv = new THREE.Matrix4(), p4 = new THREE.Vector4(), box = new THREE.Vector2(); let here = null, cheer = 0;
+  const lens = () => { m4.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); inv.copy(m4).invert(); };
+  return {
+    renderer, scene, moving, cam, sun, hemi, U, T, lit, get here() { return here; },
+    place(i, build) {
+      if (here && here.i === i) return here; if (here) T.clear(here); T.reseed(31 + i * 53); const p = T.furnish({ i, g: new THREE.Group(), anim: [], seats: [], lights: [] }); build(p);
+      if (p.seats.length) p.fans = p.add(T.fans(p.seats, p.shirts)); if (p.lights.length) p.add(T.glows(p.lights)); scene.add(p.g); return here = p;
+    },
+    look(c) { if (!c) { S.eye = null; S.roll(0); return; } S.eye = [G(...c.pos).toArray(), G(...c.at).toArray(), c.fov]; S.roll(-(c.roll || 0)); },
+    step(dt, clock, excite = 0) { U.uT.value = clock; cheer += (excite - cheer) * (1 - Math.exp(-dt * (excite > cheer ? 9 : 1.5))); U.uCheer.value = cheer; if (here) for (const a of here.anim) a(dt, clock); T.stepDots(dt); T.stepPaper(dt); T.stepChips(dt); T.eye.copy(cam.position); view.uH.value = renderer.getDrawingBufferSize(box).y / (2 * Math.tan(cam.fov * Math.PI / 360)); lens(); },
+    project(x, y, z) { p4.set(x, z, -y, 1).applyMatrix4(m4); return p4.w <= 0.1 ? null : { x: (p4.x / p4.w * 0.5 + 0.5) * S.cw, y: (0.5 - p4.y / p4.w * 0.5) * S.ch, k: S.ch / (2 * Math.tan(cam.fov * Math.PI / 360)) / p4.w }; },      // k: pixels in a metre there
+    ray(px, py) { const a = new V3(px / S.cw * 2 - 1, 1 - py / S.ch * 2, 0.5).applyMatrix4(inv).sub(cam.position).normalize(); return [a.x, -a.z, a.y]; },
   };
 }

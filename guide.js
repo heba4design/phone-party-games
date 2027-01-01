@@ -1,5 +1,5 @@
 // "How to hold the phone" panel for each game's setup screen: an animated picture and three short lines.
-// Usage: <script src="guide.js"></script> then holdGuide("archery" | "directions" | "runner" | "tennis" | "slice" | "cars" | "munch" | "cook").
+// Usage: <script src="guide.js"></script> then holdGuide("archery" | "directions" | "runner" | "tennis" | "slice" | "cars" | "cook").
 // It is added as one more column on the left of the setup box (#setup .box).
 (function () {
   "use strict";
@@ -44,7 +44,7 @@
   @keyframes hgHold { 0%,8% { transform: scale(1); } 12%,50% { transform: scale(.8); background: #fff; } 54%,100% { transform: scale(1); } }
   @keyframes hgHalf { 0%,56% { transform: none; opacity: 1; } 78%,92% { transform: translate(10px, 46px) rotate(24deg); opacity: 0; } 93% { transform: none; opacity: 0; } 100% { opacity: 1; } }
   @keyframes hgFoe { 0%,100% { transform: translate(0,0); } 30% { transform: translate(-26px,14px); } 60% { transform: translate(8px,30px); } 80% { transform: translate(-18px,4px); } }
-  /* cars and munch: the phone sideways, a thumb on the round stick */
+  /* cars: the phone sideways, a thumb on the round stick */
   @keyframes hgStick { 0%,10%,100% { transform: translate(0,0); } 20%,30% { transform: translate(0,-13px); } 42%,54% { transform: translate(-13px,-3px); } 66%,78% { transform: translate(13px,-3px); } 90% { transform: translate(0,0); } }
   @keyframes hgDrive { 0%,10%,100% { transform: translate(0,0); } 20%,30% { transform: translate(0,-12px); } 42%,54% { transform: translate(-52px,-12px) rotate(-12deg); } 66%,78% { transform: translate(52px,-12px) rotate(12deg); } 90% { transform: translate(0,0); } }
   @keyframes hgSwing { 0%,100% { transform: rotate(-70deg); } 45% { transform: rotate(-70deg); } 62% { transform: rotate(60deg); } 75% { transform: rotate(60deg); } }
@@ -108,14 +108,6 @@
         <svg viewBox="0 0 240 190" style="position:absolute;inset:0;width:100%;height:100%"><rect x="30" y="122" width="70" height="56" rx="12" fill="#ffd3bd"/><rect x="140" y="122" width="70" height="56" rx="12" fill="#c6e6fb"/><rect x="100" y="122" width="40" height="56" fill="#6f7f8f"/><path d="M120 128v10M120 146v10M120 164v10" stroke="#ffe066" stroke-width="4"/><rect x="30" y="122" width="70" height="9" rx="4" fill="#ff5238"/><rect x="140" y="122" width="70" height="9" rx="4" fill="#2b9bff"/>
           <g style="animation:hgDrive 5s ease-in-out infinite;transform-origin:120px 152px" stroke="#2b1206" stroke-width="3"><rect x="109" y="152" width="22" height="18" rx="8" fill="#fff"/><circle cx="120" cy="146" r="9" fill="#f3c08f"/><path d="M112 139v-11h16v11z" fill="#fff"/></g></svg>`,
       steps: ["امسكوا الجوال <b>بالعرض</b>، وحرّكوا الشيف <b>بالدائرة</b>.", "<b>زر واحد</b> يتغيّر لحاله حسب اللي قدامكم: خذ، اشوِ، قدّم، أو نادِ الزبون.", "للخطف: قربوا من زبون الجار واضغطوا الزر <b>بسرعة</b> لين تشدّونه. وإذا شدّوا زبونكم، اضغطوا ورجّعوه!"],
-    },
-    munch: {
-      icon: "", color: "#ffc23d", sub: "الجوال بالعرض، واللاعب يركض مع إبهامك",
-      art: pad(btn(6, 8, 54, 22, "#ffc23d") + btn(6, 36, 54, 30, "#1f9cf0")) + `
-        <svg viewBox="0 0 240 190" style="position:absolute;inset:0;width:100%;height:100%" stroke-linecap="round" stroke-linejoin="round"><rect x="26" y="112" width="188" height="72" rx="14" fill="#8ed06a"/><rect x="32" y="112" width="34" height="18" rx="6" fill="#2f8f3a"/><rect x="174" y="112" width="34" height="18" rx="6" fill="#2f8f3a"/><path d="M196 184v-28a10 10 0 0 1 20 0" fill="none"/>
-          <g style="animation:hgDrive 5s ease-in-out infinite;animation-delay:.35s;transform-origin:120px 160px"><g transform="translate(-34 6)"><circle cx="120" cy="156" r="15" fill="#7c4ddb"/><path d="M108 145l-4-7M118 141v-8M129 143l4-8" stroke="#7c4ddb" stroke-width="5"/><path d="M111 154h18c0 13-18 13-18 0z" fill="#2b1206"/><path d="M114 154l2.500 4 2.500-4M121 154l2.500 4 2.500-4" fill="#fff"/></g></g>
-          <g style="animation:hgDrive 5s ease-in-out infinite;transform-origin:120px 158px"><circle cx="106" cy="157" r="11" fill="#c79a5e"/><path d="M116 168v9M125 168v9" stroke="#2b1206" stroke-width="5"/><rect x="111" y="150" width="19" height="21" rx="8" fill="#ff4fa3"/><circle cx="121" cy="141" r="11" fill="#f6c9a4"/><path d="M110 140c0-14 22-14 22 0-6-5-16-5-22 0z" fill="#3a2114"/><path d="M117.500 144q4 4 8 0" fill="none" stroke="#2b1206" stroke-width="2" stroke-linecap="round"/></g></svg>`,
-      steps: ["امسكوا الجوال <b>بالعرض</b>، وادفعوا <b>الدائرة</b> بإبهامكم لأي جهة تبونها.", "<b>الزر الأزرق</b> انطلاقة سريعة إذا قرّب الوحش، ويرجع بعد 3 ثواني.", "<b>الزر الأصفر</b> للسلاح اللي بالصندوق. إذا الجوال <b>ينبض</b> فيه وحش قريب، وإذا انمسكت <b>حرّك المقبض بسرعة</b>!"],
     },
     tennis: {
       icon: "", color: "#ffc23d", sub: "جوال يصير المضرب، وجوال ثاني يصير الكاميرا",

@@ -1,7 +1,7 @@
 // الروبوت العملاق: one huge robot on its first day at work, and every player drives one part of it. The limbs hang on springs, so nothing is ever quite still.
 // This file: the robot, the town, the drivers in their glass cabins, the newspaper after every work order. The work orders themselves: gianttasks.js
-import { toys } from "./toys.js?v=1798794774";
-import { giantTasks } from "./gianttasks.js?v=1798794774";
+import { toys } from "./toys.js?v=1798809820";
+import { giantTasks } from "./gianttasks.js?v=1798809820";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, put = toys(S), hex = c => new THREE.Color(c).getHex(), ZP = 2.5, LV = { e: 0, m: 1, h: 2 };

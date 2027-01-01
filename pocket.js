@@ -9,15 +9,17 @@ const Pocket = (() => {
   const WEB = !!window.NET_ROLE, VER = window.VOICE_VER || "", keep = { get: k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} } }, lab = qs.has("id");
   // the new games: name, gesture, how, needs the sensors
   const GAMES = {
+    archery: ["بالنص!", "aim", "وجّهوا الجوال مثل الريموت، شدّوا الوتر بإصبعكم، وفكّوه عشان ترمون", 1],
+    directions: ["يمين يسار!", "swipe", "اسحبوا بإصبعكم باتجاه السهم، أو اضغطوا الأسهم الكبيرة", 0],
     fish: ["صيدة العمر", "flick", "انفضوا الجوال للأمام عشان ترمون، ولفّوه دواير عشان تسحبون السمكة", 1], bowl: ["دحرجها", "hold", "اضغطوا مطوّل، مرجحوا يدكم، وفكّوا إصبعكم عشان تدحرجون", 1], tray: ["لا تكبّ الشاهي", "flat", "خلّوا الجوال مسطّح مثل الصينية، وميّلوه شوي عشان تمشون", 1], quick: ["رمشة عين", "raise", "ثبّتوا الجوال، وأول ما تجي الإشارة ارفعوه بسرعة", 1],
     pearl: ["نفَس واحد", "tilt", "ميّلوا الجوال عشان تسبحون، وهزّوه عشان تطلعون بسرعة", 1], row: ["التمساح ورانا!", "row", "ميّلوا الجوال لقدّام وورا مثل المجداف، كلكم بنفس الوقت", 1],
-    bridge: ["مين عنده الزر؟", "talk", "الأوامر تطلع عندكم، والأزرار عند غيركم: صارخوا!", 1], fourway: ["الثعلب التايه", "hold", "كل واحد عنده اتجاه واحد بس، اضغطوا بالوقت الصح", 0], tower: ["البرج المايل", "tap", "المسوا الشاشة لما تكون القطعة فوق البرج بالضبط", 1], balloon: ["نفخة زيادة", "blow", "انفخوا على المايك، بس لا تفجّرونه!", 1],
+    bridge: ["مين عنده الزر؟", "talk", "الأوامر تطلع عندكم، والأزرار عند غيركم: صارخوا!", 1], fourway: ["الثعلب التايه", "hold", "كل واحد عنده اتجاه واحد بس، اضغطوا بالوقت الصح", 0], tower: ["البرج المايل", "tap", "المسوا الشاشة لما تكون القطعة فوق البرج بالضبط", 1],
     spy: ["الدخيل", "secret", "كلكم تعرفون المكان إلا واحد، لا تورّون أحد جوالكم", 0], sketch: ["شخبطة", "draw", "واحد يرسم على جواله، والباقين يخمّنون", 0], hush: ["لا تقولها!", "talk", "وصّفوا الكلمة لفريقكم بدون الكلمات الممنوعة", 0], buzz: ["أنا أعرف!", "tap", "أول واحد يضغط هو اللي يجاوب", 0], bid: ["مين يزوّد؟", "raise", "ارفعوا الجوال عشان تزايدون، وانتبهوا من الفخ", 1], snap: ["صوّرها أول!", "camera", "دوّروا بالبيت على المطلوب وصوّروه", 0],
-    odd: ["وش هالشي؟", "tap", "شوفوا الصورة على الشاشة، واختاروا فايدتها من الجوال", 1], diff: ["وش الفرق؟", "aim", "وجّهوا الجوال على الشاشة مثل الريموت، واضغطوا على كل اختلاف", 1],
+    odd: ["وش هالشي؟", "tap", "شوفوا الصورة على الشاشة، واختاروا فايدتها من الجوال", 1], diff: ["وش الفرق؟", "aim", "وجّهوا الجوال على الشاشة مثل العدسة واضغطوا على كل فرق، ومرات توصلكم الصورة بجوالكم", 1],
     robo: ["الروبوت العطلان", "talk", "كل جوال له دور: العيون، والأذن، والجسم. تكلّموا مع بعض!", 0], witness: ["الشاهد والرسام", "talk", "كل جوال يشوف جزء من اللص: وصّفوه، ارسموه، وامسكوه سوا!", 0],
     first: ["مين جا أول؟", "tap", "شوفوا القطار على الشاشة، واختاروا اللي جا قبل", 0],
-    place: ["وين هالمكان؟", "rub", "حرّكوا الخريطة بإصبعكم، وحطّوا الدبوس على المكان", 0],
-    size: ["كم حجمه؟", "swipe", "اسحبوا المتر بإصبعكم لين يوصل الحجم الحقيقي", 0],
+    place: ["وين هالمكان؟", "rub", "حرّكوا الخريطة بإصبعكم، ونزّلوا شخصيتكم على المكان", 0],
+    size: ["كم حجمه؟", "swipe", "اسحبوا ولفّوا ونزّلوا لين الرقم الصح", 0],
     fake: ["حقيقي ولا مفبرك؟", "tilt", "ميّلوا الجوال: يمين يعني حقيقي، ويسار يعني مفبرك", 1],
     recall: ["شاهد عيان", "tap", "ركّزوا في المشهد، وبعدها جاوبوا على الأسئلة", 0],
     giant: ["الروبوت العملاق", "raise", "كل واحد يحرّك يد أو رجل من الروبوت بجواله", 1],
@@ -31,10 +33,8 @@ const Pocket = (() => {
     dress: ["لبّسوها مثله!", "tap", "احفظوا اللبس، ولبّسوا شخصيتكم مثله من ذاكرتكم", 0],
     door: ["البواب الغريب", "vote", "أرسلوا أغراض للبواب، واكتشفوا قاعدته السرية", 0],
     loud: ["علّوا الصوت!", "talk", "صوتكم يرفع الطيارة، والهدوء ينزّلها", 0],
-    mosquito: ["الناموسة", "tap", "اسمعوا وين الناموسة، واضربوا الشاشة وهي عندكم", 0],
     glass: ["نفّاخ الزجاج", "blow", "ميّلوا الجوال وانفخوا على المايك عشان تشكّلون الزجاج", 1],
     feel: ["قولوها كأنكم..", "talk", "سجّلوا الجملة بإحساسكم السري، والباقين يخمّنون", 0],
-    flip: ["اقلبها!", "raise", "الجوال مقلاة: انفضوه لفوق وارجعوا القطوا الفطيرة", 1],
     barber: ["صالون الوحوش", "rub", "الوحش على شاشة جوالكم: مرّروا اصبعكم واحلقوا شعره", 0],
     rescue: ["رسمتكم تنقذهم", "draw", "ارسموا اللي ينقذهم، ورسمتكم تصير حقيقية", 0],
     shapes: ["ثلاث أشكال وبس", "swipe", "حرّكوا الأشكال وكبّروها ولفّوها لين تصير رسمة", 0],
@@ -46,7 +46,7 @@ const Pocket = (() => {
 
   };
   // the other games have pages of their own, and between two games the phone is the list of all of them (phone.html)
-  const OLD = { archery: ["bow", "auto=1"], directions: ["dirs", "auto=1"], runner: ["run", "auto=1"], tennis: ["tpick"], slice: ["blade", "auto=1"], cars: ["wheel", "auto=1"], munch: ["stick", "auto=1"], cook: ["chef", "auto=1"], home: ["phone"] };
+  const OLD = { runner: ["run", "auto=1"], tennis: ["tpick"], slice: ["blade", "auto=1"], cars: ["wheel", "auto=1"], cook: ["chef", "auto=1"], home: ["phone"] };
   const go = ([page, q]) => { location.href = WEB ? page + ".html?v=" + VER + (q ? "&" + q : "") : "/" + page + (q ? "?" + q : ""); };
 
   // ---------------------------------------------------------------- who I am
@@ -163,6 +163,7 @@ const Pocket = (() => {
   }
   function close() { if (G) { try { if (G.isOpen && G.close) G.close(); } catch (e) { console.error(e); } } G = null; game = null; M.off(); $("stage").innerHTML = ""; P.bare(false); P.dark(false); offs = []; best = 1e9; ros = me = null; }
   function begin() { if (!G || G.isOpen) return; G.isOpen = true; M.off(); $("stage").innerHTML = ""; P.bare(false); P.dark(false); try { G.open($("stage")); } catch (e) { console.error(e); } if (G.me && me) G.me(me, ros); }
+  let guard = false;      // an entry in the phone's list of pages stands between a running game and the way out
   function end() { if (!G || !G.isOpen) return; G.isOpen = false; try { if (G.close) G.close(); } catch (e) { console.error(e); } M.off(); P.mic.stop(); }
   const color = c => { P.color = c; $("app").style.setProperty("--me", c); };
   // a little phone and many buttons: what has no room on the start page goes, the least important first
@@ -173,7 +174,7 @@ const Pocket = (() => {
     $("res").classList.toggle("on", !!(over && res)); $("ges").style.display = $("how").style.display = over && res ? "none" : ""; $("mid").querySelector("h1").style.display = over && res ? "none" : ""; if (over && res) { $("res").firstChild.textContent = res.co ? res.title : res.n > 1 ? res.place === 1 ? "الأول!" : "المركز " + res.place : res.score === undefined ? "خلصنا!" : res.score; $("res").classList.toggle("lg", $("res").firstChild.textContent.length > 8); $("res").lastChild.textContent = res.co ? res.note || "" : res.n > 1 ? (res.score !== undefined && res.score !== "" ? "النتيجة: " + res.score : res.title || "") : res.note || res.title || ""; }
     $("rdy").classList.toggle("done", !!(me && me.ready)); $("rdy").textContent = me && me.ready ? "جاهز ✔" : over ? ros.go || "مرة ثانية!" : "جاهز"; $("mates").innerHTML = ros ? ros.players.filter(q => q.id !== id).slice(0, 8).map(q => '<i class="' + (q.ready ? "r" : "") + '">' + Faces.svg(q.look, q.color, { mood: q.ready ? "joy" : "happy" }) + "</i>").join("") : "";
     const tm = me && me.tn; $("teamb").classList.toggle("on", !!tm && !over); if (tm) { $("teamb").textContent = "فريق " + tm + " ⇄"; $("teamb").style.background = me.tc || ""; }
-    const L = $("lead"), opts = boss && !over ? ros.o || [] : [], bots = boss && ros.bots >= 0 && !over; L.classList.toggle("on", !!(opts.length || bots)); $("lob").classList.toggle("boss", opts.length + (bots ? 1 : 0) > 1); L.innerHTML = opts.map(o => '<div class="o"><b>' + o.l + "</b>" + o.i.map(i => '<button data-o="' + o.k + '" data-v=\'' + JSON.stringify(i[0]) + "' class=\"" + (i[0] === o.v ? "on" : "") + '">' + i[1] + "</button>").join("") + "</div>").join("") + (bots ? '<div class="o"><b>لاعب آلي</b><button data-b="nobot"' + (ros.bots ? "" : " disabled") + ">− شيلوا واحد</button><button data-b=\"bot\"" + (ros.n < ros.max ? "" : " disabled") + ">+ زيدوا واحد</button></div>" : ""); snug();
+    const L = $("lead"), opts = boss && !over ? ros.o || [] : [], bots = boss && ros.bots >= 0 && !over; L.classList.toggle("on", !!(opts.length || bots)); $("lob").classList.toggle("boss", opts.length + (bots ? 1 : 0) > 1); L.innerHTML = opts.map(o => '<div class="o"><b>' + o.l + '</b><div class="is">' + o.i.map(i => '<button data-o="' + o.k + '" data-v=\'' + JSON.stringify(i[0]) + "' class=\"" + (i[0] === o.v ? "on" : "") + '">' + i[1] + "</button>").join("") + "</div></div>").join("") + (bots ? '<div class="o"><b>لاعب آلي</b><div class="is"><button data-b="nobot"' + (ros.bots ? "" : " disabled") + ">− شيلوا واحد</button><button data-b=\"bot\"" + (ros.n < ros.max ? "" : " disabled") + ">+ زيدوا واحد</button></div></div>" : ""); snug();
   }
   // the wardrobe: name, clothes, colours. What is changed is seen on the TV at once
   const tune = { pop: v => sfx.pop(v || 1), click: () => sfx.click(), good: () => sfx.good(), dice: () => { sfx.pop(.8); setTimeout(() => sfx.pop(1.1), 90); setTimeout(() => sfx.pop(1.4), 180); }, gift: () => { sfx.whoosh(.55); [1568, 1319, 1175, 988].forEach((f, i) => setTimeout(() => sfx.pop(f / 880), 240 + i * 340)); }, land: () => sfx.pop(.42), shake: () => { for (let i = 0; i < 4; i++) setTimeout(() => sfx.click(), i * 95); }, open: () => sfx.win() }, wsnd = (k, v) => { try { (tune[k] || tune.pop)(v); } catch (_) {} };
@@ -186,7 +187,7 @@ const Pocket = (() => {
   let known = lab || !!Who.get(); const which = () => Who.ask({ into: $("app"), feel: () => { sfx.pop(1.3); P.vib(18); } }).then(() => { if (known) return; known = true; const l = Mochi.greet(); if (l !== look) { look = P.look = l; tellLook(); } sig = ""; route(); });
   // whoever wins gets something new for the character: a present comes down (gift.js). It is kept at once, whether it is opened or not
   let taken = keep.get("mochiGift") || ""; function gift(m) {
-    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798794774" + (VER ? "?v=" + VER : "")), from = T(); (known ? Promise.resolve() : which()).then(() => { const it = Mochi.prize({ of: m.of, not: m.not });
+    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798809820" + (VER ? "?v=" + VER : "")), from = T(); (known ? Promise.resolve() : which()).then(() => { const it = Mochi.prize({ of: m.of, not: m.not });
     setTimeout(() => kit.then(() => { if (view !== "lob" || !ros || ros.phase !== "over") return; Gift.phone({ it, into: $("app"), look, color: P.color, text: m.co ? "لأنكم فزتوا مع بعض" : "هدية المركز الأول", pt: P.pt, vib: P.vib, snd: wsnd, opened: i => send({ t: "won", it: i }), wear: l => { look = P.look = l; tellLook(); }, done: () => { sig = ""; lobby(); } }); }).catch(e => console.error(e)), Math.max(300, 900 + (m.late || 600) - (T() - from))); });
   }
   let editing = !name || (!lab && !Wardrobe.met()); function route() {
@@ -194,7 +195,7 @@ const Pocket = (() => {
     if (!known) { if (me && !me.wait && ros && ros.phase !== "setup" && ros.phase !== "over") Who.close(); else { if (!Who.open) which(); if (editing) { show("who"); return; } } }
     if (editing) { if (view !== "who") { show("who"); dress(); } return; } if (kicked) { show("hold"); $("hold").querySelector("h2").textContent = "طلعتوا من اللعبة"; $("hold").querySelector("p").textContent = "المسوا الشاشة عشان ترجعون"; return; }
     if (!game || !ros) { if (!game && !loading) { end(); show("wait"); } else show("lob"), lobby(); return; }
-    const live = ros.phase !== "setup" && ros.phase !== "over"; if (!live) { end(); $("paus").classList.remove("on"); show("lob"); lobby(); return; }
+    const live = ros.phase !== "setup" && ros.phase !== "over"; if (!live) { end(); $("paus").classList.remove("on"); show("lob"); lobby(); if (guard) { guard = false; history.back(); } return; }
     if (!me || me.wait) { end(); show("hold"); $("hold").querySelector(".f").innerHTML = Faces.svg(look, (me && me.color) || "#ffc23d", { mood: "sleep" }); $("hold").querySelector("h2").textContent = "لحظة!"; $("hold").querySelector("p").textContent = "الجولة شغّالة، تدخلون اللي بعدها"; return; }
     show("play"); begin(); const pz = ros.phase === "paused"; $("paus").classList.toggle("on", pz); if (pz) { const b = ros.lead === id; $("p2").style.display = $("p3").style.display = b ? "" : "none"; $("pwhy").textContent = b ? "كلكم واقفين، كمّلوا متى ما بغيتوا" : "أي واحد يقدر يكمّل اللعبة"; }
   }
@@ -215,6 +216,9 @@ const Pocket = (() => {
   const first = () => { Snd.on(); awake(); if (!game || GAMES[game][3]) M.ask(); }; document.addEventListener("click", first); document.addEventListener("touchend", first, { passive: true });
   skin.tone.button($("ton")).addEventListener("click", () => sfx.pop());
   $("rdy").onclick = () => { fullscreen(); const on = !(me && me.ready); sfx.pop(on ? 1.4 : .9); P.vib(on ? 30 : 12); send({ t: "ready", on, rejoin: true, name, look }); if (me) { me.ready = on; lobby(); } }; $("mine").onclick = () => { editing = true; route(); }; $("snd").onclick = () => { Snd.mute(); lobby(); sfx.pop(); }; $("teamb").onclick = () => { cmd("team"); sfx.pop(); };
+  // the phone's own «back», and the swipe from the edge that does the same, throw nobody out of a running game: the first one only says where the pause is
+  addEventListener("pointerup", () => { if (guard || !ros || !me || ros.phase === "setup" || ros.phase === "over") return; guard = true; history.pushState({ play: 1 }, ""); }, true);
+  addEventListener("popstate", () => { if (!guard) return; guard = false; P.vib(20); P.toast("للوقفة والرجوع اضغطوا الزر اللي فوق", 2600); });
   let sure = 0; $("oth").onclick = () => { P.vib(20); if (sure) { clearTimeout(sure); sure = 0; $("oth").classList.remove("on"); sfx.good(); P.toast("نرجع لقائمة الألعاب", 2500); cmd("home"); return; } sfx.pop(); $("oth").classList.add("on"); P.toast("اضغطوا مرة ثانية ونختار لعبة ثانية", 2600); sure = setTimeout(() => { sure = 0; $("oth").classList.remove("on"); }, 3000); };      // twice, so that nobody does it by accident
   $("lead").onclick = e => { const b = e.target.closest("button"); if (!b) return; sfx.click(); P.vib(10); if (b.dataset.b) cmd(b.dataset.b); else cmd("opt", { o: b.dataset.o, v: JSON.parse(b.dataset.v) }); };
   $("cen").onclick = () => { M.center(); if (G && G.center) G.center(); P.toast("تم التوسيط"); P.vib(25); sfx.click(); }; $("pau").onclick = () => cmd("pause"); $("p1").onclick = () => cmd("resume"); $("p2").onclick = () => cmd("restart"); $("p3").onclick = () => cmd("menu"); $("hold").onclick = () => { if (kicked) { kicked = false; hello(true); route(); } };
