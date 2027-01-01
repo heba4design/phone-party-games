@@ -1,7 +1,7 @@
 // إنسان حيوان جماد: a letter falls on the desk, everybody writes on the own phone, and every answer flies up to the huge note book as a slip of paper. A word nobody else has is worth more.
-import { quizKit, fitText } from "./quizkit.js?v=1798809820";
-import { toys, faceImg } from "./toys.js?v=1798809820";
-import { LETTERS, CATS, check, starts, keyOf, same } from "./lettwords.js?v=1798809820";
+import { quizKit, fitText } from "./quizkit.js?v=1798818600";
+import { toys, faceImg } from "./toys.js?v=1798818600";
+import { LETTERS, CATS, check, starts, keyOf, same } from "./lettwords.js?v=1798818600";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, PI = Math.PI, TAU = PI * 2, sin = Math.sin, cos = Math.cos, INK = "#2b1206", BLUE = "#2f5fb0", BW = 15.2, BH = 7.6, PW = 2048, PH = 1024, SW = 1200, SH = 240, put = toys(S), smooth = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
@@ -48,7 +48,7 @@ export default async function () {
     g.strokeStyle = "rgba(43,18,6,.5)"; g.lineWidth = 5; for (let j = 0; j <= L.length; j++) { const x = x1 - j * cw; g.beginPath(); g.moveTo(x, 60); g.lineTo(x, y0 + rh * n); g.stroke(); }
     T.forEach((p, i) => { const y = y0 + rh * (i + .5), W = J.w.get(p) || [], done = J.done.has(p); if (done) { g.fillStyle = "rgba(255,210,61,.42)"; g.beginPath(); g.roundRect(x0 - 30, y - rh * .46, PW - x0 - 20, rh * .92, 22); g.fill(); } const im = faceOf(p), r = rh * .42; if (im) g.drawImage(im, PW - 130 - r, y - r, r * 2, r * 2); fitText(g, p.name, PW - 320, y, 250, { px: Math.min(76, rh * .62), color: INK }); L.forEach((c, j) => { const x = x1 - (j + .5) * cw, w = W[j]; if (w && starts(w, J.l.k)) tickMark(g, x, y, rh * .5); else { g.fillStyle = "rgba(43,18,6,.16)"; for (const k of [-1, 0, 1]) { g.beginPath(); g.arc(x + k * 30, y + rh * .16, 8, 0, TAU); g.fill(); } } }); });
   }
-  const sample = g => { titled(g, "حرف السين", "✏️", LETTERS[9], "", 92); g.save(); g.translate(0, 92); [["👤", "إنسان", "سارة"], ["🐾", "حيوان", "سمكة"], ["🌿", "نبات", "سدر"], ["🪑", "جماد", "سيارة"], ["🌍", "بلاد", "سوريا"]].forEach(([i, t, w], j) => { const y = 330 + j * 132, x = PW / 2 + 60; g.font = "84px sans-serif"; g.textAlign = "center"; g.fillStyle = "#000"; g.fillText(i, x + 400, y); fitText(g, t, x + 210, y, 260, { px: 92, color: INK }); fitText(g, w, x - 170, y, 380, { px: 104, color: BLUE }); tickMark(g, x - 440, y, 66); }); g.restore(); };
+  const sample = g => { titled(g, "حرف السين", "✏️", LETTERS[9], "", 224); g.save(); g.translate(0, 224); [["👤", "إنسان", "سارة"], ["🐾", "حيوان", "سمكة"], ["🌿", "نبات", "سدر"], ["🪑", "جماد", "سيارة"]].forEach(([i, t, w], j) => { const y = 330 + j * 132, x = PW / 2 + 60; g.font = "84px sans-serif"; g.textAlign = "center"; g.fillStyle = "#000"; g.fillText(i, x + 400, y); fitText(g, t, x + 210, y, 260, { px: 92, color: INK }); fitText(g, w, x - 170, y, 380, { px: 104, color: BLUE }); tickMark(g, x - 440, y, 66); }); g.restore(); };
 
   // ---------------------------------------------------------------- the letter on a wooden block
   const cube = S.group(), cubeTex = S.tex(256, 256, () => {}), cubeFace = l => cubeTex.redraw((g, w, h) => { g.fillStyle = "#fff4e4"; g.fillRect(0, 0, w, h); g.fillStyle = "#ff7a4a"; g.fillRect(0, 0, w, 20); g.fillRect(0, h - 20, w, 20); g.fillRect(0, 0, 20, h); g.fillRect(w - 20, 0, 20, h); fitText(g, l, w / 2, h / 2 + 4, w * .7, { px: l === "؟" ? 180 : 200, color: "#c4362a" }); }); let shown = "؟";

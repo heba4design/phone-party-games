@@ -147,8 +147,6 @@ window.Snd = (() => {      // no const: the first games have an own "sfx", and t
   const named = async () => {
     const N = new Set(), seen = new Set(), here = location.href.split(/[?#]/)[0].replace(/[^/]*$/, ""), page = document.documentElement.innerHTML; const read = t => { for (const m of t.matchAll(/\bsfx\.([a-z]+)|\b(?:clip|want)\("([a-z]+)"/g)) N.add(m[1] || m[2]); for (const m of t.matchAll(/\b(?:loop|air)\("([a-z]+)"/g)) N.add("loop" + m[1]); }; read(page);
     for (const e of performance.getEntriesByType("resource")) { const u = e.name, f = u.split("?")[0].slice(here.length); if (!u.startsWith(here) || seen.has(f) || !/^[a-z0-9]+\.js$/.test(f) || /^(sound|soundgate|soundmix|voice|three|toon3d)\.js$/.test(f)) continue; seen.add(f); try { const r = await fetch(u, { cache: "force-cache" }); if (r.ok) read(await r.text()); } catch (_) {} }
-    // the first eight games get theirs from soundmix.js: only the part of this game
-    const M = window.SoundMix; if (M && M.MIX && M.MIX[M.page]) try { const r = await fetch("soundmix.js" + VER, { cache: "force-cache" }), t = r.ok ? await r.text() : "", i = t.indexOf("\n    " + M.page + ": {"), j = i < 0 ? 0 : t.slice(i + 1).search(/ \},\n(?=    [a-z]+: \{|  \};)/); if (i >= 0 && j > 0) for (const m of t.slice(i, i + 1 + j).matchAll(/\bL\.([a-z]+)/g)) N.add(m[1]); } catch (_) {}
     return N;
   };
   function prepare() {

@@ -1,10 +1,10 @@
 // البواب الغريب: one of the players keeps the palace door and lets things in by a secret rule. The others bring things, watch what happens, and find the rule out.
-import { game, fit, TAU, HUES } from "./pickkit.js?v=1798809820";
-import { food } from "./dishfood.js?v=1798809820";
-import { ITEMS, RULES, cell } from "./doorthings.js?v=1798809820";
+import { game, fit, TAU, HUES } from "./pickkit.js?v=1798818600";
+import { food } from "./dishfood.js?v=1798818600";
+import { ITEMS, RULES, cell } from "./doorthings.js?v=1798818600";
 export default async function () {
   let K = null, dm = null, R = null; const X = await game({ air: ["talk", 0.5],
-    game: "door", title: "البواب الغريب", people: "3–8", min: 3, max: 8, bots: true,
+    game: "door", title: "البواب الغريب", people: "3–8 لاعبين", min: 3, max: 8, bots: true,
     steps: [["secret", "البواب عنده قاعدة", "سرية، ما يقولها لأحد"], ["tap", "أرسلوا له أغراض", "وشوفوا وش يدخل ووش ينطرد"], ["vote", "عرفتوا القاعدة؟", "افرزوا 5 أغراض صح وتفوزون"]],
     opts: [{ k: "n", label: "الجولات", items: [[3, "3"], [5, "5"], [8, "8"]] }, { k: "lv", label: "القواعد", items: [["easy", "سهلة"], ["mid", "وسط"], ["hard", "صعبة"]] }, { k: "t", label: "وقت الجولة", items: [[90, "90 ثانية"], [150, "150 ثانية"], [210, "210 ثواني"]] }], defaults: { n: 3, lv: "mid", t: 150 },
     make(p) { p.found = p.kept = p.sent = p.out = p.slips = 0; }, menu, play, clean, message, podium: [0, 0, 3.4], left(p) { if (R) R.left(p); },

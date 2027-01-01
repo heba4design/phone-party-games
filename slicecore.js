@@ -1,6 +1,5 @@
-// Shapes, cutting and textures for the cutting game (slice.html). A shape is a list of [x, y] points, about -1..1.
-"use strict";
-const TAU = Math.PI * 2;
+// Shapes, cutting and the look of the food for the cutting game (gslice.js). A shape is a list of [x, y] points, about -1..1, y downwards.
+export const TAU = Math.PI * 2, PIVOT = 1.9, FALL = .85;      // PIVOT: the hook the board hangs from, above its middle. FALL: seconds from the board into the monster's mouth
 const polar = (n, f) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU - Math.PI / 2, r = f(a, i); return [Math.cos(a) * r, Math.sin(a) * r]; });
 // cuts the corners of a hand-drawn shape so it looks soft
 function soften(p, times = 2) {
@@ -47,30 +46,30 @@ const SHAPES = [
   ["بقعة", () => { const p = [0, 0, 0].map(() => Math.random() * TAU); return polar(56, a => .85 + .16 * Math.cos(2 * a + p[0]) + .12 * Math.cos(3 * a + p[1]) + .07 * Math.cos(5 * a + p[2])); }],
 ];
 const UPRIGHT = ["قطوة", "بيت", "قلب", "تاج", "فطر"];
-const areaOf = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; };
-function centroid(p) {
+export const areaOf = p => { let s = 0; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; };
+export function centroid(p) {
   let s = 0, x = 0, y = 0;
   for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length], c = a[0] * b[1] - b[0] * a[1]; s += c; x += (a[0] + b[0]) * c; y += (a[1] + b[1]) * c; }
   return Math.abs(s) < 1e-9 ? p[0].slice(0, 2) : [x / (3 * s), y / (3 * s)];
 }
-function inside(p, x, y) {
+export function inside(p, x, y) {
   let c = false;
   for (let i = 0, j = p.length - 1; i < p.length; j = i++) { const a = p[i], b = p[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }
   return c;
 }
-function segDist(x, y, ax, ay, bx, by) {
+export function segDist(x, y, ax, ay, bx, by) {
   const dx = bx - ax, dy = by - ay, t = clamp(((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1e-9), 0, 1);
   return Math.hypot(x - ax - dx * t, y - ay - dy * t);
 }
-const edgeDist = (p, x, y) => { let d = 9; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; d = Math.min(d, segDist(x, y, a[0], a[1], b[0], b[1])); } return d; };
+export const edgeDist = (p, x, y) => { let d = 9; for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; d = Math.min(d, segDist(x, y, a[0], a[1], b[0], b[1])); } return d; };
 function bounds(p) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [x, y] of p) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } return [x0, x1, y0, y1]; }
 // the roomiest spot of a piece
-function roomiest(p) {
+export function roomiest(p) {
   const [x0, x1, y0, y1] = bounds(p), c = centroid(p); let best = { r: 0, x: c[0], y: c[1] };
   for (let i = 0; i < 18; i++) for (let j = 0; j < 18; j++) { const x = lerp(x0, x1, (i + .5) / 18), y = lerp(y0, y1, (j + .5) / 18); if (inside(p, x, y)) { const r = edgeDist(p, x, y); if (r > best.r) best = { r, x, y }; } }
   return best;
 }
-function newShape(avoid) {
+export function newShape(avoid) {
   let s; do s = pick(SHAPES); while (avoid.includes(s[0]) && avoid.length < SHAPES.length);
   let p = s[1](); const rot = UPRIGHT.includes(s[0]) ? rnd(-.15, .15) : rnd(-.5, .5), flip = Math.random() < .5 ? -1 : 1, c = Math.cos(rot), n = Math.sin(rot);
   p = p.map(([x, y]) => { x *= flip; return [x * c - y * n, x * n + y * c]; });
@@ -90,19 +89,19 @@ function crossings(v) {
   }
   return hits;
 }
-function lineOf(A, B) {
+export function lineOf(A, B) {
   const l = Math.hypot(B[0] - A[0], B[1] - A[1]), d = [(B[0] - A[0]) / l, (B[1] - A[1]) / l];
   return { A: [A[0] + 1.7e-5, A[1] - 2.3e-5], d, len: l };      // a hair off, so the line never runs exactly through a corner
 }
-const mark = (p, L) => p.map(([x, y]) => [x, y, L.d[0] * (y - L.A[1]) - L.d[1] * (x - L.A[0])]);
+export const mark = (p, L) => p.map(([x, y]) => [x, y, L.d[0] * (y - L.A[1]) - L.d[1] * (x - L.A[0])]);
 // the stretches of the line that lie inside the piece and that the part t0..t1 touches
-function spans(v, L, t0, t1) {
+export function spans(v, L, t0, t1) {
   const h = crossings(v); for (const q of h) q.t = (q.x - L.A[0]) * L.d[0] + (q.y - L.A[1]) * L.d[1];
   h.sort((a, b) => a.t - b.t);
   const out = []; for (let k = 0; k + 1 < h.length; k += 2) if (Math.min(h[k + 1].t, t1) - Math.max(h[k].t, t0) > .01) out.push([h[k], h[k + 1]]);
   return out;
 }
-function cutPiece(p, L, t0, t1) {
+export function cutPiece(p, L, t0, t1) {
   const done = [], todo = [mark(p, L)]; let guard = 0;
   while (todo.length && guard++ < 40) {
     const v = todo.pop(), s = spans(v, L, t0, t1);
@@ -119,7 +118,7 @@ const one = c => typeof c === "string" ? c : pick(c);
 const dots = (g, n, r0, r1, col) => { for (let i = 0; i < n; i++) { g.fillStyle = one(col); g.beginPath(); g.arc(rnd(-1.15, 1.15), rnd(-1.15, 1.15), rnd(r0, r1), 0, TAU); g.fill(); } };
 const disc = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
 const seed = (g, x, y, a, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, TAU); g.fill(); };
-const FOODS = [
+export const FOODS = [
   { name: "بطيخة", base: "#f0384a", side: "#a81f30", rim: ["#2f8f3a", .12, "#d9f2b4", .05], juice: ["#ff5a6a", "#f0384a", "#2b1206"], draw(g) {
     dots(g, 40, .2, .4, "rgba(255,255,255,.03)"); for (let i = 0; i < 60; i++) seed(g, rnd(-1, 1), rnd(-1, 1), rnd(0, 6), .018, .034, "#2b1206"); } },
   { name: "بيتزا", base: "#ffc94a", side: "#b86a1e", rim: ["#d98a36", .13, "#e8542a", .04], juice: ["#ffc94a", "#e8542a", "#4f9a3a"], draw(g) {
@@ -145,8 +144,8 @@ const FOODS = [
     for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + .04, b = (i + 1) / 10 * TAU - .04, m = (a + b) / 2; g.fillStyle = "#ffa62b"; g.beginPath(); g.moveTo(Math.cos(m) * .1, Math.sin(m) * .1); g.arc(0, 0, 1.5, a, b); g.fill();
       g.strokeStyle = "rgba(255,221,150,.6)"; g.lineWidth = .02; for (let k = 1; k < 5; k++) { const c = a + (b - a) * k / 5, r = rnd(.6, 1.05); g.beginPath(); g.moveTo(Math.cos(c) * .35, Math.sin(c) * .35); g.lineTo(Math.cos(c) * r, Math.sin(c) * r); g.stroke(); } } } },
 ];
-const TEX = 1.3;        // a texture covers -TEX..TEX
-function paintFood(food, poly, px) {
+export const TEX = 1.3;        // a texture covers -TEX..TEX
+export function paintFood(food, poly, px) {
   const cv = document.createElement("canvas"); cv.width = cv.height = Math.max(64, Math.min(1500, Math.ceil(px * TEX * 2)));
   const g = cv.getContext("2d"); g.scale(cv.width / TEX / 2, cv.width / TEX / 2); g.translate(TEX, TEX);
   g.fillStyle = food.base; g.fillRect(-TEX, -TEX, TEX * 2, TEX * 2); food.draw(g);
@@ -156,3 +155,7 @@ function paintFood(food, poly, px) {
   g.strokeStyle = c1; g.lineWidth = w1 * 2; g.stroke(path);
   return cv;
 }
+
+// A board may swing: where the phones point (board) and where that is on the food (slab) differ by a turn about the hook
+const swung = (b, x, y, s) => { const c = Math.cos(b.rot * s), n = Math.sin(b.rot * s), v = y + PIVOT; return [x * c - v * n, x * n + v * c - PIVOT]; };
+export const onSlab = (b, x, y) => swung(b, x, y, -1), onBoard = (b, x, y) => swung(b, x, y, 1);

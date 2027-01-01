@@ -1,59 +1,70 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-side="phone">
 <head>
 <meta charset="utf-8">
 <script>(function () { var gone = false; window.loadAgain = function (late) { if (gone || !late && performance.now() > 30000) return false; var n = []; try { n = JSON.parse(sessionStorage.getItem("loadAgain") || "[]").filter(function (t) { return Date.now() - t < 60000; }); if (n.length > 2) return false; n.push(Date.now()); sessionStorage.setItem("loadAgain", JSON.stringify(n)); } catch (_) { return false; } gone = true; setTimeout(function () { location.reload(); }, 400 * n.length); return true; }; addEventListener("error", function (e) { var s = e.target; if (s && (s.tagName === "SCRIPT" && s.src || s.tagName === "LINK" && s.rel === "stylesheet") && (s.src || s.href).indexOf(location.origin) === 0) loadAgain(); }, true); addEventListener("unhandledrejection", function (e) { if (/dynamically imported module|importing a module|module script/i.test(String(e.reason && e.reason.message || e.reason))) loadAgain(); }); })();</script>
 <link rel="preconnect" href="https://0.peerjs.com"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ff7a1a">
+<title>كاميرا الملعب</title>
 <link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
-<title>كاميرا التنس</title>
-<link rel="stylesheet" href="padkit.css?v=1798809820">
-<link rel="stylesheet" href="theme.css?v=1798809820">
+<link rel="stylesheet" href="theme.css?v=1798818600">
+<link rel="stylesheet" href="pocket.css?v=1798818600">
+<script src="skin.js?v=1798818600"></script>
+<script src="park.js?v=1798818600"></script>
+<script src="parkpad.js?v=1798818600"></script>
+<link rel="stylesheet" href="parkpad.css?v=1798818600">
 <style>
-  html, body { background: #120702; }
-  video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
-  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-  #join .how { width: 100%; max-height: 24vh; } #join ol { margin: 0; padding: 0; list-style: none; text-align: right; font-size: 16px; font-weight: 700; line-height: 1.5; display: grid; gap: 6px; } #join ol b { color: var(--red); }
-  #jStatus { font-weight: 800; color: var(--red); line-height: 1.5; }
-  #bar { position: fixed; top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; display: none; align-items: center; justify-content: center; gap: 9px; padding: 9px 16px; border-radius: 16px; background: rgba(43, 18, 6, .86); font-weight: 800; font-size: 17px; text-align: center; z-index: 3; }
-  #bar i { flex: 0 0 13px; height: 13px; border-radius: 50%; background: #ffc23d; } #bar.ok i { background: #6fd23a; } #bar.bad i { background: #ff4d2e; }
-  #tip { position: fixed; left: 50%; transform: translateX(-50%); width: min(84vw, 430px); box-sizing: border-box; top: 30%; padding: 18px 16px; display: none; flex-direction: column; align-items: center; gap: 6px; text-align: center; font: 400 30px/1.15 var(--display); border-radius: 24px; background: var(--amber); color: var(--ink); box-shadow: 0 8px 0 #b98208; z-index: 3; } #tip svg { width: 74px; height: 74px; }
-  #bottom { position: fixed; bottom: calc(10px + env(safe-area-inset-bottom)); left: 10px; right: 10px; display: none; gap: 8px; justify-content: center; z-index: 3; } #bottom button { flex: 0 1 170px; padding: 12px 8px; font-weight: 800; font-size: 15px; background: rgba(43, 18, 6, .86); box-shadow: 0 4px 0 #0d0401; }
-  #lens { position: fixed; bottom: calc(66px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: 12px; opacity: .7; text-shadow: 0 1px 4px #000; pointer-events: none; z-index: 2; }
-  body.live #bar, body.live #bottom { display: flex; } body.live #join { display: none; } body.live.tip #tip { display: flex; }
+  /* the phone that stands aside and sees the players of the tennis game. It is used upright for one player and lying for two, so the page is not turned like the other phone pages */
+  :root { --p: min(1vw, .633vh); } html body { background: var(--page) var(--pat-orange) !important; }
+  video { position: fixed; width: 2px; height: 2px; opacity: 0; pointer-events: none; } #c { position: fixed; inset: 0; width: 100%; height: 100%; display: none; }
+  #lob .top { justify-content: space-between; } #mid svg.how { width: calc(var(--p) * 84); height: auto; flex: none; } #lob #mid h1 { font-size: calc(var(--p) * 12); }
+  #steps { text-align: right; padding: calc(var(--p) * 3) calc(var(--p) * 4); } #steps p { display: flex; gap: calc(var(--p) * 2.4); align-items: baseline; font-size: calc(var(--p) * 4.4); line-height: 1.5; max-width: none; } #steps b { font: 400 calc(var(--p) * 6)/1 var(--display); color: var(--acc); }
+  #who2 { grid-template-columns: 1fr 1fr; flex: none; } #who2 .opt { flex-direction: column; gap: calc(var(--p) * .6); font-size: calc(var(--p) * 5); padding: calc(var(--p) * 2.6) calc(var(--p) * 1.6); min-height: 0; } #who2 small { font-size: calc(var(--p) * 3.6); font-weight: 700; opacity: .8; }
+  #js { min-height: calc(var(--p) * 6); font-weight: 800; font-size: calc(var(--p) * 4.2); line-height: 1.4; text-align: center; margin: 0; } #act { width: 100%; display: flex; flex-direction: column; gap: calc(var(--p) * 4); flex: none; } @media (orientation: portrait) and (max-height: 700px) { #act { gap: calc(var(--p) * 2.2); } }
+  #say { position: fixed; top: calc(var(--p) * 2 + env(safe-area-inset-top)); left: calc(var(--p) * 2.6); right: calc(var(--p) * 2.6); display: none; align-items: center; gap: calc(var(--p) * 2); z-index: 3; } #say span { flex: 1; display: flex; align-items: center; justify-content: center; gap: calc(var(--p) * 2); background: var(--ink); color: #fff; border-radius: 99px; font-weight: 800; font-size: calc(var(--p) * 4.2); line-height: 1.25; padding: calc(var(--p) * 2.4) calc(var(--p) * 4); text-align: center; }
+  #say i { flex: none; width: calc(var(--p) * 3.4); height: calc(var(--p) * 3.4); border-radius: 50%; background: var(--amber); } #say.ok2 i { background: #57d16b; } #say.bad2 i { background: #ff5a4a; }
+  #hint { position: fixed; left: 50%; top: 26%; transform: translateX(-50%); width: min(84vw, calc(var(--p) * 90)); display: none; flex-direction: column; align-items: center; gap: calc(var(--p) * 1.6); z-index: 3; text-align: center; font: 400 calc(var(--p) * 8)/1.15 var(--display); } #hint svg { width: calc(var(--p) * 19); height: calc(var(--p) * 19); }
+  #tools { position: fixed; left: calc(var(--p) * 2.6); right: calc(var(--p) * 2.6); bottom: calc(var(--p) * 3 + env(safe-area-inset-bottom)); display: none; flex-wrap: wrap; align-items: center; justify-content: center; gap: calc(var(--p) * 2.2); z-index: 3; } #tools .pill { font-size: calc(var(--p) * 4); padding: calc(var(--p) * 2.4) calc(var(--p) * 4); } #tools .ok { flex: 1 0 100%; max-width: calc(var(--p) * 96); font-size: calc(var(--p) * 9); padding-block: calc(var(--p) * 4) calc(var(--p) * 3); } #tools [hidden] { display: none; }
+  #lens { position: fixed; top: calc(var(--p) * 16 + env(safe-area-inset-top)); right: calc(var(--p) * 4); font-weight: 700; font-size: calc(var(--p) * 3.3); color: #fff; opacity: .8; text-shadow: 0 1px 4px #000; pointer-events: none; z-index: 2; display: none; }
+  body.live #lob { display: none; } body.live #c, body.live #lens { display: block; } body.live #say, body.live #tools { display: flex; } body.live.tip #hint { display: flex; }
+  @media (orientation: landscape) {
+    :root { --p: min(.56vw, 1vh); } #lob.full { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; column-gap: calc(var(--p) * 6); } body.live #lob.full { display: none; } #mid { grid-row: 1 / 3; } #mid svg.how { width: calc(var(--p) * 72); } #lob #mid h1 { font-size: calc(var(--p) * 10); } #act { align-self: end; } #tools .ok { flex: 0 1 calc(var(--p) * 60); font-size: calc(var(--p) * 7); padding-block: calc(var(--p) * 2.8) calc(var(--p) * 2); }
+  }
 </style>
-<script src="skin.js?v=1798809820"></script>
-<script src="park.js?v=1798809820"></script>
-<script src="parkpad.js?v=1798809820"></script>
-<link rel="stylesheet" href="parkpad.css?v=1798809820">
 </head>
 <body>
 <video id="v" playsinline muted autoplay></video>
 <canvas id="c"></canvas>
-<div id="bar"><i></i><span id="barT"></span></div>
-<div id="tip"><svg viewBox="0 0 64 64" fill="none" stroke="#2b1206" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path id="tipI" d=""/></svg><span id="tipT"></span></div>
+<div id="say"><button class="pill" id="back2">رجوع</button><span><i></i><em id="sayT" style="font-style:normal"></em></span></div>
+<div id="hint" class="sheet"><svg viewBox="0 0 64 64" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path id="hintI" d=""/></svg><span id="hintT"></span></div>
 <div id="lens"></div>
-<div id="bottom"><button id="flip">تغيير العدسة</button><button id="swap">بدّل اللاعبين</button><button id="zoomBtn">الزوم: تلقائي</button></div>
-<div id="join">
-  <h1>كاميرا الملعب</h1>
-  <svg class="how" viewBox="0 0 320 120" fill="none" stroke="#2b1206" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M10 108h300" stroke="#c24a06"/><path d="M58 52 L214 6 V108 H58Z" fill="#ffd9a8" stroke="none" opacity=".75"/><path d="M22 108V84h44v24" fill="#c24a06" stroke="none"/><rect x="40" y="38" width="17" height="46" rx="4" fill="#2b1206" transform="rotate(-6 48 60)"/><circle cx="58" cy="46" r="3.4" fill="#ffc23d" stroke="none"/>
+<div id="tools"><button class="ok" id="rdy" hidden>جاهز</button><button class="pill lt" id="flip">غيّروا العدسة</button><button class="pill lt" id="swap">بدّلوا اللاعبين</button><button class="pill lt" id="zoomBtn">الزوم: تلقائي</button></div>
+<section class="full on" id="lob">
+  <div class="top"><button class="pill" id="back">رجوع</button><button class="rnd" id="ton"></button></div>
+  <div id="mid">
+    <h1>كاميرا الملعب</h1>
+    <svg class="how" viewBox="0 0 320 120" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10 108h300" stroke="var(--line)"/><path d="M58 52 L214 6 V108 H58Z" fill="#ffd9a8" stroke="none" opacity=".75"/><path d="M22 108V84h44v24" fill="var(--tab)" stroke="none"/><rect x="40" y="38" width="17" height="46" rx="4" fill="var(--ink)" transform="rotate(-6 48 60)"/><circle cx="58" cy="46" r="3.4" fill="#ffc23d" stroke="none"/>
     <path d="M78 98h118M78 98l8-6M78 98l8 6M196 98l-8-6M196 98l-8 6" stroke="#ee4a12" stroke-width="3"/><g stroke="#ff4f93" stroke-width="7"><circle cx="232" cy="30" r="9" fill="#ff4f93"/><path d="M232 44v28M232 72l-10 32M232 72l11 32M232 50l-16 12M232 50l17-8"/></g><g stroke="#2f9bff" stroke-width="7"><circle cx="282" cy="30" r="9" fill="#2f9bff"/><path d="M282 44v28M282 72l-10 32M282 72l11 32M282 50l-15 14M282 50l17 10"/></g><ellipse cx="256" cy="37" rx="6" ry="9" stroke-width="3" stroke="#ff4f93"/>
   </svg>
-  <ol><li><b>1.</b> سنّدوا الجوال جنب الشاشة، بارتفاع الخصر.</li><li><b>2.</b> الكاميرا الخلفية تكون مقابلكم، على بعد مترين إلى ثلاثة.</li><li><b>3.</b> شغّلوا النور، وخلّوا الجسم كله باين من الراس للرجل.</li></ol>
-  <button id="enter">تشغيل الكاميرا</button>
-  <div id="jStatus"></div>
-</div>
-
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798809820";</script>
-<script src="net.js?v=1798809820"></script>
-<script src="theme.js?v=1798809820"></script>
-<script src="motion.js?v=1798809820"></script>
-<script src="padkit.js?v=1798809820"></script>
+    <div class="sheet" id="steps"><p><b>1</b>سنّدوا الجوال جنب الشاشة، بارتفاع الخصر</p><p><b>2</b>الكاميرا اللي ورا الجوال تقابلكم، على بعد مترين لثلاثة</p><p><b>3</b>شغّلوا النور، وخلّوا جسمكم كله باين</p></div>
+  </div>
+  <div id="act">
+    <div class="grid" id="who2"><button class="opt on" data-v="0">كاميرا بس<small>والمضارب بجوالات ثانية</small></button><button class="opt" data-v="1">نلعب قدامها<small>بدون جوال باليد</small></button></div>
+    <button class="ok" id="enter">شغّلوا الكاميرا</button><p id="js"></p>
+  </div>
+</section>
+<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798818600";</script>
+<script src="net.js?v=1798818600"></script>
+<script src="mochi.js?v=1798818600"></script>
+<script src="sound.js?v=1798818600"></script>
 <script type="module">
+const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), tone = (...a) => Snd.tone(...a), tune = (l, gap, type, v) => Snd.run(l, gap, type, v, .2, 0);
+const look = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim(), keep = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { void _; } } };
 const MP = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0", MODEL = n => "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_" + n + "/float16/1/pose_landmarker_" + n + ".task";
 const lerp = (a, b, t) => a + (b - a) * t, video = $("v"), cv = $("c"), g = cv.getContext("2d"), FONT = "Tajawal, 'Segoe UI', Tahoma, sans-serif";
-const COL = { 1: "#ff4f93", 2: "#2f9bff" }, names = { 1: "", 2: "" }, nameOf = id => names[id] || "اللاعب " + id;
+const INK = look("--ink") || "#2b1206", AMBER = look("--amber") || "#ffc23d", COL = { 1: "#ff4f93", 2: "#2f9bff" }, names = { 1: "", 2: "" }, nameOf = id => names[id] || "اللاعب " + id;
 const JOINTS = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28], BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24], [23, 25], [25, 27], [24, 26], [26, 28]];
 let landmarker = null, stream = null, facing = "environment", lastVideoT = -1, lastDetect = 0, lastSend = 0, busy = false, running = false, gameMode = null, playing = false, zoomOn = true, mirror = false, light = 128;
 
@@ -62,17 +73,21 @@ function send(obj) {
   if (busy) return; busy = true; obj.from = "camera"; const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 700);
   fetch("/send", { method: "POST", body: JSON.stringify(obj), signal: ac.signal }).catch(() => {}).finally(() => { clearTimeout(timer); busy = false; });
 }
-let ownGameAt = performance.now();
+// Somebody who plays in front of the camera without a phone in the hand is a player like all the others: this page says so to the TV, in place of the phone page (pocket.js).
+let ownGameAt = performance.now(), playsToo = false, ready = false, phase = "setup"; let id = keep.get("archerId"); if (!id) { id = Math.random().toString(36).slice(2, 10); keep.set("archerId", id); }
+const asPlayer = o => fetch("/send", { method: "POST", body: JSON.stringify(Object.assign({ from: "pk", id }, o)) }).catch(() => {}), who = () => ({ name: keep.get("archerName") || "لاعب", look: Mochi.mine() }), leave = () => { if (stream) stream.getTracks().forEach(t => t.stop()); location.href = "pocket.html?v=1798818600&g=tennis"; };
+const paintReady = () => { const on = playsToo && (phase === "setup" || phase === "over"); $("rdy").hidden = !on; $("rdy").textContent = ready ? "جاهز ✔" : phase === "over" ? "مرة ثانية!" : "جاهز"; $("rdy").classList.toggle("done", ready); $("swap").hidden = gameMode === "solo"; };
 new EventSource("/events").onmessage = e => {
-  let m; try { m = JSON.parse(e.data); } catch (_) { return; }
-  if (m.t === "preview" && (m.from === "screen" || m.from === "racket")) { pvAt = performance.now(); return; }   // a racket can ask directly
-  if (m.from !== "screen") return;
-  if (m.t === "game") { if (m.game === "tennis") ownGameAt = performance.now(); else if (GAME_PAGE[m.game] && performance.now() - ownGameAt > 3500) location.href = GAME_PAGE[m.game]; }
-  else if (m.t === "mode") { gameMode = m.mode; if (m.names) for (const i of [1, 2]) names[i] = String(m.names[i] || "").slice(0, 14); }
+  let m; try { m = JSON.parse(e.data); } catch (_) { return; } if (m.from !== "screen" || m.to && m.to !== id) return;
+  if (m.t === "preview") pvAt = performance.now();
+  else if (m.t === "game") { if (m.game === "tennis") ownGameAt = performance.now(); else if (performance.now() - ownGameAt > 3500) { ownGameAt = 1e12; if (stream) stream.getTracks().forEach(t => t.stop()); location.href = m.game === "home" ? "pocket.html?v=1798818600" : "pocket.html?v=1798818600&g=" + m.game; } }
+  else if (m.t === "mode") { gameMode = m.mode; for (const i of [1, 2]) { names[i] = String(m.names && m.names[i] || "").slice(0, 14); if (m.cols && /^#[0-9a-f]{6}$/i.test(m.cols[i])) COL[i] = m.cols[i]; } paintReady(); }
   else if (m.t === "state") playing = !m.setup;
+  else if (m.t === "roster" && playsToo) { phase = m.phase; const me = (m.players || []).find(p => p.id === id); if (me) ready = !!me.ready; paintReady(); }
+  else if (m.t === "kicked" && playsToo) { playsToo = false; paintReady(); }
   else if (m.t === "swung") setTimeout(() => racketEvidence(m.p === 2 ? 2 : 1), 220);
 };
-// While the TV (or a racket) shows the preview: a small picture of exactly what this screen shows, up to ~15 a second.
+// While the TV shows its menu: a small picture of exactly what this screen shows, up to ~15 a second.
 // The next one leaves as soon as the last one has arrived; when the Wi-Fi is busy it slows down by itself, so the player's moves always get through first.
 let pvGap = 66, pvAt = -1e9, pvSent = 0, pvBusy = false; const pvCanvas = document.createElement("canvas");
 function sendPreview(now) {
@@ -84,17 +99,17 @@ function sendPreview(now) {
 // ------------------------------------------------------------ guidance: one thing at a time, told here, on the TV and by sound (the screen of this phone looks away from the players)
 const ARROW = "M32 52V12M32 12L16 28M32 12L48 28", BACK = "M32 12V52M32 52L16 36M32 52L48 36", TURN = "M14 36a18 18 0 1 1 6 12M14 52V36h16", SUN = "M32 20a12 12 0 1 0 .1 0M32 4v7M32 53v7M4 32h7M53 32h7M12 12l5 5M47 47l5 5M52 12l-5 5M17 47l-5 5", BODY = "M32 8a6 6 0 1 0 .1 0M32 22v18M32 40l-9 16M32 40l9 16M32 27l-13 8M32 27l13 8", SIDE = "M12 32H52M12 32L24 20M12 32L24 44M52 32L40 20M52 32L40 44";
 const TIPS = {
-  turn: () => [gameMode === "duo" ? "لاعبين: اقلبوا الجوال بالعرض" : "لاعب واحد: خلّوا الجوال بالطول", TURN], dark: () => ["الإضاءة ضعيفة — شغّلوا النور", SUN], nobody: () => ["قفوا قدام الكاميرا الخلفية", BODY], one: () => ["أشوف لاعب واحد بس", BODY],
-  near: () => ["ارجعوا خطوة لورا عشان يبان الجسم كامل", BACK], far: () => ["قرّبوا من الجوال شوي", ARROW], edge: () => ["تعالوا لنص الصورة", SIDE],
+  turn: () => [gameMode === "duo" ? "لاعبين: اقلبوا الجوال بالعرض" : "لاعب واحد: خلّوا الجوال بالطول", TURN], dark: () => ["الإضاءة ضعيفة، شغّلوا النور", SUN], nobody: () => ["قفوا قدام الكاميرا الخلفية", BODY], one: () => ["ما يبان إلا لاعب واحد", BODY],
+  near: () => ["ارجعوا خطوة لورا عشان يبان جسمكم كامل", BACK], far: () => ["قرّبوا من الجوال شوي", ARROW], edge: () => ["تعالوا لنص الصورة", SIDE],
 };
 let tip = "", tipNext = "", tipAt = 0, saidAt = 0, wasOk = false;
 function guideWith(next, now) {                           // a hint shows only when it stays true for a moment
   if (next !== tipNext) { tipNext = next; tipAt = now; } if (tip !== next && now - tipAt > (next === "turn" || next === "nobody" && !tip ? 500 : next ? 1500 : 350)) {
-    tip = next; const [text, icon] = tip ? TIPS[tip]() : ["", ""]; if (tip) { $("tipT").textContent = text; $("tipI").setAttribute("d", icon); }
+    tip = next; const [text, icon] = tip ? TIPS[tip]() : ["", ""]; if (tip) { $("hintT").textContent = text; $("hintI").setAttribute("d", icon); }
     if (!tip && !wasOk && now - saidAt > 2500) { saidAt = now; wasOk = true; tune([660, 880, 1175], .09, "triangle", .3); } else if (tip && wasOk && now - saidAt > 2500) { saidAt = now; wasOk = false; tone(330, 220, .3, "triangle", .25); }
   }
   document.body.classList.toggle("tip", !!tip && !(playing && tip !== "turn" && tip !== "nobody"));
-  const bar = tip ? TIPS[tip]()[0] : tracks.filter(t => now - t.seen < 400).length > 1 ? "أشوفكم الاثنين ✔ جاهزين للعب" : "أشوفك كامل ✔ تحرّك يمين ويسار وقدام"; if ($("barT").textContent !== bar) $("barT").textContent = bar; $("bar").className = tip ? "bad" : "ok";
+  const bar = tip ? TIPS[tip]()[0] : tracks.filter(t => now - t.seen < 400).length > 1 ? "أنتم الاثنين باينين ✔" : "باينين كاملين ✔ تحركوا يمين ويسار"; if ($("sayT").textContent !== bar) $("sayT").textContent = bar; $("say").className = tip ? "bad2" : "ok2";
 }
 function judge(now, OW, OH, seen) {
   const wide = OW > OH; if (gameMode && (gameMode === "duo") !== wide) return "turn"; if (light < 42) return "dark"; const here = seen.filter(t => now - t.seen < Math.max(700, every * 3.2)); if (!here.length) return "nobody"; if (gameMode === "duo" && here.length < 2) return "one";
@@ -226,7 +241,7 @@ function racketEvidence(p) {
     const other = tracks.find(t => t !== top); if (other) other.id = top.id; top.id = p; top.mis = 0; top.conf = true; top.flash = now; if (other) { other.conf = false; other.flash = now; } voteHand(top, now);
   }
 }
-$("swap").onclick = () => { for (const t of tracks) { t.id = t.id === 1 ? 2 : 1; t.flash = performance.now(); } }; $("zoomBtn").onclick = () => { zoomOn = !zoomOn; $("zoomBtn").textContent = "الزوم: " + (zoomOn ? "تلقائي" : "مطفي"); };
+$("swap").onclick = () => { for (const t of tracks) { t.id = t.id === 1 ? 2 : 1; t.flash = performance.now(); } }; $("zoomBtn").onclick = () => { zoomOn = !zoomOn; $("zoomBtn").textContent = zoomOn ? "الزوم: تلقائي" : "الزوم: مقفل"; };
 
 // ------------------------------------------------------------ what the court gets: place, size and thirteen joints, flat (j) and in depth (k)
 function payload(lm, OW, OH, t) {
@@ -269,23 +284,23 @@ let lastDraw = performance.now(); const crops = {};
 const pill = (x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
 function draw(now) {
   const DPR = Math.min(devicePixelRatio || 1, 2), W = innerWidth, H = innerHeight; if (cv.width !== Math.round(W * DPR) || cv.height !== Math.round(H * DPR)) { cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); }
-  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = "#120702"; g.fillRect(0, 0, W, H); const OW = video.videoWidth, OH = video.videoHeight; if (!OW) return; const dt = Math.min(0.1, (now - lastDraw) / 1000), V = views(W, H); lastDraw = now;
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = INK; g.fillRect(0, 0, W, H); const OW = video.videoWidth, OH = video.videoHeight; if (!OW) return; const dt = Math.min(0.1, (now - lastDraw) / 1000), V = views(W, H); lastDraw = now;
   for (const v of V) {
     const t = tracks.find(q => q.id === v.id && now - q.seen < 2500), aspect = v.w / v.h, tgt = targetCrop(t, aspect, OW, OH, now), key = v.id + "/" + V.length; let c = crops[key];
     if (!c || Math.abs(c.aspect - aspect) > 0.01) { const f = targetCrop(null, aspect, OW, OH, now); c = crops[key] = { aspect, cx: f.cx, cy: f.cy, cw: f.cw, ax: f.cx, ay: f.cy, aw: f.cw }; } steer(c, tgt, aspect, OW, OH, dt);
     const cw = c.cw, ch = cw / aspect, sx = c.cx - cw / 2, sy = c.cy - ch / 2, toX = x => v.x + (x * OW - sx) / cw * v.w, toY = y => v.y + (y * OH - sy) / ch * v.h; g.save(); g.beginPath(); g.rect(v.x, v.y, v.w, v.h); g.clip(); if (mirror) { g.translate(v.x * 2 + v.w, 0); g.scale(-1, 1); } g.drawImage(video, sx, sy, cw, ch, v.x, v.y, v.w, v.h);
     for (const q of tracks) {
       if (!q.d || now - q.seen > 300) continue; const lm = q.sl || q.d.lm, col = COL[q.id], mine = q.id === v.id, on = i => (lm[i].visibility ?? 1) >= 0.4; g.lineCap = "round";
-      for (const [lw, st, al] of mine ? [[11, "#1a0a03", .55], [6, col, 1]] : [[3, col, .4]]) { g.globalAlpha = al; g.strokeStyle = st; g.lineWidth = lw; for (const [a, b] of BONES) if (on(a) && on(b)) { g.beginPath(); g.moveTo(toX(lm[a].x), toY(lm[a].y)); g.lineTo(toX(lm[b].x), toY(lm[b].y)); g.stroke(); } }
-      if (mine) { g.fillStyle = "#fff"; for (const i of JOINTS) if (on(i)) { g.beginPath(); g.arc(toX(lm[i].x), toY(lm[i].y), 4, 0, 7); g.fill(); } const w = q.hand === "L" ? 15 : q.hand === "R" ? 16 : 0; if (w && on(w)) { g.strokeStyle = "#ffc23d"; g.lineWidth = 5; g.beginPath(); g.arc(toX(lm[w].x), toY(lm[w].y), 17, 0, 7); g.stroke(); } } g.globalAlpha = 1;
+      for (const [lw, st, al] of mine ? [[11, INK, .55], [6, col, 1]] : [[3, col, .4]]) { g.globalAlpha = al; g.strokeStyle = st; g.lineWidth = lw; for (const [a, b] of BONES) if (on(a) && on(b)) { g.beginPath(); g.moveTo(toX(lm[a].x), toY(lm[a].y)); g.lineTo(toX(lm[b].x), toY(lm[b].y)); g.stroke(); } }
+      if (mine) { g.fillStyle = "#fff"; for (const i of JOINTS) if (on(i)) { g.beginPath(); g.arc(toX(lm[i].x), toY(lm[i].y), 4, 0, 7); g.fill(); } const w = q.hand === "L" ? 15 : q.hand === "R" ? 16 : 0; if (w && on(w)) { g.strokeStyle = AMBER; g.lineWidth = 5; g.beginPath(); g.arc(toX(lm[w].x), toY(lm[w].y), 17, 0, 7); g.stroke(); } } g.globalAlpha = 1;
     }
     g.restore(); const col = COL[v.id]; g.strokeStyle = col; g.lineWidth = 6; g.strokeRect(v.x + 3, v.y + 3, v.w - 6, v.h - 6);      // frame and name tag in the player's colour
-    const lbl = nameOf(v.id) + (t ? (t.conf ? " ✔" : "") + (t.hand ? (t.hand === "L" ? " · يسرى" : " · يمنى") : "") : " · مو باين"); g.font = "800 19px " + FONT; g.direction = "rtl"; g.textAlign = "center"; const tw = g.measureText(lbl).width + 30, by = v.y + v.h - 118; g.fillStyle = col; pill(v.x + v.w / 2 - tw / 2, by, tw, 34, 17); g.fill(); g.fillStyle = "#fff"; g.fillText(lbl, v.x + v.w / 2, by + 24);
-    const pop = (at, ms, text) => { const u = (now - at) / ms; if (!t || u < 0 || u > 1) return false; g.globalAlpha = Math.min(1, (1 - u) * 2.5); g.font = "900 28px " + FONT; g.lineWidth = 8; g.lineJoin = "round"; g.strokeStyle = "#1a0a03"; g.strokeText(text, v.x + v.w / 2, v.y + v.h * .42); g.fillStyle = "#ffc23d"; g.fillText(text, v.x + v.w / 2, v.y + v.h * .42); g.globalAlpha = 1; return true; };
-    if (t && !pop(t.flash, 1500, "عرفتك من المضرب")) pop(t.handFlash, 1800, t.hand === "L" ? "المضرب في اليد اليسرى" : "المضرب في اليد اليمنى");
+    const lbl = nameOf(v.id) + (t ? (t.conf ? " ✔" : "") + (t.hand ? (t.hand === "L" ? " · يسرى" : " · يمنى") : "") : " · مو باين"); g.font = "800 19px " + FONT; g.direction = "rtl"; g.textAlign = "center"; const tw = g.measureText(lbl).width + 30, by = v.y + v.h - (v.y + v.h < H - 2 ? 50 : Math.max(62, $("tools").offsetHeight + 62)); g.fillStyle = col; pill(v.x + v.w / 2 - tw / 2, by, tw, 34, 17); g.fill(); g.fillStyle = "#fff"; g.fillText(lbl, v.x + v.w / 2, by + 24);
+    const pop = (at, ms, text) => { const u = (now - at) / ms; if (!t || u < 0 || u > 1) return false; g.globalAlpha = Math.min(1, (1 - u) * 2.5); g.font = "900 28px " + FONT; g.lineWidth = 8; g.lineJoin = "round"; g.strokeStyle = INK; g.strokeText(text, v.x + v.w / 2, v.y + v.h * .42); g.fillStyle = AMBER; g.fillText(text, v.x + v.w / 2, v.y + v.h * .42); g.globalAlpha = 1; return true; };
+    if (t && !pop(t.flash, 1500, "عرفناكم من المضرب")) pop(t.handFlash, 1800, t.hand === "L" ? "المضرب في اليد اليسرى" : "المضرب في اليد اليمنى");
   }
   // a small overview of the whole picture, so everybody can be found in it
-  const mw = Math.min(140, W * 0.26), mh = mw * OH / OW, mx = 14, my = 66; g.globalAlpha = 0.9; g.save(); if (mirror) { g.translate(mx * 2 + mw, 0); g.scale(-1, 1); } g.drawImage(video, mx, my, mw, mh); for (const q of tracks) if (q.d && now - q.seen < 300) { const [x0, y0, x1, y1] = q.d.box; g.strokeStyle = COL[q.id]; g.lineWidth = 2.5; g.strokeRect(mx + x0 * mw, my + y0 * mh, (x1 - x0) * mw, (y1 - y0) * mh); }
+  const mw = Math.min(140, W * 0.26), mh = mw * OH / OW, mx = 14, my = $("say").offsetHeight + $("say").offsetTop + 12; g.globalAlpha = 0.9; g.save(); if (mirror) { g.translate(mx * 2 + mw, 0); g.scale(-1, 1); } g.drawImage(video, mx, my, mw, mh); for (const q of tracks) if (q.d && now - q.seen < 300) { const [x0, y0, x1, y1] = q.d.box; g.strokeStyle = COL[q.id]; g.lineWidth = 2.5; g.strokeRect(mx + x0 * mw, my + y0 * mh, (x1 - x0) * mw, (y1 - y0) * mh); }
   g.restore(); g.globalAlpha = 1; g.strokeStyle = "#fff4e4"; g.lineWidth = 2; g.strokeRect(mx, my, mw, mh);
 }
 
@@ -304,20 +319,23 @@ function watchPeople(now, here) {
   if (switching || !gameMode) return; const need = gameMode === "duo" ? 2 : 1, ok = here >= need; if (ok) { lostAt = 0; if (!steadyAt) steadyAt = now; } else { steadyAt = 0; if (!lostAt) lostAt = now; }
   const want = now < lookAll ? 3 : ok && now - steadyAt > 2500 && !playing ? need : !ok && now - lostAt > (playing ? 1600 : 900) && missN > 5 ? 3 : poses; if (want !== poses) { poses = want; landmarker.setOptions({ numPoses: want }).catch(() => {}); }
 }
-const jSay = t => { $("jStatus").textContent = t; };
+const jSay = t => { $("js").textContent = t; };
 async function start() {
-  audio(); $("enter").disabled = true;
+  Snd.on(); $("enter").disabled = true;
   try {
-    jSay("نفتح الكاميرا..."); await openCamera(); jSay("نحمّل نموذج التعرف على الجسم... (يحتاج إنترنت أول مرة)");
+    jSay("نفتح الكاميرا.."); await openCamera(); jSay("لحظات ونبدأ، أول مرة تاخذ شوي أكثر..");
     const { PoseLandmarker, FilesetResolver } = await import(MP + "/vision_bundle.mjs"), files = await FilesetResolver.forVisionTasks(MP + "/wasm");
     // up to 3 people, so a passer-by never takes a player's place: the tracker keeps only the players
     makeLm = (name, delegate) => PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MODEL(name), delegate }, runningMode: "VIDEO", numPoses: poses, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5 });
     try { landmarker = await makeLm("full", "GPU"); modelName = "full"; } catch (_) { try { landmarker = await makeLm("lite", "GPU"); } catch (__) { landmarker = await makeLm("lite", "CPU"); } modelName = "lite"; }
   } catch (err) {
-    const n = err && err.name; jSay(n === "NotAllowedError" ? "الكاميرا مقفولة: اسمحوا للموقع يستخدم الكاميرا من إعدادات المتصفح، وبعدها جرّبوا مرة ثانية." : n === "NotFoundError" ? "ما لقينا كاميرا في هذا الجهاز." : n === "NotReadableError" ? "فيه تطبيق ثاني يستخدم الكاميرا. سكّروه وجرّبوا مرة ثانية." : "ما اشتغلت: " + (err && err.message ? err.message : err)); $("enter").disabled = false; return;
+    const n = err && err.name; jSay(n === "NotAllowedError" ? "الكاميرا مقفولة: اسمحوا لها من إعدادات المتصفح وجرّبوا مرة ثانية" : n === "NotFoundError" ? "ما لقينا كاميرا في هذا الجهاز" : n === "NotReadableError" ? "فيه تطبيق ثاني يستخدم الكاميرا، سكّروه وجرّبوا مرة ثانية" : (console.error(err), "ما اشتغلت الكاميرا، جرّبوا مرة ثانية")); $("enter").disabled = false; return;
   }
-  document.body.classList.add("live"); const wake = async () => { try { if (navigator.wakeLock && !document.hidden) await navigator.wakeLock.request("screen"); } catch (_) {} }; wake(); document.addEventListener("visibilitychange", wake);
+  live(); const wake = async () => { try { if (navigator.wakeLock && !document.hidden) await navigator.wakeLock.request("screen"); } catch (_) {} }; wake(); document.addEventListener("visibilitychange", wake);
   setInterval(() => fetch("/send", { method: "POST", body: JSON.stringify({ from: "camera", t: "hello", tip }) }).catch(() => {}), 1000); running = true; requestAnimationFrame(loop);
+}
+function live() {                                         // from now on this phone is the camera: alone, or also in place of the phone of the one who plays in front of it
+  document.body.classList.add("live"); if (playsToo) { asPlayer(Object.assign({ t: "hello", rejoin: true, open: 1 }, who())); setInterval(() => { if (playsToo) asPlayer(Object.assign({ t: "hello" }, who())); }, 1500); } else asPlayer({ t: "act", k: "cam" }); paintReady();
 }
 const det = document.createElement("canvas"), dg = det.getContext("2d");   // the copy the body model reads
 // The part of the picture the model looks at. Near the phone that is all of it; for players at the far end of a big room it goes closer, so they are read as sharply as somebody near.
@@ -344,10 +362,12 @@ function see(res, t, OW, OH) {
   guideWith(judge(t, OW, OH, gameMode === "solo" ? tracks.filter(q => q.id === 1) : tracks), t); watchPeople(t, P.length); missN = P.length ? 0 : missN + 1;
   if (!P.length) { if (t - lastSend > 500) { lastSend = t; send({ t: "pose", ok: false, tip }); } } else if (t - lastSend > 28) { lastSend = t; send({ t: "pose", ok: true, P, tip, st: 1 }); }
 }
-$("enter").onclick = start;
+$("enter").onclick = start; $("back").onclick = $("back2").onclick = leave; skin.tone.button($("ton"));
+document.querySelectorAll("#who2 .opt").forEach(b => { b.onclick = () => { playsToo = b.dataset.v === "1"; document.querySelectorAll("#who2 .opt").forEach(x => x.classList.toggle("on", x === b)); Snd.on(); sfx.click(); }; });
+$("rdy").onclick = () => { ready = !ready; sfx.pop(ready ? 1.4 : .9); asPlayer(Object.assign({ t: "ready", on: ready, rejoin: true }, who())); paintReady(); };
 $("flip").onclick = async () => { try { if (cams.length > 1) await openCamera(cams[(camIdx + 1) % cams.length].deviceId); else { facing = facing === "user" ? "environment" : "user"; await openCamera(); } tracks = []; for (const k in crops) delete crops[k]; } catch (_) { try { await openCamera(); } catch (__) {} } };
 // for testing without a camera: feed made-up people and pixels
-window.__cam = { assign, racketEvidence, describe, draw, targetCrop, steer, payload, video, see, sendPreview, tracks: () => tracks, setMode: m => { gameMode = m; }, setPix: p => { pix = p; }, get model() { return modelName; }, get ms() { return detMs; }, get poses() { return poses; }, get tip() { return tip; }, get light() { return light; }, get roi() { return roi; } };
+window.__cam = { live, set two(v) { playsToo = v; }, guideWith, run() { running = true; requestAnimationFrame(loop); }, assign, racketEvidence, describe, draw, targetCrop, steer, payload, video, see, sendPreview, tracks: () => tracks, setMode: m => { gameMode = m; }, setPix: p => { pix = p; }, get model() { return modelName; }, get ms() { return detMs; }, get poses() { return poses; }, get tip() { return tip; }, get light() { return light; }, get roi() { return roi; } };
 </script>
 </body>
 </html>

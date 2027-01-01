@@ -1,8 +1,8 @@
 // عينكم عليه!: one penguin hides a golden fish and goes among others that look the same. They swap, slide, change hats, vanish in the snow. Which one is it?
-import { game, TAU } from "./pickkit.js?v=1798809820";
+import { game, TAU } from "./pickkit.js?v=1798818600";
 export default async function () {
   const X = await game({ air: ["wind", 0.6],
-    game: "track", title: "عينكم عليه!", people: "1–8", min: 1, max: 8, bots: true,
+    game: "track", title: "عينكم عليه!", people: "1–8 لاعبين", min: 1, max: 8, bots: true,
     steps: [["aim", "شوفوا مين معه السمكة", "بطريق واحد بس يخبّيها"], ["secret", "لا تضيّعونه!", "بيدخل بين إخوانه ويلخبطونكم"], ["tap", "اختاروا رقمه", "الأسرع ياخذ أكثر"]],
     opts: [{ k: "n", label: "الجولات", items: [[6, "6"], [9, "9"], [12, "12"]] }, { k: "lv", label: "المستوى", items: [["easy", "سهل"], ["mid", "وسط"], ["hard", "صعب"]] }], defaults: { n: 9, lv: "mid" },
     make(p) { p.right = 0; }, menu, play, clean, podium: [0, 0, 1.5], spot: (p, i, n) => ({ at: [(i - (n - 1) / 2) * Math.min(1.35, 6 / n), .1, 5.6 - (n > 5 ? i % 2 : 0) * .5] }),

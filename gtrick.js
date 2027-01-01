@@ -1,9 +1,9 @@
 // عيونكم تكذب: a museum full of tricks. Is this line longer, or do the eyes lie? A quick answer, then the ruler comes and shows it.
-import { game, TAU } from "./pickkit.js?v=1798809820";
-import { ILL, W, H, setLevel } from "./illusions.js?v=1798809820";
+import { game, TAU } from "./pickkit.js?v=1798818600";
+import { ILL, W, H, setLevel } from "./illusions.js?v=1798818600";
 export default async function () {
   let K = null; const X = await game({ air: ["room", 0.9],
-    game: "trick", title: "عيونكم تكذب", people: "1–8", min: 1, max: 8, bots: true,
+    game: "trick", title: "عيونكم تكذب", people: "1–8 لاعبين", min: 1, max: 8, bots: true,
     steps: [["secret", "شوفوا الصورة", "فيها خدعة.. ولا صدق؟"], ["tap", "جاوبوا بسرعة", "الأسرع ياخذ أكثر"], ["vote", "والمسطرة تحكم", "تشوفون الحقيقة قدامكم"]],
     opts: [{ k: "n", label: "الصور", items: [[8, "8"], [12, "12"], [16, "16"]] }, { k: "lv", label: "المستوى", items: [["easy", "سهل"], ["mid", "وسط"], ["hard", "صعب"]] }], defaults: { n: 12, lv: "mid" },
     make(p) { p.right = 0; }, menu, play, clean, podium: [0, 0, .4], spot: (p, i, n) => ({ size: K && K.phase !== "setup" ? .74 : 1, at: K && K.phase !== "setup" ? [(i - (n - 1) / 2) * Math.min(1.1, 5.7 / n), .36, -2.62] : [(i - (n - 1) / 2) * Math.min(1.25, 6.1 / n), 0, -2.75 + (n > 5 ? i % 2 : 0) * .35] }),

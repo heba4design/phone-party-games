@@ -1,12 +1,12 @@
 // صالون الوحوش: every barber gets the same shaggy monster and the same picture of the wished cut. It sits on the phone's screen too: the finger is the clipper (or the spray that brings hair back).
 // What falls on the floor becomes the wig of the next customer.
-import { game, TAU, fit, hex } from "./pickkit.js?v=1798809820";
-import { TUFTS, CUTS, CUT, plan, like, shave, unpack } from "./barbercore.js?v=1798809820";
+import { game, TAU, fit, hex } from "./pickkit.js?v=1798818600";
+import { TUFTS, CUTS, CUT, plan, like, shave, unpack } from "./barbercore.js?v=1798818600";
 const N = TUFTS.length, SKIN = [0x8ad8ff, 0xffb8d8, 0xc8f08a, 0xffd48a, 0xd0b8ff, 0xffb09a, 0x9af0d8], FUR = [0x7a4aff, 0xff5a9a, 0x18b0a0, 0xff8a2a, 0x3a7aff, 0xe5484d, 0x57b84a, 0xffc23d];
 const SAY = [[93, ["عريس!", "طبق الأصل!", "فنّان!"]], [80, ["نعيماً!", "حلوة مرة!", "كشخة!"]], [60, ["مو بطّالة", "يمشي الحال", "قريبة.."]], [35, ["وش ذا؟", "وين الصورة؟", "طيّب.. شكراً"]], [-1, ["أبغى شعري!", "لييييش؟", "رجّعوا شعري!"]]];
 export default async function () {
   let K = null; const X = await game({ air: ["shop", 1],
-    game: "barber", title: "صالون الوحوش", people: "1–4", min: 1, max: 4, bots: true,
+    game: "barber", title: "صالون الوحوش", people: "1–4 لاعبين", min: 1, max: 4, bots: true,
     steps: [["rub", "احلقوا باصبعكم", "الوحش يطلع على شاشة جوالكم"], ["watch", "خلّوه مثل الصورة", "الصورة عندكم فوق بالجوال"], ["tap", "حلقتوا بالغلط؟", "بدّلوا للرشّة ويرجع الشعر"]],
     opts: [{ k: "c", label: "الزباين", items: [[3, "ثلاثة"], [5, "خمسة"]] }, { k: "s", label: "صبر الوحش", items: [[32, "طويل"], [20, "قصير"]] }], defaults: { c: 3, s: 32 },
     make(p) { p.best = p.bald = p.fast = 0; }, menu, play, clean, message, podium: [0, 0, 3], changed: p => { if (p.sa) seat(p, p.sa); }, left: p => { if (p.sa) p.sa.fig = null; },

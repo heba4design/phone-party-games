@@ -1,14 +1,14 @@
 // كُلوا بعد!: a meal on the floor. The lady of the house fills the plates again and again. Whoever has the least left wins: flick bites onto the neighbours' plates while she does not look, or eat.
 // Her look is a cone of light. Caught = a bigger plate and more on it. An empty plate she fills up at once. When she is in the kitchen everybody throws.
-import { game, hex, fit, INK, TAU } from "./pickkit.js?v=1798809820";
-import { SETS, BIG, HEAVY, RAD, MOST, slots, weight } from "./feastcore.js?v=1798809820";
-import { bites } from "./feastfood.js?v=1798809820";
+import { game, hex, fit, INK, TAU } from "./pickkit.js?v=1798818600";
+import { SETS, BIG, HEAVY, RAD, MOST, slots, weight } from "./feastcore.js?v=1798818600";
+import { bites } from "./feastfood.js?v=1798818600";
 const NTH = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس"], PTS = [5, 3, 2, 1, 0, 0], SECS = 42;
 const CLOTH = [[0x1f8a80, 0x176a64, 0xffd98a], [0xb02a3a, 0x861d2e, 0xffd98a], [0x3f8f3a, 0x2f7030, 0xfff0b8], [0xd84f86, 0xb23a6c, 0xfff0d8], [0x3a3f8f, 0x2b2f70, 0xffd98a]];
 export default async function () {
   let K = null, run = 0, live = false, seats = [], all = [], c0 = 0, left = 0, jobs = [], frozen = null, lastKit = 0, demoT = 0, bigDone = false, askDone = false, fly = 0, SETS_NOW = 0, PS = 1.35;
   const X = await game({ air: ["talk", 0.4],
-    game: "feast", title: "كُلوا بعد!", people: "2–6", min: 2, max: 6, bots: true,
+    game: "feast", title: "كُلوا بعد!", people: "2–6 لاعبين", min: 2, max: 6, bots: true,
     steps: [["flick", "ارموا الأكل على جيرانكم", "هزة يمين أو يسار"], ["secret", "بس وهي ما تشوفكم", "اللي تمسكه تزيده!"], ["tap", "أو كلوا من صحنكم", "والبطن له حد"]],
     opts: [{ k: "n", label: "كم طبق", items: [[2, "طبقين"], [3, "3"], [5, "5"]] }, { k: "h", label: "راعية البيت", items: [[0, "هادية"], [1, "منتبهة"], [2, "ما يفوتها شي"]] }], defaults: { n: 3, h: 1 },
     make(p) { p.st = ""; p.caught = p.hits = p.bits = p.clean = 0; p.L = []; p.z = 0; }, menu, play, clean, message, podium: [0, 0, 1.4],

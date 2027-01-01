@@ -144,13 +144,24 @@ export async function makeStage(canvas, o = {}) {
   // ---------------------------------------------------------------- the camera
   const view = { p: v3(0, 3, 8), a: v3(0, 1, 0), f: 42 }, goal = { p: v3(0, 3, 8), a: v3(0, 1, 0), f: 42, r: .5 }; let shake = 0, kick = 0, roll = 0, off = [0, 0], offTo = [0, 0], drift = 0;
   S.view = view; S.goal = goal;
-  S.cut = (p, a, f) => { goal.p.set(...p); goal.a.set(...a); if (f) goal.f = f; view.p.copy(goal.p); view.a.copy(goal.a); view.f = goal.f; };
+  S.cut = (p, a, f) => { jump = true; goal.p.set(...p); goal.a.set(...a); if (f) goal.f = f; view.p.copy(goal.p); view.a.copy(goal.a); view.f = goal.f; };
   S.glide = (p, a, f, r = .5) => { goal.p.set(...p); goal.a.set(...a); if (f) goal.f = f; goal.r = r; };
   // S.eye = [from, to, fov] holds the camera still (for looking at details while testing); null lets it go
   // S.need: half of the width (in metres, where the camera looks) that has to be in the picture, whatever the shape of the window. 0: no such wish
   S.need = 0;
   S.shake = k => { shake = Math.max(shake, k); }; S.punch = k => { kick = Math.max(kick, k); }; S.roll = k => { roll = k; }; S.handheld = k => { drift = k; };
-  S.offset = (x, y, now) => { offTo = [x, y]; if (now) off = [x, y]; };      // moves the picture sideways (part of the screen), to make room for a panel
+  S.offset = (x, y, now) => { offTo = [x, y]; if (now) { off = [x, y]; jump = true; } };      // moves the picture sideways (part of the screen), to make room for a panel
+  // S.keep = { x0, y0, x1, y1, pts }: these points of the scene stay inside this part of the picture (0 to 1): the view gets wider and moves aside until they do. It changes nothing when they are inside anyway
+  S.keep = null; const keep = { k: 1, x: 0, y: 0, K: 1, X: 0, Y: 0 }; let jump = true; S.kept = keep;
+  const keepIn = (raw, t) => {
+    const q = S.keep; let k = 1, x = 0, y = 0;
+    if (q && q.pts.length) {
+      cam.updateMatrixWorld(); let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (const p of q.pts) { P3.copy(p).applyMatrix4(cam.matrixWorldInverse); const z = Math.max(.1, -P3.z) * 2 * t, u = P3.x / z / cam.aspect, v = -P3.y / z; a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); d = Math.max(d, v); }
+      k = Math.min(3, Math.max(1, (b - a) / (q.x1 - q.x0), (d - c) / (q.y1 - q.y0))); const fit = (o, lo, hi) => lo > hi ? (lo + hi) / 2 - o : Math.min(hi, Math.max(lo, o)) - o; x = fit(off[0], .5 + b / k - q.x1, .5 + a / k - q.x0); y = fit(off[1], .5 + d / k - q.y1, .5 + c / k - q.y0);
+    }
+    // small movements (a boat on the waves, a hop) do not pull at the picture
+    if (jump || !q || k > keep.K || k < keep.K * .94 || Math.abs(x - keep.X) > .006 || Math.abs(y - keep.Y) > .01) { keep.K = k; keep.X = x; keep.Y = y; } const e = jump ? 1 : ease(raw, .28); jump = false; keep.k += (keep.K - keep.k) * e; keep.x += (keep.X - keep.x) * e; keep.y += (keep.Y - keep.y) * e;
+  };
   S.screen = p => { const q = P3.copy(p).project(cam); return { x: (q.x + 1) / 2 * S.cw, y: (1 - q.y) / 2 * S.ch, on: q.z < 1 }; };
 
   // ---------------------------------------------------------------- sparks and bits
@@ -379,8 +390,8 @@ export async function makeStage(canvas, o = {}) {
   };
   S.draw = raw => {
     const k = ease(raw, goal.r); if (S.eye) { view.p.set(...S.eye[0]); view.a.set(...S.eye[1]); view.f = S.eye[2] || 40; } else { view.p.lerp(goal.p, k); view.a.lerp(goal.a, k); view.f += (goal.f - view.f) * k; } shake = Math.max(0, shake - raw * 1.9 * Math.max(.35, shake)); kick *= Math.exp(-raw * 6); const s = shake * shake, T = S.real * 31;
-    const dx = drift * Math.sin(S.real * .7) * .1, dy = drift * Math.sin(S.real * .53 + 1) * .07; cam.position.copy(view.p); cam.position.x += dx + s * .28 * Math.sin(T * 1.3); cam.position.y += dy + s * .28 * Math.sin(T * 1.7 + 2); cam.up.set(0, 1, 0); cam.lookAt(view.a.x + s * .1 * Math.sin(T * 2.1), view.a.y + s * .1 * Math.cos(T * 1.9), view.a.z); cam.rotateZ(roll + s * .05 * Math.sin(T * 1.1)); cam.aspect = S.W / S.H; let narrow = cam.aspect < 1.6 && !S.noFit ? Math.min(1.35, 1.6 / cam.aspect) : 1; if (S.need) narrow = Math.max(narrow, S.need / (Math.tan(view.f * Math.PI / 360) * cam.aspect * view.p.distanceTo(view.a))); cam.fov = Math.atan(Math.tan(view.f * Math.PI / 360) * narrow) * 360 / Math.PI * (1 - kick * .12);
-    off[0] += (offTo[0] - off[0]) * ease(raw, .35); off[1] += (offTo[1] - off[1]) * ease(raw, .35); if (Math.abs(off[0]) + Math.abs(off[1]) > .001) cam.setViewOffset(S.W, S.H, off[0] * S.W, off[1] * S.H, S.W, S.H); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const dx = drift * Math.sin(S.real * .7) * .1, dy = drift * Math.sin(S.real * .53 + 1) * .07; cam.position.copy(view.p); cam.position.x += dx + s * .28 * Math.sin(T * 1.3); cam.position.y += dy + s * .28 * Math.sin(T * 1.7 + 2); cam.up.set(0, 1, 0); cam.lookAt(view.a.x + s * .1 * Math.sin(T * 2.1), view.a.y + s * .1 * Math.cos(T * 1.9), view.a.z); cam.rotateZ(roll + s * .05 * Math.sin(T * 1.1)); cam.aspect = S.W / S.H; let narrow = cam.aspect < 1.6 && !S.noFit ? Math.min(1.35, 1.6 / cam.aspect) : 1; if (S.need) narrow = Math.max(narrow, S.need / (Math.tan(view.f * Math.PI / 360) * cam.aspect * view.p.distanceTo(view.a))); off[0] += (offTo[0] - off[0]) * ease(raw, .35); off[1] += (offTo[1] - off[1]) * ease(raw, .35); const tn = Math.tan(view.f * Math.PI / 360) * narrow; keepIn(raw, tn);
+    cam.fov = Math.atan(tn * keep.k) * 360 / Math.PI * (1 - kick * .12); const ox = off[0] + keep.x, oy = off[1] + keep.y; if (Math.abs(ox) + Math.abs(oy) > .001) cam.setViewOffset(S.W, S.H, ox * S.W, oy * S.H, S.W, S.H); else if (cam.view) cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     sky.position.copy(cam.position); const r = reach; sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(S.sunDir, 50); void r; renderer.render(scene, cam);
     // fewer pixels when the picture is slow, but only as long as that really helps (some screens simply show 30 pictures a second)
     slowMs += (raw * 1000 - slowMs) * .04; if (++tick % 90 === 0 && !document.hidden) { if (tried) { if (slowMs > tried.ms * .92) { dpr = tried.dpr; rest = 20; } tried = null; } else if (rest > 0) rest--; else if (slowMs > 24 && dpr > .75) { tried = { ms: slowMs, dpr }; dpr = Math.max(.75, dpr * .8); } else if (slowMs < 13 && dpr < cap) dpr = Math.min(cap, dpr * 1.08); }

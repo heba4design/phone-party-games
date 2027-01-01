@@ -1,7 +1,7 @@
 // «بالنص!»: the archery range for one to six people. Everybody points the phone at the screen like a remote control, holds the big bow to pull the string and lets go to shoot.
 // The four places, what is shot at, the arrows and the bows are in archery3d.js (x sideways, y away from the archers, z up); the rules, the archers (the players' own characters) and the camera are here.
-import { game, TAU } from "./pickkit.js?v=1798809820";
-import { createRange } from "./archery3d.js?v=1798809820";
+import { game, TAU } from "./pickkit.js?v=1798818600";
+import { createRange } from "./archery3d.js?v=1798818600";
 
 const MODES = { fair: "مهرجان الأهداف", big: "الهدف المتحرك", pop: "يظهر ويختفي", balloon: "البالونات", castle: "دفاع القلعة" }, PLACE = ["مرج القلعة", "واحة الغروب", "الغابة المسحورة", "قمة الثلج"], NEAR = ["المرج", "الواحة", "الغابة", "الثلج"];
 const LV = { easy: { v: .72, size: 1.18, help: .34 }, mid: { v: 1, size: 1, help: .2 }, hard: { v: 1.34, size: .86, help: .09 } };      // speed, size, and how generously an edge counts

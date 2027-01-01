@@ -1,9 +1,9 @@
 // نفّاخ الزجاج: everybody shapes a vase with breath and wrist. The wrong ones are the best: they get a museum, a serious name and a price.
-import { game, TAU } from "./pickkit.js?v=1798809820";
-import { N, RMAX, RMIN, fresh, openR, likeness, SHAPES, titleOf, helper } from "./glasscore.js?v=1798809820";
+import { game, TAU } from "./pickkit.js?v=1798818600";
+import { N, RMAX, RMIN, fresh, openR, likeness, SHAPES, titleOf, helper } from "./glasscore.js?v=1798818600";
 export default async function () {
   let K = null; const X = await game({
-    game: "glass", title: "نفّاخ الزجاج", people: "1–4", min: 1, max: 4, bots: true,
+    game: "glass", title: "نفّاخ الزجاج", people: "1–4 لاعبين", min: 1, max: 4, bots: true,
     steps: [["blow", "انفخوا بهدوء", "الزجاج يوسع مكان النار"], ["tilt", "لفّوا الجوال", "النار تطلع وتنزل على الزجاج"], ["hold", "الملقط يضيّق", "سوّوا نفس الشكل المنقّط"]],
     opts: [{ k: "n", label: "المزهريات", items: [[2, "2"], [3, "3"], [4, "4"]] }, { k: "lv", label: "الأشكال", items: [["easy", "سهلة"], ["mid", "وسط"], ["hard", "صعبة"]] }], defaults: { n: 3, lv: "mid" },
     make(p) { p.r = fresh(); p.show = Float32Array.from(p.r); p.y = .5; p.b = 0; p.z = 0; p.pop = 0; p.best = 0; }, menu, play, clean, message, podium: [60, 0, 2.6], left: p => { const s = p.sta; if (s && s.fig) s.fig = null; }, changed: p => { if (p.sta) seat(p, p.sta); },

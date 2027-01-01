@@ -1,9 +1,9 @@
 // كم شفتوا؟: the curtain opens for a moment. How many were there? Whoever sets the same number first gets the most.
-import { game, TAU } from "./pickkit.js?v=1798809820";
+import { game, TAU } from "./pickkit.js?v=1798818600";
 export default async function () {
   const COL = [["أحمر", 0xf0443e], ["أزرق", 0x2f8cf0], ["أصفر", 0xffc61a], ["أخضر", 0x35b45a], ["بنفسجي", 0x9457e0], ["برتقالي", 0xff8a2a]];
   const X = await game({ air: ["talk", 0.5],
-    game: "count", title: "كم شفتوا؟", people: "1–8", min: 1, max: 8, bots: true,
+    game: "count", title: "كم شفتوا؟", people: "1–8 لاعبين", min: 1, max: 8, bots: true,
     steps: [["secret", "عيونكم على الستارة", "تنفتح لحظة وتسكّر"], ["tap", "زيدوا بالزر", "كل ضغطة تزيد واحد"], ["vote", "ثبّتوا العدد", "أول واحد صح ياخذ أكثر"]],
     opts: [{ k: "n", label: "الجولات", items: [[8, "8"], [12, "12"], [16, "16"]] }, { k: "lv", label: "المستوى", items: [["easy", "سهل"], ["mid", "وسط"], ["hard", "صعب"]] }], defaults: { n: 12, lv: "mid" },
     make(p) { p.q = {}; }, menu, play, clean, message, spot: (p, i, n) => ({ at: [(i - (n - 1) / 2) * Math.min(1.35, 5.6 / n), 0, 2.1 - (n > 5 ? i % 2 : 0) * .55] }),
@@ -60,7 +60,7 @@ export default async function () {
   // ---------------------------------------------------------------- the game
   let secret = 0, opened = 0, take = false, order = [];
   function clean() { S.lamps(1); gloom(0); if (bag) S.drop(bag); bag = null; drape(0); take = false; for (const p of K.players.values()) p.q = {}; }
-  function menu() { brand.visible = true; S.cut([-1.6, 3.1, 11.4], [-.1, 2.75, -1.4], 40); S.offset(.17, .02, true); S.handheld(1); S.lit(0, 2, -1, 13); }
+  function menu() { brand.visible = true; S.also = [[brand, .5, .55]]; S.cut([-1.6, 3.1, 11.4], [-.1, 2.75, -1.4], 40); S.offset(.17, .02, true); S.handheld(1); S.lit(0, 2, -1, 13); }
   function message(p, m) {
     if (m.t !== "act" || !cur || !K.team.includes(p)) return; if (m.k === "now") { if (!p.q.set) p.q.v = clamp(m.v | 0, 0, 99); return; }
     if (m.k === "set" && take && !p.q.set) { p.q.v = clamp(m.v | 0, 0, 99); lock(p, X.when(m)); }

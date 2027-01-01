@@ -1,12 +1,12 @@
 // قولوها كأنكم..: a small theatre. Everybody says the same sentence, each with a secret feeling; the others sit in the boxes and guess.
 // The voice comes out of the mouth of one's own figure; when it is revealed the curtain opens on a set that goes with the feeling. At the end of a round: all of them one after the other.
-import { game, HUES, TAU, hex } from "./pickkit.js?v=1798809820";
-import { LINES, FEEL, IDS, others } from "./feelings.js?v=1798809820";
-import { heard, play as playPcm, gather, trim } from "./pickaudio.js?v=1798809820";
+import { game, HUES, TAU, hex } from "./pickkit.js?v=1798818600";
+import { LINES, FEEL, IDS, others } from "./feelings.js?v=1798818600";
+import { heard, play as playPcm, gather, trim } from "./pickaudio.js?v=1798818600";
 export default async function () {
   let K = null, take = null; const got = gather(28); const SEAT = i => { const l = i % 2 ? 1 : -1, up = i > 3 ? 1 : 0, k = Math.floor(i / 2) % 2; return { at: [l * (5.72 - k * 1.08), up ? 3.62 : .86, .1], turn: -l * .42, size: .8 }; };
   const X = await game({ air: ["talk", 0.6],
-    game: "feel", title: "قولوها كأنكم..", people: "2–8", min: 2, max: 8, bots: false,
+    game: "feel", title: "قولوها كأنكم..", people: "2–8 لاعبين", min: 2, max: 8, bots: false,
     steps: [["secret", "إحساس سري", "يوصل لجوال واحد منكم"], ["talk", "قولوا الجملة", "بنفس الإحساس، والمايك بيدكم"], ["vote", "الباقين يخمّنون", "جوعان؟ خايف؟ ولا روبوت؟"]],
     opts: [{ k: "n", label: "الجولات", items: [[1, "1"], [2, "2"], [3, "3"]] }, { k: "g", label: "التمثيل", items: [["e", "أحاسيس"], ["all", "مشكّل"], ["c", "شخصيات"]] }], defaults: { n: 2, g: "all" },
     make(p) { p.hit = p.act = p.miss = 0; }, menu, play, clean, message, left: p => { if (take && take.p === p) take.gone = true; }, podium: [0, 0, 3.4],

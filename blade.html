@@ -2,92 +2,10 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<script>(function () { const touch = navigator.maxTouchPoints > 0, hand = matchMedia("(pointer: coarse)").matches || touch && (/Android|iP|Mac/.test(navigator.userAgent) || Math.min(screen.width, screen.height) < 600); let pad = /[?&]pad=1/.test(location.search); try { if (pad) sessionStorage.setItem("pad", "1"); pad = pad || sessionStorage.getItem("pad") === "1"; } catch (_) {} if (hand || pad || top !== self) return; document.documentElement.style.display = "none"; location.replace("tv.html?v=1798809820"); })();</script>
-<script>(function () { var gone = false; window.loadAgain = function (late) { if (gone || !late && performance.now() > 30000) return false; var n = []; try { n = JSON.parse(sessionStorage.getItem("loadAgain") || "[]").filter(function (t) { return Date.now() - t < 60000; }); if (n.length > 2) return false; n.push(Date.now()); sessionStorage.setItem("loadAgain", JSON.stringify(n)); } catch (_) { return false; } gone = true; setTimeout(function () { location.reload(); }, 400 * n.length); return true; }; addEventListener("error", function (e) { var s = e.target; if (s && (s.tagName === "SCRIPT" && s.src || s.tagName === "LINK" && s.rel === "stylesheet") && (s.src || s.href).indexOf(location.origin) === 0) loadAgain(); }, true); addEventListener("unhandledrejection", function (e) { if (/dynamically imported module|importing a module|module script/i.test(String(e.reason && e.reason.message || e.reason))) loadAgain(); }); })();</script>
-<link rel="preconnect" href="https://0.peerjs.com"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js">
-<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>قصّ ولا تلمسه</title>
-<link rel="stylesheet" href="padkit.css?v=1798809820">
-<style>
-  #hearts { font-size: 26px; letter-spacing: 2px; color: #ff5470; } #hearts i { font-style: normal; opacity: .25; }
-  #pct { font-family: var(--display); font-size: 32px; color: var(--c); }
-  #cut { flex: 1; min-height: 0; border-radius: 40px; border: 6px solid var(--c); background: radial-gradient(circle at 50% 42%, #7a3a18, #43200e 70%); font-family: var(--display); font-size: 48px; line-height: 1.15; touch-action: none; }
-  #cut svg { display: block; margin: 0 auto 10px; font-size: 84px; color: var(--c); }
-  #cut small { display: block; font-family: var(--text); font-weight: 700; font-size: 18px; margin-top: 8px; line-height: 1.5; }
-  #cut.risk { background: #ff3b4e !important; color: #fff !important; } #cut.risk svg { color: #fff !important; }
-  #cut.down { background: var(--c); color: #1d0c04; box-shadow: inset 0 0 0 12px rgba(255,255,255,.35); } #cut.down svg { color: #1d0c04; }
-</style>
-<link rel="stylesheet" href="theme.css?v=1798809820">
-<script src="skin.js?v=1798809820"></script>
-<script src="park.js?v=1798809820"></script>
-<script src="parkpad.js?v=1798809820"></script>
-<link rel="stylesheet" href="parkpad.css?v=1798809820">
+<link rel="icon" href="icon.svg">
+<script src="forward.js?v=1798818600"></script>
 </head>
-<body class="lobby">
-<main>
-  <div id="join">
-    <h1>قصّ ولا تلمسه</h1>
-    <p>اكتبوا اسمكم عشان يطلع على الشاشة</p>
-    <input id="name" maxlength="14" placeholder="الاسم" autocomplete="off">
-    <button id="enter">يلا نقصّ</button>
-  </div>
-  <div id="play">
-    <div id="top"><div id="me">...</div><div id="hearts"></div><div id="pct"></div></div>
-    <div id="status">جارٍ الاتصال بالشاشة...</div>
-    <button id="cut"><svg class="ln" viewBox="0 0 48 48" aria-hidden="true"><circle cx="12" cy="36" r="6"/><circle cx="36" cy="36" r="6"/><path d="M16 31L34 6M32 31L14 6"/></svg><span id="cutT"></span><small id="cutS"></small></button>
-    <button id="ready">جاهز؟</button>
-    <div class="row"><button id="center" class="mid">توسيط</button><button id="mute">🔊</button></div>
-  </div>
-</main>
-<script>window.NET_ROLE = "phone"; window.VOICE_VER = "1798809820";</script>
-<script src="net.js?v=1798809820"></script>
-<script src="theme.js?v=1798809820"></script>
-<script src="motion.js?v=1798809820"></script>
-<script src="padkit.js?v=1798809820"></script>
-<script>
-"use strict";
-// The pointer on the TV goes where the phone points. Press = start the line, release = cut.
-const btn = $("cut"), unit = v => +clamp(.5 + v / 2, 0, 1).toFixed(4), TAP = 70;      // TAP: a finger shakes the phone, so the point counts from just before it (ms)
-let held = false, risk = false;
-// a phone without motion sensors: the button itself is the board, the finger draws the line
-const touchAim = e => { const r = btn.getBoundingClientRect(); P.aim.x = clamp((e.clientX - r.left) / r.width, 0, 1) * 2 - 1; P.aim.y = clamp((e.clientY - r.top) / r.height, 0, 1) * 2 - 1; };
-const spot = () => { const q = P.sensors ? P.aim.at(TAP) : P.aim; return { x: unit(q.x), y: unit(q.y) }; };
-btn.addEventListener("pointerdown", e => {
-  audio(); try { btn.setPointerCapture(e.pointerId); } catch (_) {}
-  if (P.phase !== "play") return; if (!P.sensors) touchAim(e);
-  held = P.aim.hold = true; btn.classList.add("down"); buzz(20); tone(500, 800, .08, "sine", .12); P.post({ t: "down", ...spot() }); words();
-});
-btn.addEventListener("pointermove", e => { if (held && !P.sensors) touchAim(e); });
-for (const t of ["pointerup", "pointercancel"]) btn.addEventListener(t, () => { if (!held) return; const q = spot(); letGo(); P.post({ t: "up", ...q }); });
-function letGo() { held = P.aim.hold = risk = false; btn.classList.remove("down", "risk"); words(); }
-function words() {
-  const free = P.phase === "play", finger = P.touch;
-  $("cutT").textContent = held && risk ? "المخلوق على الخط!" : held ? (finger ? "ارسم وأفلت!" : "وجّه وأفلت!") : free ? "اضغط مطوّل" : finger ? "ارسم بإصبعك" : "وجّه الجوال للشاشة";
-  $("cutS").textContent = held && risk ? "انتظر يبعد، وبعدين أفلت" : held ? "الليزر ينطلق لما تفلت" : free ? (finger ? "ارسم الخط بإصبعك هنا" : "حرّك الجوال وأفلت عشان تقصّ") : finger ? "هنا مكان خط القص" : "أعلى الجوال لنص الشاشة";
-}
-const P = makePad({
-  from: "blade", game: "slice",
-  aim: (x, y) => ({ t: "aim", x: unit(x), y: unit(y), d: held ? 1 : 0 }),
-  entered() { words(); },
-  roster(me, phase) {
-    if (me) { const h = clamp(me.hearts || 0, 0, 3); $("hearts").innerHTML = "♥".repeat(h) + "<i>" + "♥".repeat(3 - h) + "</i>"; $("pct").textContent = me.pct + "%"; $("pct").title = "الشبع"; }
-    if (phase !== "play" && held) letGo(); words();
-  },
-  message(m) {
-    if (m.t === "warn") { if (held && risk !== !!m.on) { risk = !!m.on; btn.classList.toggle("risk", risk); if (risk) buzz(28); words(); } return; }      // the creature stands on the line right now
-    if (m.t !== "res") return;
-    if (m.k === "cut" || m.k === "big") { P.flash("good"); buzz(m.k === "big" ? [60, 30, 120] : 50); tone(600, 1200, .15, "triangle", .2); if (m.k === "big") tone(1200, 1800, .15, "triangle", .15, .1); P.status((m.k === "big" ? "لقمة ضخمة! +" : "لقمة! +") + m.pts); }
-    else if (m.k === "hit") { P.flash("bad"); buzz([150, 60, 200]); tone(200, 50, .4, "sawtooth", .25); P.status(m.hearts ? "لمسته! باقي " + m.hearts : "خلصت قلوبك!", 2500); }
-    else if (m.k === "short") P.status(P.touch ? "ارسم خط أطول فوق الشكل قبل ما تفلت" : "حرّك الجوال أكثر فوق الشكل قبل ما تفلت", 2500);
-    else if (m.k === "gift") { P.flash("ice"); buzz([30, 30, 60]); tone(880, 1760, .25, "triangle", .2); P.status(m.text, 2500); }
-    else if (m.k === "won") { tune([523, 659, 784, 1047], .1); buzz([80, 40, 80, 40, 200]); P.status("شبع الوحش!", 3000); }
-    else if (m.k === "lost") tune([523, 440, 349], .12);
-  },
-  hint: phase => phase === "play" ? "قصّ بعيد عن المخلوق وأطعم الوحش" : P.touch ? "الجوال بدون حساس حركة: ارسم الخط بإصبعك" : "وجّه أعلى الجوال لنص الشاشة",
-});
-P.auto();
-window.__pad = { P, get aim() { return [unit(P.aim.x), unit(P.aim.y)]; } };   // for testing
-</script>
-</body>
+<body></body>
 </html>

@@ -1,6 +1,6 @@
 // The phone at the palace door. Guests: six things to send and «عرفت القاعدة!». The doorman: the secret rule, the thing at the door, yes or no.
-import { pad, own } from "./pickpad.js?v=1798809820";
-import { ITEMS, cell } from "./doorthings.js?v=1798809820";
+import { pad, own } from "./pickpad.js?v=1798818600";
+import { ITEMS, cell } from "./doorthings.js?v=1798818600";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", SHEET = own("doorthings.webp"), A = pad(P, `.pc{display:block;aspect-ratio:1;background-image:url(${SHEET});background-repeat:no-repeat}
   .hn{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:${U(2.6)};width:100%;transition:opacity .2s}.hn button{position:relative;min-height:0;border:${U(1.1)} solid var(--line);border-radius:${U(5)};box-shadow:0 ${U(2)} 0 var(--drop);background:var(--card);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${U(.6)};padding:${U(1)};touch-action:none}.hn .pc{height:min(${U(27)},68%)}.hn b{font:400 ${U(6.2)}/1.1 var(--display)}.hn button.dn{transform:translateY(${U(1.6)});box-shadow:0 ${U(.4)} 0 var(--ink)}.hn.w{opacity:.45}.hn button.fly{animation:hnf .35s forwards}@keyframes hnf{to{transform:translateY(-120%) scale(.5);opacity:0}}

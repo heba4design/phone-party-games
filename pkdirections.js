@@ -1,5 +1,5 @@
 // The phone of «يمين يسار!»: swipe anywhere, or press one of the big arrows. The finger is the only control (1 January 2027): no shaking, nobody at the keyboard of the TV.
-import { pad, INK } from "./pickpad.js?v=1798809820";
+import { pad, INK } from "./pickpad.js?v=1798818600";
 const TURN = { right: 0, ur: -45, up: -90, ul: -135, left: 180, dl: 135, down: 90, dr: 45 }, FOUR = ["right", "up", "left", "down"], EIGHT = ["right", "ur", "up", "ul", "left", "dl", "down", "dr"];
 const CROSS = { up: [26, 0, 48, 31], right: [69, 33, 31, 34], down: [26, 69, 48, 31], left: [0, 33, 31, 34] }, GRID = { ul: [0, 0, 31, 31], up: [34.5, 0, 31, 31], ur: [69, 0, 31, 31], left: [0, 34.5, 31, 31], right: [69, 34.5, 31, 31], dl: [0, 69, 31, 31], down: [34.5, 69, 31, 31], dr: [69, 69, 31, 31] };
 export default P => {

@@ -1,169 +1,29 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-side="tv">
 <head>
 <meta charset="utf-8">
 <script>(function () { var gone = false; window.loadAgain = function (late) { if (gone || !late && performance.now() > 30000) return false; var n = []; try { n = JSON.parse(sessionStorage.getItem("loadAgain") || "[]").filter(function (t) { return Date.now() - t < 60000; }); if (n.length > 2) return false; n.push(Date.now()); sessionStorage.setItem("loadAgain", JSON.stringify(n)); } catch (_) { return false; } gone = true; setTimeout(function () { location.reload(); }, 400 * n.length); return true; }; addEventListener("error", function (e) { var s = e.target; if (s && (s.tagName === "SCRIPT" && s.src || s.tagName === "LINK" && s.rel === "stylesheet") && (s.src || s.href).indexOf(location.origin) === 0) loadAgain(); }, true); addEventListener("unhandledrejection", function (e) { if (/dynamically imported module|importing a module|module script/i.test(String(e.reason && e.reason.message || e.reason))) loadAgain(); }); })();</script>
 <link rel="preconnect" href="https://0.peerjs.com"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js">
-<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مضرب نار — الملعب</title>
-<link rel="stylesheet" href="kit.css?v=1798809820">
-<style>
-  html, body { background: #0c1a2a; }
-  #o { pointer-events: none; z-index: 1; }
-  #score { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 2; direction: ltr; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 14px; padding: 6px 10px; min-width: min(620px, 60vw); }
-  #score .side { display: flex; align-items: center; gap: 12px; } #score .side.a { justify-content: flex-end; }
-  #score .name { font-family: var(--display); font-size: clamp(20px, 2.1vw, 34px); line-height: 1.1; white-space: nowrap; direction: rtl; }
-  #score .side::before { content: ""; width: 10px; align-self: stretch; border-radius: 6px; background: var(--c); } #score .side.a::before { order: 9; }
-  #score .g { font-family: var(--display); font-size: clamp(24px, 2.5vw, 40px); line-height: 1; background: #fff4e4; color: #2b1206; border-radius: 10px; min-width: 1.35em; text-align: center; padding: .12em 0 .02em; }
-  #score .p { font-family: var(--display); font-size: clamp(26px, 2.8vw, 46px); line-height: 1; color: #ffc23d; min-width: 1.6em; text-align: center; padding-top: .1em; }
-  #score .side:not(.a) { justify-content: flex-start; } #score .side:not(.a) .p { margin-left: auto; } #score .side.a .p { margin-right: auto; }
-  #note { font-weight: 800; font-size: clamp(13px, 1.1vw, 18px); color: #fff; min-width: 4.6em; text-align: center; direction: rtl; }
-  #note:not(:empty) { background: #ee4a12; border-radius: 9px; padding: 4px 10px; }
-  #stageLine { position: fixed; top: 14px; right: 16px; z-index: 2; background: rgba(43, 18, 6, .86); border-radius: 12px; padding: 7px 14px; font-size: 15px; font-weight: 700; }
-  #chips { position: fixed; top: 70px; left: 14px; direction: ltr; display: flex; gap: 8px; z-index: 2; } #chips .chip { direction: rtl; font-size: 14px; padding: 6px 12px; }
-  .chip { background: rgba(43, 18, 6, .9); border-radius: 999px; padding: 7px 15px; font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-  .dot { width: 11px; height: 11px; border-radius: 50%; background: #e0362c; flex: none; } .dot.on { background: #35c46a; } .dot.warn { background: #ffc23d; }
-  #menuBtn, #pauseBtn { position: fixed; top: 14px; z-index: 3; border: 0; bottom: auto; right: auto; display: block; } #menuBtn { left: 14px; } #pauseBtn { left: 106px; }
-  #msg { top: 33%; font-size: clamp(38px, 6vw, 96px); line-height: 1.12; text-shadow: 0 0 1px #1c0d05, 0 4px 0 #1c0d05, 0 0 26px rgba(0, 0, 0, .55); z-index: 2; }
-  #msg small { font-size: .42em; margin-top: .1em; text-shadow: 0 2px 0 #1c0d05, 0 0 16px rgba(0, 0, 0, .7); }
-  body.won #msg { top: 78%; }
-  body.quiet #score, body.quiet #msg, body.quiet #stageLine, body.quiet #chips { opacity: 0; } #score, #stageLine, #chips { transition: opacity .25s; }
-  #pause { position: fixed; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; }
-  #pause .pbox { display: flex; flex-direction: column; gap: 12px; text-align: center; min-width: 320px; } #pause .pbox button:not(.go) { border: 0; padding: 12px 24px; font-size: 17px; }
-  #setup { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
-  .shots { line-height: 1.8; margin-bottom: 14px; } .status { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; } #setup .hint { display: none; }
-  #readyLine { font-size: 15px; margin-bottom: 12px; } #readyLine.count { font-size: 22px; font-weight: 900; }
-  #pvBtn { border: 0; padding: 7px 12px; font-size: 14px; }
-  #pv { position: fixed; inset: 0; z-index: 50; background: rgba(28, 13, 5, .92); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
-  #pv img { max-width: 92vw; max-height: 74vh; border-radius: 16px; border: 5px solid #ffc23d; background: #111; min-width: 240px; min-height: 160px; } #pv .t { font-size: 19px; font-weight: 700; text-align: center; padding: 0 16px; }
-  #pv button { background: #ffc23d; color: #2b1206; border: 0; border-radius: 14px; padding: 12px 30px; font-size: 20px; font-weight: 800; }
-  #qrBig { position: fixed; inset: 0; z-index: 99; background: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; cursor: zoom-out; color: #111; font-size: 22px; direction: ltr; } #qrBig div { width: min(78vh, 90vw); height: min(78vh, 90vw); } #qrBig svg { width: 100%; height: 100%; shape-rendering: crispEdges; }
-</style>
-<link rel="stylesheet" href="theme.css?v=1798809820">
-<link rel="stylesheet" href="skin.css?v=1798809820">
-<script src="full.js?v=1798809820"></script>
-<script src="skin.js?v=1798809820"></script>
+<title>مضرب نار</title>
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="theme.css?v=1798818600">
+<link rel="stylesheet" href="stagekit.css?v=1798818600">
+<link rel="stylesheet" href="skin.css?v=1798818600">
+<link rel="stylesheet" href="pickkit.css?v=1798818600">
+<script src="full.js?v=1798818600"></script>
+<script src="skin.js?v=1798818600"></script>
 </head>
 <body>
-<canvas id="gl"></canvas><canvas id="o"></canvas>
-<div id="score">
-  <div class="side" style="--c:#ff4f93"><span class="name" id="nameP">أنت</span><span class="g" id="gp">0</span><span class="p" id="sp"></span></div>
-  <div id="note"></div>
-  <div class="side a" style="--c:#2f9bff"><span class="p" id="sa"></span><span class="g" id="ga">0</span><span class="name" id="nameA">الخصم</span></div>
-</div>
-<div id="stageLine"></div>
-<div id="chips"></div>
-<button id="menuBtn">القائمة</button><button id="pauseBtn">إيقاف</button>
-<div id="pause"><div class="pbox">
-  <h1>إيقاف مؤقت</h1>
-  <button class="go" id="pResume">متابعة اللعب</button><button id="pMenu">القائمة والإعدادات</button><button id="pRestart">إعادة المباراة من البداية</button>
-  <div class="hint">من الكمبيوتر: P أو Esc · من جوال المضرب: زر «متابعة»</div>
-</div></div>
-<div id="msg"></div>
-<div id="pv"><div class="t" id="pvT">جارٍ طلب الصورة من جوال الكاميرا...</div><img id="pvImg" alt=""><button id="pvClose">تمام، إغلاق</button></div>
-<div id="setup"><div class="box">
-  <div><div id="qr">جارٍ التحميل...</div><div id="url"></div></div>
-  <div>
-    <h1>مضرب نار<span>لاعب أو لاعبين</span></h1>
-    <ol>
-      <li>امسحوا الرمز بالجوال، واختاروا دوره: <b>مضرب</b> بيدكم، أو <b>كاميرا</b> تتابع أجسامكم.</li>
-      <li>جوال الكاميرا (اختياري، بس يخلي الشخصية تتحرك مثلكم بالضبط): يتسنّد على بعد مترين إلى ثلاثة، و<b>الكاميرا الخلفية</b> مقابلتكم.</li>
-      <li>أرجحوا لما <b>تنطبق الدائرتين</b> على الأرض. كل ضربة بالمللي تسخّن المضرب، وإذا امتلى تجيكم <b>ضربة النار</b>!</li>
-    </ol>
-    <div class="shots"><b>الضربات:</b> أرجحة مستوية = مستقيمة · من تحت لفوق = <b>توب سبين</b> (وبهدوء = <b>لوب</b>) · من فوق لتحت = <b>سلايس</b> (وبهدوء = <b>ساقطة</b>)، وبقوة على كرة عالية = <b>ساحقة</b>. والكرة تروح لجهة أرجحتكم.</div>
-    <div class="pick"><span>اللعب</span><span id="pMode"></span></div>
-    <div class="pick" id="rowDiff"><span>الصعوبة</span><span id="pDiff"></span></div>
-    <div class="pick" id="rowStage"><span>المرحلة</span><span id="pStage"></span></div>
-    <div class="pick"><span>الملعب</span><span id="pPlace"></span></div>
-    <div class="pick"><span>اللاعب 1</span><span id="pG1"></span></div>
-    <div class="pick" id="rowG2"><span>اللاعب 2</span><span id="pG2"></span></div>
-    <div class="pick" id="rowGai"><span>الخصم</span><span id="pGai"></span></div>
-    <div class="hint" id="duoHint"></div>
-    <div class="status"><div class="chip"><span class="dot" id="dRacket"></span><span id="tRacket">المضرب</span></div><div class="chip"><span class="dot" id="dCam"></span><span id="tCam">الكاميرا</span></div><button id="pvBtn">معاينة الكاميرا</button></div>
-    <div id="readyLine"></div>
-    <div class="btns"><button class="go" id="go" disabled>ابدأ اللعب</button><button class="alt" data-home>الرئيسية</button></div>
-    <div id="setupMsg"></div>
-  </div>
-</div></div>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798809820";</script>
-<script src="net.js?v=1798809820"></script>
-<script src="theme.js?v=1798809820"></script>
-<script src="voice.js?v=1798809820"></script>
+<canvas id="c"></canvas>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798818600";</script>
+<script src="net.js?v=1798818600"></script>
+<script src="voice.js?v=1798818600"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="tennisplay.js?v=1798809820"></script>
-<script>
-"use strict";
-// ---------------------------------------------------------------- menu
-const PLACE_NAMES = ["الحارة", "الشاطئ", "النادي", "الصحراء", "الاستاد", "النهائي"];
-function buildMenu() {
-  const fill = (id, items) => { $(id).innerHTML = ""; for (const it of items) { const b = document.createElement("button"); b.textContent = it.label; b.className = it.on ? "on" : ""; b.disabled = !!it.off; b.onclick = () => { it.pick(); buildMenu(); if (phase !== "wait") startMatchNames(); }; $(id).appendChild(b); } };
-  const g = male(GEN.ai) ? "m" : "f", looks = (id, key, name) => fill(id, LOOKS.map(([v, label]) => ({ label, on: GEN[key] === v, pick: () => { GEN[key] = v; store.set(name, v); } })));
-  fill("pMode", [["solo", "ضد الكمبيوتر"], ["duo", "لاعبين ضد بعض"], ["team", "فريق: 2 ضد 2"]].map(([v, label]) => ({ label, on: mode === v, pick: () => { mode = v; auto = false; } })));
-  fill("pDiff", Object.keys(DIFFS).map(k => ({ label: DIFFS[k].label, on: diff === k, pick: () => { diff = k; store.set("diff", k); stage = unlocked(k); } })));
-  fill("pStage", STAGES.map((s, i) => ({ label: (i + 1) + " · " + s[g], on: stage === i, off: i > unlocked(diff), pick: () => { stage = i; } })));
-  fill("pPlace", [["auto", mode === "duo" ? "مفاجأة" : "حسب المرحلة"], ...PLACE_NAMES.map((n, i) => [String(i), n])].map(([v, label]) => ({ label, on: place === v, pick: () => { place = v; store.set("tennisPlace", v); } })));
-  looks("pG1", 1, "gen1"); looks("pG2", 2, "gen2"); looks("pGai", "ai", "genai"); const duo = mode === "duo";
-  $("rowG2").style.display = $("duoHint").style.display = mode === "solo" ? "none" : ""; if (mode !== "solo") $("duoHint").style.display = "block"; for (const id of ["rowGai", "rowDiff", "rowStage"]) $(id).style.display = duo ? "none" : "";
-  $("duoHint").textContent = "كل لاعب يمسح الرمز ويختار مضربه (1 وردي أو 2 أزرق)، وتقفون جنب بعض قدام جوال الكاميرا وهو بالعرض. " + (duo ? "الشاشة تنقسم نصين، وكل واحد يشوف الملعب من ورا شخصيته." : "اللاعب 1 يغطي يسار الملعب واللاعب 2 يمينه.") + " وإذا انعكستوا اضغطوا F.";
-  readyPaint();
-}
-window.named = () => { if (phase !== "wait") startMatchNames(); readyPaint(); };
-// ---- start from the phones: every racket this mode needs says ready, a short count, and play
-const RD = { 1: false, 2: false }; let countT = null, countN = 0;
-const setupOpen = () => $("setup").style.display !== "none", needed = () => mode === "solo" ? [1] : [1, 2], stopCount = () => { clearInterval(countT); countT = null; };
-function readyMsg(p, on) { if (!setupOpen()) return; RD[p] = on; readyCheck(); }
-function readyCheck() {
-  const all = needed().every(p => RD[p]);
-  if (all && !countT && !$("go").disabled) { countN = 3; countT = setInterval(() => { if (!setupOpen() || !needed().every(p => RD[p])) { stopCount(); readyPaint(); sendState(); return; } if (--countN <= 0) { stopCount(); $("go").onclick(); return; } readyPaint(); sendState(); }, 1000); } else if (!all && countT) stopCount();
-  readyPaint(); sendState();
-}
-function readyPaint() {
-  const el = $("readyLine"), need = needed(); el.classList.toggle("count", !!countT); if (countT) { el.textContent = "تبدأ المباراة بعد " + countN + "..."; return; }
-  el.textContent = !need.some(p => RD[p]) ? "أو اضغطوا «جاهز» في جوال المضرب وتبدأ اللعبة لحالها" : need.length === 1 ? "المضرب جاهز ✔" : need.map(p => pname(p) + (RD[p] ? " ✔" : ": ننتظره")).join(" · ");
-}
-const sendState = () => notify({ t: "state", setup: setupOpen(), ready: { 1: RD[1], 2: RD[2] }, count: countT ? countN : 0, over: phase === "over", mode, seats: { 1: held(1) ? SEAT[1].id : "", 2: held(2) ? SEAT[2].id : "" } });
-// two rackets in the menu: two people who want to play each other. What is chosen here by hand after that stays.
-let hadTwo = false, auto = false;
-function seeTwo() {
-  if (!setupOpen()) return; const two = held(1, 8000) && held(2, 8000); if (two === hadTwo) return; hadTwo = two;
-  if (two && mode === "solo") { mode = "duo"; auto = true; } else if (!two && auto && mode === "duo" && (phase === "wait" || phase === "over")) { mode = "solo"; auto = false; } else return;
-  buildMenu(); if (phase !== "wait") startMatchNames(); readyCheck();
-}
-// who is connected: in the menu always, over the game only what is missing
-// what the camera phone asks for: its own screen looks away from the players, so the TV says it
-const CAM_TIP = { turn: () => mode === "solo" ? "خلّوا جوال الكاميرا بالطول" : "اقلبوا جوال الكاميرا بالعرض", dark: () => "الإضاءة ضعيفة على الكاميرا", nobody: () => "الكاميرا ما تشوف أحد", one: () => "الكاميرا تشوف لاعب واحد بس", near: () => "ارجعوا خطوة عن الكاميرا", far: () => "قرّبوا من الكاميرا شوي", edge: () => "تعالوا لنص صورة الكاميرا" };
-function paintLinks() {
-  const now = performance.now(), R = needed().map(p => [p, now - HUM[p === 1 ? "p" : "a"].lastRacket < 3500]), cam = now - lastCamHello < 5000, sees = needed().every(p => camActive(p === 1 ? "p" : mode === "team" ? "p2" : "a")), on = (id, c) => { $(id).className = "dot " + c; };
-  on("dRacket", R.every(r => r[1]) ? "on" : R.some(r => r[1]) ? "warn" : ""); $("tRacket").textContent = R.length === 1 ? (R[0][1] ? "المضرب متصل" : "المضرب غير متصل") : "المضارب المتصلة: " + R.filter(r => r[1]).length + " من 2"; on("dCam", cam ? (sees && !camTip ? "on" : "warn") : ""); $("tCam").textContent = cam ? (CAM_TIP[camTip] ? CAM_TIP[camTip]() : sees ? "الكاميرا تشوفكم" : "الكاميرا متصلة") : "بدون كاميرا";
-  const lost = R.filter(r => !r[1]).map(r => R.length === 1 ? "المضرب غير متصل" : "مضرب " + r[0] + " غير متصل"), t = phase === "wait" || now - lastKey < 9000 ? [] : lost.concat(cam && phase !== "over" && (!sees || camTip === "dark" || camTip === "turn") ? [CAM_TIP[camTip] ? CAM_TIP[camTip]() : "الكاميرا ما تشوفكم كاملين"] : []); $("chips").innerHTML = t.map(x => '<div class="chip"><span class="dot warn"></span>' + x + "</div>").join("");
-}
-setInterval(() => { seeTwo(); readyPaint(); sendState(); paintLinks(); }, 1000);
-// while the camera tells a story of its own, the score steps aside
-setInterval(() => { const s = window.__tennis && __tennis.show; document.body.classList.toggle("quiet", !!s && (s.kind === "intro" || s.kind === "server" || s.kind === "replay")); document.body.classList.toggle("won", !!s && s.kind === "win"); }, 80);
-addEventListener("pointerdown", () => initAudio(), { once: true }); addEventListener("keydown", () => initAudio(), { once: true });      // browsers allow sound only after a click or a key
-$("go").onclick = () => { initAudio(); RD[1] = RD[2] = false; stopCount(); readyPaint(); setTimeout(sendState, 0); $("setup").style.display = "none"; if (phase === "wait" || phase === "over" || mode + "/" + diff + "/" + stage !== played) startMatch(); paused = false; $("pause").style.display = "none"; notify({ t: "paused", on: false }); };
-function setPaused(menu) { if (phase === "wait") return; paused = true; VO.stop(); $("pause").style.display = menu ? "none" : "flex"; if (menu) { buildMenu(); $("setup").style.display = "flex"; } notify({ t: "paused", on: true }); }
-const resume = () => $("go").onclick(), togglePause = () => (paused ? resume() : setPaused(false));
-$("menuBtn").onclick = () => { if (phase === "wait") $("setup").style.display = "flex"; else setPaused(true); }; $("pauseBtn").onclick = togglePause; $("pResume").onclick = resume; $("pMenu").onclick = () => setPaused(true); $("pRestart").onclick = () => { startMatch(); resume(); };
-addEventListener("keydown", e => { if ((e.code === "KeyP" || e.code === "Escape") && phase !== "wait") togglePause(); });
-fetch("/info").then(r => r.json()).then(info => {
-  if (!info.ips.length) { $("qr").textContent = "ما لقينا شبكة واي فاي. اتصلوا بالشبكة ثم شغّلوا اللعبة من جديد."; return; } const url = (info.url.replace("phone.html", "tpick.html") + "&v=1798809820"); $("url").textContent = url; if (!window.qrcode) { $("qr").textContent = "اكتبوا العنوان التالي في متصفح الجوال"; return; }
-  const q = qrcode(0, "M"); q.addData(url); q.make(); const svg = q.createSvgTag({ cellSize: 6, margin: 24, scalable: true }), big = document.createElement("div"); $("qr").innerHTML = svg; $("qr").title = "اضغطوا للتكبير"; big.id = "qrBig"; big.innerHTML = "<div>" + svg + "</div><span></span>"; big.lastChild.textContent = url; document.body.appendChild(big); $("qr").style.cursor = "zoom-in"; $("qr").onclick = () => { big.style.display = "flex"; }; big.onclick = () => { big.style.display = "none"; };
-}).catch(() => { $("qr").textContent = "تعذر الاتصال بالخادم"; });
-setInterval(() => notify({ t: "game", game: "tennis" }), 1000);
-// ---- camera preview: the camera phone sends small pictures while someone is looking
-let pvRemote = 0, pvLast = 0; const pvOpen = () => $("pv").style.display === "flex";
-$("pvBtn").onclick = () => { $("pv").style.display = "flex"; $("pvT").textContent = "جارٍ طلب الصورة من جوال الكاميرا..."; pvLast = 0; notify({ t: "preview" }); }; $("pvClose").onclick = () => { $("pv").style.display = "none"; };
-setInterval(() => { if (pvOpen() || performance.now() < pvRemote) notify({ t: "preview" }); if (pvOpen() && performance.now() - pvLast > 3000) $("pvT").textContent = performance.now() - lastCamHello < 5000 ? "جوال الكاميرا متصل بس الكاميرا ما اشتغلت — اضغطوا «تشغيل الكاميرا» فيه" : "جوال الكاميرا مو متصل — امسحوا الرمز فيه واختاروا «كاميرا»"; }, 1000);
-function gotFrame(img) {
-  if (typeof img !== "string" || !img.startsWith("data:image/")) return; pvLast = performance.now(); if (pvOpen()) { $("pvImg").src = img; $("pvT").textContent = "هذا اللي تشوفه الكاميرا الحين — تأكدوا إن أجسامكم كاملة باينة"; }
-  if (window.NET_ROLE && performance.now() < pvRemote) notify({ t: "frame", img });          // on the web phones reach only the TV, so it passes the picture on to a racket that asked
-}
-buildMenu();
-</script>
-<script type="module" src="./tennisview.js?v=1798809820"></script>
-<script src="guide.js?v=1798809820"></script>
-<script>holdGuide("tennis", "260px 1fr");</script>
+<script src="mochi.js?v=1798818600"></script>
+<script src="facekit.js?v=1798818600"></script>
+<script src="sound.js?v=1798818600"></script>
+<script src="stagekit.js?v=1798818600"></script>
+<script type="module">import(mod("gtennis.js")).then(m => m.default()).catch(noStage);</script>
 </body>
 </html>

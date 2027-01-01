@@ -1,6 +1,6 @@
 // The phone is a toy camera: the thing to find on top, the picture in the middle, one big shutter. Photos go to the big screen only.
 const VER = window.VOICE_VER || "", own = f => "./" + f + (VER ? "?v=" + VER : ""), { COLORS, tint } = await import(own("snapjobs.js"));
-import { allow } from "./allow.js?v=1798809820";
+import { allow } from "./allow.js?v=1798818600";
 export default P => {
   const now = () => performance.now() / 1000, U = n => "calc(var(--p)*" + n + ")", esc = P.esc, INK = "#2b1206", TY = { find: "دوّروا وصوّروا", riddle: "لغز!", letter: "صيد الحروف", pair: "الاثنين في صورة وحدة", color: "صيد الألوان", vote: "ذوقكم!", race: "السباق الأخير" }, RK = ["", "الأول!", "الثاني!", "الثالث!", "الرابع!", "الخامس!", "السادس!"], ZO = [1, 1.5, 2];   // how much the camera enlarges: gently, the button changes it
   let root = null, st = { k: "wait", h: "", s: "" }, job = null, end = 0, dead = true, mode = "", zi = 0, hush = 0, count = 0, th = {}, picked = -1, meter = 0, mt = 0, wt = 0, lastS = 0, plea = 0, lock = 0;

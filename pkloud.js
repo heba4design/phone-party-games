@@ -1,7 +1,7 @@
 // The phone in the voice plane: it listens how loud its owner is. Without a microphone a finger does it (higher = louder).
-import { pad, rr, INK } from "./pickpad.js?v=1798809820";
-import { ears, askMic } from "./pickaudio.js?v=1798809820";
-import { cancel } from "./allow.js?v=1798809820";
+import { pad, rr, INK } from "./pickpad.js?v=1798818600";
+import { ears, askMic } from "./pickaudio.js?v=1798818600";
+import { cancel } from "./allow.js?v=1798818600";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.wg{flex:1 1 0;min-height:0;width:100%;position:relative}.hh{flex:none;font:400 ${U(15)}/1.05 var(--display);color:#fff4e4;-webkit-text-stroke:${U(2.6)} var(--ink);paint-order:stroke fill}.sd{flex:none}`), E = ears(), H = { up: ["علّوا!", "#ff7a2d"], down: ["اهدوا..", "#2f8cf0"], ok: ["كذا تمام!", "#38b76a"], left: ["اليسار يعلّي!", "#9a62e6"], right: ["اليمين يعلّي!", "#9a62e6"], hush: ["همس..", "#141a3e"], land: ["اهدوا شوي شوي..", "#2f8cf0"], shout: ["آآآآآه!", "#ff7a2d"] };
   let cv = null, lv = 0, finger = 0, tok = false, h = "shout", side = 1, hit = 0, ring = 0, down = false;

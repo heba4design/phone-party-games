@@ -1,7 +1,7 @@
 // كم حجمه؟ : the places. The worlds behind the measuring ground (another one every round), and three places of their own: the lift in front of its endless wall, the deck above the clouds,
 // and the sea from the raft down to the dark. Nothing in them is of a size that one knows: no people, no houses, no trees.
 // sizeWorld(S, put) → W: GY (height of the ground), go(name, secs) = another world, names, set("field" | "lift" | "deck" | "sea") = another place, lift(), deck(), sea() = the parts of a place that move
-import { fitText } from "./quizkit.js?v=1798809820";
+import { fitText } from "./quizkit.js?v=1798818600";
 export function sizeWorld(S, put) {
   const { G, THREE, Ease, v3 } = S, PI = Math.PI, GY = 1, INK = 0x2b1206, rnd = (a, b) => a + Math.random() * (b - a), W = { GY }, FIELD = S.group(), SETS = {}, flat = (q = {}) => S.flat(0xffffff, Object.assign({ vertexColors: true, fog: false }, q));
   const near = { light: 0xfff4dc, power: 2.3, amb: 0xffffff, ambP: 1.6, stars: 0, lightDir: [-.4, .85, .6] };

@@ -2,7 +2,7 @@
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S, TAU = Math.PI * 2, col = c => new THREE.Color(c), TEAMS = ["المرجان", "اللؤلؤ"], TC = ["#ff7a3d", "#35c8ff"], sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }, DROP = 2.6, MAXH = 6;
   const SKY = [
-    { top: 0x2f8fe6, mid: 0x8fd3ff, low: 0xfff0c8, sunC: 0xfff6d8, size: .045, dir: [.35, .42, -.8], light: 0xfff0d0, power: 2.7, amb: 0xcfe8ff, ground: 0xc9b27a, ambP: 1.55, fog: [0xcdeefc, 46, 130], stars: 0 },
+    { top: 0x2f8fe6, mid: 0x8fd3ff, low: 0xfff0c8, sunC: 0xfff6d8, size: .045, dir: [.35, .42, -.8], lightDir: [.45, .85, .35], light: 0xfff0d0, power: 2.7, amb: 0xcfe8ff, ground: 0xc9b27a, ambP: 1.55, fog: [0xcdeefc, 46, 130], stars: 0 },
     { top: 0x6b3fa0, mid: 0xff8a5a, low: 0xffdf9a, sunC: 0xfff0c0, size: .07, dir: [-.25, .2, -.9], lightDir: [-.35, .8, .3], light: 0xffc896, power: 2.7, amb: 0xffc9b0, ground: 0x9a5a48, ambP: 1.45, fog: [0xffb58a, 34, 110], stars: 0 },
     { top: 0x0a1240, mid: 0x2b3180, low: 0x7a4aa8, sunC: 0xfff6dc, size: .05, dir: [.3, .34, -.85], lightDir: [.3, .9, .35], light: 0xc4d2ff, power: 1.9, amb: 0x93a4f0, ground: 0x4a4a80, ambP: 1.45, fog: [0x2a2d72, 30, 105], stars: 1 }], SEA = [[0x0f86b8, 0x4fd6cf], [0x1c7f93, 0x6fcbb0], [0x152f7c, 0x3472c8]];
   // ---------------------------------------------------------------- the river: a band of water that follows its bed, falls, foams where it runs fast

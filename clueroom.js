@@ -1,0 +1,91 @@
+// The office of the detectives at night: the board with its cards, the shelves on both sides where the detectives stand, the door where somebody knocks, the white ball on the board.
+//   const O = makeOffice(X, put) → O.night(secs) (its light), O.show(on), O.lamp(on, secs), O.nook(i, n) (where a detective stands), O.bulbs(f), O.stuff(f), O.card(…) pinUp fall stamp (the board), O.option(…) (an answer),
+//   O.token(p) (the face of a player), O.hall O.door(k) O.beam(k) (the door), O.actor(id, q) (somebody of the quarter), O.poster(id, q), O.icon(i) (a picture for the card of an episode), O.koko, O.ball
+import { WHO } from "./cluecases.js?v=1798818600";
+import { bird, KOKO, eyes, shadow } from "./clueplaces.js?v=1798818600";
+import { hasPic, pic, split } from "./clueopts.js?v=1798818600";
+const INK = "#2b1206", TAU = Math.PI * 2, PI = Math.PI;
+export const BY = 3.28, BZ = -2.84, DOOR = 26, VIEW = [[0, 3.45, 9.15], [0, 3.28, -2.8], 40];
+const NIGHT = { top: 0x141a3c, mid: 0x242c5c, low: 0x3a3f78, sunC: 0xfff4d0, size: 0, dir: [.3, .7, .5], lightDir: [-.22, .75, 1], light: 0xffe6c0, power: 2.25, amb: 0xc4c8ff, ground: 0x6a5468, ambP: 1.4, fog: [0x242c5c, 40, 110], stars: 0 }, OFF = { light: 0x7a86ff, power: .4, amb: 0x5560cc, ground: 0x241a50, ambP: .42 };
+export const PIN = [0xe8322c, 0x35a7ff, 0xffb800, 0x38b76a, 0x9a62e6], TINT = ["#ffe7b0", "#cbe8ff", "#ffd6e4", "#d3f4cb", "#e6daff"];
+
+export function makeOffice(X, put) {
+  const { S, G, THREE, Ease, Acts, fit } = X, O = { cards: [] }, g = O.g = X.grp({}), glows = [];
+  O.night = (secs = 0) => { S.weather(NIGHT, secs); S.lit(0, 3, -1, 9.5); for (const m of glows) m.material.opacity = m.k0; };
+  O.lamp = (on, secs = .15) => { S.weather(on ? NIGHT : { ...NIGHT, ...OFF }, secs); for (const m of glows) m.material.opacity = on ? m.k0 : 0; };
+  O.show = on => { g.visible = on; if (on) O.night(); };
+
+  // ---------------------------------------------------------------- the room, the board, the shelves
+  X.room({ w: 17, d: 13, h: 9, z: -3, floor: [0x6a4430, 0x7d5238], wall: [0x2c4a66, 0x3d6484], trim: 0x4a2c1c, to: g });
+  const board = O.board = X.grp({ at: [0, BY, BZ], to: g }), cork = new THREE.Mesh(new THREE.PlaneGeometry(10.5, 6.3), S.toon(0xffffff, { rim: 0, map: S.tex(1050, 630, c => { c.fillStyle = "#d8a066"; c.fillRect(0, 0, 1050, 630); for (let i = 0; i < 5200; i++) { c.fillStyle = ["rgba(120,70,30,.28)", "rgba(255,220,170,.3)", "rgba(90,50,20,.22)"][i % 3]; c.fillRect(Math.random() * 1050, Math.random() * 630, 2 + Math.random() * 3, 2 + Math.random() * 2); } const v = c.createRadialGradient(525, 300, 200, 525, 315, 640); v.addColorStop(0, "rgba(255,240,200,.16)"); v.addColorStop(1, "rgba(60,20,0,.3)"); c.fillStyle = v; c.fillRect(0, 0, 1050, 630); }) })); cork.receiveShadow = true; board.add(cork);
+  const wd = [0x7a4424, 0xa8683a]; S.solid([[G.box(10.9, .26, .2, .06), wd, [0, 3.22, .03]], [G.box(10.9, .26, .2, .06), wd, [0, -3.22, .03]], [G.box(.26, 6.6, .2, .06), wd, [5.36, 0, .03]], [G.box(.26, 6.6, .2, .06), wd, [-5.36, 0, .03]], ...[-3.9, 3.9].flatMap(x => [[G.tube([[x, 3.3, 0], [x, 3.75, .1], [x, 3.8, .55]], .045, 14, 8), 0xe0a83a], [G.cyl(.09, .3, .3, 18), [0xc8322c, 0xf0645a], [x, 3.72, .66], [.5, 0, 0]], [G.ball(.12, 12), 0xfff6d0, [x, 3.6, .72]]]), [G.cyl(.13, .17, .08, 18), 0xffc23d, [1.95, 3.39, .03]]], { to: board, ink: .8 });
+  for (const x of [-3.9, 3.9]) { const m = S.glow(0xffd890, 2.6, 2.2, [x, BY + 3.2, BZ + .8], { k: .32, to: g }); m.k0 = .32; glows.push(m); }
+  // nobody says a word about the white ball … until the last episode
+  O.ball = S.solid([[G.ball(.21, 24), [0xe8dcf0, 0xffffff], [0, 0, 0]]], { to: board, at: [1.95, 3.62, .03] });
+  O.koko = bird(S, { ...KOKO, to: board, at: [-1.95, 3.34, .05], size: .78, turn: .25 }); O.koko.visible = false;
+  const wood = [0x6a3f26, 0x8a5838], lamps = [], stuff = []; for (const s of [-1, 1]) {
+    const x = s * 6.3; S.solid([[G.box(1.92, 6.62, .1, .02), [0x2a3350, 0x3a4668], [x, 3.31, -2.9]], ...[-1, 1].map(e => [G.box(.12, 6.7, .98, .03), wood, [x + e * .96, 3.35, -2.42]]), ...[0, 1, 2, 3].map(k => [G.box(1.98, .14, 1.02, .03), wood, [x, .15 + k * 2.12, -2.42]])], { ink: .8, to: g });
+    for (let k = 0; k < 3; k++) { const y = .22 + k * 2.12, b = new THREE.Mesh(G.ball(.085, 14), S.flat(0x7a86a8)), t = X.grp({ at: [x, y, -2.42], to: g }); b.position.set(x + s * .74, y + 1.86, -2); g.add(b); lamps.push([s, k, b]); const A = (n, P, at, size) => put(n, P, { at, size, to: t }); [() => { A("stack", { n: 3, c: 0x4a90e0 }, [-.4, 0, 0], 1); A("mug", { c: 0xffb84a }, [.45, 0, .16], 1); }, () => A("boxes", { c: 0xd8a468, n: 3 }, [0, 0, 0], 1.5), () => { A("books", { n: 5, c: 0xe8584a }, [-.4, 0, 0], 1.05); A("globe", { c: 0x57b0f0 }, [.42, 0, 0], .8); }, () => { A("plant", { c: 0xe07a4a }, [-.36, 0, 0], .95); A("books", { n: 4, c: 0x38b76a }, [.38, 0, 0], 1); }, () => A("radio", { c: 0xc8804a }, [0, 0, 0], 1.05), () => A("telescope", { c: 0xe0a83a }, [0, 0, 0], 1)][k * 2 + (s > 0 ? 1 : 0)](); stuff.push([s, k, t]); }
+  }
+  O.nook = (i, n) => { const L = n < 3 ? [[-1, 1], [1, 1]] : n < 5 ? [[-1, 1], [1, 1], [-1, 0], [1, 0]] : [[-1, 2], [1, 2], [-1, 1], [1, 1], [-1, 0], [1, 0]], [s, k] = L[i % L.length]; return [s * 6.3, .22 + k * 2.12, s, k]; };
+  O.bulbs = f => { for (const [s, k, b] of lamps) b.material.color.set(f(s, k) || 0x4a5478); }; O.stuff = f => { for (const [s, k, t] of stuff) t.visible = !f(s, k); };
+
+  // ---------------------------------------------------------------- cards on the board
+  const cards = O.cards, heads = new Map();
+  // only the head (or with the shoulders) of a character, as a picture
+  const face = O.face = (look, px = 200, bust, mood = "happy", yaw = bust ? -.22 : 0) => { const k = look + px + (bust ? "b" : "") + mood + yaw; if (heads.has(k)) return heads.get(k); const c = document.createElement("canvas"); c.width = c.height = px; try { c.getContext("2d").drawImage(Mochi.paint(Mochi.model(look, {}), { w: px, h: px, half: bust ? 268 : 215, mid: [0, bust ? 430 : 455, 0], yaw, pitch: .04, mood, bob: 0 }), 0, 0, px, px); } catch (e) { console.error(e); } if (heads.size > 60) heads.clear(); heads.set(k, c); return c; };
+  O.card = (w, h, x, y, paint, q = {}) => {
+    const px = q.px || 190, c = X.grp({ to: q.to || board, at: [x, y, q.z || .07], turn: [0, 0, q.r || 0] }), tex = S.tex(Math.round(w * px), Math.round(h * px), (k, W, H) => paint(k, W, H, "")), side = S.flat(q.side || 0xe8dcc8), m = new THREE.Mesh(new THREE.BoxGeometry(w, h, .035), [side, side, side, side, new THREE.MeshBasicMaterial({ map: tex, fog: false, transparent: !!q.clear }), side]); m.castShadow = true; c.add(m); if (q.pin !== false) S.solid([[G.ball(.075, 12), q.pin || 0xe8322c, [0, 0, .09]], [G.cyl(.035, .05, .07, 10), S.shade(q.pin || 0xe8322c, .8), [0, 0, .04], [PI / 2, 0, 0]]], { to: c, at: [q.pinX || 0, h / 2 - .1, .02], ink: .7 });
+    const o = { g: c, m, w, h, x, y, r: q.r || 0, k: 1, st: "", paint(st = o.st, f) { o.st = st; if (f) paint = f; tex.redraw((k, W, H) => paint(k, W, H, st)); }, off() { o.out = true; S.drop(c); m.geometry.dispose(); m.material[4].dispose(); tex.dispose(); const i = cards.indexOf(o); if (i >= 0) cards.splice(i, 1); } }; cards.push(o); return o;
+  };
+  const BG = { "": "#fffaf0", yes: "#8af09a", lead: "#ffe48a", now: "#fff0a8", dark: INK }; O.edge = (c, W, H, st = "") => { c.fillStyle = BG[st] || st || BG[""]; c.fillRect(0, 0, W, H); c.strokeStyle = INK; c.lineWidth = Math.min(W, H) * .03 + 4; c.strokeRect(0, 0, W, H); };
+  O.pinUp = async (o, late = 0) => { const { g: c } = o, z = c.position.z; c.visible = false; await S.wait(late); if (o.out) return; c.visible = true; sfx.paper(.55); await S.tween(.34, e => { if (o.out) return; c.position.set(o.x, o.y, z + (1 - e) * 2.6); c.rotation.z = o.r + (1 - e) * .7; c.scale.setScalar(1 + (1 - e) * .5); }, Ease.out); };
+  O.fall = o => { if (o.gone) return; o.gone = true; const c = o.g, s = Math.random() < .5 ? -1 : 1; let v = 1.6, y = o.y, r = o.r; sfx.slide(.5); S.tween(1.1, (e, raw) => { void e; v -= 14 * S.dt; y += v * S.dt; r += s * 2.6 * S.dt; c.position.set(o.x + s * raw * .5, y, .4 + raw * .8); c.rotation.z = r; if (raw >= 1) c.visible = false; }); };
+  // a stamp on a card: right, wrong
+  O.stamp = (x, y, ok, tx, to = board, z = .5, k = 1) => { const t = S.tex(256, 256, c => { c.clearRect(0, 0, 256, 256); c.translate(128, 128); const q = ok ? "#0f9a44" : "#d8241c"; c.strokeStyle = q; c.lineWidth = 15; c.beginPath(); c.arc(0, 0, 108, 0, TAU); c.fillStyle = "rgba(255,255,255,.86)"; c.fill(); c.stroke(); c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 90, 0, TAU); c.stroke(); fit(c, tx || (ok ? "صح!" : "غلط!"), 0, 6, 160, { px: 88, c: q }); c.setTransform(1, 0, 0, 1, 0, 0); }), m = new THREE.Mesh(new THREE.PlaneGeometry(1.5 * k, 1.5 * k), new THREE.MeshBasicMaterial({ transparent: true, fog: false, depthWrite: false, map: t })); m.renderOrder = 8; m.position.set(x, y, z); m.rotation.z = rnd(.1, .28) * (Math.random() < .5 ? -1 : 1); to.add(m); S.tween(.17, e => { m.scale.setScalar(3.4 - 2.4 * e); m.material.opacity = e; }, Ease.lin).then(() => { sfx.stamp(); S.shake(.1); }); m.off = () => { S.drop(m); m.geometry.dispose(); t.dispose(); m.material.dispose(); }; return m; };
+  // an answer: a picture and words. toy = a picture of a real thing
+  // answers that are only words are all written in the same size
+  const ruler = document.createElement("canvas").getContext("2d"), same = (L, w, o) => ({ ...o, px: Math.min(...L.map(s => fit(ruler, s, 0, 0, w, o))) }), long = q => Math.max(...q.o.map(s => s.length));
+  O.option = (q, i, n, toy) => (c, W, H, st) => {
+    O.edge(c, W, H, st); const e = W * .055, t = q.o[i], sp = split(q, i); c.fillStyle = st === "yes" ? "#c9ffd2" : st === "lead" ? "#fff6c8" : TINT[n % 5]; rr(c, e, e, W - e * 2, H - e * 2, 14); c.fill();
+    if (toy || hasPic(q, i)) { const s = Math.min(W * .74, H * .6); c.fillStyle = "rgba(255,255,255,.5)"; c.beginPath(); c.arc(W / 2, H * .36, s * .52, 0, TAU); c.fill(); if (toy) c.drawImage(toy, W / 2 - s * .52, H * .36 - s * .52, s * 1.04, s * 1.04); else pic(c, W / 2, H * .36, s * .9, q, i); fit(c, t, W / 2, H * .82, W * .86, { px: H * (t.length > 6 ? .17 : .22), lines: 1 }); }
+    else if (sp) { fit(c, sp[0], W / 2, H * .25, W * .8, { px: H * .17, c: "#7a4a2a" }); fit(c, sp[1], W / 2, H * .6, W * .86, same(q.o.map((_, j) => split(q, j)[1]), W * .86, { px: H * .42 })); }
+    else fit(c, t, W / 2, H * .52, W * .84, same(q.o, W * .84, { px: H * (long(q) < 5 ? .4 : long(q) < 7 ? .34 : .27), lines: 3, gap: 1.05 }));
+  };
+  const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+  // the face of a player on a round piece of paper. to: the board or a place
+  O.token = (p, to = board, r = .27) => { const f = face(p.look, 150), m = new THREE.Mesh(new THREE.CircleGeometry(r, 26), new THREE.MeshBasicMaterial({ transparent: true, fog: false, map: S.tex(150, 150, c => { c.clearRect(0, 0, 150, 150); c.fillStyle = INK; c.beginPath(); c.arc(75, 75, 74, 0, TAU); c.fill(); c.fillStyle = p.color; c.beginPath(); c.arc(75, 75, 65, 0, TAU); c.fill(); c.save(); c.clip(); c.drawImage(f, 6, 8, 138, 138); c.restore(); }) })); m.visible = false; m.renderOrder = 4; to.add(m); m.off = () => { S.drop(m); m.material.map.dispose(); m.material.dispose(); m.geometry.dispose(); }; return m; };
+
+  // ---------------------------------------------------------------- the door
+  const hall = O.hall = X.grp({ at: [DOOR, 0, 0] }); X.room({ w: 13, d: 11, h: 7, z: -2, floor: [0x6a4430, 0x7d5238], wall: [0x2c4a66, 0x3d6484], trim: 0x4a2c1c, to: hall }); const lit = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 3.3), S.flat(0xfff0c0, { fog: false })); lit.position.set(0, 1.65, -1.94); hall.add(lit);
+  S.solid([[G.box(.24, 3.6, .3, .05), 0x8a4f2a, [-1.16, 1.8, -1.9]], [G.box(.24, 3.6, .3, .05), 0x8a4f2a, [1.16, 1.8, -1.9]], [G.box(2.7, .28, .34, .06), 0x8a4f2a, [0, 3.6, -1.9]], [G.box(2.2, .06, 1.1, .03), [0xb03a3a, 0xd85a4a], [0, .03, -.9]]], { to: hall }); const leaf = X.grp({ to: hall, at: [-1.04, 0, -1.84] }); S.solid([[G.box(2.08, 3.42, .12, .03), [0xa8623a, 0xc8804e], [1.04, 1.72, 0]], ...[.95, 2.5].map(y => [G.box(1.5, 1.2, .06, .03), [0x8a4f2a, 0xa8623a], [1.04, y, .06]]), [G.ball(.1, 14), 0xffc23d, [1.84, 1.6, .16]]], { to: leaf });
+  X.sign({ w: 3.1, h: .7, at: [0, 4.35, -1.86], to: hall }).word("مكتب المحققين", "#2b1206", "#ffd977"); put("plant", { c: 0xe07a4a }, { at: [2.5, 0, -1.2], size: 1.3, to: hall }); put("bench", { c: 0x8a5838 }, { at: [-3, 0, -1.2], size: 1.1, to: hall }); const beam = S.glow(0xffe6a0, 6, 6, [0, 1.9, -1.4], { k: 0, to: hall }); hall.visible = false;
+  O.door = k => { leaf.rotation.y = -1.9 * k; beam.material.opacity = .5 * k; };
+
+  // ---------------------------------------------------------------- people of the quarter. Also the cat, the parrot and a picture on a stand know: act, base, feel, name, remove, root, tall, size
+  const like = (root, tall, size, name, color) => { const f = { root, tall, size, act: null, mood: "happy", base() { return f; }, feel() { return f; }, hop: 0, remove() { off(); S.drop(root); } }; f.name = S.text(name, { pill: true, color, h: .3, top: true, to: root }); f.name.position.y = tall + .34; const y0 = root.position.y, off = S.on(dt => { if (!f.talk) { root.rotation.z *= .9; f.hop = 0; return; } f.hop += dt; root.rotation.z = Math.sin(f.hop * 11) * .05; }); void y0; f.like = true; return f; };
+  O.actor = (id, q = {}) => {
+    const [name, , look, color] = WHO[id], size = q.size || 1.3; if (id === "mishmish") { const c = X.grp({ at: q.at, to: q.to }); c.rotation.y = q.turn || 0; put("cat", { c: 0xff9a3d }, { at: [0, 0, 0], size: 1.45, to: c }); return like(c, 1.62, 1, name, color); }
+    if (id === "koko") { const c = X.grp({ at: q.at, to: q.to }); c.rotation.y = q.turn || 0; S.solid([[G.cyl(.05, .06, 1, 8), 0xffc23d, [0, .5, 0]], [G.cyl(.36, .4, .08, 18), 0xffc23d, [0, .04, 0]], [G.cyl(.045, .045, .9, 8), 0xffc23d, [0, 1, 0], [0, 0, PI / 2]]], { to: c }); c.bird = bird(S, { ...KOKO, to: c, at: [0, 1.03, 0], size: 1.05 }); const f = like(c, 2.2, 1, name, color), r = f.remove; f.remove = () => { c.bird.stop(); r(); }; return f; }
+    return S.figure({ look, color, name: q.name === false ? undefined : name, size, at: q.at, turn: q.turn, to: q.to });
+  };
+  O.poster = (id, q = {}) => {
+    const [name, , look, color] = WHO[id], c = X.grp({ at: q.at, to: q.to }); c.rotation.y = q.turn || 0; const t = S.tex(330, 430, (k, W, H) => { k.fillStyle = "#fff6dc"; k.fillRect(0, 0, W, H); k.strokeStyle = INK; k.lineWidth = 12; k.strokeRect(0, 0, W, H); const f = face(look, 300, true, "neutral"); k.fillStyle = color; k.fillRect(34, 84, W - 68, 250); k.save(); k.beginPath(); k.rect(34, 84, W - 68, 250); k.clip(); k.drawImage(f, 24, 62, W - 48, W - 48); k.restore(); k.lineWidth = 7; k.strokeRect(34, 84, W - 68, 250); fit(k, q.word || "مين هو؟", W / 2, 46, W - 60, { px: 50, c: "#c0281c" }); fit(k, name, W / 2, H - 46, W - 60, { px: 56 }); }), m = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 1.51), new THREE.MeshBasicMaterial({ map: t, fog: false })); m.position.set(0, 1.32, .06);
+    S.solid([[G.box(1.28, 1.63, .1, .03), 0x8a5838, [0, 1.32, 0]], [G.box(.09, 1.1, .09, .02), 0x6a3f26, [-.4, .45, -.1], [0, 0, .12]], [G.box(.09, 1.1, .09, .02), 0x6a3f26, [.4, .45, -.1], [0, 0, -.12]], [G.box(.09, 1.3, .09, .02), 0x6a3f26, [0, .6, -.34], [.3, 0, 0]]], { to: c }); c.add(m); const f = like(c, 2.16, 1, name, color); f.poster = true; f.name.visible = false; const r = f.remove; f.remove = () => { t.dispose(); r(); }; return f;
+  };
+  O.shadow = q => shadow(S, q); O.eyes = (at, size = 1, to = g) => { const e = eyes(S, size); e.position.set(...at); to.add(e); return e; };
+  O.letter = (to = S.scene) => S.solid([[G.box(.8, .54, .05, .02), 0xfffaf0], [G.box(.78, .03, .02, .004), 0xd8c8b0, [-.17, .07, .03], [0, 0, -.58]], [G.box(.78, .03, .02, .004), 0xd8c8b0, [.17, .07, .03], [0, 0, .58]], [G.cyl(.08, .08, .03, 14), 0xe8322c, [0, -.06, .04], [PI / 2, 0, 0]]], { to });
+
+  // ---------------------------------------------------------------- a little picture for the card of every episode (it must not tell an answer)
+  const THING = ["cup", "key", ["books", { n: 6, c: 0xe8584a }], ["lighthouse", { c: 0xe8413c }], ["sail", { c: 0x2f8fe8, c2: 0xffffff }], ["cake", { c: 0xff9fc0, n: 3 }], ["clock", { c: 0xe0a83a, h: 5, m: 0 }], ["drum", { c: 0xe8413c }], ["postbox", { c: 0xe8413c }], ["chest", { c: 0xb8683a, k: 0 }],
+    ["frame", { c: 0xe0a83a }], ["shoe", { c: 0x35a7ff }], ["football", {}], ["mug", { c: 0xff7a5a }], ["radio", { c: 0xc8804a }], ["camel", { c: 0xdca35a }], ["dallah", { c: 0xffc23d }], ["balloons", { c: 0xff5a8a, n: 3 }], ["door", { c: 0xa8623a }], "bird",
+    "pearl", ["anchor", { c: 0x5a7ab0 }], ["palm", {}], ["telescope", { c: 0xe0a83a }], ["amphora", { c: 0xc8804a }], ["till", { c: 0x9a62e6 }], ["cactus", {}], ["desk", { c: 0x8a5838 }], ["castle", { c: 0xf0c080 }], ["gift", { c: 0xff5a8a, c2: 0xffe08a }]];
+  const shots = new Map(), toys = new Map(), own = {
+    cup: c => S.props.trophy([0, 0, 0], 1.25, c), bird: c => bird(S, { to: c, c: 0xf4f6ff, w: 0xd4dcf0 }).stop(), pearl: c => S.solid([[G.ball(.42, 26), [0xe0d2f4, 0xffffff], [0, .62, 0]], [G.cyl(.26, .34, .2, 20), 0xffc23d, [0, .1, 0]]], { to: c }),
+    key: c => S.solid([[G.torus(.42, .13, 28), [0xe0981a, 0xffdf6a], [0, 1.72, 0]], [G.cyl(.1, .1, 1.2, 14), [0xe0981a, 0xffdf6a], [0, .72, 0]], [G.torus(.13, .06, 14), 0xffcf4a, [0, 1.24, 0], [PI / 2, 0, 0]], [G.box(.34, .15, .14, .03), [0xe0981a, 0xffdf6a], [.2, .2, 0]], [G.box(.24, .15, .14, .03), [0xe0981a, 0xffdf6a], [.16, .46, 0]]], { to: c }),
+  };
+  const shoot = f => { const c = X.grp({}); f(c); const r = X.shot(c, { w: 240, h: 240, canvas: true, pad: 1.14 }); S.drop(c); return r; };
+  O.icon = i => { if (!shots.has(i)) { const t = THING[i]; shots.set(i, shoot(c => typeof t === "string" ? own[t](c) : put(t[0], t[1], { to: c }))); } return shots.get(i); };
+  O.toy = n => { if (!toys.has(n)) toys.set(n, put.has(n) ? shoot(c => put(n, {}, { to: c })) : null); return toys.get(n); };
+  void Acts; return O;
+}

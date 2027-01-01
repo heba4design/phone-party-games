@@ -1,9 +1,9 @@
 // لبّسوها مثله!: a model shows an outfit under the lights for a few seconds. Then everybody dresses their own character the same way, from memory.
-import { game, fit, hex, TAU } from "./pickkit.js?v=1798809820";
-import { SLOTS, NAME, TALL, plan, tiles, wear, solid, pic } from "./dresscore.js?v=1798809820";
+import { game, fit, hex, TAU } from "./pickkit.js?v=1798818600";
+import { SLOTS, NAME, TALL, plan, tiles, wear, solid, pic } from "./dresscore.js?v=1798818600";
 export default async function () {
   let K = null, R = null; const X = await game({ air: ["talk", 0.8],
-    game: "dress", title: "لبّسوها مثله!", people: "1–8", min: 1, max: 8, bots: true,
+    game: "dress", title: "لبّسوها مثله!", people: "1–8 لاعبين", min: 1, max: 8, bots: true,
     steps: [["secret", "احفظوا اللبس", "العارض يطلع ثواني ويختفي"], ["tap", "لبّسوا شخصيتكم", "نفس القطع، من ذاكرتكم"], ["vote", "كل قطعة صح نقطة", "ونسخة طبق الأصل لها زيادة"]],
     opts: [{ k: "n", label: "الجولات", items: [[4, "4"], [6, "6"], [8, "8"]] }, { k: "s", label: "وقت النظر", items: [[8, "8 ثواني"], [5, "5 ثواني"], [3, "3 ثواني"]] }, { k: "lv", label: "المستوى", items: [["easy", "سهل"], ["mid", "وسط"], ["hard", "صعب"]] }], defaults: { n: 6, s: 5, lv: "mid" },
     make(p) { p.v = {}; p.full = p.hit = p.quick = 0; }, menu, play, clean, message, podium: [0, .5, .4], left: p => { if (p.own) { p.own.remove(); p.own = null; } }, changed: p => { if (p.own) { p.own.remove(); p.own = null; } },

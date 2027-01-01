@@ -42,7 +42,7 @@
   // Nothing depends on an error event arriving, because PeerJS stays silent in several of the failures.
   const PING = '{"net":"ping"}', PONG = '{"net":"pong"}';
   const ICE = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] };      // not the relays PeerJS comes with: their addresses no longer exist
-  let peer = null, peerAt = 0, backAt = 0, stopped = false;
+  let peer = null, peerAt = 0, backAt = 0, stopped = !!window.TV_LEAVING;      // full.js is already on its way to the frame: this page takes no room any more
 
   function newPeer(id, opts) {
     dropPeer();
@@ -273,7 +273,7 @@
       box.style.cssText = WALL + ";z-index:100";
       box.innerHTML = CARD + '<div style="' + TITLE + '">وش يكون هذا الجوال؟</div><button style="' + BTN + '">يد تحكم ألعب فيها</button><button style="' + BTN2 + '">هو الشاشة اللي نطالعها</button></div>';
       const pick = box.firstChild.children;
-      pick[1].onclick = () => { location.href = "phone.html?v=1798809820"; };
+      pick[1].onclick = () => { location.href = "phone.html?v=1798818600"; };
       pick[2].onclick = () => { sessionStorage.setItem("asScreen", "1"); box.remove(); };
       document.body.appendChild(box);
     }

@@ -37,6 +37,8 @@ export const LIST = [
   L("bridge", "team", 2, 8, { n: 4 }, "الأمر عندكم والزر عند غيركم، صارخوا!"),
   L("robo", "team", 2, 4, { n: 3 }, "كل جوال جزء من الروبوت: عيون وأذن وجسم"),
   L("witness", "team", 3, 8, { n: 3 }, "كل جوال شاف جزء من اللص، ارسموه وامسكوه!"),
+  L("clue", "team", 2, 6, { ep: "next", n: 1, t: 180 }, "كل جوال معه أوراق.. احكوا لبعض وحلّوا القضية"),
+  L("rescue", "team", 1, 4, { n: 5, s: 26 }, "ارسموا الحل، ورسمتكم تصير حقيقية وتنقذهم"),
 ];
 export const game = g => LIST.find(x => x.g === g) || null;
 export const deck = K => K.deck("night.game", LIST, x => x.g);

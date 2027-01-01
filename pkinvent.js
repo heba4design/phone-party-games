@@ -1,8 +1,8 @@
 // The phone: draw the invention with lines and colours, stick parts on it, give it a name. Then guess what the others are for.
-import { pad, INK, TAU, own } from "./pickpad.js?v=1798809820";
-import { makeInk, pack, unpack, INKS, SIZES, RUB } from "./inkpad.js?v=1798809820";
-import { PW, PH, PARTS, MAXP, PMIN, PMAX, PSIZE } from "./inventcore.js?v=1798809820";
-import { ship } from "./pickaudio.js?v=1798809820";
+import { pad, INK, TAU, own } from "./pickpad.js?v=1798818600";
+import { makeInk, pack, unpack, INKS, SIZES, RUB } from "./inkpad.js?v=1798818600";
+import { PW, PH, PARTS, MAXP, PMIN, PMAX, PSIZE } from "./inventcore.js?v=1798818600";
+import { ship } from "./pickaudio.js?v=1798818600";
 const I = { rub: '<path d="M7 25l14-14a3 3 0 0 1 4 0l8 8a3 3 0 0 1 0 4L22 34h-8z" fill="#ff9ac0"/><path d="M14 18l12 12"/>', fill: '<path d="M8 20L20 8l12 12-12 13z" fill="#5ab8ff"/><path d="M20 8l-6-5M33 25s4 5 4 7.500a3.500 3.500 0 0 1-7 0c0-2.500 3-7.500 3-7.500z" fill="#5ab8ff"/>', undo: '<path d="M8 15h16a8 8 0 0 1 0 16H14"/><path d="M15 7L7 15l8 8"/>', bin: '<path d="M9 13l2.500 21h17L31 13z" fill="#ffd9d2"/><path d="M6 12h28M15 12V7h10v5M16.500 18l.8 11M23.500 18l-.8 11"/>', pen: '<path d="M7 33l2.500-9L28 6l6 6-18.500 18z" fill="#ffd23a"/>', part: '<path d="M20 5l3 4 5-1 1 5 5 2-2 5 3 4-5 3-1 5-5-1-4 4-4-4-5 1-1-5-5-3 3-4-2-5 5-2 1-5 5 1z" fill="#ffc23d"/><circle cx="20" cy="19.500" r="5" fill="#fff4e4"/>' }, svg = k => '<svg viewBox="0 0 40 40" fill="none" stroke="#2b1206" stroke-width="3.200" stroke-linejoin="round" stroke-linecap="round">' + I[k] + "</svg>";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", SHEET = own("inventparts.webp"), A = pad(P, `.iv{gap:${U(2)};padding-left:${U(3)};padding-right:${U(3)}}.iv .hd{min-height:${U(14)}}.iv .hd b{font-size:${U(6.2)}}.iv .sc{flex:1 1 0;min-height:0;width:100%;position:relative;touch-action:none}.iv .mo{flex:none;display:flex;gap:${U(2)};width:100%}.iv .mo button,.iv .tl button{flex:1;min-width:0;height:${U(10.5)};display:flex;align-items:center;justify-content:center;gap:${U(1.4)};border:${U(.9)} solid var(--ink);border-radius:${U(4)};background:rgba(255,244,228,.5);color:var(--ink);font:800 ${U(4.8)}/1 var(--text);padding:0;touch-action:none}.iv .mo button.on{background:var(--card);color:var(--on);box-shadow:0 0 0 ${U(.7)} var(--amber)}[data-tone=dark] .iv .mo button:not(.on){background:var(--chip);color:var(--on)}.iv .mo svg,.iv .tl svg{width:${U(7)};height:${U(7)};flex:none}

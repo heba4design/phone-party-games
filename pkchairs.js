@@ -1,6 +1,6 @@
 // The phone: a stick for the thumb (it starts where the thumb lands) and a button to dash. Those who are out choose the next trick.
-import { pad, INK } from "./pickpad.js?v=1798809820";
-import { TRICKS } from "./chairwords.js?v=1798809820";
+import { pad, INK } from "./pickpad.js?v=1798818600";
+import { TRICKS } from "./chairwords.js?v=1798818600";
 export default P => {
   const U = n => "calc(var(--p)*" + n + ")", A = pad(P, `.ch{gap:${U(2.6)};padding-left:${U(3)};padding-right:${U(3)}}.ch .lv{flex:none;display:flex;gap:${U(1.4)};align-items:center}.ch .lv svg{width:${U(8)};height:${U(11)};overflow:visible}.ch .lv svg.no{opacity:.25}.ch .st{flex:none;font:400 ${U(8.4)}/1.15 var(--display);color:#fff4e4;-webkit-text-stroke:${U(1.8)} var(--ink);paint-order:stroke fill;min-height:${U(10)}}
 .ch .bd{flex:1 1 auto;min-height:0;width:100%;display:flex;gap:${U(3)};direction:ltr}.ch .sk{flex:1 1 0;min-width:0;position:relative;border:${U(1)} dashed rgba(255,244,228,.55);border-radius:${U(8)};background:rgba(43,18,6,.22);touch-action:none;overflow:hidden}.ch .sk .bs0{position:absolute;width:${U(46)};height:${U(46)};margin:${U(-23)} 0 0 ${U(-23)};border-radius:50%;background:rgba(255,244,228,.2);border:${U(1.2)} solid rgba(255,244,228,.7);left:50%;top:56%}.ch .sk .kb{position:absolute;width:${U(24)};height:${U(24)};margin:${U(-12)} 0 0 ${U(-12)};border-radius:50%;background:var(--card);border:${U(1.3)} solid var(--line);box-shadow:0 ${U(1.8)} 0 var(--drop);left:50%;top:56%}.ch .sk .ar0{position:absolute;inset:0;color:rgba(255,244,228,.75);font:800 ${U(5)}/1.3 var(--text);text-align:center;padding-top:${U(4)};direction:rtl}

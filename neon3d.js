@@ -1,5 +1,5 @@
-// The 3D world of the neon race: track, scenery, obstacles, runners. Used by runner.html.
-// Everyone runs on the same track; positions are given as distance along it, lane and height.
+// The neon world of «نيون 360», drawn in the scene of the common stage: the road with its loops, the seven worlds beside it, the things on the road and the light around a runner.
+// Everybody runs on the same road: a place on it is a distance, a lane and a height. Colours go to the screen as they are written here, the shaders convert nothing.
 export const LW = 2.3;                   // lane width in metres
 export const ZONE_LEN = 350;
 export const ZONES = [
@@ -13,13 +13,10 @@ export const ZONES = [
 ];
 export const SEG_NAME = { loop: "لفّة 360!", cork: "بريمة 360!", tunnel: "النفق الدوّار!", drop: "نزلة قوية!" };
 
-export function createWorld(THREE, canvas) {
-  THREE.ColorManagement.enabled = false;
-  const V3 = THREE.Vector3, C = h => new THREE.Color(h), TAU = Math.PI * 2;
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  renderer.autoClear = false;
-  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(64, 1, 0.1, 900);
+export function createNeon(THREE, stage) {
+  class Raw extends THREE.Color { setHex(h) { return super.setHex(h, THREE.LinearSRGBColorSpace); } }
+  const V3 = THREE.Vector3, C = h => new Raw(h), TAU = Math.PI * 2, gl = stage.renderer, root = new THREE.Group(), cam = new THREE.PerspectiveCamera(62, 1, 0.1, 900);
+  stage.scene.add(root); stage.skyMesh.visible = false; stage.scene.fog = new THREE.Fog(0, 70, 240);      // the fog of the characters; the world has its own, in the same colour
   const U = { uT: { value: 0 }, uFog: { value: C(0) }, uA: { value: C(0) }, uB: { value: C(0) }, uTop: { value: C(0) }, uHor: { value: C(0) },
     uSun: { value: C(0) }, uKind: { value: 1 }, uGA: { value: 1 }, uCam: { value: new V3() } };
   const FOG = "float fogF(float d){ return smoothstep(70., 240., d); }\n";
@@ -189,7 +186,7 @@ export function createWorld(THREE, canvas) {
         if(uKind<.5 && d.z<0.){ float ty=y-.17-d.x*.25, rg=length(vec2(d.x,ty*4.5))/.27; c+=uB*smoothstep(.1,0.,abs(rg-1.75))*.8*step(0.,max(r-1.,-ty)); }
         gl_FragColor=vec4(c,1.);
       }` }));
-  sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+  sky.renderOrder = -10; sky.frustumCulled = false; root.add(sky);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(1100, 1100), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: U,
     vertexShader: "varying vec3 vW; varying float vZ; void main(){ vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vec4 m=viewMatrix*w; vZ=length(m.xyz); gl_Position=projectionMatrix*m; }",
     fragmentShader: `varying vec3 vW; varying float vZ; uniform vec3 uA,uB,uHor,uTop; uniform float uT,uKind,uGA;
@@ -205,7 +202,7 @@ export function createWorld(THREE, canvas) {
         else { vec2 q=p/7., i=floor(q), f=fract(q)-.5-(vec2(h(i),h(i+5.))-.5)*.6; float b=.5+.5*sin(uT*2.+h(i)*40.); c=mix(uTop,uHor,.16)+mix(uA,uB,step(.6,h(i+2.)))*smoothstep(.2,0.,length(f))*b; }
         c=mix(c,uHor,smoothstep(60.,420.,vZ)); gl_FragColor=vec4(c,uGA*(1.-smoothstep(330.,540.,vZ)));
       }` }));
-  ground.rotation.x = -Math.PI / 2; ground.renderOrder = -9; ground.frustumCulled = false; scene.add(ground);
+  ground.rotation.x = -Math.PI / 2; ground.renderOrder = -9; ground.frustumCulled = false; root.add(ground);
   const spk = new THREE.BufferGeometry();
   { const a = new Float32Array(420 * 3); for (let i = 0; i < a.length; i++) a[i] = Math.random() * 90; spk.setAttribute("position", new THREE.BufferAttribute(a, 3)); }
   const sparks = new THREE.Points(spk, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: U,
@@ -213,7 +210,7 @@ export function createWorld(THREE, canvas) {
       void main(){ vec3 q=position+vec3(sin(uT+position.y),uT*1.4,cos(uT*.7+position.x)); q=mod(q-uCam,90.)-45.+uCam; vec4 m=viewMatrix*vec4(q,1.); float d=length(m.xyz);
         vA=smoothstep(45.,20.,d)*smoothstep(1.,5.,d); gl_PointSize=min(9.,130./d); gl_Position=projectionMatrix*m; }`,
     fragmentShader: "uniform vec3 uB; varying float vA; void main(){ float r=length(gl_PointCoord-.5); gl_FragColor=vec4(mix(uB,vec3(1.),.4)*smoothstep(.5,0.,r)*vA,1.); }" }));
-  sparks.frustumCulled = false; scene.add(sparks);
+  sparks.frustumCulled = false; root.add(sparks);
 
   // ---------------------------------------------------------------- track meshes, 20 m at a time
   const CH = 20, chunks = new Map();
@@ -238,7 +235,7 @@ export function createWorld(THREE, canvas) {
     }
     const g = new THREE.BufferGeometry(), at = (nm, v, sz) => g.setAttribute(nm, new THREE.Float32BufferAttribute(v, sz));
     at("position", P, 3); at("aXD", XD, 2); at("aA", A, 3); at("aB", B, 3); at("aR", R, 3); g.setIndex(idx);
-    const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; scene.add(m); return m;
+    const m = new THREE.Mesh(g, mat); m.matrixAutoUpdate = false; root.add(m); return m;
   }
   const ROAD_X = [[-4.16, 0.34], [-3.95, 0], [3.95, 0], [4.16, 0.34]];
   const TUBE = Array.from({ length: 19 }, (_, i) => [6.6 * Math.sin(i / 18 * TAU), 2.6 - 6.6 * Math.cos(i / 18 * TAU)]);
@@ -249,14 +246,14 @@ export function createWorld(THREE, canvas) {
       if (F[c * CH + CH / 2].kind === "tunnel") { const t = strip(c * CH, TUBE, tubeMat, (x, j) => j / 18); t.renderOrder = 5; list.push(t); }
       chunks.set(c, list); decorate(c * CH);
     }
-    for (const [c, l] of chunks) if ((c + 1) * CH < lo) { for (const m of l) { scene.remove(m); m.geometry.dispose(); } chunks.delete(c); }
+    for (const [c, l] of chunks) if ((c + 1) * CH < lo) { for (const m of l) { root.remove(m); m.geometry.dispose(); } chunks.delete(c); }
   }
 
   // ---------------------------------------------------------------- scenery (rings of reused instances)
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), S = new V3(), Pv = new V3(), col = C(0), bas = new THREE.Matrix4();
   function pool(geo, mat, n) {
     const m = new THREE.InstancedMesh(geo, mat, n), zero = new THREE.Matrix4().makeScale(0, 0, 0); let i = 0;
-    m.frustumCulled = false; m.setColorAt(0, C(0xffffff)); scene.add(m);
+    m.frustumCulled = false; m.setColorAt(0, C(0xffffff)); root.add(m);
     const clear = () => { for (let k = 0; k < n; k++) m.setMatrixAt(k, zero); m.instanceMatrix.needsUpdate = true; i = 0; };
     clear();
     return { clear, add(x, c) { m.setMatrixAt(i, x); m.setColorAt(i, c); i = (i + 1) % n; m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; } };
@@ -317,7 +314,7 @@ export function createWorld(THREE, canvas) {
     mark: [new THREE.PlaneGeometry(1, 1), lit(0xffffff, { def: { MARK: 1 }, alpha: 0.95, side: THREE.DoubleSide }), [2.05, 4.6, 1], 0.06],      // the lane in front of an obstacle is painted in its colour
   };
   const MARK = { wall: C(0xff2a48), bar: C(0xffd43b), beam: C(0x35dcff) };
-  for (const k in kinds) { const m = new THREE.InstancedMesh(kinds[k][0], kinds[k][1], 90); m.frustumCulled = false; if (k === "mark") { m.setColorAt(0, MARK.bar); m.material.depthWrite = false; m.renderOrder = 1; } scene.add(m); kinds[k].mesh = m; }
+  for (const k in kinds) { const m = new THREE.InstancedMesh(kinds[k][0], kinds[k][1], 90); m.frustumCulled = false; if (k === "mark") { m.setColorAt(0, MARK.bar); m.material.depthWrite = false; m.renderOrder = 1; } root.add(m); kinds[k].mesh = m; }
   const loc = new THREE.Matrix4(), st = newS(), mk = newS(), bm = new THREE.Matrix4();
   function paintLane(at, lane, type, n) {
     for (const back of [3.4, 8]) {
@@ -358,12 +355,12 @@ export function createWorld(THREE, canvas) {
     const ban = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 2.1), chk), line = new THREE.Mesh(new THREE.PlaneGeometry(7.9, 2), chk), gold = lit(0xffc23d, { glow: 0.55 });
     ban.position.y = 5.4; line.rotation.x = -Math.PI / 2; line.position.y = 0.07; finish.g.add(ban, line);
     for (const x of [-4.4, 4.4]) { const q = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 6.8, 12), gold); q.position.set(x, 3.2, 0); finish.g.add(q); const b = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 10), lit(0xff4fa3, { glow: 0.6 })); b.position.set(x, 6.9, 0); finish.g.add(b); }
-    finish.g.matrixAutoUpdate = false; finish.g.visible = false; scene.add(finish.g);
+    finish.g.matrixAutoUpdate = false; finish.g.visible = false; root.add(finish.g);
   }
   function setFinish(d) { finish.at = d; finish.g.visible = false; if (!d) return; ensure(d + 20); const f = sample(d, newS()); finish.g.matrix.makeBasis(f.r, f.u, f.t.clone().negate()).setPosition(f.p); finish.g.matrixWorldNeedsUpdate = true; }
 
   // ---------------------------------------------------------------- what flies along beside the road: cars over the city, whales in the sea, comets, balloons, birds
-  const FLY = 22, fly = {}; for (const [k, geo] of [["box", unit()], ["ball", new THREE.SphereGeometry(0.5, 14, 10)], ["gem", new THREE.OctahedronGeometry(0.5)]]) { const m = new THREE.InstancedMesh(geo, lit(0xffffff, { glow: 0.45 }), FLY * 3); m.frustumCulled = false; m.setColorAt(0, C(0xffffff)); scene.add(m); fly[k] = m; }
+  const FLY = 22, fly = {}; for (const [k, geo] of [["box", unit()], ["ball", new THREE.SphereGeometry(0.5, 14, 10)], ["gem", new THREE.OctahedronGeometry(0.5)]]) { const m = new THREE.InstancedMesh(geo, lit(0xffffff, { glow: 0.45 }), FLY * 3); m.frustumCulled = false; m.setColorAt(0, C(0xffffff)); root.add(m); fly[k] = m; }
   const fs = newS(), fc = C(0), fr = new THREE.Matrix4(), hash = i => { const v = Math.sin(i * 127.1) * 43758.5453; return v - Math.floor(v); };
   function fillFlyers(v, t) {
     const n = { box: 0, ball: 0, gem: 0 };
@@ -382,135 +379,97 @@ export function createWorld(THREE, canvas) {
     for (const k in fly) { fly[k].count = n[k]; fly[k].instanceMatrix.needsUpdate = true; if (fly[k].instanceColor) fly[k].instanceColor.needsUpdate = true; }
   }
 
-  // ---------------------------------------------------------------- the runner: a little neon robot
-  function makeRunner(color, look = 0) {
-    const g = new THREE.Group(), spin = new THREE.Group(), body = new THREE.Group(); g.add(spin); spin.add(body); spin.position.y = 0.95;
-    const main = lit(color, { glow: 0.6, ghost: true }), dark = lit(0x2a2340, { ghost: true, rim: color }), white = lit(0xfff4e4, { ghost: true, glow: 0.2 }), glow = lit(color, { glow: 1, ghost: true });
-    const mats = [main, dark, white, glow];
-    const mesh = (geo, m, p, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
-    const grp = (p, x, y, z) => { const o = new THREE.Group(); o.position.set(x, y, z); p.add(o); return o; };
-    const cap = (r, l) => new THREE.CapsuleGeometry(r, l, 4, 10);
-    const torso = grp(body, 0, 0.92, 0);
-    mesh(new THREE.CapsuleGeometry(0.2, 0.26, 6, 14).scale(1.12, 1, 0.8), main, torso, 0, 0.26, 0);
-    mesh(new THREE.SphereGeometry(0.16, 12, 10).scale(1.1, 0.8, 0.9), dark, torso);
-    mesh(new THREE.BoxGeometry(0.3, 0.34, 0.14), dark, torso, 0, 0.3, 0.2);
-    const jets = [-0.08, 0.08].map(x => mesh(new THREE.ConeGeometry(0.06, 0.2, 8).rotateX(Math.PI), glow, torso, x, 0.06, 0.24));
-    const hd = grp(torso, 0, 0.68, 0);
-    mesh(new THREE.SphereGeometry(0.24, 18, 14), white, hd); mesh(new THREE.SphereGeometry(0.2, 16, 12).scale(1.05, 0.62, 0.7), dark, hd, 0, 0, -0.11);
-    mesh(cap(0.03, 0.2).rotateZ(Math.PI / 2), glow, hd, 0, 0.01, -0.25); 
-    if (look % 5 === 0) { mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.2, 6), dark, hd, 0, 0.3, 0.03); mesh(new THREE.SphereGeometry(0.07, 10, 8), glow, hd, 0, 0.43, 0.03); }                               // an antenna
-    else if (look % 5 === 1) for (const x of [-1, 1]) { const q = mesh(new THREE.ConeGeometry(0.1, 0.22, 4), main, hd, x * 0.14, 0.24, 0.02); q.rotation.z = -x * 0.3; }                                       // cat ears
-    else if (look % 5 === 2) { mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.12, 6, 1, true), glow, hd, 0, 0.24, 0).material.side = THREE.DoubleSide; for (let i = 0; i < 6; i++) mesh(new THREE.ConeGeometry(0.045, 0.12, 4), glow, hd, Math.cos(i * 1.047) * 0.16, 0.35, Math.sin(i * 1.047) * 0.16); }     // a crown
-    else if (look % 5 === 3) for (const x of [-1, 1]) { const q = mesh(new THREE.CapsuleGeometry(0.05, 0.26, 4, 8), white, hd, x * 0.09, 0.36, 0.03); q.rotation.z = -x * 0.16; mesh(new THREE.CapsuleGeometry(0.025, 0.2, 4, 6), glow, q, 0, 0, -0.035); }      // rabbit ears
-    else for (let i = 0; i < 4; i++) { const q = mesh(new THREE.ConeGeometry(0.06, 0.24, 5), glow, hd, 0, 0.27 - i * i * 0.022, -0.1 + i * 0.11); q.rotation.x = -0.4 + i * 0.4; }                               // a mohawk
-    const limb = (p, x, y, r, a, b, m1, m2, foot) => {
-      const j = grp(p, x, y, 0); mesh(cap(r, a), m1, j, 0, -a / 2, 0);
-      const k = grp(j, 0, -a - 0.04, 0); mesh(cap(r * 0.85, b), m2, k, 0, -b / 2, 0);
-      if (foot) mesh(new THREE.BoxGeometry(0.15, 0.1, 0.3), glow, k, 0, -b - 0.07, -0.06); else mesh(new THREE.SphereGeometry(0.075, 8, 8), glow, k, 0, -b - 0.04, 0);
-      return [j, k];
-    };
-    const legs = [-1, 1].map(s => limb(body, s * 0.12, 0.9, 0.085, 0.36, 0.34, dark, main, true));
-    const arms = [-1, 1].map(s => limb(torso, s * 0.29, 0.46, 0.06, 0.24, 0.24, main, dark, false));
-    const bubble = mesh(new THREE.IcosahedronGeometry(1.15, 2), lit(0x4dd2ff, { alpha: 0.28, side: THREE.DoubleSide }), g, 0, 0.95, 0);
-    const shadow = mesh(new THREE.CircleGeometry(0.62, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.45, depthWrite: false }), scene);
-    shadow.matrixAutoUpdate = false;
-    // two light trails behind the feet
-    const TN = 16, tg = new THREE.BufferGeometry(), tp = new Float32Array(TN * 4 * 3), ta = new Float32Array(TN * 4), ti = [];
+  // ---------------------------------------------------------------- what belongs to a runner: a shadow with a ring of light in the own colour, two thin light trails, the bubble of the shield
+  // r (a runner of grunner.js): dist, back, lane, lanePos, y (height), slide 0..1, trick + trickA 0..1, tumble 0..1, turbo, shield, hist [[x, height], ...]
+  const sm = newS(), se = newS(), pq = new V3(), nr = new V3(), mid = new V3(), qB = new THREE.Quaternion(), qT = new THREE.Quaternion(), footG = new THREE.PlaneGeometry(2.4, 2.4).rotateX(-Math.PI / 2), bubG = new THREE.IcosahedronGeometry(1.3, 2), TN = 16;
+  function kit(color) {
+    const c = C(parseInt(color.slice(1), 16)), free = (geo, mat, o) => { const m = new THREE.Mesh(geo, mat); m.matrixAutoUpdate = false; m.frustumCulled = false; m.visible = false; m.renderOrder = o; root.add(m); return m; };
+    const foot = free(footG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, uniforms: { c: { value: c }, k: { value: 1 } },
+      vertexShader: "varying vec2 q; void main(){ q=position.xz/1.2; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
+      fragmentShader: "uniform vec3 c; uniform float k; varying vec2 q; void main(){ float r=length(q), e=abs(r-.74); gl_FragColor=vec4(c*(smoothstep(.07,.03,e)*.95+smoothstep(.24,0.,e)*.35)*(.3+.7*k),smoothstep(.7,.15,r)*.55*k); }" }), 2);
+    const tg = new THREE.BufferGeometry(), tp = new Float32Array(TN * 4 * 3), ta = new Float32Array(TN * 4), ti = [];
     for (let s = 0; s < 2; s++) for (let i = 0; i < TN; i++) { const o = (s * TN + i) * 2; ta[o] = ta[o + 1] = 1 - i / (TN - 1); if (i < TN - 1) ti.push(o, o + 1, o + 2, o + 1, o + 3, o + 2); }
     tg.setAttribute("position", new THREE.BufferAttribute(tp, 3)); tg.setAttribute("aK", new THREE.BufferAttribute(ta, 1)); tg.setIndex(ti);
-    const tm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: C(color) }, a: { value: 1 } },
+    const trail = free(tg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: c } },
       vertexShader: "attribute float aK; varying float k; void main(){ k=aK; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }",
-      fragmentShader: "uniform vec3 c; uniform float a; varying float k; void main(){ gl_FragColor=vec4(c*k*k*a,1.); }" });
-    const trail = new THREE.Mesh(tg, tm); trail.frustumCulled = false; scene.add(trail);
-    g.matrixAutoUpdate = false; scene.add(g);
-    const sm = newS(), e = newS(), q = new V3(), L = (a, b, k) => a + (b - a) * k;
+      fragmentShader: "uniform vec3 c; varying float k; void main(){ gl_FragColor=vec4(c*k*k,1.); }" }), 3);
+    const bubble = free(bubG, lit(0x4dd2ff, { alpha: 0.28, side: THREE.DoubleSide }), 4); let shield = false;
     return {
-      // p: dist, lane, lanePos, y (height), slide 0..1, runA (step angle), trick + trickA 0..1, tumble 0..1, turbo, shield, hist [[x, height], ...]
-      pose(p, t) {
-        const f = sample(p.dist, sm), w = p.lanePos * LW, air = p.y > 0.05, sl = p.slide, ak = Math.min(1, p.y * 2), s = Math.sin(p.runA), c = Math.cos(p.runA);
-        bas.makeBasis(f.r, f.u, q.copy(f.t).negate());
-        g.matrix.copy(bas).scale(S.set(1.28, 1.28, 1.28)).setPosition(q.copy(f.p).addScaledVector(f.r, w).addScaledVector(f.u, p.y)); g.matrixWorldNeedsUpdate = true;
-        const sc = 1 - Math.min(0.75, p.y * 0.25);
-        shadow.matrix.copy(bas).scale(S.set(sc, 1, sc)).setPosition(q.copy(f.p).addScaledVector(f.r, w).addScaledVector(f.u, 0.04)); shadow.matrixWorldNeedsUpdate = true;
-        // run cycle -> tucked jump -> feet-first slide
-        for (let i = 0; i < 2; i++) {
-          const a = i ? -s : s, b = i ? -c : c;
-          legs[i][0].rotation.x = L(L(a * 0.95 + 0.2, i ? 1.35 : 0.25, ak), 1.45 - i * 0.2, sl);
-          legs[i][1].rotation.x = L(L(-(0.5 + Math.max(0, -b) * 1.25), i ? -1.7 : -0.9, ak), -0.1 - i * 0.5, sl);
-          arms[i][0].rotation.x = L(L(-a, 0.6, ak), -0.9, sl); arms[i][1].rotation.x = L(1.25, 0.5, Math.max(ak, sl));
-          arms[i][0].rotation.z = (i ? 1 : -1) * L(0.12, 1.3, Math.max(ak, sl * 0.8));
-        }
-        torso.rotation.x = L(-0.22 - (p.turbo > 0 ? 0.22 : 0), 1.15, sl); hd.rotation.x = L(0.12, -0.9, sl);
-        body.position.y = -0.95 + Math.abs(c) * 0.06 * (1 - ak) - sl * 0.62;
-        spin.rotation.set(0, 0, (p.lanePos - p.lane) * 0.35);
-        if (p.trick && p.trickA < 1) {
-          const a = smooth(p.trickA) * TAU;
-          if (p.trick === "front") spin.rotation.x = -a; else if (p.trick === "back") spin.rotation.x = a; else if (p.trick === "spin") spin.rotation.y = a * 2; else spin.rotation.z += a;
-        }
-        if (p.tumble > 0) spin.rotation.x -= p.tumble * TAU;
-        if (p.cheer) {                                    // after the race: hands up and hopping
-          const b = Math.abs(Math.sin(t * 5.2 + look)) * p.cheer, wv = Math.sin(t * 9 + look) * 0.22;
-          for (let i = 0; i < 2; i++) { legs[i][0].rotation.x = b * 0.7; legs[i][1].rotation.x = -b * 1.2; arms[i][0].rotation.x = 0; arms[i][1].rotation.x = 0.15; arms[i][0].rotation.z = (i ? 1 : -1) * (2.55 + wv); }
-          torso.rotation.x = -0.05; hd.rotation.x = -0.12; body.position.y = -0.95 + b * 0.5; spin.rotation.set(0, Math.sin(t * 1.7 + look) * 0.3, 0);
-        }
-        for (const j of jets) j.scale.setScalar(air || p.turbo > 0 ? 2 + Math.sin(t * 60) * 0.4 : 1);
-        bubble.visible = !!p.shield; bubble.rotation.y = t;
-        const pa = tg.attributes.position;
+      color,
+      run(r, t) {
+        const d = r.dist - (r.back || 0), f = sample(d, sm), x = r.lanePos * LW, k = 1 - Math.min(0.7, r.y * 0.25); bas.makeBasis(f.r, f.u, pq.copy(f.t).negate());
+        foot.matrix.copy(bas).scale(S.set(k, 1, k)).setPosition(pq.copy(f.p).addScaledVector(f.r, x).addScaledVector(f.u, 0.05)); foot.material.uniforms.k.value = k; foot.matrixWorldNeedsUpdate = true;
+        shield = !!r.shield; if (shield) { bubble.matrix.copy(bas).multiply(loc.makeRotationY(t)).setPosition(pq.copy(f.p).addScaledVector(f.r, x).addScaledVector(f.u, r.y + 1)); bubble.matrixWorldNeedsUpdate = true; }
+        const pa = tg.attributes.position, gap = r.turbo > 0 ? 0.62 : 0.36;
         for (let i = 0; i < TN; i++) {
-          const h = p.hist[Math.min(p.hist.length - 1, i)] || [w, p.y]; sample(p.dist - i * (p.turbo > 0 ? 0.62 : 0.36), e);
-          for (let j = 0; j < 2; j++) for (let b = 0; b < 2; b++) {
-            q.copy(e.p).addScaledVector(e.r, h[0] + (j ? 0.16 : -0.16) + (b ? 0.07 : -0.07)).addScaledVector(e.u, h[1] + 0.1); pa.setXYZ((j * TN + i) * 2 + b, q.x, q.y, q.z);
-          }
+          const h = r.hist[Math.min(r.hist.length - 1, i)] || [x, r.y]; sample(d - i * gap, se);
+          for (let j = 0; j < 2; j++) for (let b = 0; b < 2; b++) { pq.copy(se.p).addScaledVector(se.r, h[0] + (j ? 0.24 : -0.24) + (b ? 0.06 : -0.06)).addScaledVector(se.u, h[1] + 0.12); pa.setXYZ((j * TN + i) * 2 + b, pq.x, pq.y, pq.z); }
         }
         pa.needsUpdate = true;
       },
-      show(a, still) { g.visible = shadow.visible = a > 0; trail.visible = a > 0 && !still; for (const m of mats) { m.uniforms.uAl.value = a; m.depthWrite = a > 0.9; } tm.uniforms.a.value = a; },
-      dispose() { scene.remove(g, shadow, trail); },
+      // on flat ground, for somebody who waits there
+      stand(x, y, z, k) { foot.matrix.makeScale(k * 0.72, 1, k * 0.72).setPosition(x, y + 0.03, z); foot.material.uniforms.k.value = 1; foot.matrixWorldNeedsUpdate = true; shield = false; this.show(true); },
+      show(on, lights) { foot.visible = !!on; trail.visible = !!(on && lights); bubble.visible = !!on && shield; },
+      off() { root.remove(foot, trail, bubble); tg.dispose(); for (const m of [foot, trail, bubble]) m.material.dispose(); },
     };
   }
+  // a character of the stage (it looks along +z, its left hand is at +x) stands on the road: whatever the road does, and turning around its own middle when it flips
+  function body(r, f) {
+    const m = sample(r.dist - (r.back || 0), sm), h = 0.66 * f.size; let rx = r.tumble * TAU, ry = 0, rz = (r.lane - r.lanePos) * 0.35;
+    if (r.trick && r.trickA < 1) { const a = smooth(r.trickA) * TAU; if (r.trick === "front") rx += a; else if (r.trick === "back") rx -= a; else if (r.trick === "spin") ry += a * 2; else rz += a; }
+    bas.makeBasis(nr.copy(m.r).negate(), m.u, m.t); qB.setFromRotationMatrix(bas); f.root.quaternion.copy(qB).multiply(qT.setFromEuler(eul.set(rx, ry, rz))); mid.set(0, h, 0).applyQuaternion(f.root.quaternion);
+    f.root.position.copy(m.p).addScaledVector(m.r, r.lanePos * LW).addScaledVector(m.u, r.y + h).sub(mid);
+  }
 
-  // ---------------------------------------------------------------- views
-  const s1 = newS(), s2 = newS(), s3 = newS(), eye = new V3(), look = new V3(), up = new V3(), shk = new V3();
-  let W = 1, H = 1;
-  function size(w, h, k) { W = w; H = h; renderer.setPixelRatio(k); renderer.setSize(w, h, false); }
-  function begin(t) { U.uT.value = t; renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H); renderer.clear(); renderer.setScissorTest(true); }
+  // ---------------------------------------------------------------- pictures
+  const s1 = newS(), s2 = newS(), s3 = newS(), eye = new V3(), look = new V3(), up = new V3(), shk = new V3(), lamp = new THREE.Color(), one = new THREE.Color(1, 1, 1), real = (out, c) => out.setRGB(c.r, c.g, c.b, THREE.SRGBColorSpace);
+  let H = 1;
+  // the colours of the world at a place: for the shaders, the fog and the light that falls on the characters
+  function dye(d) {
+    zoneMix(d, "a", U.uA.value); zoneMix(d, "b", U.uB.value); zoneMix(d, "top", U.uTop.value); zoneMix(d, "hor", U.uHor.value); zoneMix(d, "sun", U.uSun.value);
+    U.uFog.value.copy(U.uHor.value).lerp(U.uTop.value, 0.35);
+    const k = (d % ZONE_LEN) / ZONE_LEN, next = k > 0.94;       // the ground fades out, changes, and fades in again
+    U.uKind.value = zoneOf(next ? d + ZONE_LEN : d).kind;
+    U.uGA.value = U.uKind.value === 0 ? 0 : next ? (k - 0.94) / 0.06 : k > 0.88 ? (0.94 - k) / 0.06 : 1;
+    real(stage.scene.fog.color, U.uFog.value); stage.hemi.color.copy(one).lerp(real(lamp, U.uB.value), 0.2); stage.hemi.groundColor.copy(real(lamp, U.uA.value)).lerp(one, 0.3);
+  }
+  const around = (p, by) => { U.uCam.value.copy(p); sky.position.copy(p); ground.position.set(p.x, by - 30, p.z); };
+  const arch = d => { finish.g.visible = finish.at > 0 && finish.at - d < 240 && finish.at - d > -25; };
+  // behind a runner
   function aim(v, w) {
-    const asp = w / H, narrow = Math.max(0, Math.min(1, (1.1 - asp) / 0.65)), tb = v.turboK || 0, x = v.lanePos * LW;
+    const asp = w / H, narrow = Math.max(0, Math.min(1, (1.1 - asp) / 0.65)), tb = v.turboK || 0, x = v.lanePos * LW, d = v.dist - (v.back || 0);
     cam.aspect = asp; cam.fov = 62 + narrow * 16 + tb * 12; cam.updateProjectionMatrix();
-    const a = sample(v.dist - 7.2 - narrow * 2.4 - tb * 0.8, s1), b = sample(v.dist + 6.5, s2), m = sample(v.dist, s3);
+    const a = sample(d - 7.2 - narrow * 2.4 - tb * 0.8, s1), b = sample(d + 6.5, s2), m = sample(d, s3);
     eye.copy(a.p).addScaledVector(a.u, 4.15 + narrow * 0.7 + v.y * 0.3).addScaledVector(a.r, x * (0.55 + narrow * 0.3));
     look.copy(b.p).addScaledVector(b.u, 0.75 + v.y * 0.25).addScaledVector(b.r, x * (0.4 + narrow * 0.35)); up.copy(a.u).add(m.u).normalize();
     if (v.shake > 0) eye.add(shk.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(v.shake * 0.5));
     cam.position.copy(eye); cam.up.copy(up); cam.lookAt(look); cam.updateMatrixWorld();
-    U.uCam.value.copy(eye); sky.position.copy(eye); ground.position.set(eye.x, m.by - 30, eye.z);
-    zoneMix(v.dist, "a", U.uA.value); zoneMix(v.dist, "b", U.uB.value); zoneMix(v.dist, "top", U.uTop.value); zoneMix(v.dist, "hor", U.uHor.value); zoneMix(v.dist, "sun", U.uSun.value);
-    U.uFog.value.copy(U.uHor.value).lerp(U.uTop.value, 0.35);
-    const k = (v.dist % ZONE_LEN) / ZONE_LEN, next = k > 0.94;       // the ground fades out, changes, and fades in again
-    U.uKind.value = zoneOf(next ? v.dist + ZONE_LEN : v.dist).kind;
-    U.uGA.value = U.uKind.value === 0 ? 0 : next ? (k - 0.94) / 0.06 : k > 0.88 ? (0.94 - k) / 0.06 : 1;
+    // where the road climbs in front of a runner it would sink under the own card: the whole picture moves up by as much as is missing
+    const low = -0.5 - Pv.copy(m.p).addScaledVector(m.r, x).project(cam).y; if (low > 0) { cam.projectionMatrix.elements[9] -= low - 0.1 * (1 - Math.exp(-low / 0.1)); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
+    around(eye, m.by); dye(d);
+    // the light turns with the road, so that a runner looks the same upside down
+    stage.sun.target.position.copy(m.p); stage.sun.position.copy(m.p).addScaledVector(m.u, 38).addScaledVector(m.t, -30).addScaledVector(m.r, 16); stage.hemi.position.copy(m.u);
   }
-  function render(v, x0, w, rows, t) {
-    aim(v, w); fillThings(v, rows, t); fillFlyers(v, t); finish.g.visible = finish.at > 0 && finish.at - v.dist < 240 && finish.at - v.dist > -25; renderer.setViewport(x0, 0, w, H); renderer.setScissor(x0, 0, w, H); renderer.render(scene, cam);
+  // one picture beside the others: x0, w, h in pixels of the page
+  function view(v, x0, w, h, rows, t) {
+    H = h; U.uT.value = t; aim(v, w); fillThings(v, rows, t); fillFlyers(v, t); arch(v.dist); gl.setViewport(x0, 0, w, h); gl.setScissor(x0, 0, w, h); gl.clear(); gl.render(stage.scene, cam);
   }
-  // call after render(): where a point of this view is on the screen
+  // the world around the stage's own camera: menu, beginning, winners
+  function show(v, rows, t) { U.uT.value = t; dye(v.dist); around(stage.cam.position, sample(v.dist, s3).by); fillThings(v, rows, t); fillFlyers(v, t); arch(v.dist); stage.hemi.position.set(0, 1, 0); }
+  // call after view(): where a point of this picture is on the screen
   function project(d, lane, y, x0, w) {
     const f = sample(d, st); Pv.copy(f.p).addScaledVector(f.r, lane * LW).addScaledVector(f.u, y).project(cam);
     return { x: x0 + (Pv.x + 1) / 2 * w, y: (1 - Pv.y) / 2 * H };
   }
-  function reset(seed) {
-    for (const l of chunks.values()) for (const m of l) { scene.remove(m); m.geometry.dispose(); }
+  // a new road; zone: the world it begins in. Its first thirty metres are straight and flat, from the origin towards -z
+  function reset(seed, zone) {
+    for (const l of chunks.values()) for (const m of l) { root.remove(m); m.geometry.dispose(); }
     chunks.clear(); for (const p of pools) p.clear();
-    rnd = mulberry(seed); first = seed % ZONES.length; finish.at = 0; F = []; segs = []; bag = []; head = 0; pos = new V3(); lastKind = ""; sinceBig = 0;
-    frameAt(pos, 0, 0, 0, 0, 0, "straight"); addSeg("straight"); ensure(600);
+    rnd = mulberry(seed); first = zone % ZONES.length; finish.at = 0; F = []; segs = []; bag = []; head = 0; pos = new V3(); lastKind = ""; sinceBig = 0;
+    frameAt(pos, 0, 0, 0, 0, 0, "straight"); addSeg("straight"); ensure(600); buildTo(0, 260);
   }
-  reset(1);
-  // the end: a flat, straight piece of road after d, and the camera walking to and fro in front of whoever stands there
-  function podium(d) { for (let q = Math.floor(d) + 6; q < d + 500; q += 3) { ensure(q + 120); let ok = true; for (let i = q - 8; ok && i < q + 12; i += 2) { const a = F[i]; ok = a.kind === "straight" && a.u.y > 0.985 && Math.abs(a.t.y) < 0.09; } if (ok) return q; } return d + 6; }
-  function star(d, t) {
-    buildTo(Math.max(0, d - 90), d + 200); const v = { dist: d, lanePos: 0, y: 0, id: "", nextRow: 1e9 }; aim(v, W); const f = sample(d, s3), a = Math.sin(t * 0.33) * 0.42, R = 7.6;
-    cam.aspect = W / H; cam.fov = 38; cam.updateProjectionMatrix(); eye.copy(f.p).addScaledVector(f.t, Math.cos(a) * R).addScaledVector(f.r, Math.sin(a) * R).addScaledVector(f.u, 1.75); look.copy(f.p).addScaledVector(f.u, 1.5); cam.position.copy(eye); cam.up.copy(f.u); cam.lookAt(look); cam.updateMatrixWorld();
-    U.uCam.value.copy(eye); sky.position.copy(eye); ground.position.set(eye.x, f.by - 30, eye.z); fillThings(v, [], t); fillFlyers({ dist: Math.max(0, d - 120) }, t); finish.g.visible = finish.at > 0 && Math.abs(finish.at - d) < 60; renderer.setViewport(0, 0, W, H); renderer.setScissor(0, 0, W, H); renderer.render(scene, cam);
-  }
-  return { reset, setFinish, ensure, buildTo, makeRunner, begin, render, podium, star, project, size, renderer, zoneOf,
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), tubeMat); m.position.y = -60; m.frustumCulled = false; root.add(m); }      // the tunnel's shader is ready before the first tunnel comes
+  reset(1, 0);
+  return { root, cam, reset, setFinish, ensure, buildTo, kit, body, view, show, project, zoneOf, zoneNo: d => (first + Math.floor(Math.max(0, d) / ZONE_LEN)) % ZONES.length,
     kindAt: d => F[Math.min(F.length - 1, Math.max(0, Math.floor(d)))].kind, segAt: d => segs.find(s => d >= s.from && d < s.to) };
 }

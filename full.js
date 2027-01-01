@@ -6,7 +6,7 @@
 //   Full.back()         one step back: the game stops, then its menu, then all games (window.tvBack of the page says how)
 (() => {
   "use strict";
-  const SHELL = "tv.html?v=1798809820", KEEP = "tvFull", get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { void _; } };
+  const SHELL = "tv.html?v=1798818600", KEEP = "tvFull", get = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (_) { void _; } };
   const mine = !!window.TVFRAME, inside = !mine && (() => { try { return top !== self && !!top.TVFRAME; } catch (_) { return false; } })();
   if (!mine && !inside && top === self) {
     let stay = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;      // a phone: net.js asks what it wants to be

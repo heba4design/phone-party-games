@@ -1,6 +1,6 @@
 // Three shapes and nothing else: one player builds a word on the phone, big felt pieces move on the board, the others are quick to guess it.
-import { game, TAU } from "./pickkit.js?v=1798809820";
-import { BW, BH, MIN, MAX, COLORS, START, WORDS, EASY, HARD, READY, COUNTS, familyOf, outline, paint, sorted, spin } from "./shapecore.js?v=1798809820";
+import { game, TAU } from "./pickkit.js?v=1798818600";
+import { BW, BH, MIN, MAX, COLORS, START, WORDS, EASY, HARD, READY, COUNTS, familyOf, outline, paint, sorted, spin } from "./shapecore.js?v=1798818600";
 const CSS = `<style id="shcss">.shg{position:absolute;inset:calc(var(--u)*17) calc(var(--u)*4) calc(var(--u)*2);display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:calc(var(--u)*1.8);align-content:center;justify-items:center}.shg>div{color:var(--on);position:relative;background:var(--card);border:calc(var(--u)*.4) solid var(--line);border-radius:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*.7) 0 var(--drop);padding:calc(var(--u)*.7);animation:pkup .5s backwards cubic-bezier(.2,1.5,.4,1);transition:transform .4s}.shg canvas{display:block;border-radius:calc(var(--u)*1);width:var(--w);height:auto}.shg b{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*.7);font:400 calc(var(--u)*2.3)/1.2 var(--display);color:inherit;padding-top:calc(var(--u)*.5)}.shg b i{width:calc(var(--u)*1.5);height:calc(var(--u)*1.5);border-radius:50%;border:calc(var(--u)*.3) solid var(--ink)}.shg em{position:absolute;top:calc(var(--u)*-1);left:calc(var(--u)*-1);display:flex;gap:calc(var(--u)*.2);font-style:normal;font-size:calc(var(--u)*2.8)}.shg em span{animation:ppop .4s cubic-bezier(.2,1.8,.4,1)}@keyframes ppop{0%{transform:scale(0)}}.shg .top{color:var(--ink);transform:scale(1.12) rotate(-2deg);z-index:3;background:#ffe08a}.shg .out{opacity:.45;transform:scale(.94)}
 .shl{position:absolute;bottom:calc(var(--u)*2.2);right:calc(var(--u)*3);display:flex;gap:calc(var(--u)*.7);background:var(--ink);padding:calc(var(--u)*.8) calc(var(--u)*1.3);border-radius:calc(var(--u)*1.6)}.shl svg{width:calc(var(--u)*2.6);height:calc(var(--u)*2.6)}.shl .no{opacity:.25}</style>`;
 const ICON = ['<svg viewBox="0 0 20 20"><path d="M10 3L18 17H2z" fill="#ffd23a" stroke="#ffd23a" stroke-width="2" stroke-linejoin="round"/></svg>', '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#ff7ab8"/></svg>', '<svg viewBox="0 0 20 20"><rect x="1" y="7" width="18" height="6" rx="3" fill="#5ab8ff"/></svg>'];
@@ -8,7 +8,7 @@ const COLORS_N = [0xffd23a, 0xff7ab8, 0x5ab8ff], row = (j, m) => [(j - (m - 1) /
 export default async function () {
   document.head.insertAdjacentHTML("beforeend", CSS); const SCALE = .875, BX = .3, BY = 3.12, BZ = -1.5;
   let K = null, cur = null, run = 0, works = [], stars = 0, best = 0; const X = await game({ air: ["room", 0.9],
-    game: "shapes", title: "ثلاث أشكال وبس", people: "2–8", min: 2, max: 8, bots: true,
+    game: "shapes", title: "ثلاث أشكال وبس", people: "2–8 لاعبين", min: 2, max: 8, bots: true,
     steps: [["swipe", "ركّبوا الكلمة", "مثلث ودائرة وخط، وبس!"], ["tap", "الباقين يخمّنون", "الأسرع ياخذ نقاط أكثر"], ["flat", "كل جولة تنقص الأشكال", "واللي ما تحتاجونه يزيد نقاطكم"]],
     opts: [{ k: "r", label: "الجولات", items: [[1, "وحدة"], [2, "ثنتين"], [3, "ثلاث"]] }, { k: "s", label: "وقت التركيب", items: [[75, "مريح"], [50, "سريع"]] }], defaults: { r: 2, s: 75 },
     make(p) { p.right = p.made = p.fast = p.spare = p.love = 0; p.st = ""; }, menu, play, clean, message, podium: [0, 0, 2.4],

@@ -1,11 +1,11 @@
 // حقيقي ولا مفبرك؟ : the printing hall of the evening paper. A giant page rolls in with a piece of news or a photo; everybody jumps on «حقيقي» or «مفبرك»,
 // the big stamp comes down, and the wrong platform throws its people into the waste paper.
-import { quizKit, fitText, wiki, img } from "./quizkit.js?v=1798809820";
-import { NEWS, PICS } from "./fakes.js?v=1798809820";
-import { PLACES } from "./places.js?v=1798809820";
-import { FIRSTS } from "./firsts.js?v=1798809820";
-import { tint } from "./tint.js?v=1798809820";
-import { toys, faceImg } from "./toys.js?v=1798809820";
+import { quizKit, fitText, wiki, img } from "./quizkit.js?v=1798818600";
+import { NEWS, PICS } from "./fakes.js?v=1798818600";
+import { PLACES } from "./places.js?v=1798818600";
+import { FIRSTS } from "./firsts.js?v=1798818600";
+import { tint } from "./tint.js?v=1798818600";
+import { toys, faceImg } from "./toys.js?v=1798818600";
 
 export default async function () {
   const { makeStage } = await import(mod("stage3d.js")), S = await makeStage($("c")), { G, THREE, v3, Ease, Acts } = S;
@@ -22,7 +22,7 @@ export default async function () {
     make: p => { p.score = 0; }, message: (p, m) => Q.message(p, m), start, menu, joined: p => C.joined(p), changed: p => { C.changed(p); if (mode === "play") sizes(); }, left(p) { C.left(p); const n = T.length; T = T.filter(q => q !== p); if (mode === "play" && n !== T.length) { Q.strip(T); if (!T.some(q => !q.bot) && K.phase === "play") over(); } },
   });
   const D = K.deck("fake.item", NEWS), DP = K.deck("fake.pic", PICS), DL = K.deck("place.item", PLACES), DF = K.deck("first.item", FIRSTS);
-  const C = K.cast(S, (p, i, n) => { const s = i % 2 ? 1 : -1, k = i >> 1, m = Math.ceil((n - (i % 2)) / 2); return { at: [s * X + (k - (m - 1) / 2) * .74, .46, 2.55 + (k % 2 ? -.5 : .15)], act: Acts.idle, mood: "happy", size: n > 5 ? .84 : .94, turn: -s * .16 }; });
+  const C = K.cast(S, (p, i, n) => { if (K.phase === "setup") return { at: [-.95 + (i - (n - 1) / 2) * 1.12, 0, 5.6], act: p.ready && !p.bot ? Acts.cheer : Acts.idle, mood: "happy", size: 1, turn: 0 }; const s = i % 2 ? 1 : -1, k = i >> 1, m = Math.ceil((n - (i % 2)) / 2); return { at: [s * X + (k - (m - 1) / 2) * .74, .46, 2.55 + (k % 2 ? -.5 : .15)], act: Acts.idle, mood: "happy", size: n > 5 ? .84 : .94, turn: -s * .16 }; });
   const Q = quizKit(S, K, { credits: "fakepics", pose: (p, k) => { p.pose = k; act(p); }, awards: [["🕵️", "كاشف المفبرك", p => p.liar || 0, p => p.liar > 1], ["⚡", "أسرع واحد", p => -(p.sum || 99) / Math.max(1, p.hit || 0), p => p.hit > 2]] });
   const put = toys(S), LAMPS = [];
 

@@ -1,9 +1,9 @@
 // علّوا الصوت!: one aeroplane for everybody. Their voices carry it: loud = up, quiet = down. Half of them sit on the left wing, half on the right one:
 // who shouts alone tilts the plane to that side. Rings, bridges, storm clouds, wind, a tunnel with somebody asleep, and a soft landing.
-import { game, TAU } from "./pickkit.js?v=1798809820";
+import { game, TAU } from "./pickkit.js?v=1798818600";
 export default async function () {
   let K = null, F = null; const X = await game({
-    game: "loud", title: "علّوا الصوت!", people: "2–10", min: 2, max: 10, bots: false,
+    game: "loud", title: "علّوا الصوت!", people: "2–10 لاعبين", min: 2, max: 10, bots: false,
     steps: [["talk", "الصوت يرفعها", "علّوا تطلع، واهدوا تنزل"], ["tilt", "كل جناح وصوته", "اللي يصرخ لحاله تميل على جهته"], ["aim", "مرّوا من الحلقات", "وتحت الجسور بالهمس"]],
     opts: [{ k: "n", label: "الرحلات", items: [[1, "1"], [2, "2"], [3, "3"]] }, { k: "lv", label: "المستوى", items: [["easy", "سهل"], ["mid", "وسط"], ["hard", "صعب"]] }], defaults: { n: 3, lv: "mid" },
     make(p) { p.v = 0; p.vt = 0; p.e = 0; p.shout = 0; p.score = 0; }, menu, play, clean, message, podium: [0, 0, 6], left: p => seat(p, false), joined: p => { if (F && F.on) seat(p, true); }, changed: () => { if (F) sitAll(); },

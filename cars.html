@@ -1,62 +1,29 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-side="tv">
 <head>
 <meta charset="utf-8">
 <script>(function () { var gone = false; window.loadAgain = function (late) { if (gone || !late && performance.now() > 30000) return false; var n = []; try { n = JSON.parse(sessionStorage.getItem("loadAgain") || "[]").filter(function (t) { return Date.now() - t < 60000; }); if (n.length > 2) return false; n.push(Date.now()); sessionStorage.setItem("loadAgain", JSON.stringify(n)); } catch (_) { return false; } gone = true; setTimeout(function () { location.reload(); }, 400 * n.length); return true; }; addEventListener("error", function (e) { var s = e.target; if (s && (s.tagName === "SCRIPT" && s.src || s.tagName === "LINK" && s.rel === "stylesheet") && (s.src || s.href).indexOf(location.origin) === 0) loadAgain(); }, true); addEventListener("unhandledrejection", function (e) { if (/dynamically imported module|importing a module|module script/i.test(String(e.reason && e.reason.message || e.reason))) loadAgain(); }); })();</script>
 <link rel="preconnect" href="https://0.peerjs.com"><link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js">
-<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>نيترو — الشاشة</title>
-<link rel="stylesheet" href="kit.css?v=1798809820">
-<link rel="stylesheet" href="theme.css?v=1798809820">
-<style>
-  body { background: #2b1206; } #hud { pointer-events: none; z-index: 1; } #topBar { padding: 3px 20px; min-width: 150px; } #bigLine.low { color: #ff6b6b !important; } body.end #msg { top: 13%; font-size: 76px; } #over .rank { padding: 7px 14px; margin: 5px 0; }
-  #pauseBtn { top: 14px; bottom: auto; right: auto; left: 126px; }
-</style>
-<link rel="stylesheet" href="skin.css?v=1798809820">
-<script src="full.js?v=1798809820"></script>
-<script src="skin.js?v=1798809820"></script>
+<title>نيترو</title>
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.png">
+<link rel="stylesheet" href="theme.css?v=1798818600">
+<link rel="stylesheet" href="stagekit.css?v=1798818600">
+<link rel="stylesheet" href="skin.css?v=1798818600">
+<link rel="stylesheet" href="pickkit.css?v=1798818600">
+<script src="full.js?v=1798818600"></script>
+<script src="skin.js?v=1798818600"></script>
 </head>
 <body>
-<canvas id="gl"></canvas><canvas id="hud"></canvas>
-<button id="homeBtn">الرئيسية</button>
-<div id="topBar" class="panel"><div id="modeLine"></div><div id="bigLine"></div></div>
-<div id="msg"></div>
-<button id="pauseBtn">إيقاف مؤقت (P)</button>
-<div id="pause" class="overlay"><div class="obox panel"><h1>إيقاف مؤقت</h1><div class="btns">
-  <button class="go" id="pResume">متابعة</button><button class="alt" id="pRestart">إعادة السباق</button><button class="alt" id="pMenu">القائمة</button></div></div></div>
-<div id="over" class="overlay"><div class="obox panel">
-  <div>انتهى السباق</div><div id="winner"></div><div id="ranks"></div>
-  <div class="btns"><button class="go" id="again">سباق ثاني</button><button class="alt" id="toMenu">القائمة والإعدادات</button></div>
-  <div class="hint">أو كل اللاعبين يضغطون «جاهز» في جوالاتهم</div></div></div>
-<div id="setup" class="overlay show">
-  <div class="box">
-    <div><div id="qr">جارٍ التحميل...</div><div id="url"></div></div>
-    <div>
-      <h1>نيترو<span>لاعب أو لاعبين</span></h1>
-      <ol>
-        <li><b>امسك الجوال بالعرض</b>، وادفع الدائرة بإبهامك: السيارة تمشي وتلف معه، ولورا فرامل.</li>
-        <li><b>الزر الأحمر تفحيط:</b> اضغطه وأنت تلف ويتعبّى النيترو، واضغطه وأنت طاير تسوي شقلبة.</li>
-        <li><b>صناديق «؟»</b> فيها صاروخ وزيت ودرع وتوربو، وصاعقة تصغّر الكل، وعملاق يدعسهم.</li>
-      </ol>
-      <div id="opts"></div>
-      <div id="players"></div>
-      <div class="btns"><button class="go" id="go" disabled>ابدأوا</button><button class="alt" id="addKey">+ لاعب بالكيبورد</button></div>
-      <div id="setupMsg">لحظة، السباق يتحمّل...</div>
-      <div class="hint">«آخر واحد يطلع»: كل 20 ثانية يطلع الأخير · «ضد الساعة»: تسابق خيال أسرع لفّة · الكيبورد: الأسهم، مسافة تفحيط، Shift نيترو، Enter سلاح — والثاني WASD و H و F و G</div>
-    </div>
-  </div>
-</div>
-<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798809820";</script>
-<script src="net.js?v=1798809820"></script>
-<script src="theme.js?v=1798809820"></script>
-<script src="voice.js?v=1798809820"></script>
+<canvas id="c"></canvas>
+<script>window.NET_ROLE = "screen"; window.VOICE_VER = "1798818600";</script>
+<script src="net.js?v=1798818600"></script>
+<script src="voice.js?v=1798818600"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="kit.js?v=1798809820"></script>
-<script src="carart.js?v=1798809820"></script>
-<script src="carsplay.js?v=1798809820"></script>
-<script type="module" src="./carsview.js?v=1798809820"></script>
-<script src="guide.js?v=1798809820"></script>
-<script>holdGuide("cars", "260px 1fr");</script>
+<script src="mochi.js?v=1798818600"></script>
+<script src="facekit.js?v=1798818600"></script>
+<script src="sound.js?v=1798818600"></script>
+<script src="stagekit.js?v=1798818600"></script>
+<script type="module">import(mod("gcars.js")).then(m => m.default()).catch(noStage);</script>
 </body>
 </html>

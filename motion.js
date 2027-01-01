@@ -7,7 +7,7 @@
 const Motion = (() => {
   const RAD = Math.PI / 180;
   const lim = (v, a, b) => Math.max(a, Math.min(b, v)), turn = d => ((d + 540) % 360) - 180, ease = (dt, tau) => 1 - Math.exp(-dt / tau);
-  // view: how many degrees from the middle to the side and to the top of the part of the TV one points at. The TV tells it (kit.js), always
+  // view: how many degrees from the middle to the side and to the top of the part of the TV one points at. The TV tells it, always
   // counting 18 degrees for half its width, so one degree is the same distance on the glass in every game and in every direction.
   const M = { view: [18, 10.1], now: () => performance.now() };
   // how many CSS pixels are a millimetre here: a thumb travels the same real distance on a small phone and on a big one

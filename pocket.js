@@ -10,7 +10,11 @@ const Pocket = (() => {
   // the new games: name, gesture, how, needs the sensors
   const GAMES = {
     archery: ["بالنص!", "aim", "وجّهوا الجوال مثل الريموت، شدّوا الوتر بإصبعكم، وفكّوه عشان ترمون", 1],
+    slice: ["قصّ ولا تلمسه", "aim", "وجّهوا الجوال للشاشة، اضغطوا مطوّل وارسموا خط القص", 1],
+    cars: ["نيترو", "tilt", "لفّوا الجوال مثل الدركسون، والبنزين تحت إبهامكم", 1],
+    tennis: ["مضرب نار", "flick", "جوالكم هو المضرب: أرجحوه لما تنطبق الدائرتين على الأرض", 1],
     directions: ["يمين يسار!", "swipe", "اسحبوا بإصبعكم باتجاه السهم، أو اضغطوا الأسهم الكبيرة", 0],
+    cook: ["اخطف الزبون", "tap", "حرّكوا طباخكم بالعصا، والزر الكبير يسوي اللي قدّامكم: ينادي، ياخذ، يشوي، يقدّم، ويخطف!", 0],
     fish: ["صيدة العمر", "flick", "انفضوا الجوال للأمام عشان ترمون، ولفّوه دواير عشان تسحبون السمكة", 1], bowl: ["دحرجها", "hold", "اضغطوا مطوّل، مرجحوا يدكم، وفكّوا إصبعكم عشان تدحرجون", 1], tray: ["لا تكبّ الشاهي", "flat", "خلّوا الجوال مسطّح مثل الصينية، وميّلوه شوي عشان تمشون", 1], quick: ["رمشة عين", "raise", "ثبّتوا الجوال، وأول ما تجي الإشارة ارفعوه بسرعة", 1],
     pearl: ["نفَس واحد", "tilt", "ميّلوا الجوال عشان تسبحون، وهزّوه عشان تطلعون بسرعة", 1], row: ["التمساح ورانا!", "row", "ميّلوا الجوال لقدّام وورا مثل المجداف، كلكم بنفس الوقت", 1],
     bridge: ["مين عنده الزر؟", "talk", "الأوامر تطلع عندكم، والأزرار عند غيركم: صارخوا!", 1], fourway: ["الثعلب التايه", "hold", "كل واحد عنده اتجاه واحد بس، اضغطوا بالوقت الصح", 0], tower: ["البرج المايل", "tap", "المسوا الشاشة لما تكون القطعة فوق البرج بالضبط", 1],
@@ -43,10 +47,11 @@ const Pocket = (() => {
     tidy: ["كانت كذا!", "swipe", "واحد يوصف الغرفة، والباقين يرجّعون الأثاث بإصبعهم", 0],
     feast: ["كُلوا بعد!", "flick", "انفضوا الجوال يمين أو يسار وارموا الأكل بصحن غيركم", 1],
     chairs: ["الكرسي لي!", "swipe", "أول ما يقول المعلّق «اجلسوا!» اركضوا لكرسي", 0],
+    runner: ["نيون 360", "swipe", "يمين ويسار، وقفز وانزلاق: بالأزرار أو بالسحب", 0],
 
   };
   // the other games have pages of their own, and between two games the phone is the list of all of them (phone.html)
-  const OLD = { runner: ["run", "auto=1"], tennis: ["tpick"], slice: ["blade", "auto=1"], cars: ["wheel", "auto=1"], cook: ["chef", "auto=1"], home: ["phone"] };
+  const OLD = { home: ["phone"] };
   const go = ([page, q]) => { location.href = WEB ? page + ".html?v=" + VER + (q ? "&" + q : "") : "/" + page + (q ? "?" + q : ""); };
 
   // ---------------------------------------------------------------- who I am
@@ -187,7 +192,7 @@ const Pocket = (() => {
   let known = lab || !!Who.get(); const which = () => Who.ask({ into: $("app"), feel: () => { sfx.pop(1.3); P.vib(18); } }).then(() => { if (known) return; known = true; const l = Mochi.greet(); if (l !== look) { look = P.look = l; tellLook(); } sig = ""; route(); });
   // whoever wins gets something new for the character: a present comes down (gift.js). It is kept at once, whether it is opened or not
   let taken = keep.get("mochiGift") || ""; function gift(m) {
-    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798809820" + (VER ? "?v=" + VER : "")), from = T(); (known ? Promise.resolve() : which()).then(() => { const it = Mochi.prize({ of: m.of, not: m.not });
+    if (taken === String(m.gift)) return; taken = String(m.gift); if (!lab) keep.set("mochiGift", taken); const kit = import("./gift.js?v=1798818600" + (VER ? "?v=" + VER : "")), from = T(); (known ? Promise.resolve() : which()).then(() => { const it = Mochi.prize({ of: m.of, not: m.not });
     setTimeout(() => kit.then(() => { if (view !== "lob" || !ros || ros.phase !== "over") return; Gift.phone({ it, into: $("app"), look, color: P.color, text: m.co ? "لأنكم فزتوا مع بعض" : "هدية المركز الأول", pt: P.pt, vib: P.vib, snd: wsnd, opened: i => send({ t: "won", it: i }), wear: l => { look = P.look = l; tellLook(); }, done: () => { sig = ""; lobby(); } }); }).catch(e => console.error(e)), Math.max(300, 900 + (m.late || 600) - (T() - from))); });
   }
   let editing = !name || (!lab && !Wardrobe.met()); function route() {

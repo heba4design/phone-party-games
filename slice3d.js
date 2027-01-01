@@ -1,12 +1,13 @@
 // The cutting game in 3D: three places, the hanging board with a slab of food on it, the creatures that run about on the food, the hungry monster below.
-// sliceplay.js holds the rules, sliceview.js the camera and what is drawn over the picture; shapes, cutting and the look of the food come from slicecore.js.
+// gslice.js holds the rules, the players and the camera; shapes, cutting and the look of the food come from slicecore.js.
 // x sideways, y away from the camera, z up, in metres. One unit of a shape is S metres; shapes count y downwards.
-import { studio } from "./toon3d.js?v=1798809820";
+import { onStage } from "./toon3d.js?v=1798818600";
+import { TEX, PIVOT, FALL, edgeDist, paintFood, onBoard } from "./slicecore.js?v=1798818600";
 export const PLACES = [["kitchen", "مطبخ الوحش"], ["market", "سوق الليل"], ["candy", "جزيرة الحلويات"]];
 export const S = 2.4, Z0 = 4.2, HALF = 0.2;                // how high the middle of the food hangs, and half of its thickness
 
-export function createKitchen(THREE, canvas) {
-  const ST = studio(THREE, canvas, { shadow: [-13, 13, 14, -6] }), { scene, moving, U, T } = ST;
+export function createKitchen(THREE, stage) {
+  const ST = onStage(THREE, stage, { r: 11 }), { moving, T } = ST;
   const { V3, TAU, G, raw, rnd, pick, between, paint, FONT, QUAD, mat4, Kit, solid, palm, grain, ground, light, lantern, parasol, drift, burst, confetti, smash, skinMat, lamps, tent, camel, cat, fire, house } = T;
   const Lam = o => new THREE.MeshLambertMaterial(o), flat = (w, d, x, y, z, m) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), m); q.position.copy(G(x, y, z)); return q; };
   const wall = (w, h, x, y, z, m) => { const q = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); q.position.copy(G(x, y, z + h / 2)); return q; }, mixCol = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
@@ -119,8 +120,8 @@ export function createKitchen(THREE, canvas) {
     for (const s of [-1, 1]) { horn(0.13, 0.42, 0xfff0d0, b, s * 0.52, 1.72, -0.05, -s * 0.5); ball(0.3, dark, g, s * 0.48, 0.12, 0.2, 1, 0.5, 1.35); } for (let i = 0; i < 5; i++) horn(0.1, 0.34, dark, b, (i - 2) * 0.15, 1.8 + (i === 2 ? 0.06 : 0), 0, -(i - 2) * 0.3);
     const arms = [-1, 1].map(s => { const a = new THREE.Group(); a.position.set(s * 0.9, 1.05, 0.1); b.add(a); const m = new THREE.Mesh(T.limb(0.13, 0.1, 0.62), skinMat(col)); m.castShadow = true; a.add(m); ball(0.17, dark, a, 0, 0.68, 0); return { a, s }; });
     let open = 0, fat = 0, look = [0, 0], blink = 2, tilt = 0, arm = 0.6;
-    return { g, mouth: () => { const v = new V3(0, 0.05, 0.3); maw.updateWorldMatrix(true, false); return v.applyMatrix4(maw.matrixWorld); }, set(x, b0, dt, t, aim) {
-      const k = r => 1 - Math.exp(-dt * r), eat = b0.falls.some(f => f.t > -0.15), chew = b0.chew > 0, happy = b0.joy > 0, sad = b0.sad > 0 && !happy, hop = happy ? Math.abs(Math.sin(t * 7)) * 0.34 : 0; g.position.copy(G(x, -0.95, 0)); g.visible = true;
+    return { g, kill() { g.traverse(o => { if (o.isMesh && o.geometry.type === "LatheGeometry") o.geometry.dispose(); }); }, mouth: () => { const v = new V3(0, 0.05, 0.3); maw.updateWorldMatrix(true, false); return v.applyMatrix4(maw.matrixWorld); }, set(x, b0, dt, t, aim) {
+      const k = r => 1 - Math.exp(-dt * r), eat = b0.falls.some(f => f.t > -0.15), chew = b0.chew > 0, happy = b0.joy > 0, sad = b0.sad > 0 && !happy, hop = happy ? Math.abs(Math.sin(t * 7)) * 0.34 : 0; const [mx, my] = b0.mon || [0, -0.95]; g.position.copy(G(x + mx, my, 0)); g.visible = true;
       open += ((eat ? 1 : chew ? 0.2 + 0.45 * Math.abs(Math.sin(t * 17)) : happy ? 0.62 : sad ? 0.1 : 0.2 + Math.sin(t * 1.3) * 0.05) - open) * k(eat ? 16 : 22); fat += (b0.shown - fat) * k(4); tilt += ((eat ? -0.42 : sad ? 0.16 : 0) - tilt) * k(12); arm += ((happy ? 2.5 + Math.sin(t * 14) * 0.35 : eat ? 2 : sad ? 0.25 : 0.75 + Math.sin(t * 2) * 0.08) - arm) * k(10);
       const w = 1 + fat * 0.24, sq = chew ? Math.sin(t * 17) * 0.05 : Math.sin(t * 2.2) * 0.012; b.scale.set(w * (1 + sq), 1 - sq, w * (1 + sq)); b.position.y = hop; b.rotation.x = tilt; b.rotation.z = happy ? Math.sin(t * 7) * 0.12 : sad ? Math.sin(t * 16) * 0.05 * Math.min(1, b0.sad) : Math.sin(t * 0.9) * 0.03; belly.scale.set(0.8 + fat * 0.06, 0.52 + fat * 0.05, 0.64 + fat * 0.06); maw.position.z = 0.74 + open * 0.08 + fat * 0.05;
       lips.scale.y = 0.62 * (0.2 + open * 0.62); hole.scale.y = 0.55 * (0.12 + open * 0.64); tongue.visible = open > 0.35; tongue.position.y = -0.09 - open * 0.16; up.forEach(m => { m.position.y = 0.05 + open * 0.3; m.visible = open > 0.12; }); lo.forEach(m => { m.position.y = -0.05 - open * 0.3; m.visible = open > 0.12; });
@@ -142,7 +143,7 @@ export function createKitchen(THREE, canvas) {
     }
     return { hang, get mon() { return mon; },
       set(b, x, col, dt, t, aim) {
-        hang.visible = true; if (monCol !== col) { if (mon) moving.remove(mon.g); mon = monster(col); monCol = col; }
+        hang.visible = true; if (monCol !== col) { if (mon) { moving.remove(mon.g); mon.kill(); } mon = monster(col); monCol = col; }
         if (shown !== b) { shown = b; pieces = null; if (skin) { skin.map.dispose(); skin.dispose(); } const tx = new THREE.CanvasTexture(paintFood(b.food, b.shape.poly, 560)); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; skin = Lam({ map: tx, emissive: 0x5a5a5a, emissiveMap: tx }); plate(b); for (const m of [beasts, things, flying]) { for (const q of m.values()) q.g ? q.g.parent && q.g.parent.remove(q.g) : drop(q); m.clear(); } }
         if (pieces !== b.pieces) { pieces = b.pieces; for (const c of food.children.slice()) drop(c); for (const q of b.pieces) food.add(slab(q, b.shape.poly, b.food, skin)); }
         const sh = b.shake * 0.09; hang.position.set(x + (Math.random() - 0.5) * sh, Z0 + PIVOT * S + (Math.random() - 0.5) * sh, 0); hang.rotation.z = -b.rot; const k = b.state === "won" ? 1 + Math.sin(t * 14) * 0.015 : 1; food.scale.set(k, k, 1);
@@ -157,5 +158,5 @@ export function createKitchen(THREE, canvas) {
       }, hide() { hang.visible = false; if (mon) mon.hide(); for (const q of flying.values()) drop(q); flying.clear(); } };
   }
   const rigs = [rig(0), rig(1)];
-  return Object.assign({ rigs, burst, confetti, smash, get at() { return ST.here ? ST.here.i : -1; } }, { place: i => ST.place(i, BUILD[i]), size: ST.size, easy: ST.easy, look: ST.look, draw: ST.draw, project: ST.project, ray: ST.ray, renderer: ST.renderer, scene, cam: ST.cam });
+  return { rigs, burst, confetti, smash, moving, get at() { return ST.here ? ST.here.i : -1; }, place: i => ST.place(i, BUILD[i]), step: ST.step, look: ST.look, lit: ST.lit, project: ST.project };
 }

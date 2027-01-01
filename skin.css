@@ -8,9 +8,5 @@ button.go:hover { background: var(--amber); }
 .chip i { color: var(--acc); } .corner button:hover { background: var(--lift); }
 #lobby .join { box-shadow: 0 calc(var(--u) * .75) 0 var(--deep); } #lobby .join #url, .pc .tx { color: var(--amber); }
 
-/* the eight older games */
-html.tv #setup .box > div { box-shadow: 0 8px 0 var(--drop); }
-html.tv #setup h1 > svg.ln, html.tv #setup ol li::marker { color: var(--acc); }
-html.tv #url { color: var(--on) !important; }
-html.tv button.go { box-shadow: 0 7px 0 var(--edge) !important; } html.tv button.go:hover { background: var(--amber) !important; }
-html.tv #setup .box > .hg { background: var(--ink); } html.tv #pause { background: rgba(var(--veil), .82) !important; }
+
+

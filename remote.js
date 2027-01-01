@@ -6,7 +6,7 @@
 export const Motion = (() => {
   const RAD = Math.PI / 180;
   const lim = (v, a, b) => Math.max(a, Math.min(b, v)), turn = d => ((d + 540) % 360) - 180, ease = (dt, tau) => 1 - Math.exp(-dt / tau);
-  // view: how many degrees from the middle to the side and to the top of the part of the TV one points at. The TV tells it (kit.js), always
+  // view: how many degrees from the middle to the side and to the top of the part of the TV one points at. The TV tells it, always
   // counting 18 degrees for half its width, so one degree is the same distance on the glass in every game and in every direction.
   const M = { view: [18, 10.1], now: () => performance.now() };
   // how many CSS pixels are a millimetre here: a thumb travels the same real distance on a small phone and on a big one
@@ -202,8 +202,9 @@ export function sensing(P, each, moved) {
 //   const A = remote(P); A.start(); A.tick() in every frame (sends { t: "aim", x, y }); A.middle() for the countdown and for the button «توسيط»; A.finger(el): without sensors the finger pushes the pointer
 export function remote(P, { reach = 1.1, hz = 33, more = null } = {}) {
   const A = Motion.aimer(), S = sensing(P, e => { A.feed(e); if (more) more(e); }), unit = v => +Math.max(-reach, Math.min(reach, v)).toFixed(4); let until = 0;
+  Object.defineProperty(A, "live", { get: () => S.ok });      // not inside Object.assign: that would read it only once
   return Object.assign(A, {
-    start() { S.start(); A.settle(1200); }, stop() { S.stop(); }, unit, get live() { return S.ok; },
+    start() { S.start(); A.settle(1200); }, stop() { S.stop(); }, unit,
     tick() { S.check(); A.step(); P.aim({ x: unit(A.x), y: unit(A.y) }, hz); },
     middle() { if (!A.ok) { A.nudge(-A.x, -A.y); return; } if (P.phase === "play") A.center(); else if (P.T() > until) { until = P.T() + 2200; A.settle(2200); } },      // in the countdown: wherever the phone comes to rest before the game starts
     finger(el) { let q = null; el.addEventListener("pointerdown", e => { q = [e.clientX, e.clientY]; }); el.addEventListener("pointermove", e => { if (!q || A.ok && S.ok) return; const w = el.clientWidth || 300; A.nudge((e.clientX - q[0]) / w * 2.2, (e.clientY - q[1]) / w * 2.6); q = [e.clientX, e.clientY]; }); for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, () => { q = null; }); },

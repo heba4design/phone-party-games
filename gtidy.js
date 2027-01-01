@@ -1,15 +1,15 @@
 // كانت كذا!: one sees the tidy room for ten seconds, then the cat turns it upside down. The others carry the things back while the one tells them where all of it stood.
 // Everybody has other things. The cat of the house pushes what was right; a tap on it or a ball of wool keeps it busy. At the end grandma walks through the room and checks.
-import { game, fit, hex, INK, TAU } from "./pickkit.js?v=1798809820";
-import { GW, GD, SI, PPU, ROOMS, wide, deep, mid, free, near, choose, tidy, mess, rate, stars } from "./tidycore.js?v=1798809820";
-import { SHEET } from "./tidysheet.js?v=1798809820";
-import { own } from "./pickkit.js?v=1798809820";
-import { rooms } from "./tidyroom.js?v=1798809820";
+import { game, fit, hex, INK, TAU } from "./pickkit.js?v=1798818600";
+import { GW, GD, SI, PPU, ROOMS, wide, deep, mid, free, near, choose, tidy, mess, rate, stars } from "./tidycore.js?v=1798818600";
+import { SHEET } from "./tidysheet.js?v=1798818600";
+import { own } from "./pickkit.js?v=1798818600";
+import { rooms } from "./tidyroom.js?v=1798818600";
 const ORD = ["الأولى", "الثانية", "الثالثة", "الرابعة", "الخامسة"], HALL = 42, MANY = { few: 5, mid: 7, all: 9 };
 export default async function () {
   let K = null, run = 0, R = null, C = null, L = [], live = false, dirty = false, lastS = 0, movers = [], teller = null, got = 0, most = 0, demoT = 0, wool = null, last = 0, testS = 0;
   const X = await game({ air: ["room", 0.9],
-    game: "tidy", title: "كانت كذا!", people: "2–6", min: 2, max: 6, bots: false,
+    game: "tidy", title: "كانت كذا!", people: "2–6 لاعبين", min: 2, max: 6, bots: false,
     steps: [["secret", "واحد يشوف الغرفة", "10 ثواني بس!"], ["talk", "يوصفها للباقين", "وين كان كل شي؟"], ["swipe", "اسحبوا الأثاث مكانه", "وانتبهوا من القطو"]],
     opts: [{ k: "n", label: "كم غرفة", items: [[2, "غرفتين"], [3, "3"], [5, "5"]] }, { k: "e", label: "العفش", items: [["few", "قليل"], ["mid", "وسط"], ["all", "كثير"]] }, { k: "c", label: "القطو", items: [[1, "مشاكس"], [0, "نايم"]] }], defaults: { n: 3, e: "mid", c: 1 },
     make(p) { p.right = p.shoo = p.told = p.toldN = 0; p.st = ""; }, menu, play, clean, message, podium: [0, -.32, 4.9],
